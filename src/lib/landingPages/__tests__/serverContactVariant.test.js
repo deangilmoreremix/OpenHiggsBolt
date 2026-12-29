@@ -15,6 +15,7 @@ function fakeDb() {
       let out = tables[name].filter((r) => filters.every(([k, v]) => r[k] === v));
       if (op === 'insert') { const made = asRows(payload).map((p) => ({ ...p, view_count: 0, created_at: 'now', updated_at: 'now' })); tables[name].push(...made); out = made; }
       if (op === 'update') out.forEach((r) => Object.assign(r, payload));
+      if (op === 'delete') { tables[name] = tables[name].filter((r) => !out.includes(r)); return { data: out, error: null }; }
       if (single || maybe) return { data: out[0] || null, error: single && !out[0] ? { message: 'no rows' } : null };
       return { data: out, error: null };
     };
@@ -22,6 +23,7 @@ function fakeDb() {
       select: () => api, order: () => api, limit: () => api,
       insert: (p) => { op = 'insert'; payload = p; return api; },
       update: (p) => { op = 'update'; payload = p; return api; },
+      delete: () => { op = 'delete'; return api; },
       eq: (k, v) => { filters.push([k, v]); return api; },
       single: () => { single = true; return Promise.resolve(run()); },
       maybeSingle: () => { maybe = true; return Promise.resolve(run()); },
@@ -193,5 +195,25 @@ describe('public contact resolution (allowlist, isolation, assets, revocation)',
     expect(await resolvePublicContact(db, a.id, c.id)).toEqual({ tokens: {}, variant: null });
     await setLinkRevoked(db, 'user_a', a.id, c.id, false);
     expect((await resolvePublicContact(db, a.id, c.id)).tokens.firstname).toBe('Ann');
+  });
+
+  it('regenerating a link makes a new id with the same fields and page; the old id resolves to nothing; others are untouched; only the owner can', async () => {
+    const { resolvePublicContact } = await import('../server/contactVariant.js');
+    const { regenerateContactLink } = await import('../server/contactVariantAdmin.js');
+    const db = fakeDb();
+    const a = await createPage(db, 'user_a', { title: 'A', videoUrl: 'https://cdn.x.io/v.mp4', config: defaultConfig('puck-starter') });
+    await updatePage(db, 'user_a', a.id, { published: true });
+    const [c1, c2] = await addContacts(db, 'user_a', a.id, [{ fields: { firstname: 'Ann', company: 'Acme' } }, { fields: { firstname: 'Bob', company: 'Beta' } }]);
+    await setContactVariant(db, 'user_a', a.id, c1.id, GOOD);
+    await rejects(regenerateContactLink(db, 'user_b', a.id, c1.id), 404);
+    const fresh = await regenerateContactLink(db, 'user_a', a.id, c1.id);
+    expect(fresh.id).not.toBe(c1.id);
+    expect(fresh.fields.firstname).toBe('Ann');
+    expect(fresh.fields.variant.headline).toBe(GOOD.headline);
+    expect(await resolvePublicContact(db, a.id, c1.id)).toEqual({ tokens: {}, variant: null });
+    expect((await resolvePublicContact(db, a.id, fresh.id)).variant.headline).toBe(GOOD.headline);
+    expect((await resolvePublicContact(db, a.id, c2.id)).tokens.firstname).toBe('Bob');
+    expect((await listContacts(db, 'user_a', a.id)).length).toBe(2);
+    await rejects(regenerateContactLink(db, 'user_a', a.id, c1.id), 404);
   });
 });

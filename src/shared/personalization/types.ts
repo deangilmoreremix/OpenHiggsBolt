@@ -138,6 +138,8 @@ export interface ClientProfile {
   callToAction: string
   phone: string
   website: string
+  /** The business's own tagline (what it says under its name), kept so the account record and the Personalizer read it. */
+  tagline?: string
   /** The saved palette, kept with the business so another device gets the same colours. */
   brandColors?: { primary?: string; accent?: string }
   /**

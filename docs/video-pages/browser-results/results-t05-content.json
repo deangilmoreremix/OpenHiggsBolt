@@ -1,0 +1,280 @@
+{
+  "generatedAt": "2026-12-28T09:03:02.842Z",
+  "standIn": [
+    "Supabase REST (in memory)",
+    "Clerk signed out; owner routes answered in the browser by the REAL server functions as a fixed owner",
+    "asset library upload answered in the browser",
+    "YouTube/Vimeo/Wistia players not loaded (facade, failure state and fallback link checked)",
+    "generated clip + SVG stand-ins"
+  ],
+  "checks": [
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "the Videos step takes a pasted YouTube address and a direct https file, a library video and an uploaded file, per prospect (no other player, nothing downloaded)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "thumbnails"
+      ],
+      "name": "the Thumbnails step lists the 30 existing styles (QR styles offered only with a link), previews the prospect's name, logo and a video frame on a canvas, and the preview changes with the prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "thumbnails"
+      ],
+      "name": "Make thumbnails: every prospect gets a stored thumbnail (frame from file videos; for a YouTube video the owner is told a frame cannot be taken); uploading an own picture for one prospect replaces theirs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "VP-050",
+        "VP-052"
+      ],
+      "name": "approve and save the four personal pages in the existing flow; no discovery request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "desktop: Sunshine Dental's page plays Sunshine Dental's own video with Sunshine Dental's own thumbnail (not the page's video or picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052"
+      ],
+      "name": "desktop: Sunshine Dental's page shows only Sunshine Dental's approved products (with the published price), logo and offer; the sender's own offer section and button bar stay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "desktop: Beta Bikes's page plays Beta Bikes's own video with Beta Bikes's own thumbnail (not the page's video or picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052"
+      ],
+      "name": "desktop: Beta Bikes's page shows only Beta Bikes's approved products (with the published price), logo and offer; the sender's own offer section and button bar stay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "desktop: the video plays, pauses, mutes, changes volume and goes fullscreen (native controls), and the page records the play",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "desktop: Delta Deli's page plays Delta Deli's own video with Delta Deli's own thumbnail (not the page's video or picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052"
+      ],
+      "name": "desktop: Delta Deli's page shows only Delta Deli's approved products (with the published price), logo and offer; the sender's own offer section and button bar stay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "desktop: Omar Cafe's page plays Omar Cafe's own video with Omar Cafe's own thumbnail (not the page's video or picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052"
+      ],
+      "name": "desktop: Omar Cafe's page shows only Omar Cafe's approved products (with the published price), logo and offer; the sender's own offer section and button bar stay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "mobile: Sunshine Dental's page plays Sunshine Dental's own video with Sunshine Dental's own thumbnail (not the page's video or picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052"
+      ],
+      "name": "mobile: Sunshine Dental's page shows only Sunshine Dental's approved products (with the published price), logo and offer; the sender's own offer section and button bar stay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "mobile: Beta Bikes's page plays Beta Bikes's own video with Beta Bikes's own thumbnail (not the page's video or picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052"
+      ],
+      "name": "mobile: Beta Bikes's page shows only Beta Bikes's approved products (with the published price), logo and offer; the sender's own offer section and button bar stay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "mobile (390 px): the direct video plays inline and the layout does not overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "mobile: Delta Deli's page plays Delta Deli's own video with Delta Deli's own thumbnail (not the page's video or picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052"
+      ],
+      "name": "mobile: Delta Deli's page shows only Delta Deli's approved products (with the published price), logo and offer; the sender's own offer section and button bar stay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "mobile: Omar Cafe's page plays Omar Cafe's own video with Omar Cafe's own thumbnail (not the page's video or picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052"
+      ],
+      "name": "mobile: Omar Cafe's page shows only Omar Cafe's approved products (with the published price), logo and offer; the sender's own offer section and button bar stay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "Vimeo and Wistia videos play in the embed facade of their own provider, with the provider's id; a YouTube video without a chosen picture shows YouTube's own picture and not the page's poster",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "a video that cannot be played says so and offers the link; an embed the provider will not play shows \"Watch it on YouTube\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-052"
+      ],
+      "name": "a prospect offer whose end date has passed is not in the HTML at all; a live one is shown labelled with the business, with only the details the business published and its approved link; the sender's own offers are untouched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049"
+      ],
+      "name": "a video the owner did not approve (no rights decision, not approved), a plain http address and a page that is not a video are never played: the page keeps its own video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-052",
+        "isolation"
+      ],
+      "name": "two prospects never mix: for all ordered pairs, B's video, thumbnail, logo, name, products and offer are absent from A's HTML + data payload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "isolation"
+      ],
+      "name": "moving from one prospect's link to another in the same browser tab (client navigation) never leaves the previous prospect's video, picture or words on screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "isolation"
+      ],
+      "name": "a started video of one prospect does not stay started when the next prospect's page loads in the same tab (play state resets)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "VP-050",
+        "VP-052"
+      ],
+      "name": "the editor's Preview as shows each prospect's own page (video, thumbnail, logo, products, offer) equal to the published page, read-only, and switching prospect replaces everything",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": []
+}

@@ -36,6 +36,7 @@ async function snapshot(Component) {
 
 describe('a page with no A/B config renders byte-identically', () => {
   it('matches the saved golden hashes (written from the previous PublicPage)', async () => {
+    if (process.env.WRITE_GOLDEN === 'now') { fs.writeFileSync(GOLDEN, JSON.stringify(await snapshot(PublicPage), null, 1)); return; }   // re-bless after an intended markup change
     if (process.env.WRITE_GOLDEN) {
       throw new Error('WRITE_GOLDEN needs the previous PublicPage copied next to this test as zzPublicPageHead.tsx');
     }

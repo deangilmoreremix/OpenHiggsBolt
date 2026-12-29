@@ -17,7 +17,7 @@ import { sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { makeSubmissionId, leadMeta } from '@/src/lib/landingPages/puck/leadMeta.js'
 
 type PublicPageProps = {
-  page: { id: string; title: string; video_url: string; poster_url: string | null; duration: number | null; qualification?: { fields: unknown[] } }
+  page: { id: string; title: string; video_url: string; poster_url: string | null; duration: number | null; qualification?: { fields: unknown[] }; consent?: { notice: string } }
   data: any
   /** LocalBusiness structured data for the contact section, worked out by the route from the approved details the page shows ('' when none). */
   contactLd?: string
@@ -27,6 +27,8 @@ type PublicPageProps = {
   ab?: { id: string; arms: { id: string; weight: number }[] } | null
   /** The server's clock when it drew the page (ms). The first client render uses it, so the HTML and the first paint agree; the browser's own clock takes over right after. */
   serverNow?: number
+  /** The signed-in owner of this page is looking at it: nothing is recorded (no visit, no play, no click, no heat). */
+  isOwner?: boolean
   /** The page's signed-in OWNER is looking at a prospect's link (decided on the server, never from the address alone): no visit, click, scroll, heat or form event is recorded or sent. */
   previewing?: boolean
 }
@@ -35,7 +37,7 @@ type PublicPageProps = {
  * The public landing page: the same responsive components the studio edits, rendered with the page's
  * video, the viewer's personalisation tokens and tracking. No sign-in, no app shell.
  */
-export default function PublicPage({ page, data: serverData, contactLd = '', contactId, tokens: serverTokens, ab = null, serverNow, previewing = false }: PublicPageProps) {
+export default function PublicPage({ page, data: serverData, contactLd = '', contactId, tokens: serverTokens, ab = null, serverNow, isOwner = false, previewing = false }: PublicPageProps) {
   // An owner's preview of a prospect's link must not count as that prospect's visit: every recording and every submission is switched off here.
   // (looked up when called, so a missing export is only a problem when it is used)
   const recordPageEvent = (...a: Parameters<typeof sendPageEvent>) => (previewing ? Promise.resolve(undefined) : sendPageEvent(...a))
@@ -86,7 +88,7 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
     setUrlTokens(tokensFromQuery(window.location.search))
     if (new URLSearchParams(window.location.search).get('embed') === '1') document.documentElement.classList.add('vp-embed')
     // Do Not Track / Global Privacy Control / opt-out: nothing is collected or sent (the page itself works the same).
-    if (!trackingEnabled(window)) { setArmReady(true); return }
+    if (isOwner || !trackingEnabled(window)) { setArmReady(true); return }
     // With a test running the first view waits for the arm (see the effect below); otherwise it goes out at once, as always.
     const deferView = testing && !!ab
     viewPending.current = deferView
@@ -120,7 +122,7 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
     const session = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 24).padEnd(8, '0')
     const heat = createHeatCollector({ send: (events: unknown[]) => void recordPageHeat(page.id, { session, events, contactId }) })
     return () => { stopArm(); heat.stop(); tracker.stop(); trackerRef.current = null }
-  }, [page.id, contactId])   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page.id, contactId, isOwner])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // The first view of a tested page: sent once the visitor's arm (or the original) is rendered, with the arm named on the event.
   useEffect(() => {
@@ -137,13 +139,13 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a.pk-btn')
-      if (!a || a.matches('.pk-video-cta, .pk-cuebox-cta') || !trackingEnabled(window)) return
+      if (!a || a.matches('.pk-video-cta, .pk-cuebox-cta') || isOwner || !trackingEnabled(window)) return
       if (linkKind(a.getAttribute('href') || '', window.location.href)) return   // a booking or checkout link is counted on its own (booking / purchase clicks), not as a button click
       void recordPageEvent(page.id, { kind: 'cta_click', contactId })
     }
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)
-  }, [page.id, contactId])
+  }, [page.id, contactId, isOwner])
 
   // One id per distinct submission in this visit, so a double click or a retry after a timeout is stored once.
   const submissionIds = useRef<Map<string, string>>(new Map())
@@ -151,7 +153,7 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
   const ctx = useMemo(() => {
     const tr = () => trackerRef.current
     const track = (kind: string, componentId?: string, extra?: Record<string, unknown>) => {
-      if (!trackingEnabled(window)) return
+      if (isOwner || !trackingEnabled(window)) return
       void recordPageEvent(page.id, { kind, contactId })
       tr()?.track(kind, { ...(componentId ? { componentId } : {}), ...(extra || {}) })
     }
@@ -183,7 +185,7 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
             return { error: err instanceof Error ? err.message : 'Could not send. Please try again.' }
           }
         },
-        onLead: async (fields: Record<string, string>, meta?: { kind?: string; submissionId?: string; attribution?: Record<string, string> }) => {
+        onLead: async (fields: Record<string, string>, meta?: { kind?: string; submissionId?: string; attribution?: Record<string, string>; honeypot?: string; consent?: boolean }) => {
           try {
             const sig = JSON.stringify([meta?.kind || '', fields])
             const submissionId = meta?.submissionId || submissionIds.current.get(sig) || makeSubmissionId()
@@ -191,15 +193,16 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
             // First-touch source of this visit (campaign tags, referring host, landing path, variant); none when tracking is off.
             const t = tr()
             const attribution = t?.enabled ? { ...(meta?.attribution || leadMeta(meta?.kind || 'lead-form', submissionId).attribution || {}), ...t.attribution } : undefined
-            await submitPageLead({ pageId: page.id, contactId, data: fields, kind: meta?.kind, submissionId, attribution, session: t?.enabled ? t.session : '' })
+            await submitPageLead({ pageId: page.id, contactId, data: fields, kind: meta?.kind, submissionId, attribution, session: t?.enabled ? t.session : '', website: meta?.honeypot, consent: meta?.consent })
             return { ok: true }
           } catch (err) {
-            return { error: err instanceof Error ? err.message : 'Could not send. Please try again.' }
+            const e = err as { message?: string; status?: number; code?: string }
+            return { error: e?.message || 'Could not send. Please try again.', code: e?.status ? e.code : 'NETWORK', status: e?.status }
           }
         },
       },
     }
-  }, [page, contactId, urlTokens, serverTokens, now, windowed])
+  }, [page, contactId, urlTokens, serverTokens, now, windowed, isOwner])
 
   // FAQPage structured data: only the approved questions this page shows word for word (a design's sample questions and hand-edited ones are never in it), computed from
   // the data as drawn for this visitor, so a hidden section's questions are not in it. A data block is not executed, so the page's CSP is unaffected.

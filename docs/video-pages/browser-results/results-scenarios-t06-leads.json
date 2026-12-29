@@ -1,0 +1,456 @@
+{
+  "generatedAt": "2026-12-28T09:59:52.605Z",
+  "scenario": "Task 06 browser pass",
+  "standIn": [
+    "Supabase REST (stand-in server, in memory, not Postgres, no RLS)",
+    "Clerk signed out (dummy keys)",
+    "owner routes answered in the browser (editor save keeps the exact body; Leads tab through the REAL pageLeads/listPages/getOwnedPage for the context owner)",
+    "booking and redirect destinations are stub pages (example.com, calendly.com)",
+    "no real e-mail / webhook / CRM delivery"
+  ],
+  "total": 63,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "public: page renders with the lead form and the consent notice",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "honeypot: the box named \"website\" is off-screen (right edge < 0), aria-hidden, tabindex -1, autocomplete off, but not display:none",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "honeypot: nothing a visitor can point at (no element hit at its position)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "honeypot: Tab never lands on it (visited INPUT:email > INPUT:pk-consent > BUTTON:submit > NEXTJS-PORTAL: > BODY: > A:)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "honeypot: Shift+Tab does not land on it either",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "validation: submitting empty shows a readable required message and sends nothing",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "validation: a bad e-mail shows a readable message and sends nothing",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "consent: submit is blocked until the consent box is ticked (the browser's own \"check this box\" message shows, nothing sent, no lead stored)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "retry: a lost connection shows a safe message, the form keeps what was typed, and nothing is stored",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "retry: the second try stores ONE lead and the visitor sees the thank-you",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "retry: every attempt (the failed one, the retry) carried the SAME submissionId; consent=true was sent; \"website\" absent when empty",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "retry: the stored lead holds the submission id and the typed answers; no guard fields in the lead data",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "confirmation: the \"Book a time\" button shows after sending with the owner's https booking link, opening safely in a new tab",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "page errors: none on the public form page",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "honeypot: a filled \"website\" box is sent as `website` in the request body",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "honeypot: the server ignores that lead (no row stored, nothing counted) and the bot still sees a normal thank-you",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "MISSING_FIELD: the real server refusal reads \"Please fill in Company name\" in the status line (no internals), nothing stored",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "CONSENT (server answer, mocked): shows \"Please accept the consent notice to continue.\"",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "429 (real rate limit after 12 sends from one address): the visitor sees \"Too many attempts. Please wait a few minutes and try again.\"",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "confirmation: the owner's approved https redirect opens after the thank-you (and the lead is stored)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "390px: no sideways scroll; send button, boxes and consent row are at least 36px tall and inside the screen",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "390px: the consent tick box itself is a usable size (>= 20px)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "390px: tapping the consent words ticks the box",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "390px: the form sends from a phone and shows the confirmation",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Band e-mail box: honeypot (off-screen, tabindex -1) and the consent checkbox are present",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Band e-mail box: sending without ticking consent is blocked and stores nothing",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Band e-mail box: a lost connection shows the safe network message",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Band e-mail box: the retry reuses the same submissionId (both requests) and stores one lead with consent=true",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Band e-mail box: a filled honeypot is sent as `website` and the server stores no lead",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "List Builder form (defect fixed): the click-demo pointer layer that covers the form hides itself after its \"Show for\" seconds, so the boxes can be used",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "List Builder form: one tap on the pointer layer takes it away at once",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "List Builder form: honeypot and consent box present",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "List Builder form: blocked until consent is ticked (message shown, nothing stored)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "List Builder form: one lead stored with a submission id; consent=true sent; no `website` / consent fields inside the answers",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "owner (REAL pageLeads): the lead from Maya's personal link is matched to Maya, the one from Omar's link to Omar, the direct one to no contact ({\"Maya\":\"t06ContactMaya01\",\"Omar\":\"t06ContactOmar01\",\"Direct visit\":null})",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "owner (REAL pageLeads): the other page's lead is not in this page's list",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "another owner (REAL pageLeads as user B on page A): refused with not-found, no rows",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "another owner (REAL pageLeads as user B on their own page): sees only their own lead",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Leads tab (owner A, page A): shows Maya B and Omar G matched to their personal links, and the direct lead",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Leads tab (owner A, page A): shows nothing from the other page or the other owner",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Leads tab: the e-mail of an imported contact is not shown beside the personal-link lead (only what the visitor typed)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "owner B: their page list holds only their page, not owner A's",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "owner B asking for page A's leads gets a 404 and no lead data",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Leads tab (owner B, their page): shows their own lead only",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "CTA bar: the Button type picker shows in the real Puck sidebar (lazy usePuck) with Custom + the eight presets",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "CTA bar: each of the eight presets fills its button text (book=\"Book a call\", consult=\"Request a consultation\", quote=\"Get a quote\", contact=\"Contact us\", website=\"Visit website\", offer=\"View offer\", call=\"Call business\", email=\"Send email\")",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "CTA bar: a button text the owner wrote is kept when another preset is picked",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "CTA bar (Call business): a link that is not a phone number shows an inline error",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "CTA bar (Visit website): a javascript: link shows the inline \"https://\" error",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "CTA bar (Book a call): a valid booking link clears the error",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "CTA bar (Call business): a real phone number shows no error and the button text filled to \"Call business\"",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Hero buttons: six rows can be added, each with its own Button type picker",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Hero buttons: picking a preset filled each row's text (Call business / Send email / Book a call / Book a call / Visit website / View offer)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "Hero buttons: the javascript: link on the \"View offer\" row shows an inline error; the five good rows show none",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "save: the editor sent the chosen presets, labels and destinations (hero: [[\"call\",\"tel:+15559876543\"],[\"email\",\"mailto:hello@t06biz.com\"],[\"book\",\"https://cal.com/t06/30min\"],[\"book\",\"https://calendar.google.com/calendar/appointments/schedules/T06\"],[\"website\",\"https://t06biz.com\"],[\"offer\",\"javascript:alert(1)\"]])",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "published page: Call, E-mail, Cal.com, Google booking, Visit website links are real links; no javascript: link anywhere (the bad \"View offer\" is dropped)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "published page: external booking and website links open in a new tab with rel=noopener",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "published page: the bottom bar books through Calendly (bar A)",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "published page: the bottom bar B (\"Call business\", typed \"+1 555 123 4567\") links to tel:+15551234567",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "published page: after fixing it, \"View offer\" links to the https offer page",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "page errors: none in the editor session",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "reopen: the Hero's six button types and links are still there",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Task 06 browser pass",
+      "name": "reopen: the bottom bar still shows \"Book a call\" and its Calendly link",
+      "tag": "",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
