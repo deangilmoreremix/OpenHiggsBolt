@@ -40,6 +40,7 @@ vi.mock('stripe', () => ({
         retrieve: stripeMocks.retrieveSession,
       },
     };
+    invoicePayments = { list: async () => ({ data: [] }) };
     charges = {
       retrieve: stripeMocks.retrieveCharge,
     };

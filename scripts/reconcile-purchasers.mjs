@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { claimVerifiedPurchases, emailOnlyClerkId, grantEntitlement, purchaseRowKey, readAccountRows } from '../src/access/resolveAccess';
+import { claimVerifiedPurchases, emailOnlyClerkId, grantEntitlement, purchaseRowKey, readAccountRows, readPlaceholdersByEmail, readWaitingRows } from '../src/access/resolveAccess';
 import { ENTITLEMENTS, isQualifyingStatus } from '../src/access/entitlements';
 import { findClerkUserIdByEmail } from '../src/lib/buyerOnboarding';
 
@@ -32,7 +32,7 @@ export async function reconcilePurchasers(purchasers) {
 
       const strict = { throwOnReadError: true };
       const addressKey = emailOnlyClerkId(normalizedEmail);
-      const rows = await readAccountRows(addressKey, strict);
+      const rows = await readWaitingRows(normalizedEmail, strict);
       if (owner) rows.push(...(await readAccountRows(owner, strict)));
 
       if (rows.some((row) => isQualifyingStatus(row.status) && row.entitlements?.[entitlementKey])) {
@@ -45,7 +45,8 @@ export async function reconcilePurchasers(purchasers) {
       // Granting on a row makes it active, so every purchase added here gets a row of its own. One that was refunded or cancelled is
       // never added again: a person has to decide that.
       const rowKey = purchaseRowKey(addressKey, purchaser.stripe_subscription_id || `manual_${entitlementKey}`);
-      const ended = rows.some(
+      // Rows added by hand count too, whatever their key.
+      const ended = [...rows, ...(await readPlaceholdersByEmail(normalizedEmail, strict))].some(
         (row) =>
           !isQualifyingStatus(row.status) &&
           (row.entitlements?.[entitlementKey] ||
