@@ -32,6 +32,15 @@ export const DEFAULT_PRODUCT_ENTITLEMENTS: Record<string, string[]> = {
   prod_VWjzo2czhu61x6: VIRAL, // SmartVideo GO AI Viral Studio — Lifetime Upgrade
   prod_VAETfUO4Od22Qc: VIRAL, // Viral Video - Smart Video AI - Smart Video GO - Lifetime ($49.99 link)
   prod_V6qCDLhnc44NYU: VIRAL, // Viral Video - Smart Video AI - Smart Video GO - Lifetime
+
+  // December to Remember Sale (one-time; front end plus optional upgrades in one checkout)
+  prod_VtqDoJVdlN65XI: GO_AI, // SmartVideo GO AI Lifetime
+  prod_VtqBHrLt2VIWqE: ['go_viral_ai'], // GO-Viral
+  prod_VtqBVn1BcwCNIJ: ['video_outreach'], // Video Outreach
+  prod_VtqBG1KkJHlXht: ['smart_warmup'], // SmartWarmupAI
+  prod_VtqBoZcSvF17QI: ['smart_agent_sdr'], // SmartAgentSDR
+  prod_VtqB4vs7tZfuL3: ['apps_studio_training'], // AI Apps + Training
+  prod_VtqCLELfgM742U: [...GO_AI, 'go_viral_ai', 'video_outreach', 'smart_warmup', 'smart_agent_sdr'], // White Label
 };
 
 const KNOWN_KEYS = new Set([
