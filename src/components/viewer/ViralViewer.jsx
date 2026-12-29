@@ -24,7 +24,50 @@ const PRIMARY = `${ACTION} !border-[#22d3ee]/50 !text-[#22d3ee]`;
 const HEADING = 'mt-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40';
 const NOT_SAVED = 'This picture could not be saved to your account. Sign in and try again.';
 
-export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), onSelect, onClose, onCreateStyle, covered = false }) {
+// The feed labels some videos as pictures: the same item, as the video its file is.
+const asVideo = (item, url) => ({
+  ...item, type: 'video', sourceType: 'video', url, fallbacks: [], poster: '',
+  record: { ...item.record, mediaType: 'video', media: [{ type: 'video', role: 'result', previewUrl: url, sourceUrl: url }] },
+});
+
+// Loads an address as a video and reports when it is one.
+function probeVideo(address, found) {
+  const video = document.createElement('video');
+  video.muted = true;
+  video.preload = 'metadata';
+  video.addEventListener('loadedmetadata', () => found(address), { once: true });
+  video.src = address;
+}
+
+export default function ViralViewer(props) {
+  const [found, setFound] = useState({});
+  const url = found[props.item.id];
+  return <Viewer {...props} item={url ? asVideo(props.item, url) : props.item} onFoundVideo={(id, address) => setFound((f) => ({ ...f, [id]: address }))} />;
+}
+
+// A related picture, its other address, or the first frame of the video it turns out to be; else the entry goes.
+function Related({ other, onSelect }) {
+  const first = other.type === 'video' ? other.poster : other.url;
+  const [src, setSrc] = useState(first);
+  const [as, setAs] = useState('picture');
+  if (as === 'none') return null;
+  const failed = () => {
+    const next = other.type === 'video' ? null : (other.fallbacks || []).find((u) => u !== other.url);
+    if (next && src !== next) setSrc(next);
+    else if (other.type !== 'video') setAs('video');
+  };
+  return (
+    <li className="shrink-0">
+      <button type="button" onClick={() => onSelect(other)} aria-label={`Open ${other.title}`} className="block h-20 w-24 overflow-hidden rounded-md border border-white/10 bg-black hover:border-white/40">
+        {as === 'video'
+          ? <video src={`${src}#t=0.1`} muted playsInline preload="metadata" onError={() => setAs('none')} className="h-full w-full object-cover" />
+          : <img src={src} alt="" loading="lazy" onError={failed} className="h-full w-full object-cover" />}
+      </button>
+    </li>
+  );
+}
+
+function Viewer({ item, items = /** @type {any[]} */ ([]), onSelect, onClose, onCreateStyle, covered = false, onFoundVideo }) {
   const dialog = useRef(null);
   const host = useRef(null);
   const stage = useRef(null);
@@ -76,7 +119,13 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
       deps: { openAiEditor: async ({ url: from, onApply }) => { s.exitFullscreen(); setEditor({ url: from, onApply }); return () => setEditor(null); } },
     });
     const others = (item.fallbacks || []).filter((u) => u !== item.url);
-    const onError = () => { const next = others.shift(); if (next) s.setUrl(next); };
+    let live = true;
+    const onError = () => {
+      const next = others.shift();
+      if (next) s.setUrl(next);
+      // No address shows as a picture: it may be a video.
+      else if (/^https?:/i.test(s.getUrl())) probeVideo(s.getUrl(), (address) => { if (live) onFoundVideo(item.id, address); });
+    };
     const onChange = () => setUrl(s.getUrl());
     s.img.addEventListener('error', onError);
     s.el.addEventListener('ims:change', onChange);
@@ -87,6 +136,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     if (wasFull.current) s.enterFullscreen();
     wasFull.current = false;
     return () => {
+      live = false;
       s.img.removeEventListener('error', onError);
       s.el.removeEventListener('ims:change', onChange);
       e.destroy();
@@ -215,11 +265,11 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
         aria-modal="true"
         aria-label={image ? 'Image viewer' : 'Video viewer'}
         tabIndex={-1}
-        className="relative grid w-full max-w-6xl max-h-full overflow-y-auto rounded-2xl border border-white/10 bg-[#0e0e10] text-white outline-none md:grid-cols-[minmax(0,1fr)_360px] md:overflow-hidden"
+        className="relative grid w-full max-w-6xl max-h-full overflow-y-auto rounded-2xl border border-white/10 bg-[#0e0e10] text-white outline-none md:grid-cols-[minmax(0,1fr)_360px] md:grid-rows-[minmax(0,1fr)] md:overflow-hidden"
       >
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 h-9 w-9 rounded-full border border-white/10 bg-black/70 text-white/80 hover:text-white">✕</button>
 
-        <div className="relative min-w-0 p-3 pt-14 md:pt-3">
+        <div className="relative min-w-0 p-3 pt-14 md:min-h-0 md:overflow-y-auto md:pt-3">
           {image
             ? <div ref={host} className="h-[60vh] md:h-[82vh]" />
             : <MediaViewerEmbed key={item.url} src={item.url} type="video" autoplay loop maxHeight="62vh" poster={item.poster || undefined} ariaLabel={item.title} />}
@@ -279,17 +329,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
             <>
               <h3 className={HEADING}>More like this</h3>
               <ul className="flex gap-2 overflow-x-auto pb-1">
-                {related.map((other) => (
-                  <li key={other.id} className="shrink-0">
-                    <button type="button" onClick={() => onSelect(other)} aria-label={`Open ${other.title}`} className="block h-20 w-24 overflow-hidden rounded-md border border-white/10 bg-black hover:border-white/40">
-                      <img src={other.type === 'video' ? other.poster : other.url} alt="" loading="lazy" className="h-full w-full object-cover"
-                        onError={(e) => {
-                          const next = (other.fallbacks || []).find((u) => u !== other.url);
-                          if (next && other.type !== 'video' && e.currentTarget.getAttribute('src') !== next) e.currentTarget.setAttribute('src', next);
-                        }} />
-                    </button>
-                  </li>
-                ))}
+                {related.map((other) => <Related key={other.id} other={other} onSelect={onSelect} />)}
               </ul>
             </>
           )}
