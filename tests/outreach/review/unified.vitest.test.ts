@@ -92,11 +92,11 @@ describe('writes go to the one store', () => {
   })
   it('pushing back an unchanged business that was copied from the old table is a no-op, not "stale"', async () => {
     const db = fakeDb(); const r = remoteFor(db, 'user_a')
-    await r.pushBusinesses([biz(1)])
+    await r.pushBusinesses([{ ...biz(1), updatedAt: '2026-12-12T10:00:00.000Z' }])
     db.tables.outreach_research_approvals[0].record.businessApproval.migratedFrom = 'outreach_business_profiles'
-    await expect(r.pushBusinesses([biz(1)])).resolves.toBeUndefined()
+    await expect(r.pushBusinesses([{ ...biz(1), updatedAt: '2026-12-12T10:00:00.000Z' }])).resolves.toBeUndefined()
     expect(db.tables.outreach_research_approvals[0].revision).toBe(1)
-    await expect(r.pushBusinesses([biz(1, { businessName: 'Changed' })])).rejects.toMatchObject({ kind: 'stale' })
+    await expect(r.pushBusinesses([{ ...biz(1, { businessName: 'Changed' }), updatedAt: '2026-12-12T10:00:00.000Z' }])).rejects.toMatchObject({ kind: 'stale' })
   })
   it('approved businesses live under the reserved campaign and round-trip', async () => {
     const db = fakeDb(); const r = remoteFor(db, 'user_a')
