@@ -30,6 +30,7 @@ export function gaClientId(win) {
 export function gaFrameHtml(id, config, events = []) {
   return `<!doctype html><meta charset="utf-8"><script>
 (function(){var jar={};try{Object.defineProperty(document,'cookie',{get:function(){return Object.keys(jar).map(function(k){return k+'='+jar[k]}).join('; ')},set:function(v){var p=String(v).split(';')[0],i=p.indexOf('=');if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1)}})}catch(e){}})();
+try{Object.defineProperty(document,'referrer',{get:function(){return ''}})}catch(e){}
 window.dataLayer=[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config',${inScript(id)},${inScript(config)});
 ${inScript(events)}.forEach(function(name){gtag('event',name,{send_to:${inScript(id)}})});
