@@ -119,7 +119,7 @@ function render(p: Page): string {
   const shot = shots(p);
   const pick = (i: number) => shot[i % shot.length];
   const $ = cheerio.load(template);
-  // The industry gallery is personalization, so only the upgrades that include it keep it.
+  // Every page shows the industry gallery; it says which upgrade personalization comes with.
   const industries = $('#industries').remove();
   if (industries.length !== 1) throw new Error('template changed: no industry gallery');
   const personalizes = p.slug === 'go-viral' || p.slug === 'white-label';
@@ -375,13 +375,10 @@ function render(p: Page): string {
   $('body').append(`<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-uptab]');if(!b)return;var s=b.closest('section'),id=b.getAttribute('data-uptab');s.querySelectorAll('.mftabs button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-uptab')===id)});s.querySelectorAll('[data-uppanel]').forEach(function(x){x.hidden=x.getAttribute('data-uppanel')!==id});if(b.classList.contains('mftile'))s.querySelector('.mf').scrollIntoView({behavior:'smooth'})});</script>`);
   // The sale page's inline script keeps a line of text per deep dive; give it this list's.
   const tags = JSON.stringify(Object.fromEntries(pages.map((o) => [o.slug, o.sub])));
-  if (!personalizes) $('a[href="#industries"]').remove();
-  if (personalizes) {
-    industries.find('.sec-c p').text(`Personalization is part of ${p.name}. Press the ✦ Personalize tab on any demo, add a website and a first name, and see them appear on it.`);
-    $('#before-after').after(industries);
-  } else {
-    $('link[href^="/assets/go-pz.css"], script[src^="/assets/go-pz.js"]').remove();
-  }
+  industries.find('.sec-c p').html(personalizes
+    ? esc(`Personalization is part of ${p.name}. Press the ✦ Personalize tab on any demo, add a website and a first name, and see them appear on it.`)
+    : `Personalization is not part of ${esc(p.name)}. It comes with <a href="/upgrades/go-viral/">GO-Viral</a>, sold separately. Press the ✦ Personalize tab on any demo to try it.`);
+  $('#before-after').after(industries);
   $('body').append('<script src="/upgrades/thumb-start.js" defer></script>');
   return $.html().replace(/var tags=\{.*?\};(?=document)/s, () => `var tags=${tags.replace(/</g, '\\u003c')};`);
 }
