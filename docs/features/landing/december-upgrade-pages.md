@@ -22,6 +22,8 @@ GO-Viral and White Label include personalization, so they also carry the sale pa
 
 The logo and scrolling sale bar come from the sale page (`/brand/`, `/sale/`); the bar names the upgrade's own features. The sale page's exit popup is left out. On screens up to 700px wide the logo is the finished still image, not the animation.
 
+The sale page's bundle offer does not include the upgrades: `marketing/december-upgrades/main-bundle.py` removes their videos, offer rows and scrolling-bar entry from the sale page and cuts them out of the 16-minute walkthrough.
+
 Demo videos start at the moment their thumbnail shows: `thumb-starts.json` holds the times, served as `upgrades/thumb-start.js`, which the sale page loads too. Chapter clips take their thumbnail from the clip's opening instead. After changing a thumbnail or video, measure its time again.
 
 ## Where in the app
