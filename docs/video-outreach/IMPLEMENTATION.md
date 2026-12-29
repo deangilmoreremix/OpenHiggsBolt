@@ -767,3 +767,32 @@ Bulk draft pages reuse `bulkSteps` / `createPageMaker` (no rebuild): a "Make dra
 **Follow-up (links stay off until ticked; previews are not visits).** Publish (N) first switches off (existing `revokeContactLink`) every personal link on the campaign page whose page is not ticked, and switches ticked ones that were held back on (`restoreContactLink`), then publishes. It is fail-closed: the host hook `window.__ovHoldPersonalLinks` (`holdPersonalLinks` in `src/lib/outreach/personalPagePublish.ts`) revokes first, stops at the first failure, and the studio then publishes nothing. `draft.linksHeld[contactId]` remembers what was switched off so repeats make no needless calls; un-ticking a page of a live campaign page, and making new draft pages on a live one, switch the links off at once (`linkPlan`, `publishConfirmText` in `pageShare.js`). The confirm states exactly how many links go live and how many stay off. Unticked links resolve to nothing on the public route (the existing `linkRevoked` path). "Preview what they see" opens the link with `?preview=1`: `app/p/[slug]/page.tsx` honours it only when the signed-in viewer owns the page (`isPageOwner`) and then passes `previewing` to `PublicPage`, which records no view, click, scroll, heat or tracker event and submits no form; for anyone else the flag does nothing (same page, recorded as usual). Tests: `tests/outreach/bulk/pageLinkHold.vitest.test.ts`, `src/lib/landingPages/__tests__/publicPagePreview.test.jsx`, `personalThumbnailRoute.test.tsx` (preview block).
 
 Limits: an owner who is signed out (or in a browser without the app's session) who opens a preview link is recorded as that prospect; "Preview what they see" cannot be used by someone who is not the owner to skip recording; draft pages made on an already-live campaign page by the per-prospect "Update personal page" button (not the bulk button) stay open until the next Publish, Clear approvals or bulk run switches them off; no new dependency, table, migration, paid request, deployment or entitlement change.
+
+## One approval store (unify-approval-stores)
+
+Two apps on the shared Supabase project (`bzxohkrxcwodllketcpz`) kept the same facts in two pairs of tables. **Survivor: `outreach_research_profiles` + `outreach_research_approvals`** (remix-new-editor's). Video Outreach now reads and writes only those; `outreach_prospect_reviews` and `outreach_business_profiles` are only READ, as a fallback, and are never written or dropped by this change.
+
+| | `outreach_prospect_reviews` + `outreach_business_profiles` (this app) | `outreach_research_approvals` + `outreach_research_profiles` (survivor) |
+|---|---|---|
+| Live in the database | yes, 0 rows | yes, 0 rows (RLS tested live by the earlier change) |
+| Owner / tenant | `clerk_user_id` = JWT `sub` | same |
+| RLS | one `for all` policy per table, anon + authenticated | four per-command policies per table, same owner rule; `grant` limited to select/insert/update/delete |
+| Revision guard | `rev` must grow (trigger, client-chosen jump allowed) | `revision` must advance by exactly one and the owner cannot change (trigger) |
+| Per-prospect record | only the review decisions (`items`) | the whole research record (approved facts, overrides, provenance/sources, review decisions, pictures) plus the prospect's page |
+| Business-level data | approved facts per business (`facts`, `seen_in`) | public business profile with each fact's source (`profile`, `depth`, `fetched_at`) |
+| Approval history | `items.<kind>.history` | inside `record` (a superset, same JSON) |
+| Size / shape checks | jsonb size caps | jsonb size caps, id formats, `created_at` |
+| Client code | `review/remote.js`, `sync.js` (device-first, merge) | `research/cloudSync.js` (ported here unchanged) |
+
+Evidence for the pick: the survivor holds a strict superset of what both apps store per prospect (the research record already carries approvals, overrides and sources, so a second table duplicates it), has the stricter revision trigger and per-command policies, and is the pair the other app already writes. Neither pair has data yet, so migration risk is nil today and the choice costs nothing later.
+
+What changed here (additive, backwards compatible):
+- `review/approvalContract.js` is the shared contract (identical file in remix-new-editor): table names, deterministic row ids (sha-256), and the two keys this app owns inside `record` (`approvalReview`, `businessApproval`). A writer changes only its own key and keeps the other app's keys.
+- `review/unifiedRemote.js` has the same interface as `review/remote.js`; `ReviewPanel.js` uses it. Reads: new store first, rows that exist only in the old tables are added; writes: new store only, revision-checked, a stale write is reported as `stale` so `sync.js` re-reads and merges as before.
+- `research/cloudSync.js` is ported from remix-new-editor unchanged (profiles and per-prospect research records in the survivor tables); it is not wired into this studio's UI yet.
+- `supabase/migrations/20261229090000_unify_outreach_approval_stores.sql` copies existing rows once (insert only, `on conflict do nothing`, owner kept, skips a missing table). NOT APPLIED.
+- Tests: `tests/outreach/review/unified.vitest.test.ts`, `unifyMigration.vitest.test.ts`, `tests/outreach/research/cloudsync.vitest.test.ts`.
+
+Isolation: no policy, grant or trigger changes. The unified path relies on the same owner rule as before (`clerk_user_id = JWT sub`), and every query also filters on the owner. Not claimed: the same prospect shown in both apps. Each app names prospects differently (this app by a person-stable key, remix-new-editor by its draft's local id), so a prospect reviewed in one app is a different row in the other; businesses use their own reserved campaign (`ohb_business`). Not verified: nothing was applied to the live database and no two-app round trip with real sign-ins was run.
+
+Owner actions: (1) apply `20261229090000_unify_outreach_approval_stores.sql` (safe to apply twice); (2) both apps deployed; (3) later, once the old tables are confirmed unused (no reads in the logs, row counts copied), drop `outreach_prospect_reviews`, `outreach_business_profiles` and `outreach_rev_guard()` (the drop list is in `docs/outreach/ROLLBACK.md` section 3.1) and delete `review/remote.js` and the `legacy` fallback.
