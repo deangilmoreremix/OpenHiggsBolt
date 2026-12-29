@@ -2,84 +2,102 @@
   "id": "smartreports",
   "name": "SmartReports",
   "route": "/studio/smartreports",
-  "description": "Audit a local business: enter its name and place, get a graded report with strengths, gaps and next steps, and download it as PDF, Word, PowerPoint or Excel. SmartReports is included with SmartVideo full access.",
-  "shortDescription": "Audit a local business: enter its name and place, get a graded report with strengths, gaps and next steps, and download it as PDF, Word, PowerPoint or Excel. SmartReports is included with SmartVideo full access.",
-  "fullDescription": "SmartReports turns a local business into a graded report. Enter the business name and place, and the service gathers what its data sources can reach, such as the business profile, reviews, competitors, website speed and technology, then sets out strengths, gaps and next steps. Sources that are not available are reported as such rather than filled in.\n\nThe tab opens the hosted SmartReports service in a frame. It is the open-source PhantomReach app with the SmartVideo name and look. Anyone can open the tab; people without full access see an Unlock button.",
+  "description": "Audit a business website with no keys: get a profile of what the site shows, a comparison with nearby competitors, recommendations, six reports (web page, PDF, Word, PowerPoint, Excel) and an editable sales proposal. A Market scan covers a town and kind of business. SmartReports is included with SmartVideo full access.",
+  "shortDescription": "Audit a business website, compare it with nearby competitors and build reports and a proposal. Included with SmartVideo full access.",
+  "fullDescription": "SmartReports helps an agency or freelancer research a local business and show what to sell. It is a studio drawn inside the SmartVideo page (no frame and no separate address) with two tabs: Free site audit and Market scan. The Video report and the optional Browser AI screens open from a finished audit; Browser AI is switched off on this site for now.\n\nEnter a business website (and, if you like, its name, industry, town and radius). The free site audit needs no key. It reads the site's public pages and public records, runs a browser check for speed, phone layout and colour contrast, and finds nearby competitors on OpenStreetMap. Anything it could not find or check is marked that way, never guessed or scored as zero.\n\nFrom one audit you can download six reports as a web page, PDF, Word, PowerPoint or Excel file, build an editable sales proposal with your own prices, and make a short video report in your own browser. Your audit history, saved settings, agency name and logo belong to you alone and are never visible to anyone else.\n\nThe reports are built by one reporting service that is shared by both SmartVideo sites and starts on demand, so the first action after a quiet period can take several seconds. The only AI key is your own OpenAI key from Settings > API keys; there is no platform key, and no Google key is needed. Anyone can open the studio; people without full access see an Unlock button. It is open source (AGPL-3.0) and the page links to its source code.",
   "keyFeatures": [
-    "New business audit",
-    "Saved audit history",
-    "Graded report",
-    "Audit coverage notes",
-    "PDF, DOCX, PPTX and XLSX export",
     "Free site audit",
-    "In plain English summary",
-    "Fix these first",
-    "Changed since your last audit",
-    "Reports and downloads",
+    "Business profile",
+    "Audit history (yours only)",
+    "Competitor comparison",
+    "Recommendations and 90-day plan",
+    "Six reports and downloads",
+    "Sales proposal and return illustration",
     "Marketing package",
-    "Send an audit to other studios",
+    "Market scan",
+    "Video report",
+    "Use this audit (send to other studios)",
     "Delete a saved free audit"
   ],
-  "howToUse": "Open SmartReports at /studio/smartreports, choose New Audit, enter the business, and read the report when it finishes. Use the buttons at the top of the report to download it.",
+  "howToUse": "Open SmartReports at /studio/smartreports, stay on the Free site audit tab, enter the business website and press Run free audit. Read the report when it finishes, then download the reports you need. The first action after a quiet period can take several seconds.",
   "howToSteps": [
     "Open SmartReports: choose it in the studio tab bar, or go to /studio/smartreports.",
     "If you see Unlock SmartReports, sign in with full access.",
-    "Choose New Audit and enter the business name, city, state and website.",
-    "Wait for the audit to finish, then open the report.",
-    "Read the grade, strengths, gaps and next steps, and check the coverage notes.",
-    "Download the report as PDF, DOCX, PPTX or XLSX."
+    "On the Free site audit tab, enter the business website and, if you know them, its name, industry, town and radius.",
+    "Press Run free audit and wait for it to finish; you can cancel while it runs.",
+    "Read the business profile, competitors and findings, and check what was marked not found or not checked.",
+    "Add your agency details, then download the reports you need."
   ],
   "gettingStarted": [
     "You need SmartVideo full access.",
-    "Start with a business you know, so you can check the findings."
+    "Start with a business you know, so you can check the findings.",
+    "Expect the first action after a quiet period to take a few seconds while the reporting service wakes up."
   ],
   "tips": [
-    "Add the website address: the speed and technology checks need it.",
-    "Read the coverage notes before you send a report to anyone."
+    "Add the town and industry on the audit form: they steer the nearby-competitor lookup.",
+    "Read what was marked not found or not checked before you send a report to anyone."
   ],
   "bestPractices": [
-    "Treat results as a point-in-time snapshot and confirm key facts before quoting them."
+    "Treat results as a snapshot from the time of the audit and confirm key facts before quoting them.",
+    "Download reports you want to keep; only you can open your own history."
   ],
   "inputs": [
-    "business name",
-    "city and state",
-    "website address",
-    "optional focus note"
+    "business website",
+    "business name, industry, town and radius (optional)",
+    "your own OpenAI key in Settings > API keys (optional)"
   ],
   "requiredInputs": [
-    "business name"
+    "business website"
   ],
   "optionalInputs": [
-    "city and state",
-    "website address",
-    "optional focus note"
+    "business name",
+    "industry",
+    "town and radius",
+    "agency name, contact line, tagline and logo",
+    "your own OpenAI key in Settings > API keys (written summary and voiceover)"
   ],
   "outputs": [
-    "graded report on screen",
-    "PDF, DOCX, PPTX or XLSX file"
+    "free site audit report on screen (printable)",
+    "six reports as web page, PDF, Word, PowerPoint and Excel, or one package",
+    "editable sales proposal",
+    "Market scan report with competitor map and prospect list",
+    "video report (MP4 or WebM made in your browser)"
   ],
   "limitations": [
     "Needs SmartVideo full access",
-    "What a report covers depends on which data sources are available; unavailable ones are labeled",
+    "The free audit reads public website pages and public records; it has no Google reviews or private analytics",
+    "Public data (map, records, news) is incomplete for small businesses; anything not found is labeled",
     "Results are a snapshot from the time of the audit",
-    "The written AI summary needs your own OpenAI key"
+    "The written summary and voiceover need your own OpenAI key; there is no platform key and no fallback",
+    "Your history and settings are yours only; they are not shared between people",
+    "The video report needs a recent browser that supports WebCodecs"
   ],
   "troubleshooting": [
-    "It says SmartReports is not set up yet: the service has not been configured on this deployment.",
-    "It could not open: use Try again after a moment."
+    "It says SmartReports is not set up yet: the reporting service has not been configured on this deployment.",
+    "The first action is slow or an error banner says the service is waking up: wait a moment and try again; the banner clears when it works.",
+    "You are asked to sign in again: sign in to SmartVideo again and repeat the action.",
+    "It shows an Unlock button: you do not have full access yet."
   ],
   "faqs": [
     {
       "question": "Do I need my own keys?",
-      "answer": "The free site audit needs none. The written AI summary uses your own OpenAI key from your SmartVideo API settings."
+      "answer": "The free site audit needs none, and no Google key is needed for anything. The written summary and the video voiceover use your own OpenAI key from Settings > API keys on the site."
     },
     {
       "question": "Which files can I download?",
-      "answer": "PDF, DOCX, PPTX and XLSX."
+      "answer": "The six reports come as a web page, PDF, Word, PowerPoint and Excel file, or as one package. The video report is an MP4 (or WebM)."
     },
     {
-      "question": "Why does a report say a source was not checked?",
-      "answer": "That source was not available for this audit, so nothing was filled in for it."
+      "question": "Why does a report say something was not found or not checked?",
+      "answer": "The audit could not find or reach it, so nothing was filled in or scored as zero."
+    },
+    {
+      "question": "Can other people see my audits?",
+      "answer": "No. Your history, saved settings, agency name and logo belong to you and are never visible to anyone else."
+    },
+    {
+      "question": "Why is the first action slow?",
+      "answer": "The reporting service is shared by both SmartVideo sites and starts on demand, so after a quiet period it can take several seconds to wake."
     }
   ],
   "relatedStudios": [
@@ -89,172 +107,151 @@
   ],
   "sourceFiles": [
     "src/apps/smartreports/SmartReports.jsx",
-    "app/api/smartreports/session/route.ts",
+    "app/api/smartreports/v1/[...path]/route.ts",
     "apps/smartreports/README.md",
-    "apps/smartreports-brand/README.md"
+    "apps/smartreports-brand/README.md",
+    "apps/smartreports-brand/studio/index.js",
+    "apps/smartreports-brand/studio/core.js",
+    "apps/smartreports-brand/bff/bff.mjs",
+    "apps/smartreports-brand/gateway/serverAuth.mjs",
+    "docs/SMARTREPORTS_NATIVE_STUDIO.md"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Source read, and the vendored app run locally with made-up sample data; the hosted service and live data sources were not exercised.",
-    "verifiedAt": "2026-12-27"
+    "evidence": "Guide rewritten for the native studio by reading the architecture notes (docs/SMARTREPORTS_NATIVE_STUDIO.md and the studio README) and the studio source. Earlier local runs against fixture sites covered the audit, reports and exports in the previously framed version. The native studio, the signed request path, the hosted reporting service and a real sign-in were not exercised in production.",
+    "verifiedAt": "2026-12-29"
   },
   "featureExplanations": [
     {
-      "feature": "New business audit",
-      "explanation": "Enter the business name, city, state and website, with an optional note on what to focus on.",
-      "whyToUse": "Start a report for a lead or client.",
-      "inputRequired": "A business name.",
-      "details": "A new audit starts with the business name. City, state and website help find the right business, and an optional note says what to focus on.\n\nThe service then gathers what its data sources can reach and builds a report for that one business.",
-      "restrictions": "A report covers only what the available data sources return."
+      "feature": "Free site audit",
+      "explanation": "Enter a business website, and optionally its name, industry, town and radius, to get a scored report on the site and its public footprint.",
+      "whyToUse": "Get a first look at a prospect with no keys.",
+      "inputRequired": "A public website address.",
+      "details": "The audit reads the site's public pages and public records, runs a browser check for speed, phone layout, colour contrast and screenshots, and looks for nearby competitors on OpenStreetMap. Every finding shows where and when it was seen.\n\nThe result opens with a plain-English card and a ranked Fix these first list, each with how to fix it.",
+      "restrictions": "Reads public pages only, and addresses on private networks are refused; at most 12 audits an hour and 2 running at once per person."
     },
     {
-      "feature": "Saved audit history",
-      "explanation": "Past audits are listed with their grade, place and date.",
+      "feature": "Business profile",
+      "explanation": "Shows what the audit collected about the business, with where each item came from.",
+      "whyToUse": "Check the facts before you make any report.",
+      "inputRequired": "A finished free site audit.",
+      "details": "The profile lists name, services, contact details, brand colours, calls to action, social profiles and other facts the site shows, each with its source.",
+      "restrictions": "Items are marked found, not found or could not be checked; nothing is filled in from outside the audit."
+    },
+    {
+      "feature": "Audit history (yours only)",
+      "explanation": "Past audits are listed on the Free site audit tab with their score and date.",
       "whyToUse": "Reopen a report without running it again.",
       "inputRequired": "A finished audit.",
-      "details": "Every audit you run is saved in a list with its overall grade, the place and the date it was made. Choose View Report to open one again.\n\nOpening a saved report does not run the audit a second time.",
-      "restrictions": "History is kept on the hosted service."
-    },
-    {
-      "feature": "Graded report",
-      "explanation": "An overall score out of 100 with grades by area, key numbers, a top strength, a critical gap and recommended next steps.",
-      "whyToUse": "See quickly what is strong and what to fix.",
-      "inputRequired": "A finished audit.",
-      "details": "The report opens with a score out of 100 and grades by area, followed by key numbers, a top strength, a critical gap, a hidden opportunity and recommended next steps.\n\nWhat it can cover depends on which data sources were available for that audit.",
-      "restrictions": "A point-in-time snapshot; confirm key facts before quoting them."
-    },
-    {
-      "feature": "Audit coverage notes",
-      "explanation": "The report says which sources were checked and which were unavailable.",
-      "whyToUse": "Know how far to trust each part.",
-      "inputRequired": "A finished audit.",
-      "details": "An Audit Coverage panel says how many sources were checked, sampled or not checked, and reminds you that the results are a snapshot from that moment.\n\nRead it before you share a report, and confirm anything important that was not checked.",
-      "restrictions": "Items marked as not checked were not assessed."
-    },
-    {
-      "feature": "PDF, DOCX, PPTX and XLSX export",
-      "explanation": "Buttons on the report download it as a file.",
-      "whyToUse": "Hand the findings to a client in the format they use.",
-      "inputRequired": "A finished audit.",
-      "details": "The buttons at the top of a finished report download it as a PDF, a Word document, a PowerPoint deck or an Excel workbook.\n\nPick whichever your client already uses, open the file and read it through before you send it to anyone.",
-      "restrictions": "Available for a finished report."
-    },
-    {
-      "feature": "Free site audit",
-      "explanation": "Checks a public website without any data keys, from the sidebar of the hosted service.",
-      "whyToUse": "Get a first look at a site before a full audit.",
-      "inputRequired": "A public website address.",
-      "details": "The free site audit needs no data keys. You give it a public website address and it reads the public pages, then scores them and lists what to fix first.\n\nIt is a first look at a website, separate from the full business audit.",
-      "restrictions": "Reads public pages only; at most 12 audits an hour and 2 running at once per person."
+      "details": "Opening a saved report does not run the audit again.",
+      "restrictions": "History belongs to the signed-in person and is not visible to anyone else."
     },
     {
       "feature": "In plain English summary",
-      "explanation": "Each free site audit opens with a headline, strong and weak areas, quick wins, services to offer and a proposal outline.",
+      "explanation": "Each audit opens with a headline, strong and weak areas, quick wins, services to offer and a proposal outline.",
       "whyToUse": "Explain the result to someone who is not technical.",
       "inputRequired": "A finished free site audit.",
-      "restrictions": "The written narrative needs your own OpenAI key; the rest of the card does not.",
-      "details": "The In plain English card is built from the audit itself. It gives a headline, what is strong and weak, quick wins, the services each weak area points to and a proposal outline.\n\nIf you saved your OpenAI key in SmartVideo API settings, a short written narrative is added. Check it before you send it on."
+      "details": "The card is built from the audit itself. If you saved your own OpenAI key in Settings > API keys on the site, a short written paragraph is added. Check it before you send it on.",
+      "restrictions": "The written paragraph needs your own OpenAI key; the rest of the card does not."
     },
     {
       "feature": "Fix these first",
       "explanation": "A ranked list of the most important problems, each with how to fix it.",
       "whyToUse": "Know where to start.",
       "inputRequired": "A finished free site audit.",
-      "restrictions": "It covers only what the audit could read.",
-      "details": "Below the summary, Fix these first ranks the problems found on the site and says how to fix each one.\n\nUse it as the task list for the site. Run the audit again afterwards to see whether the problems are gone."
+      "details": "Use it as the task list for the site and run the audit again afterwards.",
+      "restrictions": "It covers only what the audit could read."
     },
     {
       "feature": "Changed since your last audit",
       "explanation": "Shows how much of the first screen differs from your previous audit of the same site.",
       "whyToUse": "Spot changes to a site you audit again.",
       "inputRequired": "Two audits of the same site.",
-      "restrictions": "Moving banners and adverts can show as changes, and it needs screenshots from both audits.",
-      "details": "When you audit a site you audited before, the report compares the first screen screenshots and shows what percentage differs, with the differences marked.\n\nIt is a visual comparison only. Read the report itself to judge what the change means."
+      "details": "It is a visual comparison only. Read the report itself to judge what the change means.",
+      "restrictions": "Moving banners and adverts can show as changes, and it needs screenshots from both audits."
     },
     {
-      "feature": "Reports and downloads",
-      "explanation": "Six reports from one audit, each as a web page, Word, PowerPoint and Excel file, or together as a package, with your agency name and color on the cover.",
+      "feature": "Six reports and downloads",
+      "explanation": "Six reports from one audit, each as a web page, PDF, Word, PowerPoint and Excel file, or together as a package, with your agency name and logo on the cover.",
       "whyToUse": "Give a client a finished document.",
-      "inputRequired": "A finished free site audit; your agency details are optional.",
-      "restrictions": "For a PDF, open the web page and print it. Branding is kept in this browser only.",
-      "details": "The reports are a business audit, competitor report, website and conversion audit, marketing opportunity report, 90-day action plan and sales proposal.\n\nAdd your agency name, contact, tagline, color and logo to brand the cover. Each one comes as a file you can send."
+      "inputRequired": "A finished free site audit; agency details are optional.",
+      "details": "The reports are the business audit, competitor report, website and conversion audit, marketing opportunity report, 90-day action plan and sales proposal. Each statement is marked verified, recommendation or hypothetical. Your agency details and logo belong to you only.",
+      "restrictions": "If there is no PDF button, open the web page and use Print / save as PDF."
+    },
+    {
+      "feature": "Sales proposal and return illustration",
+      "explanation": "An editable proposal with your own prices, Good, Better and Best packages and a return illustration labelled hypothetical.",
+      "whyToUse": "Turn findings into something to sell.",
+      "inputRequired": "A finished free site audit and your own prices.",
+      "details": "It starts from the services the audit recommended. Sales words (discovery questions, pitch, objection answers, emails) are made only from the audit and your services.",
+      "restrictions": "Prices start empty on purpose; the illustration uses only numbers you type."
     },
     {
       "feature": "Marketing package",
       "explanation": "A 30, 60 and 90 day plan, SWOT, proposal packages, post and blog ideas, emails, scripts, picture cards, a brand kit and a QR code made from the audit.",
       "whyToUse": "Get follow-up material without a key.",
       "inputRequired": "A finished free site audit.",
-      "restrictions": "These are drafts built from the audit; check them before use.",
-      "details": "The Marketing package card builds follow-up material from one audit with no key.\n\nPreview it on screen or download everything as a zip file. Treat every item as a draft and rewrite it for the client before you use it."
+      "details": "Preview it on screen or download everything as a zip file. Rewrite items for the client before you use them.",
+      "restrictions": "These are drafts built from the audit; check them before use."
     },
     {
-      "feature": "Send an audit to other studios",
+      "feature": "Market scan",
+      "explanation": "Pick a town, a kind of business and a radius to see local competitors, empty areas and an opportunity score.",
+      "whyToUse": "See how crowded a market is and who has no website.",
+      "inputRequired": "A town and a kind of business.",
+      "details": "It adds public figures for US places and a downloadable prospect list, and each prospect links to a free site audit.",
+      "restrictions": "Scans run in the background, are limited to 10 an hour per person, and OpenStreetMap is incomplete so the list is a sample."
+    },
+    {
+      "feature": "Video report",
+      "explanation": "A short video of the audit made in your own browser with Remotion's web renderer.",
+      "whyToUse": "Send a prospect a personalised summary.",
+      "inputRequired": "A finished free site audit.",
+      "details": "Nothing is stored on the service. The script and captions (SRT and WebVTT) can be downloaded.",
+      "restrictions": "Needs a recent browser with WebCodecs. The video is silent unless you add the OpenAI voiceover with your own key; a free browser voice and captions are offered."
+    },
+    {
+      "feature": "Use this audit (send to other studios)",
       "explanation": "Buttons on a finished audit open the thumbnail designer, Video Pages, SmartSales AI, Personalization or Video Outreach with the business filled in.",
       "whyToUse": "Turn an audit into outreach without retyping.",
       "inputRequired": "A finished audit opened inside SmartVideo.",
-      "restrictions": "Nothing is created, published or sent by the buttons. Video Outreach is offered only when the site published an email address.",
-      "details": "The Use this audit card passes the business to another studio. You then decide what happens there.\n\nEach studio keeps its own access checks. Nothing is sent on your behalf, so you stay in control of every message."
+      "details": "Each studio keeps its own access checks and you decide what happens there.",
+      "restrictions": "Nothing is created, published or sent by the buttons. Video Outreach is offered only when the site published an email address."
     },
     {
       "feature": "Delete a saved free audit",
       "explanation": "Recent audits lists your free site audits with a Delete button for each finished one.",
       "whyToUse": "Remove audits you no longer need.",
       "inputRequired": "A finished, failed or canceled audit.",
-      "restrictions": "Audits are kept for 60 days. A deleted audit cannot be restored here.",
-      "details": "Recent audits lists the free site audits you ran, with their score and date. Delete removes that audit and its screenshots.\n\nOnly your own audits are listed. Download any report first if you might want it later."
+      "details": "Delete removes that audit and its screenshots. Only your own audits are listed. Download any report first if you might want it later.",
+      "restrictions": "Audits are kept for 60 days. A deleted audit cannot be restored here."
     }
   ],
   "featureDirections": [
     {
-      "feature": "New business audit",
-      "steps": [
-        "Open SmartReports and choose New Audit.",
-        "Enter the business name, city, state and website.",
-        "Start the audit."
-      ],
-      "tip": "Add the website for the speed checks."
-    },
-    {
-      "feature": "Saved audit history",
-      "steps": [
-        "Open SmartReports.",
-        "Choose Audits in the sidebar.",
-        "Choose View Report on the one you want."
-      ],
-      "tip": "The date on each card shows how old it is."
-    },
-    {
-      "feature": "Graded report",
-      "steps": [
-        "Open a finished report.",
-        "Read the score and grades, then strengths, gaps and next steps."
-      ],
-      "tip": "Start with the critical gap."
-    },
-    {
-      "feature": "Audit coverage notes",
-      "steps": [
-        "Open a finished report.",
-        "Scroll to Audit Coverage and read what was checked."
-      ],
-      "tip": "Confirm anything marked as not checked yourself."
-    },
-    {
-      "feature": "PDF, DOCX, PPTX and XLSX export",
-      "steps": [
-        "Open a finished report.",
-        "Choose PDF, DOCX, PPTX or XLSX at the top."
-      ],
-      "tip": "Pick the format your client already uses."
-    },
-    {
       "feature": "Free site audit",
       "steps": [
-        "Choose Free site audit in the sidebar.",
+        "Open SmartReports and stay on the Free site audit tab.",
         "Enter a public website address and start it.",
         "Read the score and the Fix these first list."
       ],
-      "tip": "Use it for a first look, then run a full audit."
+      "tip": "Add the town and industry for the competitor lookup."
+    },
+    {
+      "feature": "Business profile",
+      "steps": [
+        "Open a finished free site audit.",
+        "Read the Business profile card at the top."
+      ],
+      "tip": "Confirm anything marked not found yourself."
+    },
+    {
+      "feature": "Audit history (yours only)",
+      "steps": [
+        "Open the Free site audit tab.",
+        "Choose an audit from the history list."
+      ],
+      "tip": "Download reports you want to keep."
     },
     {
       "feature": "In plain English summary",
@@ -284,13 +281,22 @@
       "tip": "Use Run a fresh audit so the result is new."
     },
     {
-      "feature": "Reports and downloads",
+      "feature": "Six reports and downloads",
       "steps": [
         "Open a finished free site audit.",
         "Enter your agency details if you want them on the cover.",
         "Download the report and format you need."
       ],
       "tip": "Read a report through before you send it."
+    },
+    {
+      "feature": "Sales proposal and return illustration",
+      "steps": [
+        "Open a finished free site audit.",
+        "In Sales proposal, set your prices and packages.",
+        "Save, then download Report 6."
+      ],
+      "tip": "Only type return numbers you can defend."
     },
     {
       "feature": "Marketing package",
@@ -302,7 +308,25 @@
       "tip": "Edit the emails in your own words."
     },
     {
-      "feature": "Send an audit to other studios",
+      "feature": "Market scan",
+      "steps": [
+        "Choose the Market scan tab.",
+        "Enter a town, a kind of business and a radius.",
+        "Press Scan the market."
+      ],
+      "tip": "Treat the competitor list as a sample."
+    },
+    {
+      "feature": "Video report",
+      "steps": [
+        "Open a finished free site audit.",
+        "Choose Video report.",
+        "Make the video and download it."
+      ],
+      "tip": "Use a recent Chrome or Edge."
+    },
+    {
+      "feature": "Use this audit (send to other studios)",
       "steps": [
         "Open a finished free site audit.",
         "On Use this audit, choose a button such as Create video page or Practice sales pitch.",
@@ -321,7 +345,7 @@
     }
   ],
   "whenToUse": [
-    "You want a client-ready audit of a local business"
+    "You want a client-ready audit of a local business from its website"
   ],
   "whenToUseAnother": [
     "Use Video Outreach to turn findings into a personal video"
@@ -332,23 +356,24 @@
       "title": "Pitch a local business",
       "description": "Show a prospect what you would fix first.",
       "steps": [
-        "Run an audit.",
+        "Run a free site audit.",
         "Check the findings.",
         "Download the PowerPoint."
       ]
     }
   ],
   "notConfirmed": [
+    "How long the reporting service takes to wake after a quiet period",
     "How long an audit takes on the hosted service",
-    "Which data sources are configured on the hosted service"
+    "How the native studio behaves on the live site with a real sign-in"
   ],
   "advancedFeatureExplanations": [
     {
       "feature": "Written summary with your own OpenAI key",
-      "explanation": "When you have saved your own OpenAI key in SmartVideo, a free site audit adds a short written narrative from its scores and findings.",
+      "explanation": "When you have saved your own OpenAI key in Settings > API keys on the site, a free site audit adds a short written paragraph from its scores and findings, and the video report can add a voiceover.",
       "whyToUse": "Get a readable paragraph to start from.",
-      "inputRequired": "Your OpenAI key saved in SmartVideo API settings.",
-      "restrictions": "There is no platform key; without yours the summary card shows without the narrative.",
+      "inputRequired": "Your OpenAI key saved in Settings > API keys.",
+      "restrictions": "There is no platform key and no paid fallback. The site's server passes your key to the reporting service in a signed header; it is held in memory only and removed the next time a request arrives without it. Without your key the summary card shows without the paragraph.",
       "useCase": "Get a readable paragraph to start from."
     }
   ],
