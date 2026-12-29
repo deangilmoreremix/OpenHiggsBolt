@@ -1638,6 +1638,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
     // 1. Server-verified authentication. No session, no discovery.
     const auth = await deps.verifySessionToken(extractSessionToken(event))
     if (auth.error) {
+      if (auth.status >= 500) console.error('[personalization-browser-discovery] session check failed:', auth.error)
       return jsonResponse(auth.status || 401, { error: auth.error })
     }
 
@@ -2005,6 +2006,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
     } catch (err) {
       const errorCode = err?.code || 'BACKGROUND_FUNCTION_ERROR'
       const errorMessage = err instanceof Error ? err.message : String(err)
+      console.error('[personalization-browser-discovery] run failed:', errorCode, errorMessage)
 
       // An unexpected failure does not discard the free-layer assets. Static,
       // sitemap and Crawlee results are valid on their own, so they are saved

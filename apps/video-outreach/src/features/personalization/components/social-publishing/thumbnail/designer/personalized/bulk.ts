@@ -82,9 +82,11 @@ export function parseTable(text: string): string[][] {
 export function guessMapping(headers: string[]): BulkMapping {
   const taken = new Set<BulkFieldId>()
   const out: BulkMapping = {}
+  // Spaces, underscores and capitals do not matter, so businessName, BusinessName and business_name are one header.
+  const squash = (x: string) => norm(x).replace(/_/g, '')
   for (const h of headers) {
-    const n = norm(h)
-    const f = BULK_FIELDS.find((x) => !taken.has(x.id) && (x.aliases.includes(n) || norm(x.label) === n))
+    const n = squash(h)
+    const f = BULK_FIELDS.find((x) => !taken.has(x.id) && (x.aliases.some((al) => squash(al) === n) || squash(x.label) === n))
     if (f) { taken.add(f.id); out[h] = f.id } else out[h] = null
   }
   return out
