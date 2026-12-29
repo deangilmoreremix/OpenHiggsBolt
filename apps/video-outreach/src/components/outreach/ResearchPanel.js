@@ -102,7 +102,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     if (p.overLimit) box.appendChild(el('p', 'text-amber-200', `That is more than ${ENABLED_BATCH} new websites. Larger batches are switched on after they have been measured, so choose fewer prospects.`));
     for (const s of p.skipped.slice(0, 6)) { const c2 = (draft().contacts || []).find((x) => String(x.id) === s.contactId); box.appendChild(el('p', 'text-xs text-white/55', `Skipped ${[c2?.firstName, c2?.lastName].filter(Boolean).join(' ') || c2?.email || s.contactId}: ${s.reason}`)); }
     box.appendChild(el('p', 'text-xs text-white/45', 'No cost is shown because none has been measured yet. Reading websites does not generate any paid video or voice.'));
-    const row = el('div', 'flex gap-2'); const go = button('Start', { primary: true, small: true }); go.disabled = p.overLimit || !c.sites; go.setAttribute('data-outreach-research-start', '');
+    const row = el('div', 'flex gap-2'); const go = button('Start', { primary: true, small: true }); go.disabled = p.overLimit || !c.sites || state.busy; go.setAttribute('data-outreach-research-start', '');
     go.addEventListener('click', start); const no = button('Cancel', { small: true }); no.addEventListener('click', () => { state.plan = null; rerender(); });
     row.append(go, no); box.appendChild(row); return box;
   }
@@ -113,7 +113,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     box.setAttribute('data-outreach-research-detail', String(c.id));
     if (r && !p && needsResearchAgain(r, false)) {
       box.appendChild(el('p', 'text-sm text-amber-200', 'The stored result for this business is no longer on this device (this browser keeps a limited number, or it was cleared). Research this prospect again to see what was found and to approve facts. What you already approved or typed is kept.'));
-      const again = button('Research again', { small: true, primary: true }); again.setAttribute('data-outreach-research-again-one', String(c.id)); again.addEventListener('click', () => showPlan([String(c.id)]));
+      const again = button('Research again', { small: true, primary: true }); again.disabled = state.busy; again.setAttribute('data-outreach-research-again-one', String(c.id)); again.addEventListener('click', () => showPlan([String(c.id)]));
       box.appendChild(again); return box;
     }
     if (!r || !p) { box.appendChild(el('p', 'text-sm text-white/60', r?.error ? `This prospect failed: ${r.error}` : 'Nothing has been researched for this prospect yet.')); return box; }

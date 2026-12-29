@@ -245,6 +245,16 @@ describe('a finished prospect whose stored profile is gone', () => {
     expect($('[data-outreach-research-row="1"] [data-outreach-research-status]').getAttribute('data-outreach-research-status')).toBe('complete')
     expect(draft.research['1' as never]).toMatchObject({ approved: { product: 'Kept value' } }) // what the user approved is kept
   })
+  it('"Research again" and Start are off while another research batch is running', () => {
+    draft.research = { 1: finished('1', 'acme-plumbing.example') } as never
+    panel.state.busy = true; redraw()
+    click($('[data-outreach-research-row="1"] button:last-of-type')); redraw()
+    expect(($('[data-outreach-research-again-one="1"]') as HTMLButtonElement).disabled).toBe(true)
+    panel.state.busy = false; redraw()
+    expect(($('[data-outreach-research-again-one="1"]') as HTMLButtonElement).disabled).toBe(false)
+    click($('[data-outreach-research-again-one="1"]')); panel.state.busy = true; redraw()
+    expect(($('[data-outreach-research-start]') as HTMLButtonElement).disabled).toBe(true) // a plan opened earlier cannot start a second batch
+  })
   it('a finished prospect with its profile stored still shows Done', async () => {
     click(($$('[data-outreach-research-row] input[type=checkbox]'))[0]); redraw(); click($('[data-outreach-research-selected]')); redraw(); click($('[data-outreach-research-start]')); await flush(); redraw()
     expect($('[data-outreach-research-row="1"] [data-outreach-research-status]').getAttribute('data-outreach-research-status')).toBe('complete')
