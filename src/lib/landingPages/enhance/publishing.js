@@ -26,6 +26,9 @@ export const RESERVED_SLUGS = Object.freeze([
   'smartchat-demo', // app/smartchat-demo is a top-level route: supabase/migrations/20261224000000_reserve_smartchat_demo_slug.sql
   'outcomes', 'smartchat', 'smartviddownloader-help', // top-level app/ and public/ routes: supabase/migrations/20261227000000_reserve_outcomes_slug.sql
 ]);
+// Top-level public/ folders that are also reserved, but are NOT yet in the database constraint (that needs a migration, so it is a separate, owner-run step). The app
+// refuses these names itself, so the page-level protection is complete; the next constraint migration should add them and move them into RESERVED_SLUGS.
+export const APP_ONLY_RESERVED_SLUGS = Object.freeze(['licenses', 'vendor']); // public/licenses, public/vendor (HeadTTS runtime and notices, commit 83242cb9d)
 export const VISIBILITY = Object.freeze(['public', 'unlisted', 'private']);
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -36,7 +39,7 @@ export function validateSlug(input) {
   if (!slug) return { ok: false, error: 'Enter a link name' };
   if (slug.length < 3 || slug.length > 60) return { ok: false, error: 'Use 3 to 60 characters' };
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { ok: false, error: 'Use only letters, numbers and single hyphens' };
-  if (RESERVED_SLUGS.includes(slug)) return { ok: false, error: 'That name is reserved' };
+  if (RESERVED_SLUGS.includes(slug) || APP_ONLY_RESERVED_SLUGS.includes(slug)) return { ok: false, error: 'That name is reserved' };
   return { ok: true, slug };
 }
 

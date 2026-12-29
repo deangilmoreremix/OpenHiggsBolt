@@ -139,7 +139,18 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   if (v.logo) { if (!set(nav, 'logo', v.logo, 'logo')) fallbacks.push('logo'); }
   // An approved price goes on the hero's small label; approved contact details go to the page's own contact block. A page without that block says so (no invented place).
   if (sanitizeVariant(variantRaw).price && !v.price) fallbacks.push('price (the researched price is more than a day old)');
-  if (v.price) { if (hero && !String(hero.props.chip || '').trim()) { hero.props.chip = v.price; applied.push('price'); } else fallbacks.push('price (this page has no free label to put it on)'); }
+  // The label is used when the sender left it empty. The default template's label already holds the sender's greeting, so then the price goes on the hero's own bullet
+  // list (an existing field; the sender's bullets and label stay exactly as they were). It is plain text (React escapes it), already allow-listed by sanitizeVariant.
+  if (v.price) {
+    if (!hero) fallbacks.push('price (this page has no hero to put it on)');
+    else if (!String(hero.props.chip || '').trim()) { hero.props.chip = v.price; applied.push('price'); }
+    else {
+      const line = `Price: ${v.price}`;
+      const list = Array.isArray(hero.props.bullets) ? hero.props.bullets : [];
+      if (!list.some((b) => b && b.text === line)) hero.props.bullets = [...list, { text: line }];
+      applied.push('price');
+    }
+  }
   if (v.contact) {
     const block = first('ContactDetails');
     if (!block) fallbacks.push('contact details (this page has no contact block)');

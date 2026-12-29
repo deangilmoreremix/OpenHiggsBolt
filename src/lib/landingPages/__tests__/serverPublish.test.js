@@ -6,7 +6,7 @@ import { assertPublishable, assertPublishSettings } from '../server/publishGate.
 import { readClaimedSlug, withClaimedSlug, assertSlugAllowed, isMissingSlugColumn, isSlugConflict, slugOfConfig, slugKey, resetSlugColumnState, slugColumnKnownMissing } from '../server/slugs.js';
 import { loadPublicPage, explainUnavailable, frameAncestorsFor, isPageOwner } from '../server/publicAccess.js';
 import { defaultConfig } from '../templates.js';
-import { RESERVED_SLUGS, validateSlug } from '../enhance/publishing.js';
+import { RESERVED_SLUGS, APP_ONLY_RESERVED_SLUGS, validateSlug } from '../enhance/publishing.js';
 import { pageKeyOf, isFramedLoad, withFrameAncestors, frameAncestorsLookup } from '../../../../lib/pageCsp.js';
 
 /**
@@ -229,6 +229,10 @@ describe('reserved words match the real routes (item 5)', () => {
     const names = [...new Set([...topLevel('app'), ...topLevel('public')])];
     expect(names.length).toBeGreaterThan(20);
     for (const n of names) expect({ n, ok: validateSlug(n).ok }).toEqual({ n, ok: false });
+  });
+  it('names reserved by the app only (public/ folders not yet in the database constraint) are refused too, and never overlap the constraint list', () => {
+    expect(APP_ONLY_RESERVED_SLUGS).toEqual(expect.arrayContaining(['licenses', 'vendor']));
+    for (const n of APP_ONLY_RESERVED_SLUGS) { expect(validateSlug(n).ok).toBe(false); expect(RESERVED_SLUGS).not.toContain(n); }
   });
   it('the database constraint lists exactly the same words', () => {
     const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261210000000_landing_page_publish.sql'), 'utf8');
