@@ -14,14 +14,19 @@ const NODE_CANVAS_TESTS = [
   'components/social-publishing/thumbnail/designer/personalized/__tests__/personalized.test.ts',
   'components/social-publishing/thumbnail/designer/personalized/__tests__/framePick.test.ts',
   'components/social-publishing/thumbnail/designer/personalized/__tests__/exportGif.test.ts',
+  'components/social-publishing/thumbnail/designer/personalized/__tests__/brandCompile.test.ts',
+  'components/social-publishing/thumbnail/designer/personalized/__tests__/textEffects.test.ts',
   'components/social-publishing/thumbnail/designer/__tests__/imageLayerLook.test.ts',
   'components/social-publishing/thumbnail/designer/__tests__/qrFontPlay.test.ts',
+  'components/social-publishing/thumbnail/designer/__tests__/screenshotAnnotations.test.ts',
   'components/social-publishing/thumbnail/designer/__tests__/softBlur.test.ts',
 ];
 
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
   resolve: {
+    // One copy of React for the tests, even when apps/video-outreach has its own node_modules copy (a mismatched react/react-dom pair breaks hooks).
+    dedupe: ['react', 'react-dom'],
     extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
     alias: [
       // The studio sub-app's sources (apps/video-outreach), shared with the personalization modal's Animation library.
@@ -57,6 +62,8 @@ export default defineConfig({
       'components/**/*.test.{js,jsx,ts,tsx}',
       'packages/**/*.test.{js,jsx,ts,tsx}',
       'src/apps/**/__tests__/*.{js,jsx,ts,tsx}',
+      // Video Outreach local writer (SmolLM2 in the browser): prompts, facts check, worker protocol and panel.
+      'apps/video-outreach/src/**/__tests__/{local,LocalWriter,aiWriter}*.test.js',
       'tests/**/*.test.{js,jsx,ts,tsx}',
       'netlify/functions/__tests__/**/*.test.{js,mjs,ts}',
       'app/api/reseller/**/*.test.{js,jsx,ts,tsx}',

@@ -10,7 +10,8 @@
  * Respects Do Not Track, Global Privacy Control and an explicit opt-out (localStorage `vp-optout` = "1"): then nothing is
  * collected or sent. Never blocks rendering and fails silently: every listener body is wrapped.
  */
-import { EVENT_KINDS, assignVariant, trackingAllowed } from './enhance/analyticsModel.js';
+import { EVENT_KINDS, PURCHASE_PREFIX, assignVariant, trackingAllowed } from './enhance/analyticsModel.js';
+import { CHECKOUT_HOSTS } from './enhance/checkoutHosts.js';
 import { sanitizeAttribution, sourceBucket } from './enhance/formRules.js';
 import { viewportClass } from './heat.js';
 import { EMBED_PROVIDER_IDS } from './enhance/embedProviders.js';
@@ -24,6 +25,12 @@ const MAX_FIELD_TOUCH_EVENTS = 40;
 const FIELD_PREFIX = 'ff-';   // form_start componentId `ff-<form number>-<box name>`
 const BOOKING_HOST = /(^|\.)(calendly\.com|cal\.com|savvycal\.com|tidycal\.com|youcanbook\.me|acuityscheduling\.com|meetings\.hubspot\.com)$/i;
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
+const isCheckoutHost = (host) => CHECKOUT_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+/** 'booking' for a calendar link, 'purchase' for a hosted-checkout link, '' for anything else. The page's own button counter uses it too, so these are never also counted as plain button clicks. */
+export function linkKind(href, base = 'https://x.invalid/') {
+  let host = ''; try { host = new URL(href, base).hostname.toLowerCase(); } catch { return ''; }
+  return host && BOOKING_HOST.test(host) ? 'booking' : host && isCheckoutHost(host) ? 'purchase' : '';
+}
 const idOf = (v, max = 40) => String(v ?? '').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, max);
 
 /** The box's own name as a short lowercase token (a-z, 0-9, _), or '' when it should not be reported. */
@@ -157,9 +164,12 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   }
   function closeAllWatching() { [...watching.keys()].forEach(closeWatch); }
   const isVideo = (t) => t && t.tagName === 'VIDEO';
-  const onPlaying = safe((e) => { if (isVideo(e.target)) { closeWatch(e.target); const t = e.target.currentTime || 0; watching.set(e.target, { from: t, last: t }); } });
+  // The page's player marks a video `data-vp-gate="wait"` until the visitor interacts: an autoplayed (muted) start is not watching, so nothing is recorded for it.
+  const waiting = (v) => !!v.getAttribute && v.getAttribute('data-vp-gate') === 'wait';
+  const onPlaying = safe((e) => { if (isVideo(e.target) && !waiting(e.target)) { closeWatch(e.target); const t = e.target.currentTime || 0; watching.set(e.target, { from: t, last: t }); } });
   const onTime = safe((e) => {
-    const v = e.target; if (!isVideo(v) || v.paused) return;
+    const v = e.target; if (!isVideo(v) || v.paused || waiting(v)) return;
+    if (doc.visibilityState === 'hidden') { closeWatch(v); return; }   // a hidden tab is not watching: the stretch ends when the tab is hidden and a new one starts when it shows again
     const t = v.currentTime || 0; const w = watching.get(v);
     if (!w) { watching.set(v, { from: t, last: t }); return; }
     if (t < w.last || t - w.last > 2.5) { closeWatch(v); watching.set(v, { from: t, last: t }); return; }   // a jump, not watching
@@ -169,27 +179,46 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   const onStop = safe((e) => { if (isVideo(e.target)) closeWatch(e.target); });
   const seekFrom = new WeakMap();
   const onSeeking = safe((e) => {
-    const v = e.target; if (!isVideo(v)) return;
+    const v = e.target; if (!isVideo(v) || waiting(v)) return;
     const w = watching.get(v); closeWatch(v);
     track('seek', { from: Math.round((w ? w.last : seekFrom.get(v) || 0) * 10) / 10, to: Math.round((v.currentTime || 0) * 10) / 10 });
   });
   const onSeeked = safe((e) => { const v = e.target; if (isVideo(v) && !v.paused) watching.set(v, { from: v.currentTime || 0, last: v.currentTime || 0 }); });
 
   // ---- scroll milestones
-  const done = new Set();
+  const done = new Set(); let markerObserver = null;
   const onScroll = safe(() => {
+    if (markerObserver) return;   // the markers below do the measuring when the browser has IntersectionObserver
     const root = doc.documentElement; const h = Math.max(root.scrollHeight || 0, 1);
     const seen = (win.scrollY || root.scrollTop || 0) + (win.innerHeight || root.clientHeight || 0);
     const pct = Math.min(100, Math.round((seen / h) * 100));
     [25, 50, 75, 100].forEach((m) => { if (!done.has(m) && pct >= (m === 100 ? 98 : m)) { done.add(m); track(`scroll_${m}`); } });
   });
 
+  // Scroll depth through IntersectionObserver (VP-098): four invisible markers at 25/50/75/100 percent of the page height; the milestone is
+  // recorded when its marker enters the viewport. Browsers without it (and the test DOM) keep the scroll listener above.
+  const markers = [];
+  const watchMarkers = safe(() => {
+    const IO = win.IntersectionObserver; const body = doc.body;
+    if (typeof IO !== 'function' || !body || !doc.createElement) return;
+    const h = Math.max(doc.documentElement.scrollHeight || 0, 1);
+    markerObserver = new IO((entries) => entries.forEach((en) => { if (en.isIntersecting) { const m = Number(en.target.getAttribute('data-vp-depth')); [25, 50, 75, 100].forEach((k) => { if (k <= m && !done.has(k)) { done.add(k); track(`scroll_${k}`); } }); /* a jump (an anchor button, a fast fling) can pass a marker without ever showing it: reaching 50% means 25% was reached too */ markerObserver.unobserve(en.target); } }));
+    [25, 50, 75, 100].forEach((m) => {
+      const el = doc.createElement('div');
+      el.setAttribute('data-vp-depth', String(m)); el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = `position:absolute;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden;top:${Math.max(0, Math.round((h * m) / 100) - (m === 100 ? 2 : 0))}px`;
+      body.appendChild(el); markers.push(el); markerObserver.observe(el);
+    });
+  });
+
   // ---- buttons (by position on the page, never by text) and booking links
   const buttonNo = (el) => { const all = [...doc.querySelectorAll('a.pk-btn')].filter((a) => !a.matches('.pk-video-cta, .pk-cuebox-cta')); return all.indexOf(el) + 1; };
   const onClick = safe((e) => {
     const a = e.target?.closest?.('a[href]'); if (!a) return;
-    let host = ''; try { host = new URL(a.getAttribute('href'), win.location.href).hostname; } catch { /* relative or bad */ }
-    if (host && BOOKING_HOST.test(host)) { track('booking_click', { componentId: `booking-${Math.max(1, [...doc.querySelectorAll('a[href]')].indexOf(a) + 1)}` }); return; }
+    const lk = linkKind(a.getAttribute('href'), win.location.href);
+    if (lk === 'booking') { track('booking_click', { componentId: `booking-${Math.max(1, [...doc.querySelectorAll('a[href]')].indexOf(a) + 1)}` }); return; }
+    // a hosted-checkout link is a purchase click (interest, not a sale); it is not also counted as a plain button click
+    if (lk === 'purchase') { track('cta_click', { componentId: `${PURCHASE_PREFIX}${Math.max(1, [...doc.querySelectorAll('a[href]')].indexOf(a) + 1)}` }); return; }
     if (a.matches('a.pk-btn') && !a.matches('.pk-video-cta, .pk-cuebox-cta')) { const n = buttonNo(a); if (n > 0) track('cta_click', { componentId: `button-${n}` }); }
   });
 
@@ -250,7 +279,7 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   win.addEventListener('pagehide', onPageHide);
   win.addEventListener('scroll', onScroll, { passive: true });
   // the first scroll reading waits until the page has rendered (a short, still-empty page would look fully scrolled)
-  const first = setTimeout(onScroll, 2000);
+  const first = setTimeout(() => { watchMarkers(); onScroll(); }, 2000);
   const timer = setTimer(() => flush(false), FLUSH_MS);
 
   // `deferView`: a live A/B test first picks and applies the visitor's arm, then calls view(), so the first view already carries the arm.
@@ -285,6 +314,7 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
       if (stopped) return;
       flush(true); stopped = true;
       clearTimer(timer); clearTimeout(first);
+      try { markerObserver?.disconnect(); markers.forEach((m) => m.remove()); } catch { /* gone */ }
       doc.removeEventListener('playing', onPlaying, true); doc.removeEventListener('timeupdate', onTime, true);
       doc.removeEventListener('pause', onStop, true); doc.removeEventListener('ended', onStop, true);
       doc.removeEventListener('seeking', onSeeking, true); doc.removeEventListener('seeked', onSeeked, true);

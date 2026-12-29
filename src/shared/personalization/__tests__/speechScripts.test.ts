@@ -41,6 +41,8 @@ describe('fitSpeech', () => {
   })
   it('says how far over it is and the speed that would fit, in the panel’s 0.05 steps', () => {
     expect(fitSpeech(12, 10, 1)).toEqual({ fits: false, overBySec: 2, speed: 1.2 })
+    // the 0.3 s overrun seen with Piper on a real two-recipient run: measured audio decides, so it is flagged (never rounded away) and the fix is a small speed-up
+    expect(fitSpeech(10.3, 10, 1)).toEqual({ fits: false, overBySec: 0.3, speed: 1.05 })
     expect(fitSpeech(11, 10, 1.1)).toMatchObject({ fits: false, speed: 1.25 })
   })
   it('reports no speed when even the fastest is too slow, rather than a speed that would not fit', () => {

@@ -1,0 +1,603 @@
+{
+ "checks": [
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "the review lists every logo the scan found (header, footer, site icon, apple-touch, share image) as pictures to approve",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "no contact detail is approved until the owner approves it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "only approved, rights-cleared logos are offered (5 of 7): the unapproved and the third-party-rights logos are absent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "a logo shown from the website carries the hotlink warning and a Keep a copy button (nothing is copied yet)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "Check logos measures them in the browser and reports the one the website does not allow us to read, with the reason, instead of guessing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "classification from the measured pixels: dark see-through = for light backgrounds, white see-through = for dark backgrounds, square = icon; each says why",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "every logo is previewed side by side on a light, a dark and the brand-colour background, with a contrast reading",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "the unreadable picture says its contrast is not known (nothing guessed)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "each slot has an automatic suggestion with a reason; hero, tab icon and share image are only used when the owner assigns them",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "the owner assigns a variant to a slot (hero on dark gets the light version; the tab icon gets the square icon)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the contact pick lists the approved phone, email and branches; the unapproved phone, email and branch are absent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the pick step says in plain words that these are the business’s own details and never change the sender’s booking link, buttons or lead form",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the creation summary lists the contact section among what is filled, and shows the sender note",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "the summary says, per logo slot, which logo is used and why (header: dark logo; hero: the owner’s light logo)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "nothing is created yet and nothing was uploaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "the header logo is the approved dark logo, alt text = business name, size limits and intrinsic shape set, with a marker",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "the hero shows the light logo the owner assigned; the footer logo is the site’s footer logo on a backing chip (light on a light page)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "the tab icon is saved in the page’s publish settings from the owner’s assignment; the share image is not set because the owner did not assign it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the contact section holds the approved details with a marker; email protection is on; every link is tel / mailto / https; no unapproved text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the sender’s own CTA bar and lead form destinations are exactly the design’s own",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "no unapproved / unlicensed / rejected text anywhere in the saved page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "the saved profile keeps the slot assignments and what was measured",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "no page errors in the flow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the reopened page keeps the contact marker and the saved choice to hide the email until clicked",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "after save and reopen the owner’s slot assignments are still in the panel (hero, tab icon)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the editor panel lists the contact section as filled from approved details, with the sender note",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "a detail of the contact section was removed by hand in the editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023"
+   ],
+   "name": "\"Refresh from approved profile\" leaves both the hand-edited contact section and the hand-typed logo alone and says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023"
+   ],
+   "name": "replacing a hand edit asks first; declining keeps it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "\"Apply logos to the page\" asks before replacing a logo the owner typed; declining keeps it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "save keeps the hand edit (a detail removed) and the original fingerprint",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "save keeps the hand-typed logo address",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "Keep a copy stores the logo in the owner’s library through the real upload path (only on this click); the card then says a copy is kept",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "the one-colour version is previewed on light, dark and brand backgrounds, says nothing is saved until kept, and uploads nothing yet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "discarding the preview leaves no new logo behind",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "keeping it adds a NEW logo labelled \"Made from your logo (one colour)\", uploaded once as a PNG; the original is untouched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "undo removes the generated version again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "no page errors in the editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023"
+   ],
+   "name": "after reload and reopen, Refresh still leaves the hand edits alone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "reopening and refreshing changed nothing on the server",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "the page publishes through the real gate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "GET /p/<id> answers 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "the header, hero and footer logos are on the public page as pictures with the business name as alt text; never inline svg code",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "the unapproved logo and the third-party-rights logo are not in the HTML",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-024"
+   ],
+   "name": "the tab icon is in the page head from the owner’s assignment",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the contact section is on the public page with the approved phone, branches and directions as plain links; the unapproved phone, email and branch are not",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "there is no embedded map or third-party frame in the contact section",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "the email option: the business email address is NOT in the public HTML or the page data (only a Show button), the phone is",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "LocalBusiness JSON-LD parses, holds the approved phone, branches and (parsed) hours, no protected email, no unapproved detail",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "hostile text in a branch name is escaped: no live script, no \"</script>\" inside the JSON-LD",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "public API JSON has no unapproved detail, no business email and no discovery fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "no discovery-only fields in the public HTML",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "desktop: the contact section and logos show, nothing unapproved, no page errors, nothing executed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "desktop: logos render at their own 4:1 shape (not stretched), within their slot’s max height, none broken, all with alt text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "desktop: the Show button (keyboard) reveals the real address as a mailto link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "desktop: links that open a new tab are https only with noopener",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "desktop: axe-core finds no WCAG 2 A/AA violation in the contact section, the header and the footer (3 regions)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "phone: the contact section and logos show, nothing unapproved, no page errors, nothing executed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-023"
+   ],
+   "name": "phone: logos render at their own 4:1 shape (not stretched), within their slot’s max height, none broken, all with alt text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "phone width: no horizontal overflow of the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "phone: the Show button (keyboard) reveals the real address as a mailto link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022"
+   ],
+   "name": "phone: links that open a new tab are https only with noopener",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "phone: axe-core finds no WCAG 2 A/AA violation in the contact section, the header and the footer (3 regions)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "phone width: the logo panel and the contact pick have no horizontal overflow and their buttons are reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "no page errors at phone width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "Business B's pick step names only B's logos and contact details",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "B's saved page carries only B's logos and contacts and none of A's",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "owner B cannot open owner A's page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-022",
+    "VP-023",
+    "VP-024"
+   ],
+   "name": "no page errors for business B",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pages": {
+  "A": "HNNLsbMrQT"
+ }
+}

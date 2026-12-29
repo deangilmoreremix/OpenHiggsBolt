@@ -18,6 +18,12 @@ const UNSENT_PREFIX = 'sv_go_history_unsent:';
 const MAX_UNSENT = 200;
 const BATCH = 100;
 
+/** Fired on `window` after the account Library changes, so open views (the header Personalize / Video page buttons) reload. */
+export const ACCOUNT_LIBRARY_CHANGED = 'account-library-changed';
+const announceLibraryChanged = () => {
+  try { if (typeof window !== 'undefined') window.dispatchEvent(new Event(ACCOUNT_LIBRARY_CHANGED)); } catch { /* no window */ }
+};
+
 const read = (key) => {
   try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 };
@@ -67,6 +73,8 @@ async function flush(userId) {
       write(queueKey, []);
     } catch { /* kept for the next call */ }
   }
+  // Every caller reaches here after its own write succeeded and the retry queue was tried, so views can reload now.
+  announceLibraryChanged();
 }
 
 /**
@@ -182,6 +190,8 @@ export async function claimLocalHistory() {
     ];
     for (let i = 0; i < items.length; i += BATCH) await postItems(items.slice(i, i + BATCH));
     localStorage.setItem(claimKey, String(Date.now()));
+    // The imported history is in the account now: tell open views (the header buttons) to reload.
+    if (items.length) announceLibraryChanged();
   } catch { /* retried on the next load */ }
 }
 
@@ -194,7 +204,22 @@ export async function listAccountGenerations() {
   return Array.isArray(items) ? items : [];
 }
 
+/** Sets (a JPEG data URL) or removes (null) the thumbnail on a saved result. Returns the new thumbnail address. */
+export async function setAccountThumbnail(url, image) {
+  const res = await fetch('/api/generations/thumbnail', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url, image }),
+  });
+  if (!res.ok) throw new Error(`thumbnail failed (${res.status})`);
+  const { thumbnail_url: thumbnailUrl } = await res.json();
+  announceLibraryChanged();
+  return thumbnailUrl;
+}
+
 export async function deleteAccountGeneration(url) {
   const res = await fetch(`/api/generations?url=${encodeURIComponent(url)}`, { method: 'DELETE', credentials: 'same-origin' });
   if (!res.ok) throw new Error(`delete failed (${res.status})`);
+  announceLibraryChanged();
 }

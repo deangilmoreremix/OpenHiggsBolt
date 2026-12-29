@@ -1,4 +1,4 @@
-# MicroDrama Studio: upstream audit and plan (Phase 1)
+# AI Micro Drama: upstream audit and plan (Phase 1)
 
 Status: **superseded in part.** The owner chose to use the upstream code itself, not a rewrite (see `apps/microdrama/UPSTREAM.md`). Sections 3-5 no longer apply.
 At the time of the audit: Nothing has been built, run, migrated or generated.

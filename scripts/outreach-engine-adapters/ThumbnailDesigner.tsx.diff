@@ -1,0 +1,92 @@
+--- a
++++ b
+@@ -28,8 +28,9 @@
+ import { runAiTool, runFreeTool } from './pictureTools';
+ import QualityPanel from './QualityPanel';
+ import ExportPanel from './ExportPanel';
+-import VisualAssetToolsDisclosure from '../../../../src/components/bizintel/visual/VisualAssetToolsDisclosure';
+ import SavedDesignsPanel from './SavedDesignsPanel';
++import { defaultDesignRemote } from './personalized/cloudClient';
++import type { DesignerGraphic } from '../ThumbnailExtras';
+ import VideoFramesPanel from './VideoFramesPanel';
+ import PlayButtonPanel from './PlayButtonPanel';
+ import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, keepLocked, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type AnimationKind, type ThumbData, type ThumbTemplate } from './personalized';
+@@ -62,8 +63,12 @@
+   adjustments?: CanvasAdjustments | null;
+   /** Image model picked in the Thumbnail step, used by "Edit a region". */
+   model?: string;
++  /** Optional AI graphics (made as SVG, shown as PNG) the user can add as picture layers. */
++  graphics?: DesignerGraphic[];
+   /** Open on the "Edit a region" panel. */
+   openEditRegion?: boolean;
++  /** Stack the picture above the panels. For a narrow host (a side panel), where the viewport width says nothing about the room. */
++  compact?: boolean;
+   onDone: (result: DesignerResult) => void;
+   /** A host that wants the animated GIF (not just the picture): when set, a made GIF can be handed over with its still. */
+   onGifDone?: (result: { gif: Blob; still: Blob; width: number; height: number; project: DesignProject }) => void;
+@@ -113,7 +118,9 @@
+   );
+ }
+ 
+-export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, openEditRegion, onDone, onGifDone, onCancel }: ThumbnailDesignerProps) {
++const designRemote = defaultDesignRemote();
++
++export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, compact, onDone, onGifDone, onCancel }: ThumbnailDesignerProps) {
+   // Read the saved design once: both the opening picture and the opening tab come from this one result.
+   const [savedDesign] = useState<DesignProject | null>(() => sanitizeProject(initialProject));
+   const [project, setProject] = useState<DesignProject>(() => {
+@@ -348,6 +355,9 @@
+   }, [editBackground, readImageFile]);
+ 
+   const [gifFrames, setGifFrames] = useState<string[]>([]);
++  // In a narrow host (compact) the picture sits above the panels, so bring it back into view after a change made below it.
++  const stageRef = useRef<HTMLDivElement>(null);
++  const showStage = useCallback(() => { if (compact) stageRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [compact]);
+   const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture', ref: VideoFrameRef) => {
+     try {
+       const img = await loadImage(dataUrl);
+@@ -357,8 +367,9 @@
+       const p = projectRef.current;
+       if (as === 'background') commit({ ...p, background: { ...p.background, mode: 'image', imageSrc: dataUrl }, videoFrame: ref }, 'bg:video');
+       else { const { w, h } = naturalSize(img); const layer = makeImageLayer(p, dataUrl, w, h, 'photo'); commit({ ...addLayer(p, layer), videoFrame: ref }); setSelectedId(layer.id); setTab('layers'); }
++      showStage();
+     } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
+-  }, [commit]);
++  }, [commit, showStage]);
+   const gifGen = useRef(0);
+   const chooseGifFrames = useCallback(async (urls: string[]) => {
+     const gen = gifGen.current;
+@@ -493,6 +504,9 @@
+         <UploadButton label="Logo" onFile={(f) => addImage(f, 'logo')} />
+         <UploadButton label="Photo" onFile={(f) => addImage(f, 'photo')} />
+         <UploadButton label="Subject" onFile={(f) => addImage(f, 'subject')} />
++        {(graphics ?? []).map((g, i) => (
++          <button key={g.id} type="button" className={addBtn} style={addStyle} onClick={async () => addImage(new File([await (await fetch(g.dataUrl)).blob()], `${g.name}.png`, { type: 'image/png' }), 'photo')}>Your graphic {i + 1}</button>
++        ))}
+         <button type="button" className={addBtn} style={{ ...addStyle, opacity: canEditRegion ? 1 : 0.4 }} disabled={!canEditRegion} onClick={() => { setEditNote(null); setEditing(true); }}><Wand2 size={12} />Edit a region</button>
+         {SHAPES.map((s) => (
+           <button key={s.shape} type="button" className={addBtn} style={addStyle} onClick={() => addNew(makeShapeLayer(projectRef.current, s.shape))}><Square size={11} />{s.label}</button>
+@@ -546,9 +560,9 @@
+       )}
+ 
+       <div hidden={editing && canEditRegion}>
+-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+-        {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll. */}
+-        <div className="min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start">
++      <div className={compact ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'}>
++        {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll (side by side only). */}
++        <div ref={stageRef} className={compact ? 'min-w-0 scroll-mt-2 space-y-2' : 'min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start'}>
+           <DesignerStage project={shown} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={(n) => apply(restoreFields(n, projectRef.current))} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} onZoomChange={setZoom} multiIds={groupIds} onMulti={setGroupIds} onDeleteMany={onDeleteMany} handTool={handTool} />
+           <div className="flex items-center justify-center gap-1" role="group" aria-label="Zoom" data-testid="designer-zoom">
+             {[1, 1.5, 2].map((z) => (
+@@ -664,9 +678,8 @@
+       </div>
+       </div>
+ 
+-      <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab(p.layers.length > 0 ? 'layers' : 'personalize'); }} />
++      <SavedDesignsPanel remote={designRemote} project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab(p.layers.length > 0 ? 'layers' : 'personalize'); }} />
+       <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? customAnim} pictureProblem={gifPictureProblem} onGifStart={() => projectRef.current} onUseGif={onGifDone ? (r, from) => onGifDone({ gif: r.gif, still: r.still, width: r.settings.width, height: r.settings.height, project: (from as DesignProject | null) ?? projectRef.current }) : undefined} />
+-      <VisualAssetToolsDisclosure accent="#d9ff00" />
+       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
+         <PhonePreview project={shown} assets={assets} />
+         <div className="min-w-[200px] flex-1 space-y-2">

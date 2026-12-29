@@ -1,15 +1,17 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Download, ExternalLink, Trash2, Upload } from 'lucide-react'
-import { addContacts, fetchContactStats, listContacts, removeContact } from '@/src/lib/landingPages/api.js'
-import { buildContacts, CONTACT_FIELDS, contactLabel, exportLinksCsv, guessMapping, MAX_CONTACTS_PER_IMPORT, parseCsv } from '@/src/lib/landingPages/csv.js'
+import { Copy, Download, ExternalLink, RefreshCw, Trash2, Upload } from 'lucide-react'
+import { addContacts, fetchContactStats, fetchPageInteractionsResult, listContacts, removeContact, regenerateContactLink, restoreContactLink, revokeContactLink } from '@/src/lib/landingPages/api.js'
+import { contactEngagement, engagementWords } from '@/src/lib/landingPages/enhance/analyticsModel.js'
+import { buildContacts, CONTACT_FIELDS, contactLabel, guessMapping, MAX_CONTACTS_PER_IMPORT, parseCsv } from '@/src/lib/landingPages/csv.js'
 import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import SyncPanel from './SyncPanel'
 import CampaignPanel from './CampaignPanel'
-import { contactVariantState } from '@/src/lib/landingPages/enhance/campaign.js'
+import { contactVariantState, linksStatusCsv, linksText } from '@/src/lib/landingPages/enhance/campaign.js'
 import { useLibraryVideos } from './useLibraryVideos'
 import { ui } from './ui'
+import VpTip from './VpTip'
 
 type Contact = { id: string; fields: Record<string, any>; created_at: string }
 type Activity = { contactId: string; views: number; plays: number; maxProgress: number; ctaClicks: number; leads: number; lastSeen: string | null }
@@ -17,8 +19,9 @@ type Activity = { contactId: string; views: number; plays: number; maxProgress: 
 const FIELD_LABELS: Record<string, string> = { firstname: 'First name', lastname: 'Last name', company: 'Company', companylogo: 'Company logo (https)', role: 'Role', city: 'City', custom1: 'Custom 1', custom2: 'Custom 2', custom3: 'Custom 3 (or a personal picture link)', email: 'Email' }
 
 /** Personal links: one link per contact (/p/<id>?c=<contact>), CSV import, export and who watched. */
-export default function ContactsTab({ pageId, published, ownerId, videos: videosProp, profileRevision = 0 }: {
+export default function ContactsTab({ pageId, published, ownerId, videos: videosProp, profileRevision = 0, senderName = '', cta = null, pageWords = null }: {
   pageId: string; published: boolean
+  senderName?: string; cta?: { label: string; url: string } | null; pageWords?: { headline: string; subhead: string } | null
   /** Signed-in owner id, used to keep campaign batches private per owner (the parent clears them on sign-out). */
   ownerId?: string
   /** Optional approved videos for campaign matching: { id, url (https), businessKey, label }. Left out, the owner's library videos are offered as manual-only choices. */
@@ -30,6 +33,8 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
   const videos = videosProp ?? libraryVideos
   const [contacts, setContacts] = useState<Contact[] | null>(null)
   const [activity, setActivity] = useState<Record<string, Activity>>({})
+  // Per-link activity from the stored visit events (null = the detailed events are not available: the older totals are shown instead).
+  const [engagement, setEngagement] = useState<Record<string, any> | null>(null)
   const [csv, setCsv] = useState<{ headers: string[]; rows: string[][] } | null>(null)
   const [mapping, setMapping] = useState<string[]>([])
   const [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
@@ -40,8 +45,9 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
 
   const refresh = useCallback(async () => {
     try {
-      const [rows, stats] = await Promise.all([listContacts(pageId), fetchContactStats(pageId).catch(() => [])])
+      const [rows, stats, ix] = await Promise.all([listContacts(pageId), fetchContactStats(pageId).catch(() => []), fetchPageInteractionsResult(pageId, { days: 90 }).catch(() => ({ available: false, rows: [] }))])
       setContacts(rows)
+      setEngagement(ix.available ? contactEngagement(ix.rows) : null)
       setActivity(Object.fromEntries((stats as Activity[]).map((s) => [s.contactId, s])))
     } catch (err) {
       setContacts([])
@@ -89,10 +95,21 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
   }
 
   const exportCsv = () => {
-    const blob = new Blob([exportLinksCsv(contacts || [], pageId, origin)], { type: 'text/csv' })
+    const blob = new Blob([linksStatusCsv(contacts || [], pageId, origin, profileRevision)], { type: 'text/csv' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob); a.download = 'personal-links.csv'; a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+
+  const copyAll = () => copy(linksText(contacts || [], pageId, origin))
+
+  const regenerate = async (id: string) => {
+    if (!window.confirm('Make a new link for this contact? The old link will stop working and show your standard page.')) return
+    try { await regenerateContactLink(pageId, id); setNote({ kind: 'ok', text: 'New link made. The old link no longer works.' }); await refresh() } catch (err) { setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not make a new link' }) }
+  }
+
+  const toggleLink = async (id: string, revoked: boolean) => {
+    try { await (revoked ? restoreContactLink(pageId, id) : revokeContactLink(pageId, id)); await refresh() } catch (err) { setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not change the link' }) }
   }
 
   const remove = async (id: string) => {
@@ -102,12 +119,12 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-xs text-white/40">Each contact gets their own link. Their name and company fill the page's {'{{tokens}}'}, and you see who watched. {published ? '' : 'Publish the page first so the links work.'}</p>
+      <p className="text-xs text-white/40">Each contact gets their own link. Their name and company fill the page's {'{{tokens}}'}, and you see what happened on each link (activity on the link, not proof of who opened it). <VpTip id="personalLinks" /> {published ? '' : 'Publish the page first so the links work.'}</p>
       {note ? <div className={note.kind === 'ok' ? ui.ok : ui.error}>{note.text}</div> : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className={ui.panel}>
-          <div className={`${ui.label} mb-2`}>Import a CSV</div>
+          <div className={`${ui.label} mb-2`}>Import a CSV <VpTip id="csvImport" /></div>
           <input ref={fileRef} type="file" accept=".csv,text/csv,text/plain" className="hidden" onChange={(e) => void readFile(e.target.files?.[0])} />
           <button type="button" className={ui.ghost} onClick={() => fileRef.current?.click()}><Upload size={14} /> Choose a CSV file</button>
           <p className="text-[11px] text-white/40 mt-2">Up to {MAX_CONTACTS_PER_IMPORT} rows. Columns like first name, company and email are matched for you.</p>
@@ -145,14 +162,17 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
         </div>
       </div>
 
-      <CampaignPanel pageId={pageId} ownerId={ownerId} contacts={contacts || []} origin={origin} videos={videos} profileRevision={profileRevision} onContactsChanged={refresh} />
+      <CampaignPanel pageId={pageId} ownerId={ownerId} contacts={contacts || []} origin={origin} videos={videos} profileRevision={profileRevision} senderName={senderName} cta={cta} pageWords={pageWords} onContactsChanged={refresh} />
 
       <SyncPanel pageId={pageId} contactsWithEmail={(contacts || []).filter((c) => c.fields.email).length} />
 
       <div className={ui.panel}>
         <div className="flex items-center justify-between mb-3">
           <div className={ui.label}>{contacts ? `${contacts.length} contact${contacts.length === 1 ? '' : 's'}` : 'Contacts'}</div>
-          <button type="button" className={ui.ghost} disabled={!contacts?.length} onClick={exportCsv}><Download size={14} /> Export links (CSV)</button>
+          <div className="flex gap-2">
+            <button type="button" className={ui.ghost} disabled={!contacts?.length} onClick={() => void copyAll()} data-copy-all><Copy size={14} /> Copy all links</button>
+            <button type="button" className={ui.ghost} disabled={!contacts?.length} onClick={exportCsv}><Download size={14} /> Export links (CSV)</button>
+          </div>
         </div>
         {contacts === null ? <div className="text-xs text-white/40">Loading…</div> : null}
         {contacts && !contacts.length ? <div className="text-xs text-white/40">No contacts yet. Import a CSV or add one above.</div> : null}
@@ -165,13 +185,16 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
                   <div className="font-bold text-white truncate">{contactLabel(c)}</div>
                   <div className="text-white/40 truncate">{[c.fields.company, c.fields.email].filter(Boolean).join(' · ')}</div>
                   {contactVariantState(c.fields, profileRevision) === 'stale' ? <div className="text-amber-300">Personal page out of date</div> : null}
+                  {c.fields.linkRevoked === true ? <div className="text-red-300">Link turned off (shows the standard page)</div> : null}
                   {contactVariantState(c.fields, profileRevision) === 'approved' ? <div className="text-emerald-300">Personal page approved</div> : null}
                 </div>
-                <div className="text-white/50 w-56">
-                  {a ? `${a.views} view${a.views === 1 ? '' : 's'} · ${a.maxProgress}% watched${a.ctaClicks ? ` · ${a.ctaClicks} click${a.ctaClicks === 1 ? '' : 's'}` : ''}${a.leads ? ' · lead' : ''}` : 'Not opened yet'}
+                <div className="text-white/50 w-72">
+                  {engagement ? <span data-link-activity={c.id}>{engagementWords(engagement[c.id])}</span> : a ? `${a.views} view${a.views === 1 ? '' : 's'} · video reached ${a.maxProgress}%${a.ctaClicks ? ` · ${a.ctaClicks} click${a.ctaClicks === 1 ? '' : 's'}` : ''}${a.leads ? ' · form sent' : ''}` : 'Link not opened yet'}
                 </div>
                 <button type="button" className={ui.ghost} onClick={() => void copy(personalUrl(pageId, c.id, origin))}><Copy size={12} /> Copy link</button>
                 <a className={ui.ghost} href={personalUrl(pageId, c.id, '')} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} /> Preview</a>
+                <button type="button" className={ui.ghost} onClick={() => void toggleLink(c.id, c.fields.linkRevoked === true)}>{c.fields.linkRevoked === true ? 'Turn link on' : 'Turn link off'}</button>
+                <button type="button" className={ui.ghost} aria-label={`Make a new link for ${contactLabel(c)}`} onClick={() => void regenerate(c.id)}><RefreshCw size={12} /> New link</button>
                 <button type="button" aria-label="Remove contact" className="text-red-400 hover:text-red-300" onClick={() => void remove(c.id)}><Trash2 size={14} /></button>
               </div>
             )

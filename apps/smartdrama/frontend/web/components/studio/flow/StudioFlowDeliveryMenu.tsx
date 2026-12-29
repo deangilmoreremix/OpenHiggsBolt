@@ -1,0 +1,99 @@
+'use client'
+
+import { Button, Dropdown, Tooltip } from 'antd'
+import { ExportOutlined } from '@ant-design/icons'
+import { useStudioFlowPublishExportContext } from './StudioFlowPublishExportProvider'
+
+export function StudioFlowDeliveryMenu({
+  compact = false,
+  disabled = false
+}: {
+  compact?: boolean
+  disabled?: boolean
+}) {
+  const publishExport = useStudioFlowPublishExportContext()
+  if (!publishExport) return null
+
+  const {
+    exportMenuOpen,
+    onExportMenuOpenChange,
+    previewExportBusy,
+    onExportFullVideo,
+    onExportSegments,
+    publishToCasePlazaDisabled,
+    publishToCasePlazaTooltip,
+    getPublishTooltipPopupContainer,
+    onPublishToCasePlaza
+  } = publishExport
+
+  const menu = (
+    <div className="studio-flow-delivery-menu" role="menu" aria-label="Export and publish">
+      <div className="studio-flow-delivery-menu__title">Export and publish</div>
+      <button
+        type="button"
+        className="studio-flow-delivery-menu__btn"
+        role="menuitem"
+        disabled={previewExportBusy}
+        onClick={() => void onExportFullVideo()}
+      >
+        Export full video
+      </button>
+      <button
+        type="button"
+        className="studio-flow-delivery-menu__btn studio-flow-delivery-menu__btn--secondary"
+        role="menuitem"
+        disabled={previewExportBusy}
+        onClick={() => void onExportSegments()}
+      >
+        Export clips
+      </button>
+      {publishToCasePlazaDisabled ? (
+        <Tooltip
+          title={publishToCasePlazaTooltip}
+          placement="left"
+          styles={{ root: { zIndex: 11000, maxWidth: '280px' } }}
+          getPopupContainer={getPublishTooltipPopupContainer}
+        >
+          <span className="studio-flow-delivery-menu__btn-wrap">
+            <button type="button" className="studio-flow-delivery-menu__btn studio-flow-delivery-menu__btn--secondary" role="menuitem" disabled>
+              Publish to showcase
+            </button>
+          </span>
+        </Tooltip>
+      ) : (
+        <button
+          type="button"
+          className="studio-flow-delivery-menu__btn studio-flow-delivery-menu__btn--secondary"
+          role="menuitem"
+          disabled={previewExportBusy}
+          onClick={onPublishToCasePlaza}
+        >
+          Publish to showcase
+        </button>
+      )}
+    </div>
+  )
+
+  return (
+    <Dropdown
+      open={exportMenuOpen}
+      trigger={['click']}
+      placement="bottomRight"
+      disabled={disabled}
+      classNames={{ root: 'studio-flow-delivery-dropdown' }}
+      onOpenChange={(open) => void onExportMenuOpenChange(open)}
+      popupRender={() => menu}
+    >
+      <Button
+        type={compact ? 'default' : 'primary'}
+        size={compact ? 'middle' : 'small'}
+        className={compact ? 'studio-flow-delivery-trigger--compact' : 'studio-flow-delivery-trigger'}
+        icon={<ExportOutlined />}
+        disabled={disabled || previewExportBusy}
+        loading={previewExportBusy}
+      >
+        {compact ? 'Delivery' : 'Export/Publish'}
+      </Button>
+    </Dropdown>
+  )
+}

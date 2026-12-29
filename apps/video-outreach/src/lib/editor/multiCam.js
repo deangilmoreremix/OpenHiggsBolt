@@ -89,11 +89,18 @@ export function applyMultiCam(layers, tracks, mc) {
     if (l.trackId === mainId && mainBox) return { ...l, box: mainBox, camera: 'main' };
     return l;
   });
-  // Second camera above every other media layer.
+  // Second camera above every other media layer, except a layer that covers the camera on purpose (VO-09 greeting cutaway): every such layer is drawn
+  // above the camera wherever it sits in the list (scenes added after the cover would otherwise push the camera above it). Without any covering layer
+  // the order is exactly as before.
   const second = out.filter((l) => l.camera === 'second');
-  const rest = out.filter((l) => l.camera !== 'second');
+  const others = out.filter((l) => l.camera !== 'second');
+  const firstCover = others.findIndex((l) => isMedia(l) && l.coversCamera);
+  // The covering layers, and the non-media layers (name card, caption) that were drawn after the first of them: they stay above the cover.
+  const lifted = firstCover < 0 ? [] : others.filter((l, i) => i > firstCover && !isMedia(l));
+  const covering = firstCover < 0 ? [] : others.filter((l) => isMedia(l) && l.coversCamera);
+  const rest = others.filter((l) => !covering.includes(l) && !lifted.includes(l));
   let at = -1;
   rest.forEach((l, i) => { if (isMedia(l)) at = i; });
-  rest.splice(at + 1, 0, ...second);
+  rest.splice(at + 1, 0, ...second, ...covering, ...lifted);
   return rest;
 }

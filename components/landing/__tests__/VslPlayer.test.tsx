@@ -3,7 +3,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import VslPlayer from '../VslPlayer';
-import { VSL } from '@/data/vsl';
+import { VSL, VSL_V36, VSL_V37 } from '@/data/vsl';
 
 describe('VslPlayer', () => {
   afterEach(cleanup);
@@ -51,5 +51,38 @@ describe('VslPlayer', () => {
     render(<VslPlayer />);
     expect(screen.getByText(/real MuAPI output/i)).toBeTruthy();
     expect(screen.getByText(/sample business/i)).toBeTruthy();
+  });
+
+  it('keeps the main video unchanged and shows the v3.6 video as a separate one', () => {
+    expect(VSL.videoSrc).toBe('/vsl/smartvideo-go-vsl.mp4');
+    expect(VSL_V36.videoSrc).toBe('/vsl/smartvideo-go-vsl-v3.6.mp4');
+    expect(VSL_V36.videoSrc).not.toBe(VSL.videoSrc);
+    const starts = VSL_V36.chapters.map((c) => c.startSec);
+    expect(starts[0]).toBe(0);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(starts[starts.length - 1]).toBeLessThan(VSL_V36.seconds);
+    const { container } = render(<VslPlayer vsl={VSL_V36} sectionId="vsl-v36" />);
+    expect(container.querySelector('video')!.getAttribute('poster')).toBe(VSL_V36.posterSrc);
+    expect(container.querySelector('#vsl-v36')).toBeTruthy();
+    expect(container.querySelectorAll('ol > li')).toHaveLength(VSL_V36.chapters.length);
+    expect(screen.getByText(/AI-generated MuAPI footage/i)).toBeTruthy();
+  });
+
+  it('does not add the AI-cutaway note to the main video', () => {
+    render(<VslPlayer />);
+    expect(screen.queryByText(/AI-generated MuAPI footage/i)).toBeNull();
+  });
+
+  it('plays the v3.7 video from its own files and leaves the other videos alone', () => {
+    expect(VSL_V37.videoSrc).toBe('/vsl/smartvideo-go-vsl-v3.7.mp4');
+    expect(VSL_V37.videoSrc).not.toBe(VSL.videoSrc);
+    expect(VSL_V37.videoSrc).not.toBe(VSL_V36.videoSrc);
+    const starts = VSL_V37.chapters.map((c) => c.startSec);
+    expect(starts[0]).toBe(0);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(starts[starts.length - 1]).toBeLessThan(VSL_V37.seconds);
+    const { container } = render(<VslPlayer vsl={VSL_V37} sectionId="vsl-v37" />);
+    expect(container.querySelector('video')!.getAttribute('poster')).toBe(VSL_V37.posterSrc);
+    expect(container.querySelectorAll('ol > li')).toHaveLength(VSL_V37.chapters.length);
   });
 });

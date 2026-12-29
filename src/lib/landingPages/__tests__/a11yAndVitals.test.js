@@ -56,6 +56,16 @@ describe('reduced motion (VP-133)', () => {
   });
 });
 
+describe('reduced motion in the shipped page stylesheet (VP-133)', () => {
+  it('has a page-wide prefers-reduced-motion rule that stops animation, transitions and smooth scrolling on every .pk-page element', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(`${process.cwd()}/src/styles/landing-pages/puck-pages.css`, 'utf8');
+    const block = css.match(/@media \(prefers-reduced-motion: reduce\) \{\s*\.pk-page, \.pk-page \*[^}]*\}/);
+    expect(block).not.toBeNull();
+    for (const want of ['animation-duration: 0.01ms !important', 'animation-iteration-count: 1 !important', 'transition-duration: 0.01ms !important', 'scroll-behavior: auto !important']) expect(block[0]).toContain(want);
+  });
+});
+
 describe('clipped text', () => {
   it('flags overflow-hidden boxes whose text is larger than the box (needs layout, so sizes are faked here) and ignores ellipsis', () => {
     const d = mk('<div id="a" style="overflow-x:hidden">Long words here</div><div id="b" style="overflow-x:hidden;text-overflow:ellipsis">Long</div>');

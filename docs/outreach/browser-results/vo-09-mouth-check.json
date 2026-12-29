@@ -1,0 +1,99 @@
+{
+  "spec": "vo-09-mouth-check",
+  "ranAt": "2026-12-28T12:34:05.355Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 18,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the \"Greeting vs mouth\" section is inside the existing eye-contact card (one panel)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the wording says what it checks, that it does not lip-sync or change the video, and nothing is uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing runs before the button: no face model request, no consent stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the button is enabled when a recording and a greeting exist",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the same face-model consent question is asked first, then the scan finishes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "consent is remembered under the gaze scan's key, and the model was fetched exactly once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the verdict is labelled estimated; a still portrait has a still mouth, so \"ok\" and no options are offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "only the greeting window was scanned: 2 s at 10 frames a second = 20 bars on each timeline row (not the whole video)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the paid lip-sync is untouched: no lip-sync switch was changed and nothing was uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no request left the machine except the face model",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "there is no overlay or extra video element left in the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after the scan the shared face model is released (a second run creates it again: 2 model requests, not a leaked instance)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "declining the model download checks nothing and fetches nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "per-prospect greetings: 3 different greetings (Ann+Cara share one; Bob, and Dev+Eli on the fallback) are compared against ONE scan of the mouth",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the scan window is the longest greeting (2 s = 20 frames), not each greeting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cancel shows progress while it runs, stops the scan, scores nothing and re-enables the button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after Cancel the face model had been released (the next run builds it again) and the page works",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "without a greeting the button is disabled and asks for the greeting first",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

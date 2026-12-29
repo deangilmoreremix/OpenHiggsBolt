@@ -63,6 +63,10 @@ user's device; no audio is uploaded.
   of RNNoise, by the Jitsi project; used unmodified (`dist/rnnoise-sync.js`, bundled into the recorder's AudioWorklet). A copy of the licence is
   in the package (`apps/video-outreach/node_modules/@jitsi/rnnoise-wasm/LICENSE`) and at <http://www.apache.org/licenses/LICENSE-2.0>.
 
+- **mediainfo.js** 0.3.x — BSD 2-Clause License (<https://github.com/buzz/mediainfo.js>), a WebAssembly build of MediaInfoLib by MediaArea.net
+  (BSD 2-Clause). Used unmodified in the browser to read a video's duration, size, codecs, frame rate, bitrate, container and audio sample rate
+  (`apps/video-outreach/src/lib/editor/metadataExtractor.js`); the `.wasm` is emitted by the studio build and loaded from this site. Nothing is uploaded.
+
 ## Warmbly dashboard
 
 `apps/warmbly-web/` contains the dashboard from <https://github.com/warmbly/warmbly>, licensed under the Apache License 2.0 (copy in `apps/warmbly-web/LICENSE`). See `apps/warmbly-web/UPSTREAM.md` for the source commit and local changes.
@@ -106,6 +110,8 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
 - **docx** 9.x — MIT. <https://github.com/dolanmiu/docx>
 - **pptxgenjs** 4.x — MIT. <https://github.com/gitbrent/PptxGenJS>
 - **exceljs** 4.x — MIT. <https://github.com/exceljs/exceljs>
+- **Transformers.js** (`@huggingface/transformers`) 4.3.2 — Apache License 2.0; **ONNX Runtime Web** 1.31.x — MIT (its WebAssembly runtime is served from the pod itself). **WebLLM** (`@mlc-ai/web-llm`) 0.2.89 — Apache License 2.0. They are bundled into separate files for the optional Browser AI page, which downloads nothing until a person asks. <https://github.com/huggingface/transformers.js>, <https://github.com/microsoft/onnxruntime>, <https://github.com/mlc-ai/web-llm>
+- **Models for Browser AI** are not bundled and are fetched at the person's request from a host the operator names. The built-in list holds three, each Apache-2.0 by its base model's card (read 2026-12-28): DistilBERT SST-2 (`distilbert/distilbert-base-uncased-finetuned-sst-2-english`), Qwen2.5-0.5B-Instruct (`Qwen/Qwen2.5-0.5B-Instruct`) and SmolLM2-360M-Instruct (`HuggingFaceTB/SmolLM2-360M-Instruct`); the browser-ready conversions have no licence field of their own. An operator who adds a model states its licence (permissive only) and is responsible for it.
 - **React** and **react-dom** 19.x — MIT; **esbuild** 0.25.x — MIT (build tool only; it is not in the running image). <https://github.com/facebook/react>, <https://github.com/evanw/esbuild>
 - **Remotion** (`remotion`, `@remotion/web-renderer`, `@remotion/media`) 4.0.x — source-available under the Remotion licence, **not** an open-source licence: free for individuals and companies of up to three people, otherwise a paid company licence. The video report maker bundles it and renders in the visitor's browser; the operator must hold the licence that applies to them and may set its key in `REMOTION_LICENSE_KEY`. While rendering, Remotion's code sends its licence key, the page's host name and whether the render succeeded to `https://www.remotion.pro` (no audit data). <https://www.remotion.dev/license>
 
@@ -128,3 +134,41 @@ the RNNoise noise-suppression network (xiph/rnnoise, BSD-3-Clause, Copyright Jea
 Mark Borgerding) built to WebAssembly by shiguredo/rnnoise-wasm 2022.2.0 (Apache-2.0, Shiguredo Inc.) and taken from the npm package
 `@sapphi-red/web-noise-suppressor` 0.4.2 (MIT, Copyright (c) 2022 green). Only the `.wasm` file is used; none of the package's JavaScript
 is. It is downloaded by the browser only after the user agrees. The three licence texts are in `public/media/rnnoise/LICENSES.txt`.
+
+## Smart Speech runtimes (Piper, eSpeak NG, HeadTTS)
+
+Full list, licence copies and corresponding-source pointers: `public/licenses/smart-speech/SOURCE-AND-NOTICES.txt` (served at `/licenses/smart-speech/`).
+
+- **Piper phonemiser runtime** (`src/shared/personalization/localAI/speech/vendor/piper/runtime/`): `@diffusionstudio/piper-wasm` 1.0.0 `build/piper_phonemize.wasm` and `.data`, unmodified. The package declares MIT (author Konstantin Paulus). The binary is built from piper-phonemize (MIT, Copyright (c) 2023 Michael Hansen; fork wide-video/piper-phonemize) and **eSpeak NG (GPL-3.0-or-later**, fork rhasspy/espeak-ng, upstream espeak-ng/espeak-ng), whose data files are embedded in the `.data` file. GPL-3.0 text: `public/licenses/smart-speech/espeak-ng-COPYING-GPL-3.0.txt`; piper-phonemize licence: `piper-phonemize-LICENSE-MIT.txt`. Corresponding source: https://github.com/rhasspy/espeak-ng and https://github.com/wide-video/piper-phonemize, build steps in the package README (https://www.npmjs.com/package/@diffusionstudio/piper-wasm/v/1.0.0). SHA-256: wasm `b777cd10…7a9d6`, data `29f1025e…78f8c` (a unit test checks the full hashes). Open item: the package does not pin the espeak-ng and piper-phonemize commits (see `SMART_SPEECH_BLOCKERS.md`).
+- **Piper loader**: `vendor/piper/vits-web.js` is vendored from `@diffusionstudio/vits-web` 1.0.3 (MIT, declared in the package; changes listed in the file header). It uses `onnxruntime-web` (MIT, Copyright (c) Microsoft Corporation). Piper voice files are downloaded from huggingface.co (`diffusionstudio/piper-voices`) after the user agrees; each voice carries its own licence on its model card.
+- **HeadTTS** 1.4.0 (`@met4citizen/headtts`, MIT, Copyright (c) 2025 Mika Suominen) in `public/vendor/headtts/` (licence: `public/vendor/headtts/LICENSE`); `worker-tts.mjs` carries two marked local changes. `en-us.txt` is the CMU Pronouncing Dictionary 0.7b (Copyright (C) 1993-2015 Carnegie Mellon University, BSD-style; the full notice is at the top of that file).
+- **HeadTTS runtime served from this app** (`public/vendor/headtts/transformers-4.3.1/`, instead of cdn.jsdelivr.net): `@huggingface/transformers` 4.3.1 `dist/transformers.min.js` (Apache-2.0, `LICENSE-transformers.js.txt`; https://github.com/huggingface/transformers.js) and the `onnxruntime-web` 1.31.0-dev.20260914-8d85527a0 files `ort-wasm-simd-threaded.mjs` and `.wasm` (MIT, Copyright (c) Microsoft Corporation, `LICENSE-onnxruntime.txt`; Microsoft's third-party notices for that commit in `ThirdPartyNotices-onnxruntime.txt`; source https://github.com/microsoft/onnxruntime). All three are unmodified npm files; sizes and SHA-256 are in `headRuntimeFiles.ts` and checked by a unit test and at runtime. The Kokoro model and voices (Apache-2.0 per the model card) are downloaded from huggingface.co after the user agrees.
+
+## aid-studio (AI Micro Drama storyboard, assets, video and voice screens, and step bar)
+
+`src/apps/microdrama/aid/` holds view components, stylesheets, icons and small helpers copied from
+[aid-studio](https://github.com/shijue-aid/aid-studio) (commit bef4539), with the text translated to English and some controls removed.
+`src/apps/microdrama/aid.scoped.css` is generated from those stylesheets by `scripts/build-microdrama-aid-css.mjs`. The files in
+`src/apps/microdrama/shim/` stand in for modules those views import. No logos are included.
+
+MIT License
+
+Copyright (c) 2026 光子讯息(杭州)科技有限公司
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -75,3 +75,11 @@
 | 68 | Edit Studio app Breakdown, second live take for an in-studio recording; quoted $0.045; billed $0.045; the app's own polling gave up ("Generation timed out", request 67b19452, still processing in history), so this one is unused | bytedance-seedream-5.0-pro-edit | $0.045 |
 - v3.6 round total: $0.84 (balance $20.05 to $19.21), which matches rows 65 to 68. The $0.045 for row 68 produced nothing in the video.
 
+
+- Note: the rows below (numbered 35 to 39) come from the other VSL v3 session. Each session kept its own counter, so the numbers repeat; the amounts and balances are as that session recorded them.
+
+| 35 | VSL v3 b-roll fix, shot A "exhausted editor, phone buzzing with client notifications" (97-106 s): quoted $0.15 at 720p 5 s; balance $19.21 to $19.06 | seedance-pro-t2v-fast | $0.15 | $10.55 |
+| 36 | VSL v3 shot B "phone, message notifications stacking up" (97-106 s); quoted $0.15 | seedance-pro-t2v-fast | $0.15 | $10.70 |
+| 37 | VSL v3 shot C "laptop crammed with browser tabs" (107-114 s); quoted $0.15 | seedance-pro-t2v-fast | $0.15 | $10.85 |
+| 38 | VSL v3 shot D "2 a.m. desk, progress bar, clock, face in hands" (107-114 s); quoted $0.15; balance after all four $18.61 | seedance-pro-t2v-fast | $0.15 | $11.00 |
+| 39 | VSL v3 shot C replaced: "monitor buried under dozens of overlapping browser windows and a crowded tab bar" (109-111 s), generated after the owner approved the $0.15; quoted $0.15; balance $18.61 to $18.46 | seedance-pro-t2v-fast | $0.15 | $11.15 |

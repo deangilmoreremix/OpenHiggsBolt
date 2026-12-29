@@ -50,7 +50,7 @@ export async function recordPageEvent(pageId, { kind, contactId = null }) {
 }
 /** @param {{ pageId: string, contactId?: string | null, data: Record<string, string> }} lead */
 /** @param {{ pageId: string, contactId?: string | null, data: Record<string, string>, kind?: string, submissionId?: string, attribution?: Record<string, string> | null, session?: string }} lead */
-export const submitPageLead = ({ pageId, contactId = null, data, kind = 'lead-form', submissionId = '', attribution = null, session = '' }) => call(`/${encodeURIComponent(pageId)}/lead`, { method: 'POST', body: { contactId, data, kind, ...(submissionId ? { submissionId } : {}), ...(attribution && Object.keys(attribution).length ? { attribution } : {}), ...(session ? { session } : {}) } });
+export const submitPageLead = ({ pageId, contactId = null, data, kind = 'lead-form', submissionId = '', attribution = null, session = '', website = '', consent }) => call(`/${encodeURIComponent(pageId)}/lead`, { method: 'POST', body: { contactId, data, kind, ...(submissionId ? { submissionId } : {}), ...(attribution && Object.keys(attribution).length ? { attribution } : {}), ...(session ? { session } : {}), ...(website ? { website } : {}), ...(typeof consent === 'boolean' ? { consent } : {}) } });
 
 // contacts (owner)
 export const listContacts = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/contacts`)).contacts;
@@ -59,6 +59,9 @@ export const removeContact = (pageId, contactId) => call(`/${encodeURIComponent(
 /** Approve one contact's personal page (variant). The server reads the profile revision itself. */
 export const setContactVariant = async (pageId, contactId, variant) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/variant`, { method: 'PUT', body: { variant } })).contact;
 export const clearContactVariant = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/variant`, { method: 'DELETE' })).contact;
+export const revokeContactLink = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/revoke`, { method: 'POST' })).contact;
+export const restoreContactLink = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/revoke`, { method: 'DELETE' })).contact;
+export const regenerateContactLink = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/regenerate`, { method: 'POST' })).contact;
 export const fetchContactStats = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/contacts/stats`)).stats;
 
 // MailerLite sync (owner; the key lives on the server)

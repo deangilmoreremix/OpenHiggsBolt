@@ -4,17 +4,20 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, RefreshCw, Undo2 } from 'lucide-react'
 import { diffProfiles, mergeRefresh, mergeOwnerDecisions, describeChange } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { buildProposals, applyProposals, groupProposals, defaultSelection, manualPathsSince } from '@/src/lib/landingPages/enhance/profilePatch.js'
-import { brandKitFrom, applyBrandKitToRoot } from '@/src/lib/landingPages/enhance/brand.js'
+import { brandKitFrom, planBrandRoot } from '@/src/lib/landingPages/enhance/brand.js'
 import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetChecks'
 import BusinessProfileReview, { approvedView, ToneField, Testimonials } from './BusinessProfileReview'
 import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
 import DiscoveryStatus from './DiscoveryStatus'
 import Disclosure from './Disclosure'
-import { SavedProfileOffer, SaveToClients } from './SavedProfileBridge'
+import { SavedProfileOffer, SaveToClients, SavedProfileUpdate, SwitchBusiness } from './SavedProfileBridge'
+import { finishSavedImport } from '@/src/shared/profileBridge/profileSync'
 import { SectionsPanel } from './SectionsPanels'
 import LogoVariants from './LogoVariants'
+import { getTemplate } from '@/src/lib/landingPages/templates.js'
 import { ui } from './ui'
+import VpTip from './VpTip'
 
 export type BusinessProfilePanelProps = {
   getData: () => any
@@ -29,12 +32,14 @@ export type BusinessProfilePanelProps = {
   /** The page's search and sharing settings (config.publish) and the way to change them; the description ideas can fill them. */
   publish?: any
   onPublish?: (next: any) => void
+  /** The design this page started from: wording the owner changed from the design's own text is never replaced by default. */
+  templateId?: string
 }
 
 const GROUP_LABEL: Record<string, string> = { brand: 'Brand', copy: 'Words', sections: 'Sections', gallery: 'Pictures', contact: 'Contact' }
 const show = (v: any) => (v == null ? 'nothing' : typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 80)
 
-export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, brandKit, onBrandKit, defaultOpen = false, publish, onPublish }: BusinessProfilePanelProps) {
+export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, brandKit, onBrandKit, defaultOpen = false, publish, onPublish, templateId }: BusinessProfilePanelProps) {
   const [open, setOpen] = useState(defaultOpen)
   const [proposals, setProposals] = useState<any[]>([])
   const [unplaced, setUnplaced] = useState<{ what: string; why: string }[]>([])
@@ -46,13 +51,14 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const analysis = useAssetAnalysis(profile, { only: (a: any) => a.isSiteLogo || a.category === 'logo' || a.approved })
   const asked = useRef(false)
   const [incoming, setIncoming] = useState<any>(null)
+  const incomingFromSaved = useRef(false)
   const discovery = useBusinessDiscovery()
   const [editing, setEditing] = useState(false)
 
   const preview = () => {
     const data = getData()
     baseline.current = data
-    const r = buildProposals(approvedView(profile), data, { insert: true })
+    const r = buildProposals(approvedView(profile), data, { insert: true, original: templateId ? getTemplate(templateId)?.puckData : undefined })
     setProposals(r.proposals); setUnplaced(r.unplaced); setSelected(new Set(defaultSelection(r.proposals)))
   }
   useEffect(() => { if (open && profile) preview() }, [open, profile]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -60,7 +66,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   // A refresh answer arrives: keep it aside until the owner accepts the changes.
   useEffect(() => {
     // Only a COMPLETE read is compared with the saved profile; a stopped or failed one never replaces it (the saved profile and the owner's edits stay as they are).
-    if (asked.current && discovery.phase === 'completed' && discovery.profile && discovery.result?.kind === 'complete') { asked.current = false; setIncoming(discovery.profile) }
+    if (asked.current && discovery.phase === 'completed' && discovery.profile && discovery.result?.kind === 'complete') { asked.current = false; incomingFromSaved.current = false; setIncoming(discovery.profile) }
     if (asked.current && (discovery.phase === 'failed' || discovery.phase === 'canceled')) asked.current = false
   }, [discovery.phase, discovery.profile, discovery.result])
 
@@ -103,7 +109,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const toApply = changes.filter((c: any) => c.kind !== 'kept')
 
   const refresh = () => { setIncoming(null); setMessage(''); asked.current = true; void discovery.refresh({ website: profile.website, scope: profile.scope }) }
-  const acceptRefresh = () => { onProfile(mergeRefresh(profile, incoming)); setIncoming(null); setMessage('Updated. New items wait for your approval.') }
+  const acceptRefresh = () => { onProfile(incomingFromSaved.current ? finishSavedImport(profile, incoming) : mergeRefresh(profile, incoming)); incomingFromSaved.current = false; setIncoming(null); setMessage('Updated. New items wait for your approval.') }
 
   const apply = () => {
     const current = getData()
@@ -111,7 +117,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
     const r = applyProposals(current, proposals, selected, { manualPaths })
     if (r.applied.length) { applyData(r.data); setLast({ previous: r.previous, label: `${r.applied.length} change${r.applied.length === 1 ? '' : 's'}` }) }
     setMessage(`${r.applied.length} applied${r.skipped.length ? `, ${r.skipped.length} kept as they were (${[...new Set(r.skipped.map((s: any) => s.reason))].join('; ')})` : ''}.`)
-    const next = buildProposals(approvedView(profile), r.applied.length ? r.data : current, { insert: true })
+    const next = buildProposals(approvedView(profile), r.applied.length ? r.data : current, { insert: true, original: templateId ? getTemplate(templateId)?.puckData : undefined })
     baseline.current = r.applied.length ? r.data : current
     setProposals(next.proposals); setUnplaced(next.unplaced); setSelected(new Set(defaultSelection(next.proposals)))
   }
@@ -121,13 +127,19 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
     preview()
   }
   // The brand kit kept with the page holds only what the owner approved (name, tagline, logo) plus the chosen tone.
-  const saveKit = (t: string) => onBrandKit?.(brandKitFrom(approvedView(profile), { tone: t || undefined }))
+  const saveKit = (t: string, applied?: any) => onBrandKit?.({ ...brandKitFrom(approvedView(profile), { tone: t || undefined }), ...((applied || brandKit?.applied) ? { applied: applied || brandKit?.applied } : {}) })
   const chooseTone = (t: string) => { setTone(t); saveKit(t) }
   const applyBrand = () => {
     const data = getData()
-    const kit = brandKitFrom(profile, { tone: tone || undefined })
-    const next = { ...data, root: { ...(data?.root || {}), props: applyBrandKitToRoot(data?.root?.props, kit) } }
-    applyData(next); setLast({ previous: data, label: 'brand kit' }); setMessage('Brand colours and fonts applied.'); saveKit(tone)
+    // Only what the owner approved (fonts, logo, colours not switched off): never the raw profile.
+    const kit = brandKitFrom(approvedView(profile), { tone: tone || undefined })
+    let plan = planBrandRoot(data?.root?.props, kit, { applied: brandKit?.applied })
+    // A colour or font the owner changed by hand since the brand was last applied is theirs: ask before replacing it.
+    if (plan.kept.length && window.confirm(`You changed the ${plan.kept.map((k: string) => (plan.labels as any)[k] || k).join(' and ')} yourself. Replace ${plan.kept.length === 1 ? 'it' : 'them'} with the brand's?`)) plan = planBrandRoot(data?.root?.props, kit, { applied: brandKit?.applied, force: plan.kept })
+    const next = { ...data, root: { ...(data?.root || {}), props: plan.props } }
+    applyData(next); setLast({ previous: data, label: 'brand kit' })
+    setMessage(plan.kept.length ? `Brand applied. Kept your own ${plan.kept.map((k: string) => (plan.labels as any)[k] || k).join(' and ')}.` : plan.changed.length ? 'Brand colours and fonts applied.' : 'The brand colours and fonts are already on the page.')
+    saveKit(tone, plan.applied)
     baseline.current = next
   }
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -150,12 +162,15 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             {last ? <button type="button" className={ui.ghost} onClick={undo}><Undo2 size={12} /> Undo last apply</button> : null}
           </div>
           <SaveToClients profile={profile} />
+          {!draft ? <SwitchBusiness currentWebsite={profile.website} onUse={(p, note) => { setDraft(p); setMessage(note) }} /> : null}
+          {draft ? <div data-switch-review className="grid gap-2"><div className={ui.label}>Reviewing another business (this page keeps its current business until you approve)</div><BusinessProfileReview profile={draft} onChange={setDraft} approveLabel="Switch this page to this business" onApprove={(p: any) => { onProfile(p); setDraft(null); setMessage('Switched. Nothing on the page changed yet: choose what to apply below. Text you typed by hand is kept unless you ask to replace it.') }} /><button type="button" className={ui.ghost} onClick={() => setDraft(null)}>Keep my current business</button></div> : null}
+          <SavedProfileUpdate profile={profile} onIncoming={(next) => { incomingFromSaved.current = true; setIncoming(next) }} />
           <DiscoveryStatus d={discovery} onCancel={() => void discovery.cancel()} onRetry={() => { asked.current = true; void discovery.retry() }} />
           {message ? <div role="status" className={ui.ok}>{message}</div> : null}
 
           {incoming ? (
             <div data-refresh-changes className={`${ui.card} grid gap-2`}>
-              <div className={ui.label}>What changed on your website</div>
+              <div className={ui.label}>{incomingFromSaved.current ? 'What differs in your saved profile' : 'What changed on your website'}</div>
               {!changes.length ? <p className="text-xs text-white/50">Nothing is different.</p> : null}
               <ul className="grid gap-1 text-xs text-white/70">
                 {toApply.map((c: any) => { const d = describeChange(c); return <li key={c.path}>{d.verb}: {d.what}{d.detail ? ` (${d.detail})` : ''}</li> })}
@@ -196,7 +211,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             <div><button type="button" className={ui.primary} disabled={!selected.size} onClick={apply}>Apply selected</button></div>
           </div>
 
-          <SectionsPanel profile={profile} getDoc={() => ({ puck: getData(), publish: publish || {} })}
+          <SectionsPanel profile={profile} onProfile={onProfile} getDoc={() => ({ puck: getData(), publish: publish || {} })}
             setDoc={(d) => { if (JSON.stringify(d.puck) !== JSON.stringify(getData())) applyData(d.puck); if (d.publish && JSON.stringify(d.publish) !== JSON.stringify(publish || {})) onPublish?.(d.publish) }} />
 
           <LogoVariants profile={profile} onProfile={onProfile}
@@ -212,7 +227,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             <AssetCheckBar analysis={analysis} label="Find colours in logo and pictures" />
             <ColourSuggestions analysis={analysis} profile={profile} onChange={onProfile} />
             <ToneField profile={profile} value={tone} onChange={chooseTone} />
-            <div><button type="button" className={ui.ghost} onClick={applyBrand}>Apply brand colours and fonts</button></div>
+            <div><button type="button" className={ui.ghost} onClick={applyBrand}>Apply brand colours and fonts</button> <VpTip id="applyBrand" /></div>
           </div>
         </div>
       ) : null}

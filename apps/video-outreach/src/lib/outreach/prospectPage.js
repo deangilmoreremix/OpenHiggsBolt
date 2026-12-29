@@ -14,8 +14,16 @@
 //
 // Variant keys follow src/lib/landingPages/enhance/variants.js (sanitizeVariant), which re-checks everything on the server.
 
+import { cleanVariantFields } from './research/approvedVars.js';
+
 const clip = (v, n = 160) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const https = (v) => { const s = clip(v, 2048); return /^https:\/\/[^\s"'<>()\\]+$/i.test(s) && !/[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i.test(s) ? s : ''; };
+/** A thumbnail a page may use: a plain https address, at most 2048 characters, no credentials, and not an animated GIF. The server checks the same rules again. */
+function stillThumbnail(v) {
+  if (typeof v !== 'string' || v.length > 2048) return '';
+  const u = https(v);
+  try { const x = new URL(u); return u && !x.username && !x.password && !/\.gif$/i.test(x.pathname) ? u : ''; } catch { return ''; }
+}
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const PAGE_ID = /^[A-Za-z0-9_-]{8,32}$/;
 const CONTACT_ID = /^[A-Za-z0-9_-]{6,40}$/;
@@ -79,13 +87,31 @@ export function buildProspectVariant(prospect, profile, extras = {}) {
   if (offer) { variant.offer = { name: clip(offer.name, 100), terms: clip(offer.terms, 160), endsAt: offer.endsAt || '' }; included.push('offer'); }
   if (extras.ctaLabel) variant.ctaLabel = clip(extras.ctaLabel, 60);
 
+  // Approved business variables (VO-10): price, the business's own headline, button text, booking / purchase links, brand colour and contact details.
+  // Only what the user approved reaches here (personalPage.approvedProfileFor), and each value is checked again; the server checks a third time.
+  const av = cleanVariantFields(profile.approvedVars);
+  const sender = !!extras.ctaLabel;
+  for (const [k, label] of [['price', 'price'], ['subhead', 'business headline'], ['ctaLabel', 'button text'], ['bookingUrl', 'booking link'], ['purchaseUrl', 'purchase link'], ['accent', 'brand colour']]) {
+    if (!av[k]) continue;
+    if (k === 'ctaLabel' && sender) continue; // the sender's own button wording wins
+    if (k === 'subhead' && variant.subhead) continue; // an approved tagline / description already fills it
+    if (k === 'accent' && variant.accent) { const i = included.indexOf('brand colour'); if (i >= 0) included.splice(i, 1); }
+    variant[k] = av[k]; included.push(label);
+    if (k === 'price') { variant.priceMethod = av.priceMethod; if (av.priceReadAt) variant.priceReadAt = av.priceReadAt; }
+  }
+  for (const o of list(profile.approvedVarsOmitted)) if (o?.what && o?.why) omitted.push({ what: clip(o.what, 40), why: clip(o.why, 160) });
+  if (av.contact) { variant.contact = av.contact; included.push(`contact details (${Object.keys(av.contact).join(', ')})`); }
+
   // Items that exist but were not approved are reported, never transferred.
   const unapproved = ['services', 'products', 'offers'].map((c) => [c, list(profile[c]).filter((i) => i && !i.approved).length]).filter(([, n]) => n);
   unapproved.forEach(([c, n]) => omitted.push({ what: `${n} ${c}`, why: 'not approved' }));
   const unapprovedPics = assets.filter((a) => a && !rightsOk(a) && a !== logo).length;
   if (unapprovedPics) omitted.push({ what: `${unapprovedPics} picture(s)`, why: 'not approved or no usage rights' });
   if (val(profile.business?.phone) || val(profile.business?.email)) { if (!approvedField.has('business.phone') && !approvedField.has('business.email')) omitted.push({ what: 'contact details', why: 'not approved' }); }
-  if (extras.thumbnail && https(extras.thumbnail)) included.push('thumbnail'); else omitted.push({ what: 'thumbnail', why: 'none made yet' });
+  // This prospect's OWN thumbnail (the caller picks it from this prospect's link only): a still https picture. It becomes the video's poster on their page and the picture in their link's preview.
+  const still = stillThumbnail(extras.thumbnail);
+  if (still) { variant.thumbnail = still; included.push('thumbnail'); }
+  else omitted.push({ what: 'thumbnail', why: extras.thumbnail ? 'an animated GIF cannot be a page picture; it needs a still' : 'none made yet' });
   if (!variant.headline) warnings.push('Without an approved business name the page falls back to the standard headline.');
   if (!variant.heroImage && !variant.video) warnings.push('No picture or video: the page keeps the master design’s own.');
   return { ok: !!Object.keys(variant).length, ...(Object.keys(variant).length ? {} : { reason: 'Nothing approved to put on this prospect’s page' }), variant, transfer: { included, omitted }, warnings, ...(https(extras.bookingUrl) ? { bookingUrl: https(extras.bookingUrl) } : {}) };

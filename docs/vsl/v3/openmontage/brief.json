@@ -1,0 +1,20 @@
+{
+ "pipeline": "hybrid",
+ "anchor_medium": "screen_recording",
+ "source_inventory": [
+  "public/vsl/smartvideo-go-vsl.mp4 (v2.5, 847.68s) incl. its narration"
+ ],
+ "support_layers": [
+  "b-roll from the master's own app footage (max 2 overlay layers: caption + tool label)",
+  "phrase captions"
+ ],
+ "deliverable_mix": [
+  "hero cut 16:9 720p"
+ ],
+ "missing_capabilities": [
+  "no TTS configured",
+  "no raw clips, only the finished master",
+  "MuAPI spend not approved ($0)"
+ ],
+ "fallback_policy": "never replay footage; no generation; report anything off-topic"
+}

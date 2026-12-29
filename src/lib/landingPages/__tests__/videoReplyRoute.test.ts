@@ -13,7 +13,7 @@ vi.mock('@/src/lib/landingPages/server/videoReply.js', async (orig) => ({ ...(aw
 vi.mock('@/src/lib/landingPages/server/http', async () => {
   const { HttpError } = await import('@/src/lib/landingPages/server/errors.js')
   return {
-    limited: limit, publicKey: (p: string, req: Request) => `${p}:${req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for')}`,
+    limited: limit, limitedSharedByAddress: async (scope: string, req: Request, o: any) => limit(`lp-${scope}:${req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for')}`, o), publicKey: (p: string, req: Request) => `${p}:${req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for')}`,
     serviceDb: async () => ({}), signedInUser: async () => null, unauthenticated: () => NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 }),
     errorResponse: (e: any) => (e instanceof HttpError ? NextResponse.json({ error: e.message, code: e.code }, { status: e.status }) : NextResponse.json({ error: 'x' }, { status: 500 })),
   }

@@ -14,7 +14,7 @@ type Group = { title: string; items: Item[] };
 const UPGRADE_STUDIO_IDS = new Set(['go-ai-viral', 'smartwarmupai', 'video-outreach', 'agentsdr']);
 
 /** Demos of bundled tools that are not a separately priced studio (they stay out of the priced list and the Cyber Week total). */
-const UNPRICED_DEMO_IDS = new Set(['smartdownloader']);
+const UNPRICED_DEMO_IDS = new Set(['smartdownloader', 'microdrama', 'smartchat', 'smartreports']);
 
 /** Every feature of the app, grouped, then the upgrades. Loaded on demand: the data is large and only needed when the list shows. */
 function useFeatureGroups(enabled: boolean): Group[] | null {

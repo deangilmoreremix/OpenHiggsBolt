@@ -19,6 +19,7 @@ import { SAVED_PROFILE_SCHEMA_VERSION, hostOf, isProfileStale, profileAgeDays, r
 import type { BeamBusinessProfile } from '@/src/shared/personalization/beamProfileContent'
 import type { ClientProfile } from '@/src/shared/personalization/types'
 import { beamToVideoPages, brandKitFromBeam, videoPagesToBeam, type BridgeBrandKit } from './profileBridge'
+import { assetRefsFromVideoPages, modalSharedPayload } from './profileSync'
 import { applyResolution, previewSave, validateSharedPayload, businessIdentity, type Resolve, type SaveChange } from './sharedProfile'
 
 /** Same cut-off as the Personalization saved profile ("stale" means the same thing everywhere). */
@@ -107,7 +108,11 @@ export function sharedPayloadFor(ownerId: string | null | undefined, website: st
   for (const c of loadClients()) {
     const s = c?.savedProfile as SavedBusinessProfile | undefined
     if (!s || s.ownerId !== owner || s.host !== host || hostOf(websiteOfClient(c)) !== host) continue
-    const payload = validateSharedPayload((s.profile as any)?.video_pages?.shared)
+    const vp = validateSharedPayload((s.profile as any)?.video_pages?.shared)
+    // The Modal saved after the last Video Pages hand-off: its confirmed business facts are newer, so they replace those fields; the approved lists stay Video Pages'.
+    const modalNewer = !!vp && s.origin !== 'video-pages' && Date.parse(s.savedAt) - Date.parse(vp.updatedAt || '') > 1000
+    const own = vp && !modalNewer ? null : modalSharedPayload(c as any, s)
+    const payload = vp ? (own ? { ...vp, business: { ...vp.business, ...Object.fromEntries(Object.entries(own.business).filter(([, v]) => !!v)) } } : vp) : own
     if (payload && payload.host === host) return payload
   }
   return null
@@ -161,13 +166,24 @@ export function saveProfileToClients(ownerId: string | null | undefined, vpProfi
     const snapshot: SavedBusinessProfile = {
       schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now, depth: (vpProfile as any)?.scope === 'complete_profile' ? 'complete_profile' : 'deep',
       host, profile: clean, ownerId: owner, origin: 'video-pages',
+      // The Modal reads its pictures from here: only what the owner approved with a rights decision.
+      assets: assetRefsFromVideoPages(vpProfile),
     }
     if (JSON.stringify(snapshot).length > MAX_SNAPSHOT_CHARS) return { ok: false, reason: 'too-big' }
-    if (mine) { saveClient({ ...mine, savedProfile: snapshot }); return { ok: true, clientId: mine.id, created: false, changes: preview.changes, status: preview.status } }
     const c = clean as any
+    // The approved facts the owner typed or confirmed also fill the client's own form fields (what the account record and the Personalizer read), never blanking one.
+    const fill = (have: string | undefined, next: unknown): string => (typeof next === 'string' && next.trim() ? next : (have || ''))
+    if (mine) {
+      saveClient({
+        ...mine, savedProfile: snapshot,
+        businessName: fill(mine.businessName, c.name), industry: fill(mine.industry, c.category), location: fill(mine.location, c.address),
+        phone: fill(mine.phone, c.phone?.value), brandDescription: fill(mine.brandDescription, c.about_text), tagline: fill(mine.tagline, c.brand?.slogan),
+      })
+      return { ok: true, clientId: mine.id, created: false, changes: preview.changes, status: preview.status }
+    }
     const created = createClient({
       name: c.name || host, businessName: c.name || '', industry: c.category || '', location: c.address || '', phone: c.phone?.value || '',
-      website: (vpProfile as any).website, brandDescription: c.about_text || '', savedProfile: snapshot,
+      website: (vpProfile as any).website, brandDescription: c.about_text || '', tagline: c.brand?.slogan || '', savedProfile: snapshot,
     })
     return { ok: true, clientId: created.id, created: true, changes: [], status: 'new' }
   } catch {

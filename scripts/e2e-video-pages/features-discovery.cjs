@@ -15,6 +15,14 @@ const check = (vp, name, ok, detail = '') => { const v = Array.isArray(vp) ? vp 
 const json = (route, obj, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(obj) });
 const svg = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="${c}"/></svg>`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// VP-025 (Task 02 rule): the brand's primary colour (the first one, #3a2418) is KEPT and moved in small steps until it reads at 4.5:1 on the page background
+// (lightened on a dark page); the raw too-dark colour is never written. The expected value comes from the real contrast function, not a hard-coded hex.
+const brandAccentFor = async (bg) => {
+  const { planBrandColours, ACCENT_MIN } = await import(path.join(__dirname, '../../src/lib/landingPages/enhance/brand.js'));
+  const { contrastRatio } = await import(path.join(__dirname, '../../src/lib/landingPages/templates.js'));
+  const plan = planBrandColours(PROFILE.colors, { background: bg });
+  return { ...plan, ok: plan.from === '#3a2418' && plan.adjusted && plan.accent !== '#3a2418' && contrastRatio(plan.accent, bg) >= ACCENT_MIN, ratio: (a) => contrastRatio(a, bg), min: ACCENT_MIN };
+};
 const IMG = 'https://img.disc.test/';
 
 // ------------------------------------------------------------------ stand-in discovery answers
@@ -224,7 +232,8 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-009', 'VP-022'], 'saved: the email (not approved) is nowhere in the page', !/hello@disc-bistro/.test(js) && !/12 Market Street/.test(js));
     check(['VP-018'], 'saved: approved services fill an existing feature-card section', ofType(puck, 'FeaturesCard').some((c) => JSON.stringify(c.props.items).includes('Catering') && JSON.stringify(c.props.items).includes('Private dining') && JSON.stringify(c.props.items).includes('Events up to 200 guests')), JSON.stringify(ofType(puck, 'FeaturesCard').map((c) => c.props.items && c.props.items.map((i) => i.title))));
     check(['VP-006', 'VP-023'], 'saved: unapproved, third-party, unreviewed or rejected pictures are not on the page', !/room\.jpg|people\.jpg|promo\.mp4|broken\.jpg/.test(js), js.match(/room\.jpg|people\.jpg|promo\.mp4|broken\.jpg/g));
-    check(['VP-025'], 'saved: the accent is the site colour that stays readable on this design (#c0392b); the too-dark brown one was skipped', puck.root.props.accent === '#c0392b', puck.root.props.accent);
+    { const bg = puck.root.props.background; const exp = await brandAccentFor(bg);
+      check(['VP-025'], 'saved: the accent is the brand primary adjusted to 4.5:1 on this design (' + exp.accent + ' from #3a2418); the raw too-dark brown is never written', exp.ok && puck.root.props.accent === exp.accent && exp.ratio(puck.root.props.accent) >= exp.min, JSON.stringify({ saved: puck.root.props.accent, expected: exp.accent, bg })); }
     check(['VP-030'], 'saved: the recommended theme keeps the page accessible (accent contrast >= 3:1 on its background)', await (async () => { const { contrastRatio } = await import(path.join(__dirname, '../../src/lib/landingPages/templates.js')); const bg = /^#[0-9a-f]{6}$/i.test(puck.root.props.background || '') ? puck.root.props.background : '#ffffff'; return contrastRatio(puck.root.props.accent, bg) >= 3; })(), JSON.stringify(puck.root.props).slice(0, 300));
     check(['VP-026'], 'saved: the known site font maps to a licensed font; the unknown one is never loaded from the site', (puck.root.props.headingFont === 'playfair' || puck.root.props.bodyFont === 'playfair') && !/Wingdings/.test(JSON.stringify(cfg).replace(/"fonts":\[[^\]]*\]/g, '')), JSON.stringify({ h: puck.root.props.headingFont, b: puck.root.props.bodyFont }));
     check(['VP-026'], 'saved: no external stylesheet or font file reference was taken from the site', !/@import|\.woff|\.ttf|fonts\.googleapis/.test(js));
@@ -354,6 +363,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     const scope = p.locator('[data-business-profile-panel]');
     await scope.locator('button:has-text("Approve all text")').click();
     await rate(assetCard(p, 'logo.png'), 'owned', true); await rate(assetCard(p, 'dish.jpg'), 'owned', true); await rate(assetCard(p, 'people.jpg'), 'third_party', true);
+    await scope.locator('summary:has-text("Brand wording and fonts")').click(); await p.locator('input[aria-label="Use fonts"]').check();   // fonts only reach the page once ticked (approved content only)
     await p.locator('#bp-field-tagline').fill('Pasta made by hand'); await p.locator('#bp-field-tagline').blur(); // owner's own wording
     await shot(p, 'discovery-editor-profile-review-desktop', true);
     await p.click('button:has-text("Save these details to this page")'); await p.waitForSelector('text=Changes to this page', { timeout: 15000 });
@@ -364,7 +374,9 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-017', 'VP-018', 'VP-004', 'VP-005'], 'the panel proposes services and products for existing card sections', /Services section/.test(body) && /Products section/.test(body), body.slice(0, 700));
     check('VP-022', 'the panel proposes a footer contact line', /Footer contact line/.test(body));
     const accentLabel = p.locator('label:has-text("Page accent colour")');
-    check('VP-025', 'a low-contrast brand colour carries a visible warning and is not ticked by default', (await accentLabel.count()) === 1 && /Low contrast/.test(await accentLabel.innerText()) && !(await accentLabel.locator('input').isChecked()), (await accentLabel.innerText().catch(() => '')));
+    { const exp = await brandAccentFor(cfg0.puck.root.props.background); const lbl = await accentLabel.innerText().catch(() => '');
+      const proposed = (lbl.match(/\bto\s+(#[0-9a-f]{6})/i) || [])[1] || '';   // the "old to new" line; the amber note may still NAME the site colour it adjusted
+      check('VP-025', 'the too-dark site colour #3a2418 is never proposed as the accent: the proposal is the brand primary adjusted to 4.5:1 (' + exp.accent + ')', exp.ok && (await accentLabel.count()) === 1 && proposed.toLowerCase() === exp.accent && /adjusted to/i.test(lbl), JSON.stringify(lbl) + ' | expected ' + exp.accent); }
     // apply the ticked ones
     await scope.locator('button:has-text("Apply selected")').click(); await p.waitForTimeout(800);
     const msg = await scope.locator('[role=status]:has-text("applied")').first().innerText(); check(['VP-015', 'VP-016'], 'Apply selected reports how many changes were made', /\d+ applied/.test(msg), msg);
@@ -385,13 +397,14 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     // brand kit
     await scope.locator('button:has-text("Apply brand colours and fonts")').click(); await p.waitForTimeout(800);
     patch = await saveEditor(p, S); const rp = patch.config.puck.root.props;
-    check(['VP-025', 'VP-026'], 'Apply brand colours and fonts: accent is a readable site colour, heading font is a licensed one', rp.accent === '#c0392b' && rp.headingFont === 'playfair' && !/Wingdings/.test(JSON.stringify(patch.config.puck)), JSON.stringify(rp).slice(0, 300));
+    { const exp = await brandAccentFor(rp.background || cfg0.puck.root.props.background);
+      check(['VP-025', 'VP-026'], 'Apply brand colours and fonts: accent is the brand primary adjusted to 4.5:1 (' + exp.accent + '), heading font is a licensed one', exp.ok && rp.accent === exp.accent && rp.headingFont === 'playfair' && !/Wingdings/.test(JSON.stringify(patch.config.puck)), JSON.stringify(rp).slice(0, 300)); }
     check('VP-025', 'brand colour change can be undone (Undo last apply is offered)', (await scope.locator('button:has-text("Undo last apply")').count()) === 1);
     await scope.locator('button:has-text("Undo last apply")').click(); patch = await saveEditor(p, S);
     check('VP-025', 'after undo the original accent is saved again', patch.config.puck.root.props.accent === cfg0.puck.root.props.accent, `${patch.config.puck.root.props.accent} vs ${cfg0.puck.root.props.accent}`);
     // tone
     const before = S.disc.length;
-    await scope.locator('select').first().selectOption('friendly'); await p.waitForTimeout(300);
+    await scope.locator('select:has(option[value="friendly"])').first().selectOption('friendly'); await p.waitForTimeout(300);
     check('VP-029', 'choosing a tone shows plain writing guidance and makes no discovery or AI call', /warm sentences/.test(await scope.innerText()) && S.disc.length === before);
     await scope.locator('button:has-text("Apply brand colours and fonts")').click(); patch = await saveEditor(p, S);
     const keptTone = JSON.stringify(patch.config).match(/friendly/g);
@@ -452,14 +465,14 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
       const cfg = await templateConfig('puck-pb-eats', 'Disc seeded eats'); cfg.businessProfile = mk();
       await openEditor(p, S, pageRow('DiscSeed0001', 'Disc seeded eats', cfg)); await openPanel(p);
       const txt = await p.locator('[data-business-profile-panel]').innerText();
-      const faqL = p.locator('label:has-text("FAQ (from your website)")'); const offL = p.locator('label:has-text("Offer banner text")'); const quoteL = p.locator('label:has-text("Testimonials")');
-      check('VP-020', 'approved published questions and answers are proposed for the existing FAQ section, labelled as from the website', (await faqL.count()) === 1 && (await faqL.locator('input').isChecked()), txt.slice(0, 400));
+      const faqL = p.locator('label:has-text("Questions and answers section")'); /* Task 07 renamed the proposal */ const offL = p.locator('label:has-text("Offer banner text")'); const quoteL = p.locator('label:has-text("Testimonials")');
+      check('VP-020', 'approved published questions and answers are proposed for the existing FAQ section, ticked by default', (await faqL.count()) === 1 && (await faqL.locator('input').isChecked()), `labels=${await faqL.count()} checked=${await faqL.first().locator('input').isChecked().catch(() => 'n/a')} ` + (await p.locator('label').allInnerTexts()).filter((t) => /FAQ|question/i.test(t)).join(' || ').slice(0, 600));
       check(['VP-021', 'VP-008'], 'an offer that ended in the past is blocked ("This offer ended on 2020-03-01") and cannot be ticked', (await offL.count()) === 1 && /This offer ended on 2020-03-01/.test(await offL.innerText()) && (await offL.locator('input').isDisabled()), (await offL.innerText().catch(() => 'none')));
       check(['VP-011'], 'a testimonial without confirmed permission is never offered for the page', (await quoteL.count()) === 0 && !/Best pasta/.test(await p.locator('[data-business-profile-panel] fieldset').allInnerTexts().then((a) => a.join(' '))), txt.slice(0, 300));   // the quote may be SHOWN for the owner to review (outside the page proposals), but is never a proposal
       check(['VP-011'], 'the owner has a way to confirm permission for a testimonial in the UI', /permission|I have permission|confirm.*quote/i.test(await p.locator('[data-business-profile-panel]').innerText()) && (await p.locator('[data-business-profile-panel] input[aria-label*="permission" i]').count()) > 0, 'A testimonial found on the site is shown nowhere (not in review, not as a blocked proposal) and no control sets its permission to granted, so a discovered testimonial can never be reviewed or used');
       await shot(p, 'discovery-editor-faq-offer-blocked-desktop', true);
       // tick everything not blocked, apply, save
-      for (const cb of await p.locator('[data-business-profile-panel] fieldset input[type=checkbox]:not(:disabled)').all()) if (!(await cb.isChecked())) await cb.check();
+      for (const cb of await p.locator('[data-business-profile-panel] fieldset:not([data-featured-picker]) > label > input[type=checkbox]:not(:disabled)').all()) if (!(await cb.isChecked())) await cb.check();
       await p.locator('button:has-text("Apply selected")').click(); await p.waitForTimeout(800);
       const patch = await saveEditor(p, S); const puck = patch.config.puck; const faq = ofType(puck, 'FaqCard')[0]; const js = JSON.stringify(puck);
       check('VP-020', 'saved: the FAQ section holds the website\'s own question and answer', JSON.stringify(faq.props.items) === JSON.stringify([{ q: 'Do you take walk-ins?', a: 'Yes, until 9pm.' }]), JSON.stringify(faq.props.items));
@@ -474,7 +487,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
       await openEditor(p, S, pageRow('DiscSeed0002', 'Disc seeded gallery', cfg)); await openPanel(p);
       const txt = await p.locator('[data-business-profile-panel]').innerText();
       check(['VP-019', 'VP-006'], 'gallery: the approved owned picture is proposed for the image slot, the third-party one is not offered at all', /Picture 1/.test(txt) && !/people\.jpg/.test(txt), txt.slice(0, 500));
-      for (const cb of await p.locator('[data-business-profile-panel] fieldset input[type=checkbox]:not(:disabled)').all()) if (!(await cb.isChecked())) await cb.check();
+      for (const cb of await p.locator('[data-business-profile-panel] fieldset:not([data-featured-picker]) > label > input[type=checkbox]:not(:disabled)').all()) if (!(await cb.isChecked())) await cb.check();
       await p.locator('button:has-text("Apply selected")').click(); await p.waitForTimeout(800);
       const patch = await saveEditor(p, S); const img = ofType(patch.config.puck, 'PageImage')[0];
       check(['VP-019', 'VP-006'], 'saved: the gallery slot has the owned picture and its description for screen readers; the stock picture is nowhere', img && img.props.src === IMG + 'dish.jpg' && img.props.alt === 'Pasta dish' && !/people\.jpg/.test(JSON.stringify(patch.config.puck)), JSON.stringify(img && img.props).slice(0, 200));

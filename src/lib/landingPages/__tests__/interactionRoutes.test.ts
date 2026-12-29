@@ -34,6 +34,11 @@ describe('POST /events: the old single-event shape is unchanged', () => {
     expect(res.status).toBe(200); expect(await res.json()).toEqual({ ok: true })
     expect(h.db.rpcCalls).toEqual([['landing_page_record_event', { p_page_id: PAGE.id, p_kind: 'play', p_contact_id: 'contactABC1' }]])
   })
+  it('refuses a browser-sent lead: a lead is counted only by the server after the form is stored (no forged conversions)', async () => {
+    const res = await eventsPost(req({ kind: 'lead', contactId: 'contactABC1' }), ctx())
+    expect(res.status).toBe(400)
+    expect(h.db.rpcCalls).toHaveLength(0)
+  })
   it('keeps its errors: unknown kind 400, bad JSON 400, a body over 2 kB 400', async () => {
     expect((await eventsPost(req({ kind: 'hack' }), ctx())).status).toBe(400)
     expect((await eventsPost(req(null, 'not json'), ctx())).status).toBe(400)
@@ -45,6 +50,18 @@ describe('POST /events: the old single-event shape is unchanged', () => {
     for (let i = 0; i < 92; i += 1) codes.push((await eventsPost(same(), ctx())).status)
     expect(codes.filter((c) => c === 200)).toHaveLength(90)
     expect(codes.at(-1)).toBe(429)
+  })
+})
+
+describe('POST /events: the signed-in owner is not a visitor', () => {
+  it('stores nothing for the owner of the page (single event and batch), but still stores a visitor', async () => {
+    h.user = PAGE.clerk_user_id
+    expect(await (await eventsPost(req({ kind: 'view' }), ctx())).json()).toMatchObject({ ok: true, ignored: 'owner' })
+    expect(await (await eventsPost(req({ session: 'sess12345678', events: [{ kind: 'view', eventId: 'evt1abcdef' }] }), ctx())).json()).toMatchObject({ ignored: 'owner' })
+    expect(h.db.rpcCalls).toHaveLength(0)
+    h.user = 'user_other'
+    expect((await (await eventsPost(req({ kind: 'view' }), ctx())).json()).ignored).toBeUndefined()
+    expect(h.db.rpcCalls).toHaveLength(1)
   })
 })
 

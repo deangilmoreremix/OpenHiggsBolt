@@ -22,9 +22,9 @@ const stub = (name: string, extra?: (p: { customerId: string; onPractice?: (x: R
   },
 })
 vi.mock('@/src/components/SmartSales/FreePractice', () => { const m = stub('FreePractice'); return { ...m, default: m.FreePractice } })
-vi.mock('@/src/components/SmartSales/LocalAI', () => { const m = stub('LocalAI'); return { ...m, default: m.LocalAI } })
+vi.mock('@/src/components/SmartSales/LocalAI', () => { const m = stub('LocalAI', (p) => <span data-testid="localai-context">{JSON.stringify((p as { context?: unknown }).context ?? {})}</span>); return { ...m, default: m.LocalAI } })
 vi.mock('@/src/components/SmartSales/SmartSalesAcademy', () => {
-  const m = stub('SmartSalesAcademy', (p) => <button onClick={() => p.onPractice?.({ lessonId: 'm-3' })}>practise lesson</button>)
+  const m = stub('SmartSalesAcademy', (p) => <button onClick={() => p.onPractice?.({ lessonId: 'm-3', industryId: 'dentists', objectionId: 'too-expensive', difficulty: 'hard' })}>practise lesson</button>)
   return { ...m, default: m.SmartSalesAcademy }
 })
 vi.mock('@/src/components/SmartSales/SmartSalesPracticeLibrary', () => { const m = stub('SmartSalesPracticeLibrary'); return { ...m, default: m.SmartSalesPracticeLibrary } })
@@ -140,6 +140,16 @@ describe('SmartSales AI studio tabs', () => {
     fireEvent.click(tab('Academy'))
     fireEvent.click(await screen.findByText('practise lesson'))
     expect(tab('Free Practice').getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('Academy practice reaches Local AI too: it receives the lesson context', async () => {
+    stubFetch()
+    render(<SmartSales />)
+    fireEvent.click(tab('Academy'))
+    fireEvent.click(await screen.findByText('practise lesson'))
+    fireEvent.click(tab('Local AI'))
+    const ctx = JSON.parse((await screen.findByTestId('localai-context')).textContent || '{}')
+    expect(ctx).toMatchObject({ source: 'academy', lessonId: 'm-3', industryId: 'dentists', objectionId: 'too-expensive', difficulty: 'hard' })
   })
 
   it('remembers the tab per customer: another customer starts on Free Practice', async () => {

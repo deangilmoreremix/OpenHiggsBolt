@@ -75,7 +75,7 @@ describe('White Label studios and extra proof', () => {
   it('renders the studio, made-in, niche, money and comparison sections without loading any video', () => {
     const { container } = render(<WhiteLabelPage />);
     const studios = screen.getByRole('heading', { level: 2, name: /Every studio you get/ }).closest('section')!;
-    for (const g of WHITE_LABEL_STUDIO_GROUPS) expect(within(studios).getByRole('heading', { level: 3, name: new RegExp(g.label) })).toBeTruthy();
+    for (const g of WHITE_LABEL_STUDIO_GROUPS) expect(within(studios).getByRole('heading', { level: 3, name: new RegExp(`^${g.label}\\s*${g.hint}$`) })).toBeTruthy();
     for (const v of WHITE_LABEL_REEL) expect(screen.getByRole('button', { name: `Play the ${v.name} video` }), v.id).toBeTruthy();
     for (const v of WHITE_LABEL_NICHES) expect(screen.getByRole('button', { name: `Play the ${v.name} video` }), v.id).toBeTruthy();
     for (const m of WHITE_LABEL_MONEY_STEPS) expect(screen.getByText(m.title)).toBeTruthy();
@@ -139,5 +139,18 @@ describe('White Label link in the studios menu', () => {
     const mobile = screen.getByTestId('white-label-link');
     expect(mobile.getAttribute('href')).toBe(WHITE_LABEL_PATH);
     expect(within(mobile).getByTestId('white-label-icon')).toBeTruthy();
+  });
+});
+
+describe('White Label page: newer studios', () => {
+  it('lists AI Micro Drama, SmartChat, SmartReports and SmartSales, and plays the SmartSales demo', () => {
+    const all = WHITE_LABEL_STUDIO_GROUPS.flatMap((g) => g.studios);
+    for (const id of ['microdrama', 'smartchat', 'smartreports', 'smartsales']) {
+      expect(all.find((s) => s.id === id), id).toBeTruthy();
+    }
+    const sales = all.find((s) => s.id === 'smartsales')!;
+    expect(sales.video?.videoSrc).toBe('/demos/smartsales.mp4');
+    expect(onDisk(sales.video!.videoSrc)).toBe(true);
+    expect(onDisk(sales.video!.posterSrc)).toBe(true);
   });
 });

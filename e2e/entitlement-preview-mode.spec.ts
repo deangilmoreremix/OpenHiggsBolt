@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openStudio, studioLink } from './helpers/studioMenu';
+import { openStudio, showStudioMenu, studioLink } from './helpers/studioMenu';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext, Page } from '@playwright/test';
@@ -96,6 +96,7 @@ test.describe('Entitlement preview mode (signed-in, unpaid)', () => {
     await page.goto(`${BASE}/studio`);
     await expect(page.getByText('Preview Mode', { exact: true })).toBeVisible();
     // Not a full-screen paywall: the studio navigation is still usable.
+    await showStudioMenu(page);
     await expect(studioLink(page, 'image')).toBeVisible();
   });
 
@@ -106,6 +107,7 @@ test.describe('Entitlement preview mode (signed-in, unpaid)', () => {
 
     // A tab bar button staying visible across every switch proves the dashboard
     // is never replaced by a hard paywall overlay.
+    await showStudioMenu(page);
     const imageTab = studioLink(page, 'image');
 
     await openStudio(page, 'video');
@@ -153,6 +155,7 @@ test.describe('Entitlement preview mode (signed-in, unpaid)', () => {
     // Continue Exploring dismisses it and the dashboard is fully intact.
     await page.getByRole('button', { name: 'Continue Exploring' }).click();
     await expect(page.getByText('Unlock SmartVideo GO AI')).toHaveCount(0);
+    await showStudioMenu(page);
     await expect(studioLink(page, 'image')).toBeVisible();
   });
 

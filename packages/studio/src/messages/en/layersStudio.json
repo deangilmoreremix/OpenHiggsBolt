@@ -65,6 +65,8 @@
     "heading": "Layer Carousel",
     "soloActive": "Solo Active",
     "stackMode": "Stack Mode",
+    "showOneLayer": "Show one layer",
+    "showAllLayers": "Show all layers",
     "viewOnlyActive": "View only active layer",
     "downloadAll": "Download All",
     "previousLayer": "Previous Layer",

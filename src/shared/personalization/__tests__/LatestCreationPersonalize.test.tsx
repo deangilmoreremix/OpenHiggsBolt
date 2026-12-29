@@ -15,6 +15,7 @@ vi.mock('@/components/PersonalizeVideoAction', async () => {
 })
 const list = vi.fn()
 vi.mock('@/src/lib/accountGenerations.js', () => ({
+  ACCOUNT_LIBRARY_CHANGED: 'account-library-changed',
   liveStudioHistory: () => [],
   listAccountGenerations: () => list(),
 }))
@@ -37,12 +38,13 @@ async function mount(tab: string) {
 }
 
 describe('LatestCreationPersonalize', () => {
-  it('is visible but disabled, with the create-first hint, when the library is empty', async () => {
+  it('asks for a file when the library is empty', async () => {
     list.mockResolvedValue([])
     const button = await mount('audio')
-    expect(button.getAttribute('aria-disabled')).toBe('true')
-    expect(button.title).toMatch(/image or video studio first/)
+    const input = button.parentElement!.querySelector('input[type="file"]') as HTMLInputElement
+    const ask = vi.spyOn(input, 'click').mockImplementation(() => {})
     act(() => button.click())
+    expect(ask).toHaveBeenCalledTimes(1)
     expect(openPersonalize).not.toHaveBeenCalled()
   })
 
@@ -52,16 +54,17 @@ describe('LatestCreationPersonalize', () => {
       { id: 'b', url: 'https://x.test/b.mp4', type: 'video', timestamp: '2026-12-02T00:00:00Z' },
       { id: 'c', url: 'https://x.test/c.mp3', type: 'audio', timestamp: '2026-12-03T00:00:00Z' },
     ])
-    const button = await mount('go-ai-viral')
-    expect(button.getAttribute('aria-disabled')).toBe('false')
+    const button = await mount('apps')
+    expect(button.title).toBe('Open the Personalization modal')
     act(() => button.click())
     const arg = openPersonalize.mock.calls[0][0]
-    expect(arg.originStudio).toBe('go-ai-viral')
+    expect(arg.originStudio).toBe('apps')
     expect(arg.source.sourceMedia).toBe('https://x.test/b.mp4')
   })
 
-  it('stays disabled when the account call fails', async () => {
+  it('still asks for a file when the account call fails', async () => {
     list.mockRejectedValue(new Error('offline'))
-    expect((await mount('apps')).getAttribute('aria-disabled')).toBe('true')
+    const button = await mount('apps')
+    expect(button.parentElement!.querySelector('input[type="file"]')).not.toBeNull()
   })
 })

@@ -82,7 +82,7 @@ export function mapRpcError(error: { code?: string; message?: string } | null | 
 /** Text fields of a saved client that are kept. Anything else in the body is dropped, never stored. */
 const CLIENT_TEXT_FIELDS = [
   'name', 'businessName', 'industry', 'location', 'productService', 'offer', 'ctaHeadline', 'callToAction',
-  'phone', 'website', 'email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok', 'brandDescription',
+  'phone', 'website', 'email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok', 'brandDescription', 'tagline',
 ] as const
 const AUDIENCES = ['me', 'my-business', 'customer'] as const
 
@@ -135,7 +135,7 @@ export function validateBusinessProfile(body: unknown): Result<BusinessProfileIn
     if (!profile) return { ok: false, error: 'savedProfile.profile is not valid' }
     // Photo references follow the same rule: https pictures from https pages only, bounded, deduplicated.
     const assets = sanitizeAssetRefs(sp.assets)
-    savedProfile = { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: sp.savedAt, depth: sp.depth, host, profile, ...(Array.isArray(sp.assets) ? { assets } : {}), ...sanitizeScope(sp) }
+    savedProfile = { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: sp.savedAt, depth: sp.depth, host, profile, ...(Array.isArray(sp.assets) ? { assets } : {}), ...sanitizeScope(sp), ...(sp.origin === 'video-pages' ? { origin: 'video-pages' } : {}) }
   }
   return { ok: true, value: { clientId, host, client, savedProfile, clientUpdatedAt } }
 }

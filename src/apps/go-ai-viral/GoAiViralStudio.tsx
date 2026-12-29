@@ -19,6 +19,7 @@
  */
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import {
   Search, Copy, ExternalLink, Heart,
   Grid, List, ChevronRight,
@@ -32,8 +33,9 @@ import { useDemoPersonalize } from '@/shared/personalization'
 import { buildViralPersonalizeSource } from '@/shared/personalization/demoSources'
 import { createViralHandoff, emitSendTo, VIDEO_DEMO_CREATE_TARGETS, TARGET_LABEL, VIRAL_TARGETS_BY_MEDIA, type StudioTarget, type ViralSourceMedia } from '@/shared/crossStudio'
 import { StudioTargetPicker } from './StudioTargetPicker'
+import { fromPrompt, fromSeedance } from '../../components/viewer/viralItems.js'
 import { DemoTemplateActions, type DemoActionHandlers } from '@/shared/demo-actions'
-import { academyAssets } from '@/data/academyAssets'
+import FirstFrame from '../../components/viewer/FirstFrame'
 import {
   resolvePromptRecordImage,
   resolvePromptRecordVideo,
@@ -41,11 +43,16 @@ import {
   isPlaceholderDataUri,
 } from '@/libs/viralMediaResolver'
 
+// Loaded when first opened: it brings the video viewer and editing tools with it.
+const ViralViewer = dynamic(() => import('../../components/viewer/ViralViewer.jsx'), { ssr: false })
+
+type ViralItem = ReturnType<typeof fromPrompt>
+
 // ── Types ────────────────────────────────────────────────────────────────────
 
 type MediaType = 'all' | 'image' | 'video'
 type SortOption = 'newest' | 'oldest'
-type StudioMode = 'feed' | 'video-prompts' | 'academy'
+type StudioMode = 'feed' | 'video-prompts'
 
 interface FeedResponse {
   data: PromptRecord[]
@@ -109,6 +116,14 @@ function getModelDisplay(model: string): string {
     alibaba: 'Alibaba',
   }
    return map[model] || model
+}
+
+// The feed labels some videos as pictures: when no address loads as a picture, show the first frame.
+function VideoFrame({ urls, fallback }: { urls: string[]; fallback: React.ReactElement }) {
+  const [at, setAt] = useState(0)
+  const url = [...new Set(urls.filter(Boolean))][at]
+  if (!url) return fallback
+  return <FirstFrame key={url} url={url} onError={() => setAt((n) => n + 1)} className="h-full w-full object-cover" />
 }
 
 // ── PromptCard ────────────────────────────────────────────────────────────────
@@ -198,6 +213,12 @@ export function PromptCard({ record, isSelected, onSelect }: PromptCardProps) {
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
+        ) : resolvedImage.imageUrl ? (
+          <div className="aspect-video w-full overflow-hidden bg-white/5">
+            <VideoFrame urls={[resolvedImage.imageUrl, ...resolvedImage.candidates]} fallback={
+              <div className="flex h-full w-full items-center justify-center"><MediaIcon size={32} style={{ color: semantic.textMuted }} /></div>
+            } />
           </div>
         ) : (
           <div className="flex aspect-video w-full items-center justify-center bg-white/5">
@@ -464,501 +485,6 @@ export function VideoPromptCard({ record, onSelect }: VideoPromptCardProps) {
   )
 }
 
-// ── VideoPromptModal ──────────────────────────────────────────────────────────
-
-interface VideoPromptModalProps {
-  record: SeedancePrompt
-  onClose: () => void
-}
-
-function VideoPromptModal({ record, onClose }: VideoPromptModalProps) {
-  const [showPicker, setShowPicker] = useState(false)
-  const resolved = resolveSeedanceVideo(record)
-
-  const handleOpenInStudio = () => {
-    setShowPicker(true)
-  }
-  const { openPersonalize } = useDemoPersonalize()
-
-  return (
-    <>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="video-prompt-title"
-        className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto"
-        style={{ background: 'rgba(0,0,0,0.8)' }}
-        onClick={onClose}
-      >
-      <div
-        className="relative mx-4 my-8 w-full max-w-4xl rounded-2xl border border-white/10"
-        style={{ background: 'var(--bg-panel)' }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-md flex items-center justify-center" style={{ ...iconBadge }}>
-              <Video size={14} className="text-black" />
-            </div>
-            <h2 className="text-lg font-bold text-white">Video Prompt</h2>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close video prompt details"
-            className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="p-4 space-y-4">
-          {resolved.videoUrl ? (
-            <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
-              <video
-                src={resolved.videoUrl}
-                poster={resolved.posterUrl || undefined}
-                controls
-                className="h-full w-full"
-                preload="metadata"
-              />
-            </div>
-          ) : null}
-
-          <div>
-            <h1 id="video-prompt-title" className="text-xl font-bold text-white">{record.prompt}</h1>
-            <p className="mt-2 text-sm text-white/60">{record.fullPrompt}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-xs" style={{ color: semantic.textMuted }}>
-            <span className="capitalize">Language: {record.sourceLanguage || 'unknown'}</span>
-            <span>•</span>
-            <span>Slug: {record.slug}</span>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleOpenInStudio}
-              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
-              style={buttons.primary}
-            >
-              Open in Studio
-            </button>
-            {record.detailHref && (
-              <a
-                href={record.detailHref}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
-                style={buttons.primary}
-              >
-                <ExternalLink size={14} />
-                View Details
-              </a>
-            )}
-            {record.outputUrl && (
-              <a
-                href={record.outputUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
-                style={buttons.ghost}
-              >
-                Open Video
-              </a>
-            )}
-            <button
-              onClick={async () => {
-                await navigator.clipboard.writeText(record.fullPrompt || record.prompt)
-              }}
-              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
-              style={buttons.ghost}
-            >
-              <Copy size={14} />
-              Copy Prompt
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-    {showPicker && (
-      <StudioTargetPicker
-        mediaType="video"
-        targets={VIDEO_DEMO_CREATE_TARGETS}
-        onClose={() => setShowPicker(false)}
-        record={{
-          title: record.prompt,
-          prompt: record.prompt,
-          fullPrompt: record.fullPrompt,
-          mediaType: 'video',
-          outputUrl: record.outputUrl,
-          detailHref: record.detailHref,
-        }}
-        onSelectTarget={(target, recordData) => {
-          const handoff = createViralHandoff({
-            target,
-            record: recordData,
-          })
-          try {
-            localStorage.setItem('storyboard_to_studio', JSON.stringify(handoff))
-          } catch {
-            // ignore
-          }
-          emitSendTo(target)
-        }}
-      />
-    )}
-    </>
-  )
-}
-
-// ── PromptDetailModal ─────────────────────────────────────────────────────────
-
-interface PromptDetailModalProps {
-  record: PromptRecord
-  onClose: () => void
-}
-
-function PromptDetailModal({ record, onClose }: PromptDetailModalProps) {
-  const [copied, setCopied] = useState(false)
-  const [showPicker, setShowPicker] = useState(false)
-  const modalRef = useRef<HTMLDivElement>(null)
-  const previousFocusRef = useRef<HTMLElement | null>(null)
-
-  const handleOpenInStudio = () => {
-    setShowPicker(true)
-  }
-  const { openPersonalize } = useDemoPersonalize()
-
-  useEffect(() => {
-    previousFocusRef.current = document.activeElement as HTMLElement | null
-    const modal = modalRef.current
-    if (!modal) return
-    const focusable = modal.querySelectorAll<HTMLElement>(
-      'button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])'
-    )
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    if (first) first.focus()
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-        return
-      }
-      if (e.key !== 'Tab') return
-      if (!first || !last) return
-      if (e.shiftKey) {
-        if (document.activeElement === first) {
-          e.preventDefault()
-          last.focus()
-        }
-      } else {
-        if (document.activeElement === last) {
-          e.preventDefault()
-          first.focus()
-        }
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
-
-  useEffect(() => {
-    return () => {
-      previousFocusRef.current?.focus()
-    }
-  }, [])
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(record.prompt)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Fallback: select text
-      const el = document.getElementById('prompt-text')
-      if (el) {
-        const range = document.createRange()
-        range.selectNode(el)
-        window.getSelection()?.removeAllRanges()
-        window.getSelection()?.addRange(range)
-        document.execCommand('copy')
-        window.getSelection()?.removeAllRanges()
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      }
-    }
-  }
-
-  const primaryMedia = record.media.find((m) => m.role === 'result') || record.media[0]
-  const resolvedImage = resolvePromptRecordImage(record)
-  const [failedImageUrls, setFailedImageUrls] = useState<Set<string>>(new Set())
-  const activeImageUrl = useMemo(() => {
-    if (!resolvedImage.imageUrl) return null
-    if (!failedImageUrls.has(resolvedImage.imageUrl)) return resolvedImage.imageUrl
-    const next = resolvedImage.candidates.find((url) => !failedImageUrls.has(url)) || null
-    return next
-  }, [resolvedImage, failedImageUrls])
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="prompt-detail-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto"
-      style={{ background: 'rgba(0,0,0,0.8)' }}
-      onClick={onClose}
-    >
-      <div
-        ref={modalRef}
-        className="relative mx-4 my-8 w-full max-w-4xl rounded-2xl border border-white/10"
-        style={{ background: 'var(--bg-panel)' }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-md flex items-center justify-center" style={{ ...iconBadge }}>
-              <BookOpen size={14} className="text-black" />
-            </div>
-            <h2 className="text-lg font-bold text-white">Prompt Details</h2>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close prompt details"
-            className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            ×
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="max-h-[70vh] overflow-y-auto custom-scrollbar">
-          <div className="p-6 space-y-6">
-             {/* Title */}
-             <h1 id="prompt-detail-title" className="text-xl font-bold text-white">{record.title}</h1>
-
-             {/* Media preview */}
-             {activeImageUrl ? (
-               <div className="rounded-xl overflow-hidden border border-white/10">
-                 <img
-                   src={activeImageUrl}
-                   alt={primaryMedia?.altText || record.title}
-                   className="w-full object-contain"
-                   onError={() => {
-                     setFailedImageUrls((prev) => {
-                       const next = new Set(prev)
-                       next.add(activeImageUrl)
-                       return next
-                     })
-                   }}
-                 />
-               </div>
-             ) : (
-               <div className="flex aspect-video w-full items-center justify-center bg-white/5">
-                 <BookOpen size={32} style={{ color: semantic.textMuted }} />
-               </div>
-             )}
-
-            {/* All media assets */}
-            {record.media.length > 1 && (
-              <div>
-                <p className="text-xs font-medium mb-2" style={{ color: semantic.textLabel }}>
-                  All Media Assets ({record.media.length})
-                </p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {record.media.map((m, i) => (
-                    <div
-                      key={i}
-                      className="relative aspect-square rounded-lg overflow-hidden border border-white/10"
-                    >
-                      <img
-                        src={m.previewUrl}
-                        alt={m.altText || `Asset ${i + 1}`}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Prompt text */}
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs font-medium" style={{ color: semantic.textLabel }}>
-                  Prompt Text
-                </p>
-                <div className="flex items-center gap-2">
-                  {copied && <span className="text-xs text-cyan-300">Copied!</span>}
-                  <button
-                    onClick={handleCopy}
-                    className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-                  >
-                    <Copy size={12} /> Copy
-                  </button>
-                </div>
-              </div>
-              <div
-                id="prompt-text"
-                className="rounded-xl border border-white/10 bg-black/30 p-4 text-sm leading-relaxed whitespace-pre-wrap break-words"
-                style={{ color: semantic.textPrimary }}
-              >
-                {record.prompt}
-              </div>
-            </div>
-
-            {/* Source attribution */}
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-              <div className="mb-2 text-xs font-medium" style={{ color: semantic.textLabel }}>
-                Original Source
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 text-xs font-black text-black">
-                  {record.source?.author?.handle?.[0]?.toUpperCase() || '?'}
-                </div>
-                <div>
-                  <div className="font-medium text-white">
-                    {record.source?.author?.name || record.source?.author?.handle || 'Unknown author'}
-                  </div>
-                  <div className="text-sm" style={{ color: semantic.textMuted }}>
-                    @{record.source?.author?.handle || 'unknown'}
-                  </div>
-                </div>
-                <a
-                  href={record.source?.url || '#'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-auto rounded-lg px-2.5 py-1.5 text-xs font-medium text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-                >
-                  <ExternalLink size={12} />
-                  View on X
-                </a>
-              </div>
-            </div>
-
-            {/* Metadata */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="text-xs font-medium mb-1" style={{ color: semantic.textLabel }}>Recommended Model</p>
-                <p className="text-sm font-semibold text-white">{getModelDisplay(record.recommendedModel)}</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="text-xs font-medium mb-1" style={{ color: semantic.textLabel }}>Media Type</p>
-                <p className="text-sm font-semibold text-white capitalize">{record.mediaType}</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="text-xs font-medium mb-1" style={{ color: semantic.textLabel }}>Categories</p>
-                <div className="flex flex-wrap gap-1">
-                  {(record.categories || []).map((cat) => (
-                    <span
-                      key={cat}
-                      className="rounded-full px-2 py-0.5 text-xs"
-                      style={{ background: 'rgba(34,211,238,0.1)', color: 'var(--color-primary)' }}
-                    >
-                      {cat}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="text-xs font-medium mb-1" style={{ color: semantic.textLabel }}>Language</p>
-                <p className="text-sm font-semibold text-white">
-                  {record.language || 'Unknown'}
-                </p>
-              </div>
-              {record.source?.engagement && (
-                <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                  <p className="text-xs font-medium mb-1" style={{ color: semantic.textLabel }}>Engagement</p>
-                  <div className="flex gap-3 text-sm">
-                    <span>♥ {formatNumber(record.source.engagement.likes)}</span>
-                    <span>↻ {formatNumber(record.source.engagement.reposts)}</span>
-                    <span>💬 {formatNumber(record.source.engagement.replies)}</span>
-                  </div>
-                </div>
-              )}
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="text-xs font-medium mb-1" style={{ color: semantic.textLabel }}>Curation</p>
-                <p className="text-sm" style={{ color: semantic.textMuted }}>
-                  Curated by {record.curation?.creator || 'ImgLume'} ·{' '}
-                  <a
-                    href={record.curation?.recordUrl || '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-cyan-300 hover:text-cyan-200"
-                  >
-                    View record
-                  </a>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer actions */}
-        <div className="border-t border-white/10 p-4 flex gap-3">
-          <button
-            type="button"
-            onClick={handleOpenInStudio}
-            className="flex-1 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
-            style={buttons.primary}
-          >
-            Open in Studio
-          </button>
-          <button
-            onClick={handleCopy}
-            className="flex-1 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
-            style={buttons.primary}
-          >
-            <Copy size={14} /> {copied ? 'Copied!' : 'Copy Prompt'}
-          </button>
-          <a
-            href={record.source?.url || '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
-            style={buttons.ghost}
-          >
-            <ExternalLink size={14} /> Open on X
-          </a>
-        </div>
-      </div>
-    {showPicker && (
-      <StudioTargetPicker
-        mediaType={record.mediaType || 'image'}
-        targets={record.mediaType === 'video' ? VIDEO_DEMO_CREATE_TARGETS : undefined}
-        onClose={() => setShowPicker(false)}
-        record={{
-          title: record.title,
-          prompt: record.prompt,
-          fullPrompt: record.prompt,
-          mediaType: record.mediaType,
-          media: record.media,
-          outputUrl: null,
-          detailHref: record.source?.url || null,
-        }}
-        onSelectTarget={(target, recordData) => {
-          const handoff = createViralHandoff({
-            target,
-            record: recordData,
-          })
-          try {
-            localStorage.setItem('storyboard_to_studio', JSON.stringify(handoff))
-          } catch {
-            // ignore
-          }
-          emitSendTo(target)
-        }}
-      />
-    )}
-    </div>
-  )
-}
-
 // ── Main Studio ─────────────────────────────────────────────────────────────────
 
 export function ListRowThumbnail({ record }: { record: PromptRecord }) {
@@ -990,14 +516,16 @@ export function ListRowThumbnail({ record }: { record: PromptRecord }) {
     )
   }
 
-  return (
+  const icon = (
     <div className="flex h-full w-full items-center justify-center">
       <Video size={16} style={{ color: semantic.textMuted }} />
     </div>
   )
+  return resolvedImage.imageUrl ? <VideoFrame urls={[resolvedImage.imageUrl ?? '', ...resolvedImage.candidates]} fallback={icon} /> : icon
 }
 
 export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
+  const router = useRouter()
   void apiKey // Reserved for future generation features; feed browsing needs no key.
   // Data
   const [records, setRecords] = useState<PromptRecord[]>([])
@@ -1023,7 +551,10 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
 
   // View / selection
   const [selectedRecord, setSelectedRecord] = useState<PromptRecord | null>(null)
+  const [styleItem, setStyleItem] = useState<ViralItem | null>(null)
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  // On a phone the filters would leave the feed no room, so they open on demand.
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   // Sort
   const [sort, setSort] = useState<SortOption>('newest')
@@ -1284,6 +815,9 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
   }, [stats?.recommendedModels])
 
   // ── Render ──────────────────────────────────────────────────────────────────
+  const viewingItems: ViralItem[] = selectedRecord ? records.map(fromPrompt) : selectedVideoRecord ? videoRecords.map(fromSeedance) : []
+  const viewing: ViralItem | null = selectedRecord ? fromPrompt(selectedRecord) : selectedVideoRecord ? fromSeedance(selectedVideoRecord) : null
+
   return (
     <div className="flex h-full flex-col" style={appWrapper}>
       {/* Sub-header */}
@@ -1332,10 +866,9 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
             Video Prompts
           </button>
           <button
-            onClick={() => setStudioMode('academy')}
+            onClick={() => router.push('/academy')}
+            style={tabStyle(false)}
             className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5"
-            style={tabStyle(studioMode === 'academy')}
-            aria-pressed={studioMode === 'academy'}
           >
             <BookOpen size={10} />
             Academy
@@ -1344,9 +877,18 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
       </div>
 
       {/* Content area */}
-      <div className="flex-1 min-h-0 flex overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setFiltersOpen((open) => !open)}
+        aria-expanded={filtersOpen}
+        aria-controls="go-viral-filters"
+        className="md:hidden flex-shrink-0 px-4 py-2 text-left text-xs font-medium text-white/70 border-b border-white/5"
+      >
+        Filters
+      </button>
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
         {/* ── Sidebar (Side Menu) ── */}
-        <aside className="flex-shrink-0 w-64 border-r border-white/5 overflow-y-auto custom-scrollbar">
+        <aside id="go-viral-filters" className={`${filtersOpen ? 'block max-h-[50vh]' : 'hidden md:block'} flex-shrink-0 w-full md:w-64 md:max-h-none border-r border-white/5 overflow-y-auto custom-scrollbar`}>
           <div className="p-4 space-y-5">
              {/* Search */}
              <div>
@@ -1756,14 +1298,43 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
         </div>
       </div>
 
-      {/* Prompt Detail Modal */}
-      {selectedRecord && (
-        <PromptDetailModal record={selectedRecord} onClose={() => setSelectedRecord(null)} />
+      {/* One viewer for feed pictures, feed videos and video prompts */}
+      {viewing && (
+        <ViralViewer
+          item={viewing}
+          items={viewingItems}
+          covered={!!styleItem}
+          onSelect={(next) => (selectedRecord ? setSelectedRecord(next.record as PromptRecord) : setSelectedVideoRecord(next.record as SeedancePrompt))}
+          onClose={() => { setSelectedRecord(null); setSelectedVideoRecord(null) }}
+          onCreateStyle={setStyleItem}
+        />
       )}
 
-      {/* Video Prompt Modal */}
-      {selectedVideoRecord && (
-        <VideoPromptModal record={selectedVideoRecord} onClose={() => setSelectedVideoRecord(null)} />
+      {styleItem && (
+        <StudioTargetPicker
+          mediaType={styleItem.sourceType as 'image' | 'video'}
+          targets={styleItem.sourceType === 'video' ? VIDEO_DEMO_CREATE_TARGETS : undefined}
+          onClose={() => setStyleItem(null)}
+          record={{
+            title: styleItem.title,
+            prompt: styleItem.prompt,
+            fullPrompt: styleItem.prompt,
+            mediaType: styleItem.sourceType as 'image' | 'video',
+            media: (styleItem.record as PromptRecord).media,
+            outputUrl: (styleItem.record as SeedancePrompt).outputUrl || null,
+            detailHref: styleItem.sourceUrl || null,
+          }}
+          onSelectTarget={(target, recordData) => {
+            const handoff = createViralHandoff({ target, record: recordData })
+            try {
+              localStorage.setItem('storyboard_to_studio', JSON.stringify(handoff))
+            } catch {
+              // ignore
+            }
+            setStyleItem(null)
+            emitSendTo(target)
+          }}
+        />
       )}
     </div>
   )

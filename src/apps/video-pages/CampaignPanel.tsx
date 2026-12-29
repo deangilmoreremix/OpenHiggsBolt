@@ -6,14 +6,18 @@ import { addContacts, clearContactVariant, setContactVariant } from '@/src/lib/l
 import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import { toContactFields } from '@/src/lib/landingPages/customerProfile.js'
 import {
-  MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
-  markDone, markFailed, markRunning, nextChunk, prepareVariants, readinessReport, resumeBatch, retryFailed, saveBatch,
+  MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, bulkCounts, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
+  markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch, screenProspects,
 } from '@/src/lib/landingPages/enhance/campaign.js'
+import { PERSONAL_DEFAULTS, PERSONAL_TOKENS, checkCtaLink, fallbackWords } from '@/src/lib/landingPages/enhance/personalize.js'
 import { useCustomers } from './useCustomers'
 import { ui } from './ui'
+import VpTip from './VpTip'
+import PersonalThumbnails from './PersonalThumbnails'
+import { normalizeVideo } from '@/src/lib/landingPages/handoff.js'
 
 type Contact = { id: string; fields: Record<string, any>; created_at?: string }
-type Video = { id: string; url: string; businessKey: string; label?: string }
+type Video = { id: string; url: string; businessKey: string; label?: string; poster?: string }
 type Batch = { id: string; pageId: string; ownerId: string; state: string; items: { id: string; status: string; attempts: number; error: string }[] }
 
 /** Contacts are added a few at a time so a closed tab or a failure loses at most one small chunk. */
@@ -22,30 +26,17 @@ export const CHUNK_SIZE = 5
 const storageOrNull = (): Storage | null => { try { return typeof window !== 'undefined' ? window.localStorage : null } catch { return null } }
 
 /**
- * The one business profile a customer has, in the shape prepareVariants reads. Built only from that customer's own saved
- * record (name, logo, picture, offer); nothing is looked up or borrowed from another business.
- */
-function profileOf(c: any) {
-  const assets: any[] = []
-  if (c.brand?.logoUrl) assets.push({ id: 'logo', url: c.brand.logoUrl, approved: true, rights: 'owned', type: 'image', isSiteLogo: true })
-  if (c.image) assets.push({ id: 'picture', url: c.image, approved: true, rights: 'owned', type: 'image' })
-  const offer = c.business?.offer
-  return {
-    revision: 1,
-    business: { name: { value: c.business?.name || c.tokens?.company || '' } },
-    brand: { logoId: c.brand?.logoUrl ? 'logo' : '' },
-    assets,
-    services: offer ? [{ name: offer, description: c.business?.description || '', approved: true }] : [],
-    products: [],
-  }
-}
-
-/**
  * Bulk campaign preparation inside the Personal links tab: add the owner's customers as contacts in small durable
  * chunks, check how complete each contact's page is, attach videos by business, and export approved links.
  */
-export default function CampaignPanel({ pageId, ownerId = 'local', contacts, origin = '', videos = [], profileRevision = 0, onContactsChanged }: {
+export default function CampaignPanel({ pageId, ownerId = 'local', contacts, origin = '', videos: libraryVideos = [], profileRevision = 0, senderName = '', cta = null, pageWords = null, onContactsChanged }: {
   pageId: string; ownerId?: string; contacts: Contact[]; origin?: string; videos?: Video[]
+  /** The sender's own business name (this page's business profile), used for {{sender}}. */
+  senderName?: string
+  /** The page's own button as the sender set it: only its words are personalised, its link never is. */
+  cta?: { label: string; url: string } | null
+  /** The page's own hero words (as written or generated): offered as the starting point for each prospect's words. */
+  pageWords?: { headline: string; subhead: string } | null
   /** The saved business-profile revision of this page (config.profileRevision): a personal page approved against an older one is out of date. */
   profileRevision?: number
   onContactsChanged?: () => void | Promise<void>
@@ -93,30 +84,56 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   }, [ownerId, vKey])
 
   // Every customer with usable contact fields, flagged when it is already a contact (matched by email or name + company).
-  const resolved = useMemo(() => {
+  const resolvedAll = useMemo(() => {
     const have = new Set(contacts.flatMap((c) => [c.fields.email ? `e:${c.fields.email.toLowerCase()}` : '', `n:${(c.fields.firstname || '').toLowerCase()}|${businessKey(c)}`]).filter(Boolean))
     return (customers || []).map((c: any) => {
       const fields = toContactFields(c) as Record<string, string> | null
-      if (!fields) return null
+      if (!fields) return { id: String(c.id), label: c.label || 'Customer', fields: null, dupe: false, customer: c }
       const dupe = !!((c.email && have.has(`e:${String(c.email).toLowerCase()}`)) || have.has(`n:${(fields.firstname || '').toLowerCase()}|${businessKey({ fields })}`))
-      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe }
-    }).filter(Boolean) as { id: string; label: string; fields: Record<string, string>; dupe: boolean }[]
+      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe, customer: c }
+    }) as { id: string; label: string; fields: Record<string, string> | null; dupe: boolean; customer: any }[]
   }, [customers, contacts])
-  const candidates = useMemo(() => resolved.filter((r) => !r.dupe), [resolved])
+  // Each saved business is screened before anything is added: duplicates and unusable records are taken out, the rest are Ready or Need information.
+  const screened = useMemo(() => screenProspects(resolvedAll) as { id: string; label: string; state: string; missing: string[]; blocking?: string[]; reason: string }[], [resolvedAll])
+  const screenOf = useMemo(() => new Map(screened.map((x) => [x.id, x])), [screened])
+  const resolved = useMemo(() => resolvedAll.filter((r) => r.fields) as { id: string; label: string; fields: Record<string, string>; dupe: boolean }[], [resolvedAll])
+  const candidates = useMemo(() => resolved.filter((r) => ['ready', 'needs-info'].includes(screenOf.get(r.id)?.state || '')), [resolved, screenOf])
+  const removedRows = useMemo(() => screened.filter((x) => x.state === 'invalid' || (x.state === 'duplicate' && x.reason !== 'Already a contact on this page')), [screened])
   const resolvedRef = useRef(resolved)
   resolvedRef.current = resolved
 
-  const profilesByKey = useMemo(() => {
-    const m: Record<string, object> = {}
-    ;(customers || []).forEach((c: any) => { const k = businessKey({ fields: { company: c.business?.name || c.tokens?.company || '' } }); if (k && !m[k]) m[k] = profileOf(c) })
-    return m
-  }, [customers])
+  const profilesByKey = useMemo(() => profilesByBusinessKey(customers || []) as Record<string, any>, [customers])
+  // Saved businesses that share a name cannot be told apart: neither fills a page. Named here so the owner can rename one.
+  const sharedNames = useMemo(() => Object.values(profilesByKey).filter((p: any) => p?.ambiguous).map((p: any) => String(p.names?.[0] || '')).filter(Boolean), [profilesByKey])
+  // Which of the saved businesses go into this batch (all of them until the owner unticks some).
+  const [skipped, setSkipped] = useState<Set<string>>(new Set())
+  const [useBusinessLinks, setUseBusinessLinks] = useState(false)
 
+  // Videos the owner adds here: a pasted https video link, a YouTube / Vimeo / Wistia address (played by the existing player, never downloaded), or an uploaded file.
+  const [ownVideos, setOwnVideos] = useState<Video[]>([])
+  const [videoLink, setVideoLink] = useState('')
+  const [videoNote, setVideoNote] = useState('')
+  const videos = useMemo(() => [...libraryVideos, ...ownVideos], [libraryVideos, ownVideos])
+  const addOwnVideo = (v: { url: string; title?: string; posterUrl?: string | null } | null) => {
+    if (!v) { setVideoNote('Paste a permanent https link to a video file (.mp4, .webm, .mov) or a YouTube, Vimeo or Wistia video address.'); return false }
+    setOwnVideos((cur) => (cur.some((x) => x.url === v.url) ? cur : [...cur, { id: `own-${cur.length}-${Math.random().toString(36).slice(2, 8)}`, url: v.url, businessKey: '', label: v.title || 'My video', ...(v.posterUrl ? { poster: v.posterUrl } : {}) }]))
+    setVideoNote(''); return true
+  }
+  // Pictures shown before each prospect's video: the thumbnails made or uploaded below, else the chosen video's own picture (when it has one).
+  const [madePosters, setMadePosters] = useState<Record<string, string>>({})
   // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
   const needsVideo = useMemo(() => videos.some((v) => v.businessKey) || Object.values(overrides).some(Boolean), [videos, overrides])
   const assignment = useMemo(() => (assignVideos as any)(contacts, videos, overrides), [contacts, videos, overrides])
-  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, needsVideo: needsVideo }), [contacts, profilesByKey, assignment, needsVideo])
+  // The owner's words for each prospect's headline, description and button (Task 04). Filled per contact from that contact's own details.
+  const [words, setWords] = useState<{ headline: string; subhead: string; ctaLabel: string }>({ ...PERSONAL_DEFAULTS })
+  const [wordsOn, setWordsOn] = useState(false)   // off keeps the headline and description each personal page already had
+  const [previewId, setPreviewId] = useState('')
+  const posters = useMemo(() => { const o: Record<string, string> = {}; for (const ct of contacts) { const url = assignment.assigned[ct.id]; const own = videos.find((v) => v.url === url)?.poster; if (own) o[ct.id] = own; if (madePosters[ct.id]) o[ct.id] = madePosters[ct.id] } return o }, [contacts, assignment, videos, madePosters])
+  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, posters, needsVideo: needsVideo, useBusinessLinks, templates: wordsOn ? words : null, sender: senderName }), [contacts, profilesByKey, assignment, posters, needsVideo, useBusinessLinks, wordsOn, words, senderName])
   const report = useMemo(() => readinessReport(items), [items])
+  const previewItem: any = useMemo(() => items.find((i: any) => i.contactId === previewId) || items[0] || null, [items, previewId])
+  const ctaCheck = useMemo(() => (cta?.url ? checkCtaLink(cta.url) : null), [cta])
+  const previewFallbacks: string[] = previewItem?.personalFallbacks || []
   const itemsRef = useRef(items)
   itemsRef.current = items
   const contactById = useMemo(() => new Map(contacts.map((ct) => [ct.id, ct])), [contacts])
@@ -198,8 +215,10 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
     void onContactsChanged?.()
   }
 
+  const chosen = useMemo(() => candidates.filter((c) => !skipped.has(c.id)), [candidates, skipped])
+  const toggleChosen = (id: string, on: boolean) => setSkipped((cur) => { const n = new Set(cur); if (on) n.delete(id); else n.add(id); return n })
   const start = () => {
-    const ids = candidates.map((c) => c.id)
+    const ids = chosen.map((c) => c.id)
     if (!ids.length) return
     commit(createBatch({ id: `b${Date.now()}`, pageId, ownerId, itemIds: ids }) as Batch)
     setNote(ids.length > MAX_BATCH ? `Only the first ${MAX_BATCH} are in this batch. Run another batch for the rest.` : '')
@@ -237,6 +256,8 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   const exhausted = batch ? batch.items.filter((i) => i.status === 'failed' && i.attempts >= MAX_ATTEMPTS).length : 0
   const interrupted = !!batch && !running && (batch.state === 'cancelled' || (batch.state === 'running' && (c?.queued || c?.running)))
   const labelOf = (id: string) => resolved.find((x) => x.id === id)?.label || (customers || []).find((x: any) => String(x.id) === id)?.label || id
+  const approvedCount = useMemo(() => contacts.filter((ct) => stateOf(ct.id) === 'approved').length, [contacts, stateOf])
+  const bulk = bulkCounts({ selected: batch ? batch.items.length : vBatch && !vBatch.items.every((i) => i.status === 'done') ? vBatch.items.length : chosen.length, items, saved: vc, added: c, approvedCount })
 
   const exportApproved = () => {
     const ready = items.filter((i: { status: string }) => i.status === 'ready')
@@ -270,8 +291,14 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
               <summary className="cursor-pointer text-white/70">Review</summary>
               <div className="mt-1 flex flex-col gap-0.5">
                 <span>Headline: {v.headline || '–'}</span>
+                {v.ctaLabel ? <span>Button text: {v.ctaLabel}</span> : null}
                 {v.heroImage ? <span className="flex items-center gap-2">Picture: <img src={v.heroImage} alt="" referrerPolicy="no-referrer" className="h-8 w-auto rounded" /></span> : null}
                 {v.logo ? <span>Logo: included</span> : null}
+                {v.accent ? <span className="flex items-center gap-2">Colour: <span className="inline-block h-3 w-6 rounded border border-white/30" style={{ background: v.accent }} aria-hidden="true" />{v.accent}</span> : null}
+                {v.subhead ? <span>Subheading: {v.subhead}</span> : null}
+                {v.offer ? <span>Offer: {v.offer.name}{v.offer.endsAt ? ` (until ${String(v.offer.endsAt).slice(0, 10)})` : ''}</span> : null}
+                {v.bookingUrl ? <span>Booking link: {v.bookingUrl}</span> : null}
+                {v.purchaseUrl ? <span>Checkout link: {v.purchaseUrl}</span> : null}
                 {v.video ? <span>Video: included</span> : null}
                 {v.services?.length ? <span>Services: {v.services.map((x: any) => x.name).join(', ')}</span> : null}
                 {v.products?.length ? <span>Products: {v.products.map((x: any) => x.name).join(', ')}</span> : null}
@@ -287,17 +314,79 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   return (
     <section className={`${ui.panel} flex flex-col gap-4`} aria-label="Campaign preparation">
       <div>
-        <h3 className="text-sm font-extrabold uppercase tracking-wide text-white">Prepare a campaign</h3>
+        <h3 className="text-sm font-extrabold uppercase tracking-wide text-white">Prepare a campaign <VpTip id="bulkConcurrency" /></h3>
         <p className="text-xs text-white/40 mt-1">Add your customers as contacts, see what each personal page is missing, and export the links that are ready. Nothing is sent or published from here. Batches hold up to {MAX_BATCH} contacts.</p>
       </div>
       {note ? <p className="text-xs text-white/60" role="status">{note}</p> : null}
+      <p className="text-xs text-white/80" role="status" data-bulk-counts aria-label="Bulk progress">
+        {bulk.selected} selected · {bulk.ready} ready · {bulk.completed} completed · {bulk.needsAttention} need attention · {bulk.failed} failed
+      </p>
+
+      <div className="flex flex-col gap-2" data-personal-words>
+        <div className={ui.label}>Personalise the words</div>
+        <label className="flex items-center gap-2 text-xs text-white/80">
+          <input type="checkbox" checked={wordsOn} onChange={(e) => setWordsOn(e.target.checked)} data-personal-on />
+          Write each prospect's headline, description and button text from their details
+        </label>
+        {wordsOn ? (<>
+        <p className="text-xs text-white/40">Use {PERSONAL_TOKENS.map((t) => `{{${t}}}`).join(', ')}. A detail you do not have is replaced with plain words. Your button link never changes, and your own words on the standard page are not touched.</p>
+        {([['headline', 'Headline'], ['subhead', 'Description'], ['ctaLabel', 'Button text']] as const).map(([k, label]) => (
+          <label key={k} className="flex flex-col gap-1 text-xs text-white/70">{label}
+            <input className={ui.input} value={words[k]} maxLength={k === 'ctaLabel' ? 60 : k === 'headline' ? 160 : 300} onChange={(e) => setWords((w) => ({ ...w, [k]: e.target.value }))} data-personal-field={k} />
+          </label>
+        ))}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={ui.ghost} onClick={() => setWords({ ...PERSONAL_DEFAULTS })}>Use the suggested words</button>
+          {pageWords?.headline ? <button type="button" className={ui.ghost} data-personal-from-page onClick={() => setWords((w) => ({ ...w, headline: pageWords.headline, subhead: pageWords.subhead || w.subhead }))}>Start from my page's headline and description</button> : null}
+        </div>
+        </>) : null}
+        {wordsOn && previewItem ? (
+          <div className="rounded-lg border border-white/10 p-3 text-xs text-white/80 flex flex-col gap-1" data-personal-preview aria-live="polite">
+            <label className="flex items-center gap-2">Preview as
+              <select className={ui.input} value={previewItem.contactId} onChange={(e) => setPreviewId(e.target.value)} aria-label="Preview as prospect" data-personal-preview-as>
+                {items.map((i: any) => <option key={i.contactId} value={i.contactId}>{i.label}{i.company && i.company !== i.label ? ` (${i.company})` : ''}</option>)}
+              </select>
+            </label>
+            <div className="text-sm font-bold text-white" data-pp-headline>{previewItem.variant.headline}</div>
+            <div data-pp-subhead>{previewItem.variant.subhead}</div>
+            <div className="flex flex-wrap items-center gap-2"><span className="inline-block rounded bg-white/90 px-3 py-1 font-bold text-black" data-pp-cta>{previewItem.variant.ctaLabel}</span>
+              {previewItem.variant.bookingUrl && ctaCheck?.ok && /^https:/i.test(ctaCheck.href) ? <span className="text-amber-300" data-pp-link-swapped>goes to this business's own booking link, because “Use each business's own booking and checkout link” is on</span>
+                : ctaCheck ? (ctaCheck.ok ? <span className="text-white/60" data-pp-link>goes to {ctaCheck.host} (your link, unchanged)</span> : <span className="text-amber-300" data-pp-link-error>{ctaCheck.reason}</span>) : null}
+            </div>
+            {previewFallbacks.length ? <div className="text-amber-300" data-pp-fallbacks>Not known for this prospect, so plain words are used: {previewFallbacks.map((t) => `${t} (“${fallbackWords(t)}”)`).join(', ')}</div> : null}
+          </div>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-2">
         <div className={ui.label}>1. Add customers</div>
         {!batch ? (
-          <div className="flex flex-wrap items-center gap-3 text-xs text-white/60">
-            <span>{candidates.length ? `${candidates.length} customer${candidates.length === 1 ? '' : 's'} not yet contacts${candidates.length > MAX_BATCH ? ` (the first ${MAX_BATCH} per batch)` : ''}.` : 'Every customer is already a contact, or none has a name or company yet.'}</span>
-            <button type="button" className={ui.primary} disabled={!candidates.length || running} onClick={start}><Users size={14} /> Add {Math.min(candidates.length, MAX_BATCH)} as contacts</button>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-white/60">
+              <span>{candidates.length ? `${candidates.length} customer${candidates.length === 1 ? '' : 's'} not yet contacts${candidates.length > MAX_BATCH ? ` (the first ${MAX_BATCH} per batch)` : ''}.` : 'Every customer is already a contact, or none has a name or company yet.'}</span>
+              <button type="button" className={ui.primary} disabled={!chosen.length || running} onClick={start}><Users size={14} /> Add {Math.min(chosen.length, MAX_BATCH)} as contacts</button>
+            </div>
+            {candidates.length > 1 ? (
+              <details className="text-xs text-white/70">
+                <summary className="cursor-pointer min-h-[44px] flex items-center gap-2">Choose which businesses ({chosen.length} of {candidates.length} selected) <VpTip id="bulkSelect" /></summary>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  <button type="button" className={ui.ghost} onClick={() => setSkipped(new Set())}>Select all</button>
+                  <button type="button" className={ui.ghost} onClick={() => setSkipped(new Set(candidates.map((x) => x.id)))}>Select none</button>
+                </div>
+                <ul className="mt-1 grid gap-1 sm:grid-cols-2">
+                  {candidates.map((x) => (
+                    <li key={x.id}><label className="flex items-center gap-2"><input type="checkbox" checked={!skipped.has(x.id)} onChange={(e) => toggleChosen(x.id, e.target.checked)} aria-label={`Include ${x.label}`} />{x.label}{(() => { const sc = screenOf.get(x.id); return sc ? (sc.state === 'ready' ? <span className="text-emerald-300" data-prospect-state="ready">Ready{sc.missing.length ? <span className="text-white/40"> (also missing: {sc.missing.join(', ')})</span> : null}</span> : <span className="text-amber-300" data-prospect-state="needs-info">Needs: {sc.missing.join(', ')}</span>) : null })()}</label></li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+            {removedRows.length ? (
+              <details className="text-[11px] text-white/60" data-removed-prospects>
+                <summary className="cursor-pointer min-h-[44px] flex items-center">{removedRows.length} left out (duplicates or no usable name)</summary>
+                <ul className="list-disc pl-4">{removedRows.map((x) => <li key={x.id}>{x.label}: {x.reason}</li>)}</ul>
+              </details>
+            ) : null}
+            {sharedNames.length ? <p className="text-[11px] text-amber-300" role="note">More than one saved business is called {sharedNames.map((n) => `\u201c${n}\u201d`).join(', ')}. Their pages are not filled from either until they have different names. <VpTip id="bulkSameName" /></p> : null}
           </div>
         ) : (
           <div className="flex flex-col gap-2">
@@ -309,6 +398,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
               {batch.state === 'complete' ? ' · finished' : batch.state === 'cancelled' ? ' · cancelled (finished work is kept)' : interrupted ? ' · interrupted' : ''}
             </p>
             <div className="flex flex-wrap gap-2">
+              <VpTip id="bulkRetryCancel" />
               {running && batch.state === 'running' ? <button type="button" className={ui.ghost} onClick={cancel}><Square size={12} /> Cancel</button> : null}
               {interrupted ? <button type="button" className={ui.ghost} onClick={resume}><Play size={12} /> Resume</button> : null}
               {retryable ? <button type="button" className={ui.ghost} disabled={running} onClick={retry}><RotateCcw size={12} /> Retry failed ({retryable})</button> : null}
@@ -326,6 +416,10 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
 
       <div className="flex flex-col gap-2">
         <div className={ui.label}>2. Check each page</div>
+        <label className="flex items-center gap-2 text-[11px] text-white/60">
+          <input type="checkbox" checked={useBusinessLinks} onChange={(e) => setUseBusinessLinks(e.target.checked)} />
+          Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default) <VpTip id="bulkBusinessLinks" />
+        </label>
         {!report.total ? <p className="text-xs text-white/40">No contacts yet. Add customers above first.</p> : (
           <>
             <p className="text-xs text-white/70" role="status">{report.ready} of {report.total} personal pages are complete ({report.completeness}% average completeness). {report.note}</p>
@@ -353,7 +447,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
               </table>
             </div>
             <div className="flex flex-col gap-2" aria-label="Approve personal pages">
-              <p className="text-[11px] text-white/40">Review each complete page, then approve it. Only approved pages are saved, and each shows only on that contact's own link. Anyone else, and the plain link, still see your standard page.</p>
+              <p className="text-[11px] text-white/40">Review each complete page, then approve it. <VpTip id="personalPageApproval" /> Only approved pages are saved, and each shows only on that contact's own link. Anyone else, and the plain link, still see your standard page.</p>
               {!vRunning && !vInterrupted ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <button type="button" className={ui.ghost} disabled={!approvable.length} onClick={() => setApproved(new Set(approvable))}>Approve all ready ({approvable.length})</button>
@@ -388,10 +482,22 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         )}
       </div>
 
-      {videos.length ? (
-        <div className="flex flex-col gap-2">
-          <div className={ui.label}>3. Videos</div>
+      {contacts.length ? (
+        <div className="flex flex-col gap-2" data-campaign-videos>
+          <div className={ui.label}>3. Videos <VpTip id="bulkVideos" /></div>
           <p className="text-[11px] text-white/40">A video made for a company is matched to the contact with that company; videos from your library are never matched on their own, so pick one for each contact; a video that cannot be used is listed below.</p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
+            <input className={ui.input} style={{ width: '18rem', maxWidth: '100%' }} type="url" placeholder="https://… video file, YouTube, Vimeo or Wistia" aria-label="Add a video link" value={videoLink} onChange={(e) => setVideoLink(e.target.value)} data-campaign-video-link />
+            <button type="button" className={ui.ghost} data-campaign-video-add onClick={() => { if (addOwnVideo(normalizeVideo({ url: videoLink.trim(), kind: 'video' }))) setVideoLink('') }}>Add video</button>
+            <label className={ui.ghost}>Upload video
+              <input type="file" accept="video/mp4,video/webm,video/quicktime" className="sr-only" aria-label="Upload a video" data-campaign-video-upload onChange={async (e) => {
+                const file = e.target.files?.[0]; e.currentTarget.value = ''; if (!file) return
+                setVideoNote('Uploading…')
+                try { const { saveUploadedFile } = await import('studio/src/lib/assetStore.js'); const asset = await saveUploadedFile(file); addOwnVideo(asset ? normalizeVideo(asset) : null); if (!asset) setVideoNote('Could not upload that file. Videos up to 100MB (mp4, webm, mov) work best.') } catch { setVideoNote('Could not upload that file.') }
+              }} />
+            </label>
+          </div>
+          {videoNote ? <p className="text-xs text-amber-300" role="status" data-campaign-video-note>{videoNote}</p> : null}
           <div className="flex flex-col gap-1">
             {contacts.slice(0, MAX_BATCH).map((ct) => (
               <label key={ct.id} className="flex items-center gap-2 text-xs text-white/70">
@@ -411,8 +517,10 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         </div>
       ) : null}
 
+      {contacts.length ? <PersonalThumbnails contacts={contacts} items={items as any} videoFor={(id) => assignment.assigned[id] || ''} posters={madePosters} onPosters={setMadePosters} /> : null}
+
       <div className="flex flex-col gap-2">
-        <div className={ui.label}>{videos.length ? '4' : '3'}. Export approved links</div>
+        <div className={ui.label}>5. Export approved links</div>
         <label className="flex items-center gap-2 text-xs text-white/70">
           <input type="checkbox" checked={includeEmail} onChange={(e) => setIncludeEmail(e.target.checked)} />
           Include email addresses in the file (off by default)

@@ -1,0 +1,17 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "ada__en",
+      "similarity": 0.94,
+      "expected": "Hi Ada, Analytical Engines gets the lantern discount.",
+      "heard": "High AIDA, Analytical Engines gets the Lantern discount."
+    },
+    {
+      "lang": "grace__en",
+      "similarity": 0.95,
+      "expected": "Hi Grace, Compiler Works gets the walnut discount.",
+      "heard": "High-grace compiler works gets the Walnut discount."
+    }
+  ]
+}

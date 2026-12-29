@@ -1,0 +1,16 @@
+== batch-Analytical_Engines
+codec_name=pcm_s16le
+sample_rate=44100
+channels=1
+duration=2.937324
+size=259116
+[Parsed_volumedetect_0 @ 0x55766943f0c0] mean_volume: -19.1 dB
+[Parsed_volumedetect_0 @ 0x55766943f0c0] max_volume: -4.9 dB
+== batch-Compiler_Works
+codec_name=pcm_s16le
+sample_rate=44100
+channels=1
+duration=2.705125
+size=238636
+[Parsed_volumedetect_0 @ 0x55a38ec430c0] mean_volume: -20.0 dB
+[Parsed_volumedetect_0 @ 0x55a38ec430c0] max_volume: -5.0 dB

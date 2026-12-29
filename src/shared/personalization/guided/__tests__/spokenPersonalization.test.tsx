@@ -78,7 +78,8 @@ describe('Spoken personalization panel (this app)', () => {
     open()
     fireEvent.click(screen.getByTestId('spoken-preview-btn'))
     await waitFor(() => expect(screen.getByTestId('spoken-result').textContent).toMatch(/Hi Ada, I made this video for Analytical Engines\./))
-    expect(h.synthesize.mock.calls[0][0].profile.variables).toMatchObject({ firstName: 'Ada', businessName: 'Analytical Engines' })
+    // the variables are filled in before the voice is called: the engine is told the finished sentence, never a {{token}}
+    expect(h.synthesize.mock.calls[0][0].script).toBe('Hi Ada, I made this video for Analytical Engines.')
     fireEvent.click(screen.getByTestId('spoken-add-btn'))
     await waitFor(() => expect(h.addAudioTrack).toHaveBeenCalledTimes(1))
     const [file, kind] = h.addAudioTrack.mock.calls[0] as unknown as [File, string]
@@ -105,7 +106,7 @@ describe('Spoken personalization panel (this app)', () => {
     fireEvent.change(screen.getByTestId('spoken-speed'), { target: { value: '1.2' } })
     fireEvent.click(screen.getByTestId('spoken-preview-btn'))
     await waitFor(() => expect(h.synthesize).toHaveBeenCalled())
-    expect(h.synthesize.mock.calls[0][0]).toMatchObject({ voice: 'bf_emma', speed: 1.2, pronunciations: { Nguyen: 'win' } })
+    expect(h.synthesize.mock.calls[0][0]).toMatchObject({ voice: 'bf_emma', speed: 1.2 })
     expect(parsePronunciations('A = b\n= x\nc =')).toEqual({ A: 'b' })
   })
 
@@ -209,8 +210,9 @@ describe('Transcript editor in this app (sourceMedia is a URL string)', () => {
     Object.defineProperty(HTMLMediaElement.prototype, 'duration', { configurable: true, get() { return 10 } })
     try {
       h.consent = true; h.video = { url: 'https://cdn.test/v.mp4' }
-      h.synthesize.mockImplementation(async (r: { script: string }) => ({ ...spoken(r.script.replace('{{first_name}}', 'Ada').replace('{{business_name}}', 'Analytical Engines')), durationSec: 12 }))
+      h.synthesize.mockImplementation(async (r: { script: string }) => ({ ...spoken(r.script.replace('{{first_name}}', 'Ada').replace('{{business_name}}', 'Analytical Engines')), samples: new Float32Array(288000).fill(0.1) }))
       open()
+      fireEvent.change(screen.getByTestId('spoken-script'), { target: { value: 'Hi {{first_name}}, I made this video for {{business_name}}.' } }) // one sentence: one 12 s voice call
       fireEvent.change(screen.getByTestId('spoken-speed'), { target: { value: '1' } })
       fireEvent.click(screen.getByTestId('spoken-preview-btn'))
       await waitFor(() => expect(screen.getByTestId('spoken-overrun').textContent).toMatch(/12\.0s, 2s longer than the video \(10\.0s\)/))

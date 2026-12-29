@@ -211,6 +211,10 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     dialog.append(formCol, videoCol);
     backdrop.appendChild(dialog);
     backdrop.addEventListener('mousedown', (e) => { if (e.target === backdrop) setOpen(false); });
+    // The stage lives on <body>, but "See the real video" and "Preview and approve" close it, which moves the form back into the card while the
+    // click is still bubbling. A page that listens at the document (React) then finds the button inside the card and runs the card's own
+    // click (open its detail page). Clicks inside the stage never belong to the page behind it.
+    backdrop.addEventListener('click', (e) => e.stopPropagation());
     return { backdrop, dialog, formCol, videoCol, stageFrame };
   }
 
@@ -377,8 +381,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   sampleBtn.addEventListener('click', () => store.useSample());
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
-  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
-  fullBtn.addEventListener('click', () => { if (open) setOpen(false, { focus: false }); /* the full preview opens above the page: not under the stage */ Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).then((opened) => { if (opened === false) { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'The full preview is not available for this video.'; } }).catch(() => { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
+  practiceBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
+  fullBtn.addEventListener('click', (e) => { e.stopPropagation(); if (open) setOpen(false, { focus: false }); /* the full preview opens above the page: not under the stage */ Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).then((opened) => { if (opened === false) { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'The full preview is not available for this video.'; } }).catch(() => { if (destroyed) return; setOpen(true, { focus: false }); status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;

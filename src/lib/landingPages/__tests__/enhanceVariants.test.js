@@ -48,7 +48,40 @@ describe('applyVariantToPuck (VP-045..053, VP-055)', () => {
     const r = applyVariantToPuck(tpl, { offer: { name: 'Summer sale', endsAt: '2026-06-01T00:00:00Z' } }, { now: NOW });
     expect(r.fallbacks).toContain('offer (ended)'); expect(r.applied).not.toContain('offer');
     const ok = applyVariantToPuck(tpl, { offer: { name: 'Holiday sale', terms: '20% off', endsAt: '2027-01-01T00:00:00Z' } }, { now: NOW });
-    expect(componentsOf(ok.data).find((c) => c.type === 'CtaBar').props.text).toBe('Holiday sale — 20% off');
+    // the prospect business's offer is its own labelled section; the sender's button bar text is never replaced by it
+    const bar = componentsOf(tpl).find((c) => c.type === 'CtaBar');
+    expect(componentsOf(ok.data).find((c) => c.type === 'CtaBar').props.text).toBe(bar.props.text);
+    const sec = componentsOf(ok.data).find((c) => c.type === 'ProfileCards' && c.props.id === 'variant-offer');
+    expect(sec.props.items[0]).toMatchObject({ title: 'Holiday sale', text: '20% off', validUntil: '2027-01-01T00:00:00.000Z' });
+    expect(sec.props.title).toBe('Offer');
+  });
+  it('a date-only end means the end of that day, not its start', () => {
+    expect(sanitizeVariant({ offer: { name: 'X', endsAt: '2027-03-05' } }).offer.endsAt).toBe('2027-03-05T23:59:59.999Z');
+    expect(applyVariantToPuck(tpl, { offer: { name: 'X', endsAt: '2026-07-01' } }, { now: Date.parse('2026-07-01T12:00:00Z') }).applied).toContain('offer');
+    expect(applyVariantToPuck(tpl, { offer: { name: 'X', endsAt: '2026-07-01' } }, { now: Date.parse('2026-07-02T00:00:01Z') }).fallbacks).toContain('offer (ended)');
+  });
+  it('labels a prospect offer with the business and keeps only the published details', () => {
+    const r = applyVariantToPuck(tpl, { offer: { name: 'Spring tune-up', by: 'Joes Garage', price: '$49', description: 'Full check', url: 'https://joes.test/offer', discount: '10% off' } }, { now: NOW });
+    const sec = componentsOf(r.data).find((c) => c.props.id === 'variant-offer');
+    expect(sec.props.title).toBe('Offer from Joes Garage');
+    expect(sec.props.items[0]).toMatchObject({ meta: '$49 · 10% off', text: 'Full check', url: 'https://joes.test/offer' });
+    expect(sec.props.items[0]).not.toHaveProperty('validUntil');   // no end date was published: none is invented
+  });
+  it('accepts a YouTube, Vimeo or Wistia video and a direct https video; drops other pages and plain http', () => {
+    expect(sanitizeVariant({ video: 'https://youtu.be/dQw4w9WgXcQ' }).video).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    expect(sanitizeVariant({ video: 'https://vimeo.com/76979871' }).video).toMatch(/^https:\/\/vimeo\.com\/76979871/);
+    expect(sanitizeVariant({ video: 'https://fast.wistia.net/embed/iframe/abcdefghij' }).video).toMatch(/wistia/);
+    expect(sanitizeVariant({ video: 'https://cdn.test/a/b.mp4?x=1' }).video).toBe('https://cdn.test/a/b.mp4?x=1');
+    expect(sanitizeVariant({ video: 'https://www.youtube.com/channel/abc' })).not.toHaveProperty('video');
+    expect(sanitizeVariant({ video: 'https://example.com/watch-page' })).not.toHaveProperty('video');
+    expect(sanitizeVariant({ video: 'http://youtu.be/dQw4w9WgXcQ' })).not.toHaveProperty('video');
+  });
+  it('uses the prospect thumbnail before the approved picture, and picture cards carry only published price and link', () => {
+    const t = { root: { props: {} }, content: [{ type: 'Hero', props: { id: 'h', headline: 'x' } }, { type: 'ProfileCards', props: { id: 'pc', role: 'products', items: [{ title: 'GENERIC' }] } }] };
+    const r = applyVariantToPuck(t, { poster: 'https://img.test/thumb.png', heroImage: 'https://img.test/pic.png', products: [{ name: 'Widget', price: '$5', image: 'https://img.test/w.png', url: 'https://joes.test/w' }, { name: 'Plain' }] }, { now: NOW });
+    expect(r.data.content[0].props.slotImage).toBe('https://img.test/thumb.png');
+    expect(r.data.content[1].props.items[0]).toMatchObject({ title: 'Widget', meta: '$5', image: 'https://img.test/w.png', url: 'https://joes.test/w' });
+    expect(r.data.content[1].props.items[1]).toEqual({ title: 'Plain', text: '' });
   });
   it('refuses an accent that is unreadable, empty collections fall back', () => {
     const light = { ...tpl, root: { props: { ...tpl.root.props, background: '#ffffff' } } };
@@ -102,5 +135,27 @@ describe('conditional rules (VP-040, VP-054)', () => {
   });
   it('getAt is re-exported for callers that diff variant output', () => {
     expect(typeof getAt).toBe('function');
+  });
+});
+
+describe('booking and purchase links in a variant (Task 09)', () => {
+  const page = () => ({ content: [{ type: 'Hero', props: { id: 'h', headline: 'H', buttons: [{ label: 'Book', url: 'https://calendly.com/owner/30', style: 'primary' }, { label: 'Buy', url: 'https://buy.stripe.com/owner', style: 'secondary' }, { label: 'Learn', url: 'https://example.com/learn', style: 'secondary' }, { label: 'Top', url: '#lead', style: 'secondary' }] } }], root: { props: {} }, zones: {} });
+  it('keeps only a calendar link as bookingUrl and a hosted-checkout link as purchaseUrl', () => {
+    expect(sanitizeVariant({ headline: 'x', bookingUrl: 'https://calendly.com/a/30', purchaseUrl: 'https://buy.stripe.com/x' })).toMatchObject({ bookingUrl: 'https://calendly.com/a/30', purchaseUrl: 'https://buy.stripe.com/x' });
+    const bad = sanitizeVariant({ headline: 'x', bookingUrl: 'https://evil.test/book', purchaseUrl: 'https://evil.test/pay?x=1' });
+    expect(bad.bookingUrl).toBeUndefined(); expect(bad.purchaseUrl).toBeUndefined();
+    expect(sanitizeVariant({ headline: 'x', bookingUrl: 'http://calendly.com/a', purchaseUrl: 'https://u:p@buy.stripe.com/x' }).bookingUrl).toBeUndefined();
+  });
+  it('swaps only the calendar and checkout buttons; every other destination stays the sender\'s', () => {
+    const r = applyVariantToPuck(page(), { headline: 'Acme', bookingUrl: 'https://calendly.com/acme/30', purchaseUrl: 'https://buy.stripe.com/acme' });
+    const urls = r.data.content[0].props.buttons.map((b) => b.url);
+    expect(urls).toEqual(['https://calendly.com/acme/30', 'https://buy.stripe.com/acme', 'https://example.com/learn', '#lead']);
+    expect(r.applied).toEqual(expect.arrayContaining(['booking link', 'purchase link']));
+  });
+  it('says so when the page has no calendar or checkout button, and changes nothing', () => {
+    const p = page(); p.content[0].props.buttons = [{ label: 'Learn', url: 'https://example.com/learn', style: 'primary' }];
+    const r = applyVariantToPuck(p, { headline: 'Acme', bookingUrl: 'https://calendly.com/acme/30', purchaseUrl: 'https://buy.stripe.com/acme' });
+    expect(r.data.content[0].props.buttons[0].url).toBe('https://example.com/learn');
+    expect(r.fallbacks).toEqual(expect.arrayContaining([expect.stringMatching(/booking link/), expect.stringMatching(/purchase link/)]));
   });
 });

@@ -171,7 +171,7 @@
   "advancedFeatureExplanations": [
     {
       "feature": "Per-model options",
-      "explanation": "Each model shows its own settings, such as aspect ratio, resolution, duration or reference inputs. Settings the studio does not recognise appear under Additional Parameters.",
+      "explanation": "Each model shows its own settings, such as aspect ratio, resolution, duration or reference inputs. Settings the studio does not recognize appear under Additional Parameters.",
       "whyToUse": "Get the result you want without trial and error.",
       "useCase": "Tune the result to what that model can do, such as shape, quality, length or reference inputs.",
       "inputRequired": "A model chosen, a prompt if it needs one, and a reference file or link for models that take them.",
@@ -269,7 +269,7 @@
     },
     {
       "feature": "Seed and randomize",
-      "explanation": "Models with a seed field show a number box labelled with a 'Random' hint and a dice button. The dice picks a random seed inside the model's allowed range.",
+      "explanation": "Models with a seed field show a number box labeled with a 'Random' hint and a dice button. The dice picks a random seed inside the model's allowed range.",
       "whyToUse": "Repeat a result by reusing a number, or try variations by randomizing.",
       "inputRequired": "A model that has a seed field.",
       "restrictions": "Without a declared range the dice picks a whole number up to 2147483647. Leaving the box empty keeps it on Random.",
@@ -532,7 +532,7 @@
         "Check the ~ price beside Generate",
         "Click Generate or press Enter"
       ],
-      "tip": "If Generate stays grey, wait for the form to finish loading or fix the field marked in red.",
+      "tip": "If Generate stays gray, wait for the form to finish loading or fix the field marked in red.",
       "notConfirmed": []
     },
     {

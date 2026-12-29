@@ -4,49 +4,49 @@
   "route": "/studio/go-ai-viral",
   "description": "A browsable feed of viral AI image and video prompts from public X posts, with search, filters and one-click sending to another studio.",
   "shortDescription": "Browse a feed of viral AI image and video prompts, copy them, or send them straight to another studio.",
-  "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model. It credits ImgLume as the curator.\n\nThe studio has three header buttons: Feed, Video Prompts and Academy. A left sidebar has search, sort, category, model and view filters. For video prompts it also has availability and language filters. Cards open a detail window with the full prompt. From a card or the detail window you can copy the prompt, open the original post, or send the prompt to another studio.\n\nGO-Viral is sold separately. Accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key. The Feed is read from a public prompt dataset hosted online and cached by the app for about five minutes. The Video Prompts view is read from a dataset file that ships with the app.",
+  "fullDescription": "GO-Viral shows a feed of AI image and video prompts discovered from public X (Twitter) posts. Each record keeps its original author, source link, preview and recommended model. It credits ImgLume as the curator.\n\nThe studio has three header buttons: Feed, Video Prompts and Academy. A left sidebar has search, sort, category, model and view filters. On a phone they open with the 'Filters' button above the feed. For video prompts it also has availability and language filters. Cards open a viewer: pictures get view tools, full screen, editing tools (AI edit, background removal, crop) and actions such as Download, Publish to Social, Personalize and Video Pages; videos get the video player with its actions. From a card or the viewer you can copy the prompt, open the original post, or send the prompt to another studio.\n\nGO-Viral is sold separately. Accounts without it see a locked screen with an 'Unlock GO-Viral' button, and every other studio stays open. Browsing the feed itself does not use your MuAPI key. The Feed is read from a public prompt dataset hosted online and cached by the app for about five minutes. The Video Prompts view is read from a dataset file that ships with the app.",
   "keyFeatures": [
     "Feed view of image and video prompts with preview media",
     "Video Prompts view with its own filters (Availability, Source Language)",
     "Search box, 'Sort By' (Newest first / Oldest first), 'Categories' and 'Recommended Model' filters",
     "Grid and list layouts (Feed) with infinite scroll, 30 records per page",
-    "'Prompt Details' window with full prompt, author, engagement, recommended model, categories and a 'Copy' button",
+    "Image viewer with previous/next, full screen, view and editing tools, the prompt and actions; video viewer for videos",
     "Link back to the original post ('Open Source', 'View on X', 'Open on X')",
-    "'Open in Studio' / 'Create This Style' to send a prompt to Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio, Video Studio or Cinema Studio",
+    "'Create This Style' to send a prompt to Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio, Video Studio or Cinema Studio",
     "'View details' demo page and 'Personalize This Demo' on each card",
     "A 'Viral' mark on records whose post has 50 or more likes"
   ],
-  "howToUse": "Open /studio/go-ai-viral, browse or search the Feed, click 'View Prompt' on a card, then use 'Copy Prompt' or 'Open in Studio'.",
+  "howToUse": "Open /studio/go-ai-viral, browse or search the Feed, click 'View Prompt' on a card, then use 'Copy Prompt' or 'Create This Style'.",
   "howToSteps": [
-    "Open GO-Viral (route /studio/go-ai-viral). If your account has not unlocked it, you see a locked screen titled 'GO-Viral is sold separately' with an 'Unlock GO-Viral' button instead of the feed; every other studio stays open.",
+    "Open GO-Viral (route /studio/go-ai-viral). If your account has not unlocked it, you see a locked screen titled 'GO-Viral is sold separately'. It has an 'Unlock GO-Viral' button instead of the feed. Every other studio stays open.",
     "At the top of the studio, choose a view with the three buttons: 'Feed' (the default), 'Video Prompts' or 'Academy'. The header also shows a count next to 'SmartVideo GO AI' (for example '120 prompts'), or a dash while it loads.",
     "To find prompts, use the Search box in the left sidebar (placeholder 'Search prompts, tags...' in Feed, 'Search video prompts...' in Video Prompts). In the Feed view the list updates about half a second after you stop typing.",
     "Narrow the list with the sidebar groups: 'Sort By' ('Newest first' or 'Oldest first'), 'Categories' (starting with 'All categories') and 'Recommended Model' (starting with 'All models'). These three apply to the Feed. In 'Video Prompts' view you also get 'Availability' ('With video + prompt', 'With video only', 'All prompts') and 'Source Language' ('All languages' or one language), which are the filters that view uses along with search.",
     "Under 'View' in the sidebar, switch between the grid (tooltip 'Grid view') and the list ('List view') layouts. Scroll down to load more; the list loads in pages of 30 and ends with '— End of feed —'.",
-    "On a card, click 'View Prompt' (or click the card itself) to open the 'Prompt Details' window. It shows the preview, the full prompt text, the original author, the recommended model, media type, categories and language. Close it with the x button or the Escape key.",
-    "In the 'Prompt Details' window click 'Copy' (or 'Copy Prompt') to copy the prompt text; the button briefly shows 'Copied!'. Click 'Open on X' or 'View on X' to see the original post.",
-    "To use the prompt in another studio, click 'Open in Studio' in the 'Prompt Details' window or 'Create This Style' on the card. A window titled 'Open in...' lists the studios you can send it to: for image prompts Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio; for video prompts Video Studio and Cinema Studio. Click one (or 'Cancel') and the studio opens with the prompt passed along.",
+    "Click a card (or 'View Prompt') to open the viewer. Pictures show large with Improve Picture, Zoom & View, Info, Full screen, previous/next, Edit with AI, Remove Background and Crop, beside the prompt and the buttons Download image, Get link, Publish to Social, Personalize, Video Pages, Create This Style, Regenerate, Save to Assets and Source. Close it with the x button or Escape. Videos open in the video viewer, with Download MP4, Get link, Publish to Social, Personalize, Create landing page, Create This Style, Add AI Captions, Regenerate and Edit video.",
+    "In the viewer, 'Copy prompt' copies the prompt text. 'Source' opens the original post when there is one.",
+    "To use the prompt in another studio, click 'Create This Style' in the the viewer window or 'Create This Style' on the card. A window titled 'Open in...' lists the studios you can send it to: for image prompts Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio; for video prompts Video Studio and Cinema Studio. Click one (or 'Cancel') and the studio opens with the prompt passed along.",
     "Optional: click 'View details' on a card to open that item's own demo page, or click 'Personalize This Demo' to open the personalization window for it.",
-    "In 'Video Prompts' view, the cards show a video preview. Click a card to open the 'Video Prompt' window with 'Open in Studio', 'View Details', 'Open Video' and 'Copy Prompt' buttons."
+    "Click a card (or 'View Prompt') to open the viewer. Pictures show large with Improve Picture, Zoom & View, Info, Full screen, previous/next, Edit with AI, Remove Background and Crop, beside the prompt and the buttons Download image, Get link, Publish to Social, Personalize, Video Pages, Create This Style, Regenerate, Save to Assets and Source. Close it with the x button or Escape. Videos open in the video viewer, with Download MP4, Get link, Publish to Social, Personalize, Create landing page, Create This Style, Add AI Captions, Regenerate and Edit video."
   ],
   "gettingStarted": [
     "Open /studio/go-ai-viral (unlock GO-Viral first if the locked screen appears).",
     "Browse the Feed or switch to 'Video Prompts'.",
     "Use the Search box and the sidebar groups to narrow the list.",
     "Click 'View Prompt' on a card and use 'Copy Prompt'.",
-    "Or click 'Open in Studio', choose a studio in the 'Open in...' window and continue there."
+    "Or click 'Create This Style', choose a studio in the 'Open in...' window and continue there."
   ],
   "tips": [
     "Use the Search box with a topic or a tag (the placeholder says 'Search prompts, tags...').",
-    "Use 'Recommended Model' to see prompts written for a particular model; the detail window shows the same value.",
+    "Use 'Recommended Model' to see prompts written for a particular model; the viewer shows the same value.",
     "Switch to the list layout under 'View' to see more rows at once.",
     "In 'Video Prompts' view 'With video + prompt' is selected by default; it keeps only items that have both a video and a prompt.",
-    "Check the 'Original Source' block in the detail window to credit the author when you reuse an idea.",
-    "After 'Open in Studio', check the receiving studio's settings. GO-Viral packages the prompt, a title, an aspect ratio and a preview reference. The aspect ratio is 16:9 for a video prompt and 1:1 for an image prompt. Each studio uses only what it supports."
+    "Use 'Source' in the viewer to open the original post and credit the author when you reuse an idea.",
+    "After 'Create This Style', check the receiving studio's settings. GO-Viral packages the prompt, a title, an aspect ratio and a preview reference. The aspect ratio is 16:9 for a video prompt and 1:1 for an image prompt. Each studio uses only what it supports."
   ],
   "bestPractices": [
     "Start broad with a category, then add a search term.",
-    "Read the full prompt in the detail window before sending it to a studio.",
+    "Read the full prompt in the viewer before sending it to a studio.",
     "Keep the original source link when you share or publish work inspired by a prompt.",
     "Pick the target studio that matches the media type: the 'Open in...' window offers image studios for image prompts and video studios for video prompts."
   ],
@@ -123,7 +123,7 @@
   "generationModes": [
     "Prompt browsing (Feed)",
     "Video prompt browsing (Video Prompts)",
-    "Send a prompt to another studio (Open in Studio)"
+    "Send a prompt to another studio (Create This Style)"
   ],
   "modeExplanations": [
     {
@@ -149,7 +149,7 @@
   ],
   "advancedFeatureExplanations": [
     {
-      "feature": "Open in Studio / Create This Style",
+      "feature": "Create This Style",
       "explanation": "Opens an 'Open in...' window listing target studios. Choosing one stores a hand-off and switches to that studio, which pre-fills its prompt.",
       "useCase": "Turning a found prompt into your own generation.",
       "restrictions": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio; video prompts offer Video Studio and Cinema Studio.",
@@ -172,12 +172,12 @@
   ],
   "featureExplanations": [
     {
-      "feature": "Prompt Details window",
-      "explanation": "Shows the preview, the full prompt text with a 'Copy' button, the original author with 'View on X', the recommended model, media type, categories, language and the curation credit.",
+      "feature": "Image and video viewer",
+      "explanation": "Pictures open in an image viewer and videos in a video viewer, each with the prompt and actions beside it.",
       "whyToUse": "Read and copy the whole prompt.",
       "inputRequired": "Click a card or 'View Prompt'",
       "restrictions": "Close with the x button or the Escape key.",
-      "details": "The 'Prompt Details' window shows one prompt in full. It has the preview, the full prompt text with a 'Copy' button, the original author with 'View on X', the recommended model, media type, categories, language and the curation credit.\n\nUse it to read and copy the whole prompt before you reuse it. To open it, click a card or 'View Prompt'. Close it with the x button or the Escape key. Reading the full text here is a good habit before you send a prompt to a studio."
+      "details": "Click a card, or 'View Prompt', to open the viewer. A picture shows large with Improve Picture, Zoom & View, Info, Full screen, previous and next, Edit with AI, Remove Background and Crop. Beside it are the prompt and the buttons Download image, Get link, Publish to Social, Personalize, Video Pages, Create This Style, Regenerate, Save to Assets and Source. Close it with the close button or Escape. A video opens in the video viewer instead, with its own player and actions."
     },
     {
       "feature": "Search and filters",
@@ -193,11 +193,11 @@
       "whyToUse": "Send the prompt to a studio.",
       "inputRequired": "A record",
       "restrictions": "Target list depends on whether the prompt is an image or a video.",
-      "details": "'Open in...' is a small window that lists target studios, with a 'Cancel' button. You reach it with 'Open in Studio' in a detail window or 'Create This Style' on a card. Click a studio and it opens with the prompt passed along.\n\nUse it to send a prompt to a studio where you can generate. You need a record. The list depends on the prompt type. Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio. Video prompts offer Video Studio and Cinema Studio. Only the prompt data is passed, so check the settings in the target studio."
+      "details": "'Open in...' is a small window that lists target studios, with a 'Cancel' button. You reach it with 'Create This Style' in the viewer or on a card. Click a studio and it opens with the prompt passed along.\n\nUse it to send a prompt to a studio where you can generate. You need a record. The list depends on the prompt type. Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio. Video prompts offer Video Studio and Cinema Studio. Only the prompt data is passed, so check the settings in the target studio."
     },
     {
       "feature": "Locked screen and Unlock GO-Viral button",
-      "explanation": "If your account has not unlocked GO-Viral, the studio shows a locked screen titled 'GO-Viral is sold separately' with the text that you need to purchase it to browse the viral prompt feed and send prompts to your studios. A button reads 'Unlock GO-Viral'.",
+      "explanation": "If your account has not unlocked GO-Viral, the studio shows a locked screen titled 'GO-Viral is sold separately'. The text says you need to purchase it to browse the viral prompt feed and send prompts to your studios. A button reads 'Unlock GO-Viral'.",
       "whyToUse": "Understand why the feed is not showing and how to get access.",
       "inputRequired": "Being signed in.",
       "restrictions": "Only buyers and the super user see the studio. Every other studio stays open. While access is being checked you briefly see 'Loading GO-Viral…'.",
@@ -213,11 +213,11 @@
     },
     {
       "feature": "Prompt cards",
-      "explanation": "Each prompt in Feed is a card with a preview picture, a category label, a heart count, the title, two lines of the prompt, an 'Open Source' link and three buttons: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.",
+      "explanation": "Each prompt in Feed is a card with a preview picture, a category label, a heart count, the title, two lines of the prompt and an 'Open Source' link. It has three buttons: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.",
       "whyToUse": "Scan many ideas quickly and act on the one you like.",
       "inputRequired": "Nothing to prepare.",
-      "restrictions": "If a picture cannot load the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data. Clicking the card itself opens 'Prompt Details'.",
-      "details": "Each prompt in Feed is a card. It has a preview picture, a category label, a heart count, the title, two lines of the prompt and an 'Open Source' link. Three buttons sit on it: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.\n\nUse cards to scan many ideas quickly and act on the one you like. Clicking the card itself opens 'Prompt Details'. If a picture cannot load, the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data."
+      "restrictions": "If a picture cannot load the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data. Clicking the card itself opens the viewer.",
+      "details": "Each prompt in Feed is a card. It has a preview picture, a category label, a heart count, the title, two lines of the prompt and an 'Open Source' link. Three buttons sit on it: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.\n\nUse cards to scan many ideas quickly and act on the one you like. Clicking the card itself opens the viewer. If a picture cannot load, the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data."
     },
     {
       "feature": "Grid and list layouts",
@@ -236,28 +236,28 @@
       "details": "Video Prompts opens a separate list of video prompts. Each card shows a muted video preview, a language or category label, a heart count when there is one, the prompt, a 'Play Video' link and the three card buttons.\n\nUse it to find prompts that come with a real example video. Under Availability, 'With video + prompt' is selected by default. The other choices are 'With video only' and 'All prompts'. If nothing matches, you see 'No video prompts match your current filters.' and a 'Clear all filters' button."
     },
     {
-      "feature": "Video Prompt window",
-      "explanation": "Clicking a video card opens a window titled 'Video Prompt'. It shows the video with controls (when there is one), the title, the full prompt, 'Language' and 'Slug', and four buttons: 'Open in Studio', 'View Details', 'Open Video' and 'Copy Prompt'.",
+      "feature": "Video viewer",
+      "explanation": "A video card opens the video viewer with the player, the prompt and the actions.",
       "whyToUse": "Watch the example and take the prompt into a studio.",
       "inputRequired": "A video prompt card.",
-      "restrictions": "'View Details' and 'Open Video' only appear when the item has those links. Close the window with the x button or by clicking outside it. 'Open in Studio' offers Video Studio and Cinema Studio.",
-      "details": "Clicking a video card opens a window titled 'Video Prompt'. It shows the video with controls when there is one. It also shows the title, the full prompt, 'Language' and 'Slug'. Four buttons are offered: 'Open in Studio', 'View Details', 'Open Video' and 'Copy Prompt'.\n\nUse it to watch the example and take the prompt into a studio. You need a video prompt card. 'View Details' and 'Open Video' only appear when the item has those links. Close the window with the x button or by clicking outside it. 'Open in Studio' offers Video Studio and Cinema Studio."
+      "restrictions": "'Source' only appears when the item has a link. Close the viewer with the x button, Escape or by clicking outside it.",
+      "details": "Click a video card to open the video viewer. It plays the example with the full video controls. Beside it are the prompt and the buttons Download MP4, Get link, Publish to Social, Personalize, Create landing page, Create This Style, Add AI Captions, Regenerate and Edit video. Source appears when the item has a link. Close the viewer with the close button or Escape."
     },
     {
       "feature": "Copy Prompt and source links",
-      "explanation": "In 'Prompt Details', a 'Copy' button above the prompt text and a 'Copy Prompt' button in the footer both copy the prompt, and the label briefly shows 'Copied!'. The author block has a 'View on X' link and the footer has 'Open on X'.",
+      "explanation": "In the viewer, 'Copy prompt' copies the prompt text and 'Source' opens the original post.",
       "whyToUse": "Take the prompt text away, and credit the original author.",
-      "inputRequired": "A prompt open in 'Prompt Details'.",
-      "restrictions": "If the browser blocks copying, the window tries a fallback that selects the text. The 'Open on X' links only work when the item has a source link.",
-      "details": "In 'Prompt Details', a 'Copy' button above the prompt text and a 'Copy Prompt' button in the footer both copy the prompt. The label briefly shows 'Copied!'. The author block has a 'View on X' link, and the footer has 'Open on X'.\n\nUse them to take the prompt text away and credit the original author. You need a prompt open in 'Prompt Details'. If the browser blocks copying, the window tries a fallback that selects the text. The 'Open on X' links only work when the item has a source link."
+      "inputRequired": "A prompt open in the viewer.",
+      "restrictions": "'Source' only appears when the item has a link.",
+      "details": "In the viewer, press 'Copy prompt' to copy the full prompt text, and a short message confirms it. 'Source' opens the original post in a new tab so you can credit the author. 'Source' only appears when the item has a link to open."
     },
     {
-      "feature": "All Media Assets gallery",
-      "explanation": "When a prompt has more than one picture, 'Prompt Details' shows an 'All Media Assets (n)' section with small thumbnails of every picture below the main preview.",
-      "whyToUse": "See every picture that belongs to the prompt, not only the main one.",
-      "inputRequired": "A prompt that has several pictures.",
-      "restrictions": "Shown only when the prompt has more than one media item. The pictures are thumbnails and cannot be opened larger here.",
-      "details": "When a prompt has more than one picture, 'Prompt Details' shows an 'All Media Assets (n)' section. It has small thumbnails of every picture below the main preview.\n\nUse it to see every picture that belongs to the prompt, not only the main one. You need a prompt that has several pictures. The section is shown only when the prompt has more than one media item. The pictures are thumbnails and cannot be opened larger here."
+      "feature": "Previous, next and More like this",
+      "explanation": "The viewer shows the prompt's main picture, with related prompts under 'More like this'.",
+      "whyToUse": "Move between prompts without closing the viewer.",
+      "inputRequired": "A picture open in the viewer.",
+      "restrictions": "Previous and next cover the prompts already loaded.",
+      "details": "The viewer shows the main result picture of a prompt. Use the previous and next buttons or the arrow keys to move through the loaded pictures. Under 'More like this' you can open up to four prompts that share a category with the one you are viewing."
     },
     {
       "feature": "Loading more and end of list messages",
@@ -287,7 +287,7 @@
       "description": "GO-Viral produces no images or videos itself; it gives you prompt text to copy and a way to open the prompt in another studio.",
       "postGenerationActions": [
         "Copy Prompt",
-        "Open in Studio",
+        "Create This Style",
         "Open on X"
       ]
     }
@@ -391,7 +391,7 @@
       "steps": [
         "Filter the Feed to a category.",
         "Click 'View Prompt' on an image card.",
-        "Click 'Open in Studio'.",
+        "Click 'Create This Style'.",
         "Choose 'Thumbnail Studio' in the 'Open in...' window.",
         "Review the pre-filled description and click the Generate button."
       ]
@@ -402,7 +402,7 @@
         "Click 'Video Prompts' in the header.",
         "Keep 'With video + prompt' selected under 'Availability'.",
         "Click a card to open the 'Video Prompt' window.",
-        "Click 'Open in Studio' and pick 'Video Studio' or 'Cinema Studio'."
+        "Click 'Create This Style' and pick 'Video Studio' or 'Cinema Studio'."
       ]
     }
   ],
@@ -412,7 +412,7 @@
       "description": "Look for prompt styles that are doing well before you make your own.",
       "steps": [
         "Sort by 'Newest first'.",
-        "Look for the 'Viral' mark (50 or more likes) in the cards.",
+        "Switch to 'List view' and look for the 'Viral' mark (50 or more likes) on the rows.",
         "Open the prompts you like."
       ]
     },
@@ -421,7 +421,7 @@
       "description": "Skip writing a prompt from scratch.",
       "steps": [
         "Open a prompt.",
-        "Click 'Open in Studio'.",
+        "Click 'Create This Style'.",
         "Choose the studio and generate."
       ]
     }
@@ -441,11 +441,11 @@
     },
     {
       "question": "How do I copy a prompt?",
-      "answer": "Click 'View Prompt' on a card, then 'Copy' or 'Copy Prompt'; the button shows 'Copied!' briefly."
+      "answer": "Click 'View Prompt' on a card, then 'Copy prompt'; a short message says 'Prompt copied'."
     },
     {
       "question": "How do I send a prompt to another studio?",
-      "answer": "Click 'Open in Studio' in the detail window (or 'Create This Style' on the card) and pick a studio in the 'Open in...' window."
+      "answer": "Click 'Create This Style' in the viewer or on the card and pick a studio in the 'Open in...' window."
     },
     {
       "question": "Which studios can I send to?",
@@ -453,7 +453,7 @@
     },
     {
       "question": "Where does a prompt come from?",
-      "answer": "The 'Original Source' block shows the author and a 'View on X' link; the 'Curation' block credits ImgLume with a 'View record' link."
+      "answer": "The viewer shows the author under the title, and 'Source' opens the original post when there is one. ImgLume curates the feed."
     },
     {
       "question": "What are 'Feed' and 'Video Prompts'?",
@@ -540,7 +540,7 @@
     "Feed": "The main list of prompt records.",
     "Video Prompts": "The view that lists video prompts.",
     "Recommended Model": "The model a prompt was written for.",
-    "Open in Studio": "Sends the prompt to another studio via the 'Open in...' window.",
+    "Create This Style": "Sends the prompt to another studio via the 'Open in...' window.",
     "Hand-off": "The prompt (with title, aspect ratio and a preview image reference) passed to the target studio."
   },
   "sourceFiles": [
@@ -572,15 +572,15 @@
   ],
   "featureDirections": [
     {
-      "feature": "Prompt Details window",
+      "feature": "Image and video viewer",
       "steps": [
         "On a prompt card, click \"View Prompt\" (or click the card).",
         "Read the preview, the prompt text, and the author name at the top.",
-        "Check Recommended Model, Media Type, Categories, Language, Engagement and Curation.",
-        "Click \"Copy\" next to the prompt text, or \"Copy Prompt\" at the bottom, to copy the prompt.",
+        "Check the model, author and categories shown under the title.",
+        "Click 'Copy prompt' under the prompt text to copy the prompt.",
         "Close the window with the close button, or press Escape."
       ],
-      "tip": "Click \"View on X\" next to the author to open the original post.",
+      "tip": "Click 'Source' to open the original post.",
       "notConfirmed": [
         "Clicking the card opens the same window in the code; the steps mention it as an alternative to the \"View Prompt\" button."
       ]
@@ -602,7 +602,7 @@
     {
       "feature": "Open in...",
       "steps": [
-        "On a prompt card, click \"Create This Style\", or open a prompt's details and click \"Open in Studio\".",
+        "On a prompt card, click \"Create This Style\", or open a prompt's viewer and click \"Create This Style\".",
         "In the \"Open in...\" window, click the studio you want to send the prompt to.",
         "To close without sending, click \"Cancel\"."
       ],
@@ -656,7 +656,7 @@
         "Find 'View' in the left sidebar",
         "Click the list button (tooltip 'List view') for rows",
         "Click the grid button (tooltip 'Grid view') to go back to cards",
-        "Click a row to open 'Prompt Details'"
+        "Click a row to open the viewer"
       ],
       "tip": "List view is good when you want to compare authors and dates, because those show on every row.",
       "notConfirmed": [
@@ -675,11 +675,11 @@
       "notConfirmed": []
     },
     {
-      "feature": "Video Prompt window",
+      "feature": "Video viewer",
       "steps": [
         "Click a card in 'Video Prompts' view",
         "Watch the video if it is shown",
-        "Click 'Copy Prompt' to copy the full prompt, or 'Open in Studio' to choose a studio",
+        "Click 'Copy Prompt' to copy the full prompt, or 'Create This Style' to choose a studio",
         "Close with the x button"
       ],
       "tip": "Click 'Copy Prompt' and paste the text into any studio's prompt box if you prefer to do it by hand.",
@@ -691,23 +691,23 @@
       "feature": "Copy Prompt and source links",
       "steps": [
         "Click a card or 'View Prompt'",
-        "Click 'Copy' or 'Copy Prompt' and wait for 'Copied!'",
+        "Click 'Copy prompt' and wait for 'Prompt copied'",
         "Paste the text where you need it",
-        "Click 'View on X' or 'Open on X' to see the original post"
+        "Click 'Source' to see the original post"
       ],
-      "tip": "Look at the 'Engagement' block in the window to see likes, reposts and replies on the original post.",
+      "tip": "Switch to 'List view' to compare likes, reposts and replies.",
       "notConfirmed": [
         "Whether the copied text is complete for very long prompts (the full prompt text is copied in the code)."
       ]
     },
     {
-      "feature": "All Media Assets gallery",
+      "feature": "Previous, next and More like this",
       "steps": [
         "Open a prompt with 'View Prompt'",
-        "Scroll to 'All Media Assets'",
+        "Use the previous and next buttons, or a picture under 'More like this'",
         "Look at each thumbnail"
       ],
-      "tip": "If a prompt has several pictures, they are a good guide for the style when you send it to Image Studio.",
+      "tip": "Related pictures are a good way to compare a style before you send a prompt to Image Studio.",
       "notConfirmed": []
     },
     {
@@ -736,9 +736,9 @@
   ],
   "advancedFeatureDirections": [
     {
-      "feature": "Open in Studio / Create This Style",
+      "feature": "Create This Style",
       "steps": [
-        "On a card, click \"Create This Style\" (or \"Open in Studio\" where that button appears).",
+        "On a card, click \"Create This Style\" .",
         "In the \"Open in...\" window, click the studio you want.",
         "The chosen studio opens with the card's prompt ready to use.",
         "Edit the prompt if you like, then generate.",
@@ -747,7 +747,7 @@
       "tip": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio; video cards offer Video Studio and Cinema Studio.",
       "notConfirmed": [
         "The prompt pre-fill was confirmed for Cinema Studio only; the other target studios were not checked.",
-        "The views that show \"Open in Studio\" were not fully traced."
+        "The views that show \"Create This Style\" were not fully traced."
       ]
     },
     {

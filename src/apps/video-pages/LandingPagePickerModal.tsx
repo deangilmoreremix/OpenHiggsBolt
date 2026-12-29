@@ -13,14 +13,17 @@ import { PageContext, ProfileImagesContext, ProfileVideosContext } from '@/src/l
 import { approvedProfileImages } from '@/src/lib/landingPages/enhance/profileImages.js'
 import { approvedProfileVideos } from '@/src/lib/landingPages/enhance/profileVideos.js'
 import { TEMPLATES, defaultConfig, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { useLibrarySync } from './useLibrarySync'
 import { createLibraryStore, templateToDraftConfig } from '@/src/lib/landingPages/enhance/library.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
+import { applyAuditSeedToPuck, type AuditPageSeed } from '@/src/lib/smartreports/auditPage'
 import { publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
 import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
 import { normalizeWebsite, mergeOwnerDecisions } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { OBJECTIVE_KEYS } from '@/src/lib/landingPages/enhance/brand.js'
+import { objectiveLabel, resolveObjective } from '@/src/lib/landingPages/enhance/objectives.js'
 import { recommendDesigns } from '@/src/lib/landingPages/enhance/templateRecommend.js'
 import { previewCreation as previewCreationFn } from '@/src/lib/landingPages/enhance/creationSummary.js'
 import { headlineCandidates, applyHeadline, undoHeadline } from '@/src/lib/landingPages/enhance/pageHeadlines.js'
@@ -61,14 +64,17 @@ const CHIPS: { id: string; label: string; match: (id: string) => boolean }[] = [
   { id: 'care', label: 'Health, beauty & kids', match: (id) => /^puck-pc-(vet|vision|preschool)$/.test(id) || /^puck-pd-(dental|chiro|medspa|salon)$/.test(id) },
   { id: 'more', label: 'Other', match: (id) => /^puck-(pa-(business|learn|creative)|results|pc-insurance)$/.test(id) },
 ]
-const OBJECTIVE_LABEL: Record<string, string> = { leads: 'Get leads', bookings: 'Get bookings', awareness: 'Introduce the business', sales: 'Sell products' }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
-export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, ownerId: ownerOverride }: {
+export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, website: initialWebsite, auditSeed, ownerId: ownerOverride }: {
   video: Video | null
   customers?: any[]
   preselect?: 'active' | 'all'
+  /** Opens on "Create from website" with this address in the box (the person still presses Read my website). */
+  website?: string
+  /** Copy from a SmartReports audit (text only). It fills the chosen design's headline and adds text sections; the page is saved only when the person presses Save, as a draft. */
+  auditSeed?: AuditPageSeed | null
   /** The signed-in owner's id. Normally read from Clerk; given only by the e2e harness, whose browser is signed out. */
   ownerId?: string | null
   onPick?: (p: PickedPage) => void
@@ -77,9 +83,9 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
 }) {
   // The video or picture going on the page: given by the studio, or chosen here (library, upload or link).
   const [video, setVideo] = useState<Video | null>(initialVideo)
-  const [view, setView] = useState<'grid' | 'edit' | 'done' | 'site'>('grid')
+  const [view, setView] = useState<'grid' | 'edit' | 'done' | 'site'>(initialWebsite ? 'site' : 'grid')
   // "Create from website": address + goal -> read the site -> owner reviews -> recommended designs
-  const [siteUrl, setSiteUrl] = useState('')
+  const [siteUrl, setSiteUrl] = useState(initialWebsite || '')
   const [objective, setObjective] = useState('leads')
   const [siteStep, setSiteStep] = useState<'form' | 'review' | 'pick' | 'summary'>('form')
   const [catalog, setCatalog] = useState<CatalogSelections>({})   // which approved products / services go on the page, in what order (Task 06)
@@ -99,7 +105,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [mode, setMode] = useState<DiscoveryScope>('deep')   // Quick / Deep / Complete: the page and picture budget of the read (discoveryModes.js)
   const discovery = useBusinessDiscovery({ ownerId })
   const [myTemplates, setMyTemplates] = useState<any[]>([])
-  useEffect(() => { try { setMyTemplates(ownerId ? createLibraryStore(window.localStorage, ownerId).read().templates : []) } catch { setMyTemplates([]) } }, [ownerId])
+  const accountLibrary = useLibrarySync(ownerId)   // templates saved on another device arrive here too (VP-039)
+  useEffect(() => { try { setMyTemplates(ownerId ? createLibraryStore(window.localStorage, ownerId).read().templates : []) } catch { setMyTemplates([]) } }, [ownerId, accountLibrary.version])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [blocked, setBlocked] = useState<{ message: string }[]>([])   // critical problems the server found when it refused to publish
@@ -192,6 +199,13 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     const salesCopy = peekSalesHandoff('page-copy')
     let salesApplied: { copy: PageCopyHandoff; applied: string[] } | null = null
     if (salesCopy && cfg.puck) { const r = applyPageCopyToPuck(cfg.puck, salesCopy); if (r.applied.length) { cfg = { ...cfg, puck: r.data }; salesApplied = { copy: salesCopy, applied: r.applied } } }
+    // A SmartReports audit's copy (text only, labelled found vs recommended). It goes into the same design the person chose; nothing is saved until they press Save.
+    let auditApplied: string[] = []
+    if (auditSeed && !plain && cfg.puck) {
+      const r = applyAuditSeedToPuck(cfg.puck, auditSeed)
+      if (r.applied.length) { cfg = { ...cfg, puck: r.data, ...(auditSeed.accent ? { theme: { ...cfg.theme, accent: auditSeed.accent } } : {}) }; auditApplied = r.applied; applied = [...applied, ...r.applied.map((x) => `audit ${x}`)] }
+    }
+    void auditApplied
     data.current = cfg.puck || t?.puckData
     setSession((prev) => ({ cfg, applied, plain, site, n: (prev?.n || 0) + 1, baseline: cfg.puck, log: [], salesCopy: salesApplied }))
     setResume(null); setTemplateId(id); setError(''); setView('edit')
@@ -237,7 +251,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     setBusy('Saving…'); setError(''); setBlocked([])
     try {
       const puck = sanitizePuck(data.current) || initial.puck
-      const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck } })
+      const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck, ...(initial.businessProfile ? { publish: { ...(initial.publish || {}), samplesOk: false } } : {}), ...(initial.businessProfile && session?.site ? { businessProfile: { ...initial.businessProfile, featured: session.site.featured } } : {}) } })   // the featured item/video chosen while editing is kept with the page's profile
       // one personal link per chosen customer (their own name, company and city on the page)
       const rows = choice.selected.map(toContactFields).filter(Boolean).map((fields: any) => ({ fields }))
       let contacts: any[] = []; let contactError = ''
@@ -257,7 +271,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
     setBusy('Publishing…'); setError(''); setBlocked([])
     try {
-      const page = await updatePage(saved.id, { published: true })
+      const ack = samples.length > 0   // the owner confirmed above: the choice is saved with the page, otherwise the publish gate refuses sample content on a page made from a profile
+      const page = await updatePage(saved.id, ack ? { published: true, config: { ...saved.page.config, publish: { ...(saved.page.config?.publish || {}), samplesOk: true } } } : { published: true })
       const next = { ...saved, published: !!page.published, page }
       setSaved(next); onPick?.(next)
       try { await navigator.clipboard.writeText(next.url); setNote('Link copied') } catch { setNote('Published') }
@@ -295,6 +310,11 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
 
         {view === 'grid' ? (
           <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 md:p-6">
+            {auditSeed ? (
+              <p data-audit-seed className={`${ui.panel} mb-4 text-xs text-white/70`}>
+                Copy from your SmartReports audit is ready: it will fill the headline and add {auditSeed.sections.length} text section{auditSeed.sections.length === 1 ? '' : 's'} to the design you choose. Add your own video or picture below, pick a design, and edit anything. Nothing is saved or published until you press Save, and Save makes a draft.
+              </p>
+            ) : null}
             {video ? (
               <div data-picked-media className={`${ui.panel} flex items-center gap-4 mb-4`}>
                 {/\.(png|jpe?g|webp|gif|avif)$/i.test(video.url.split('?')[0])
@@ -339,7 +359,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               <div role="group" aria-label="Create from" data-create-from-choices className="flex flex-wrap gap-2">
                 {(SOURCES as readonly { id: string; label: string }[]).map((s) => <button key={s.id} type="button" aria-pressed={fromSource === s.id} className={ui.pill(fromSource === s.id).replace('flex-1 ', 'px-3 ')} onClick={() => { setError(''); setFromSource(s.id) }}>{s.label}</button>)}
               </div>
-              {fromSource !== 'website' ? <CreateFromPanel source={fromSource} onReady={(p, note, goal) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setObjective(goal); setSiteStep('review') }} /> : null}
+              {fromSource !== 'website' ? <CreateFromPanel source={fromSource} ownerId={ownerId} onReady={(p, note, goal) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setObjective(resolveObjective(goal)); setSiteStep('review') }} /> : null}
               <form className="grid gap-3 max-w-xl" hidden={fromSource !== 'website'} onSubmit={(e) => { e.preventDefault(); startSite() }}>
                 <p className="text-xs text-white/50">Enter your business website. We read the public pages, show you what we found, and add only what you approve.</p>
                 <label className="grid gap-1"><span className={ui.label}>Website</span>
@@ -347,7 +367,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 </label>
                 <label className="grid gap-1"><span className={ui.label}>What should the page do?</span>
                   <select className={ui.input} value={objective} onChange={(e) => setObjective(e.target.value)}>
-                    {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{OBJECTIVE_LABEL[k] || k}</option>)}
+                    {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{objectiveLabel(k)}</option>)}
                   </select>
                 </label>
                 <DiscoveryModePicker value={mode} onChange={setMode} disabled={discovery.busy} />
@@ -390,7 +410,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                   <div data-site-tone className={`${ui.panel} max-w-md`}><ToneField profile={approvedSite} value={siteTone} onChange={setSiteTone} /></div>
                   <label className={`${ui.panel} grid gap-1 max-w-xs`}><span className={ui.label}>What should the page do?</span>
                     <select data-pick-objective className={ui.input} value={objective} onChange={(e) => setObjective(e.target.value)}>
-                      {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{OBJECTIVE_LABEL[k] || k}</option>)}
+                      {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{objectiveLabel(k)}</option>)}
                     </select>
                   </label>
                 </div>
@@ -431,7 +451,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               </p>
             ) : null}
             {session?.site && headlines ? <HeadlinePanel result={headlines} puck={data.current || session.cfg.puck} baseline={session.baseline} log={session.log} onApply={applyHead} onUndo={undoHead} /> : null}
-            {session?.site ? <SectionsPanel profile={session.site} baseline={session.baseline} objective={objective} prefer={{ locationId: session.site?.locationId }}
+            {session?.site ? <SectionsPanel profile={session.site} onProfile={(site) => setSession((prev) => (prev ? { ...prev, site } : prev))} baseline={session.baseline} objective={objective} prefer={{ locationId: session.site?.locationId }}
               getDoc={() => ({ puck: data.current || session.cfg.puck, publish: session.cfg.publish || {} })}
               setDoc={(d) => { data.current = d.puck; setSession((prev) => (prev ? { ...prev, cfg: { ...prev.cfg, puck: d.puck, ...(d.publish ? { publish: d.publish } : {}) }, n: prev.n + 1 } : prev)) }} /> : null}
             <div className="hb-puck flex-1 min-h-0 rounded-2xl border border-white/10 overflow-hidden">

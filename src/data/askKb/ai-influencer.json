@@ -217,7 +217,7 @@
     },
     {
       "feature": "Hair, Accessories and Rendering Style tiles",
-      "explanation": "The Style tab has Hair / Head Growth (Bald, Short Hair, Long Hair, Afro, Punk, Fur / Mane, Tentacles, Spines), Accessories & Markings (Tattoos, Piercings, Scarification, Symbols / Markings, Cyber Markings) and Rendering Style (Hyper-Realistic, Anime, Cartoon, 2D Illustration).",
+      "explanation": "The Style tab has Hair / Head Growth (Bald, Short Hair, Long Hair, Afro, Punk, Fur / Mane, Tentacles, Spines). It also has Accessories & Markings (Tattoos, Piercings, Scarification, Symbols / Markings, Cyber Markings). The last group is Rendering Style (Hyper-Realistic, Anime, Cartoon, 2D Illustration).",
       "whyToUse": "Finish the look and decide whether the picture is photo-like or drawn.",
       "inputRequired": "Nothing to prepare.",
       "restrictions": "Accessories & Markings has no 'none' tile, so Tattoos is selected by default. Rendering Style starts on Hyper-Realistic.",
@@ -273,11 +273,11 @@
     },
     {
       "feature": "Actions menu on phones and small screens",
-      "explanation": "On screens without hover, each thumbnail in the 'Generated' column has a small menu button in its top right corner. The menu is labelled 'Generation actions' and lists Add to Video Page, Copy prompt, Copy image and Download.",
+      "explanation": "On screens without hover, each thumbnail in the 'Generated' column has a small menu button in its top right corner. The menu is labeled 'Generation actions' and lists Add to Video Page, Copy prompt, Copy image and Download.",
       "whyToUse": "Reach the same thumbnail actions when you cannot hover.",
       "inputRequired": "At least one image in the 'Generated' column on a phone or small screen.",
       "restrictions": "Add to Video Page works only for pictures that have a web link. Pictures kept only in your browser show a note instead.",
-      "details": "On screens without hover, each thumbnail in the 'Generated' column has a small menu button in its top right corner. The menu is labelled 'Generation actions'. It lists Add to Video Page, Copy prompt, Copy image and Download.\n\nUse it to reach the same thumbnail actions when you cannot hover. You need at least one image in the 'Generated' column on a phone or small screen. Add to Video Page works only for pictures that have a web link. Pictures kept only in your browser show a note instead."
+      "details": "On screens without hover, each thumbnail in the 'Generated' column has a small menu button in its top right corner. The menu is labeled 'Generation actions'. It lists Add to Video Page, Copy prompt, Copy image and Download.\n\nUse it to reach the same thumbnail actions when you cannot hover. You need at least one image in the 'Generated' column on a phone or small screen. Add to Video Page works only for pictures that have a web link. Pictures kept only in your browser show a note instead."
     }
   ],
   "outputs": [
@@ -772,7 +772,7 @@
       ],
       "tip": "Use 'Download' here when you want the file straight from the history without opening the large preview.",
       "notConfirmed": [
-        "Exact behaviour of 'Add to Video Page' when the picture has no web link (only the button hint was read)."
+        "Exact behavior of 'Add to Video Page' when the picture has no web link (only the button hint was read)."
       ]
     }
   ],

@@ -31,6 +31,8 @@ export interface VoiceModelManager {
   getState(id: string): { status: string; consent: boolean; cached: boolean; progress: number; message: string }
   grantConsent(id: string, opts?: { nonCommercialAck?: boolean }): void
   install(id: string): Promise<void>
+  /** Optional: frees the loaded model's memory and keeps its files (the real AudioModelManager has it). */
+  unload?(id: string): Promise<void>
   /** Optional: notified when download/load state changes (the real AudioModelManager has it). */
   subscribe?(fn: () => void): () => void
   generate(
@@ -116,6 +118,9 @@ export class LocalVoiceEngine {
     if (!this.manager.getState(this.modelId).consent) this.manager.grantConsent(this.modelId)
     await this.manager.install(this.modelId)
   }
+
+  /** Free the model's memory (its files stay cached); the next line loads it again without a download. Used when another speech engine takes over. */
+  async release(): Promise<void> { this.cancelAll(); await this.manager.unload?.(this.modelId) }
 
   /** Cancel every running synthesis. */
   cancelAll(): void { for (const c of [...this.inflight]) c() }

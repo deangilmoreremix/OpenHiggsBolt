@@ -7,7 +7,10 @@
  */
 import { cell } from '../csv.js';
 import { personalUrl } from '../ids.js';
+import { isCalendarUrl } from '../templates.js';
+import { checkoutHref } from './sales.js';
 import { sanitizeVariant, variantReadiness, variantStale } from './variants.js';
+import { personalText, personalValues, relevantOffering } from './personalize.js';
 
 const clip = (v, n = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 export const MAX_BATCH = 200;          // first release: small batches; raise only after benchmarking and owner approval
@@ -21,24 +24,80 @@ export const businessKey = (c) => clip(c?.fields?.company || c?.company || '', 8
  * @param {{id:string, fields:Record<string,string>}[]} contacts
  * @param {Record<string, object>} profilesByKey   approved/public profiles from the profile cache (no discovery here)
  */
-export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVideo = false } = {}) {
+export function prepareVariants(contacts, profilesByKey, { videos = {}, posters = {}, needsVideo = false, useBusinessLinks = false, templates = /** @type {{headline?:string, subhead?:string, ctaLabel?:string}|null} */ (null), sender = '' } = {}) {
   return (contacts || []).slice(0, MAX_BATCH).map((c) => {
-    const key = businessKey(c); const profile = profilesByKey?.[key] || null; const f = c.fields || {};
+    const key = businessKey(c); const found = profilesByKey?.[key] || null; const f = c.fields || {};
+    // Two saved businesses with the same name cannot be told apart by name, so neither fills the page (never one business's content on another's page).
+    const ambiguous = !!found?.ambiguous; const profile = ambiguous ? null : found;
     const name = profile?.business?.name?.value || f.company || '';
     const pics = (profile?.assets || []).filter((a) => a.approved && ['owned', 'licensed'].includes(a.rights) && !a.isSiteLogo && a.type === 'image');
     const logo = (profile?.assets || []).find((a) => a.id === profile?.brand?.logoId && a.approved && ['owned', 'licensed'].includes(a.rights));
+    // With the owner's personalised words (Task 04) the headline, description and button text are filled for THIS contact only,
+    // from their own saved fields and their own approved profile; a detail that is missing becomes plain wording, never a variable.
+    const words = templates ? personalText(templates, personalValues({ fields: { ...f, company: name || f.company }, industry: profile?.industry, product: relevantOffering(profile), sender })) : null;
     const raw = {
-      headline: name ? `${f.firstname ? `${f.firstname}, a` : 'A'} video for ${name}` : '',
-      logo: logo?.url, heroImage: pics[0]?.url, video: videos[c.id] || '',
-      services: (profile?.services || []).filter((s) => s.approved).map((s) => ({ name: s.name, description: s.description })),
-      products: (profile?.products || []).filter((p) => p.approved).map((p) => ({ name: p.name, description: p.description, image: p.image })),
+      headline: words ? words.headline : name ? `${f.firstname ? `${f.firstname}, a` : 'A'} video for ${name}` : '',
+      ...(words ? { ctaLabel: words.ctaLabel } : {}),
+      logo: logo?.url, heroImage: pics[0]?.url, video: videos[c.id] || '', poster: posters[c.id] || '',
+      services: (profile?.services || []).filter((s) => s.approved).map((s) => ({ name: s.name, description: s.description, price: s.price, url: s.linkApproved ? s.url : '' })),
+      products: (profile?.products || []).filter((p) => p.approved).map((p) => ({ name: p.name, description: p.description, image: p.image, price: p.price, url: p.linkApproved ? p.url : '' })),
+      accent: profile?.accent || '', subhead: words ? words.subhead : (profile?.subhead || ''), offer: profile?.offer ? { ...profile.offer, by: profile.offer.by || name } : null,
+      // the business's own booking / checkout link: only when the owner turned it on, and only if it is a calendar / hosted-checkout link (the variant keeps nothing else)
+      ...(useBusinessLinks ? { bookingUrl: profile?.bookingUrl || '', purchaseUrl: profile?.purchaseUrl || '' } : {}),
       approvedProfileRevision: profile?.revision || 0,
     };
     const variant = sanitizeVariant(raw);
     const ready = variantReadiness(variant, { needsVideo });
-    const warnings = []; if (!profile) warnings.push('No business profile found for this company'); else if (!pics.length) warnings.push('No approved pictures');
-    return { contactId: c.id, label: clip(`${f.firstname || ''} ${f.lastname || ''}`.trim() || f.company || 'Contact'), company: clip(f.company, 80), variant, readiness: ready, status: ready.ready ? 'ready' : 'needs-attention', warnings, profileRevision: profile?.revision || 0 };
+    const warnings = []; if (ambiguous) warnings.push(`More than one saved business is called \u201c${clip(found.names?.[0] || f.company, 60)}\u201d, so this page is not filled from either; give them different names`); else if (!profile) warnings.push('No business profile found for this company'); else if (!pics.length) warnings.push('No approved pictures');
+    return { contactId: c.id, label: clip(`${f.firstname || ''} ${f.lastname || ''}`.trim() || f.company || 'Contact'), company: clip(f.company, 80), variant, readiness: ready, status: ready.ready ? 'ready' : 'needs-attention', warnings, personalFallbacks: words ? words.fallbacks : [], profileRevision: profile?.revision || 0 };
   });
+}
+
+const HEX3 = /^#[0-9a-f]{3}$/i; const HEX6 = /^#[0-9a-f]{6}$/i;
+const hex6 = (v) => { const x = clip(v, 9); return HEX6.test(x) ? x.toLowerCase() : HEX3.test(x) ? `#${x[1]}${x[1]}${x[2]}${x[2]}${x[3]}${x[3]}`.toLowerCase() : ''; };
+const notEnded = (d) => { const t = Date.parse(d || ''); return !Number.isFinite(t) || t > Date.now(); };
+
+/**
+ * The one business profile a saved customer has, in the shape prepareVariants reads. Built only from that customer's own record
+ * (name, logo, brand colour, picture, saved website facts); nothing is looked up or borrowed from another business, and nothing is discovered here.
+ */
+export function profileFromCustomer(c) {
+  const saved = c?.profile || {};
+  const assets = [];
+  if (c?.brand?.logoUrl) assets.push({ id: 'logo', url: c.brand.logoUrl, approved: true, rights: 'owned', type: 'image', isSiteLogo: true });
+  if (c?.image) assets.push({ id: 'picture', url: c.image, approved: true, rights: 'owned', type: 'image' });
+  const offerText = c?.business?.offer;
+  const sv = (Array.isArray(saved.services) ? saved.services : []).map((x) => ({ name: x.name, description: '', approved: true }));
+  const pr = (Array.isArray(saved.products) ? saved.products : []).map((x) => ({ name: x.name, description: '', price: x.price || '', image: x.image || '', approved: true }));
+  const live = (Array.isArray(saved.offers) ? saved.offers : []).find((o) => o?.text && notEnded(o.validUntil));
+  const links = (Array.isArray(saved.ctas) ? saved.ctas : []).map((x) => x?.url).filter(Boolean);
+  return {
+    revision: 1,
+    industry: clip(c?.business?.industry, 60),
+    business: { name: { value: c?.business?.name || c?.tokens?.company || '' } },
+    brand: { logoId: c?.brand?.logoUrl ? 'logo' : '' },
+    assets,
+    services: sv.length ? sv : offerText ? [{ name: offerText, description: c?.business?.description || '', approved: true }] : [],
+    products: pr,
+    accent: hex6(c?.brand?.accent) || hex6(saved.brandColor),
+    subhead: clip(saved.slogan || saved.headline || c?.business?.tagline || '', 300),
+    offer: live ? { name: clip(live.text, 100), terms: '', endsAt: live.validUntil || '' } : null,
+    bookingUrl: links.find((u) => isCalendarUrl(u)) || '',
+    purchaseUrl: links.map((u) => checkoutHref(u)).find(Boolean) || '',
+  };
+}
+
+/** Profiles by business key. A key that two different saved businesses share is marked ambiguous instead of keeping the first one. */
+export function profilesByBusinessKey(customers) {
+  const out = {};
+  (customers || []).forEach((c) => {
+    const name = c?.business?.name || c?.tokens?.company || '';
+    const k = businessKey({ fields: { company: name } });
+    if (!k) return;
+    if (!out[k]) out[k] = profileFromCustomer(c);
+    else if (!out[k].ambiguous) out[k] = { ambiguous: true, names: [name] };
+  });
+  return out;
 }
 
 /**
@@ -126,4 +185,80 @@ export function campaignCsv(items, contacts, pageId, origin, { includeEmail = fa
     lines.push([f.firstname, f.lastname, f.company, ...(includeEmail ? [f.email] : []), personalUrl(pageId, c.id, origin), i.status].map(cell).join(','));
   });
   return lines.join('\r\n');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// bulk business selection (Task 07): screen the saved businesses BEFORE anything is added
+
+/** The website's host without "www." ('' when it is not a usable address). Used only to spot the same business twice. */
+export function siteHost(v) {
+  const s = clip(v, 300); if (!s) return '';
+  try { const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`); return /\./.test(u.hostname) ? u.hostname.replace(/^www\./i, '').toLowerCase() : ''; } catch { return ''; }
+}
+
+/**
+ * Decide, for each saved business, whether it can be chosen: 'ready', 'needs-info' (chosen but something is missing; `missing` says what),
+ * 'duplicate' (same website, name or person as an earlier one, or already a contact: removed from the list, `reason` says why) or
+ * 'invalid' (no name or company at all). Uses only what is already saved on the record; nothing is looked up or scraped.
+ * @param {{id:string, label:string, fields:Record<string,string>|null, dupe?:boolean, customer?:object}[]} rows in the order shown
+ */
+export function screenProspects(rows) {
+  const seenSite = new Map(); const seenName = new Map();
+  return (rows || []).map((r) => {
+    const f = r.fields || {}; const company = clip(f.company, 80);
+    const base = { id: r.id, label: r.label, company };
+    if (!r.fields || !(f.company || f.firstname)) return { ...base, state: 'invalid', missing: [], reason: 'No business name or person name' };
+    if (r.dupe) return { ...base, state: 'duplicate', missing: [], reason: 'Already a contact on this page' };
+    const host = siteHost(r.customer?.business?.website); const nk = businessKey({ fields: f }) || `p:${clip(f.firstname, 40).toLowerCase()}`;
+    const sameSite = host && seenSite.get(host); const sameName = !sameSite && seenName.get(nk);
+    if (sameSite || sameName) return { ...base, state: 'duplicate', missing: [], reason: sameSite ? `Same website as ${sameSite}` : `Same name as ${sameName}` };
+    if (host) seenSite.set(host, r.label); seenName.set(nk, r.label);
+    const p = r.customer ? profileFromCustomer(r.customer) : null;
+    const blocking = []; const also = [];
+    if (!p || !p.assets.some((a) => a.type === 'image' && !a.isSiteLogo)) blocking.push('approved picture');
+    if (!p || !p.assets.some((a) => a.id === 'logo')) also.push('logo');
+    if (!p || !p.accent) also.push('brand colour');
+    if (!p || !(p.services.length || p.products.length)) also.push('products or services');
+    return { ...base, state: blocking.length ? 'needs-info' : 'ready', missing: [...blocking, ...also], blocking, reason: '' };
+  });
+}
+
+/**
+ * The five numbers shown while preparing a bulk campaign.
+ * @param {{selected?:number, items?:any[], saved?:any, added?:any, approvedCount?:number}} [o]
+ */
+export function bulkCounts({ selected = 0, items = [], saved = null, added = null, approvedCount = 0 } = /** @type {any} */ ({})) {
+  const ready = items.filter((i) => i.status === 'ready').length;
+  return {
+    selected,
+    ready,
+    completed: approvedCount,
+    needsAttention: items.length - ready,
+    failed: (saved?.failed || 0) + (added?.failed || 0),
+  };
+}
+
+const STATE_WORDS = { approved: 'Personal page', stale: 'Out of date', none: 'Standard page' };
+/** Status words for one contact's link (matches what the public link shows). */
+export function linkStatus(contact, pageRevision = 0) {
+  if (contact?.fields?.linkRevoked === true) return 'Link off';
+  return STATE_WORDS[contactVariantState(contact?.fields || {}, pageRevision)] || 'Standard page';
+}
+
+/** CSV of every personal link: name, business, link, status. No e-mail address is written. */
+export function linksStatusCsv(contacts, pageId, origin, pageRevision = 0) {
+  const lines = [['name', 'business', 'link', 'status'].join(',')];
+  (contacts || []).forEach((c) => {
+    const f = c.fields || {};
+    lines.push([`${f.firstname || ''} ${f.lastname || ''}`.trim(), f.company, personalUrl(pageId, c.id, origin), linkStatus(c, pageRevision)].map(cell).join(','));
+  });
+  return lines.join('\r\n');
+}
+
+/** Plain text for "Copy all links": one "Name, Business: link" per line; links that are turned off are left out. */
+export function linksText(contacts, pageId, origin) {
+  return (contacts || []).filter((c) => c?.fields?.linkRevoked !== true).map((c) => {
+    const f = c.fields || {}; const who = [`${f.firstname || ''} ${f.lastname || ''}`.trim(), f.company].filter(Boolean).join(', ');
+    return `${who || 'Contact'}: ${personalUrl(pageId, c.id, origin)}`;
+  }).join('\n');
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { OsmAttribution } from '../OsmAttribution'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { rolesOfPreview } from '../roleSuggestions'
 import { discoveryJobNote } from '../discoveryJobNotes'
@@ -27,6 +28,7 @@ import { foundSocialLinks } from './foundSocialLinks'
 import { foundAssetCounts } from './foundAssetCounts'
 import { verifyBusinessIdentity } from '../businessIdentity'
 import { PracticeCallAction } from './PracticeCallAction'
+import { SmartReportsAuditAction } from './SmartReportsAuditAction'
 import { SiteAuditPanel } from '../../../components/bizintel/audit/SiteAuditPanel'
 import { DiscoveryIntelPanel } from '../../../components/bizintel/discovery/DiscoveryIntelPanel'
 import { briefingFromLead, briefingFromProfile } from '@/src/lib/smartsales/briefing'
@@ -339,7 +341,7 @@ export function StepFindBusiness({
                   socialOnly={!isOwnedWebsite(business.website) && Boolean(business.facebook || business.instagram || business.website)}
                   ownership={business.ownership}
                   active={selectedBusiness?.id === business.id}
-                  extra={<PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact />}
+                  extra={<><PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact /><SmartReportsAuditAction website={isOwnedWebsite(business.website) ? business.website : null} name={business.name} place={[business.city, business.region].filter(Boolean).join(', ')} compact /></>}
                   onUse={() => selectBusiness(business)}
                 />
               ))}
@@ -351,6 +353,7 @@ export function StepFindBusiness({
             )}
           </>
         )}
+        {businessSearchResults.length > 0 && <OsmAttribution color={C.muted2} />}
         {businessSearchResults.length > 1 && <DiscoveryIntelPanel businesses={businessSearchResults} radiusMiles={searchRadius} location={searchLocation} niche={searchNiche} />}
         {!isAnonymous && businessSearchResults.length > 1 && (
           <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
@@ -565,6 +568,12 @@ export function StepFindBusiness({
                   onApply={!isAnonymous ? applyProfileFact : undefined}
                   client={clientForm}
                   onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })}
+                  onApplyColors={!isAnonymous ? (colors) => ctx.updatePreviewBrandColors(colors) : undefined}
+                  onUseVideo={!isAnonymous ? async (url) => {
+                    const { fetchWebsiteVideo } = await import('../websiteVideo')
+                    const { blob, title } = await fetchWebsiteVideo(url)
+                    ctx.setPreviewVideo({ url: URL.createObjectURL(blob), poster: null, title, kind: 'uploaded' })
+                  } : undefined}
                   photos={
                     <div data-testid="discovered-assets">
                       {/* The same grid and handlers as Advanced Editing, in its calmer presentation. */}

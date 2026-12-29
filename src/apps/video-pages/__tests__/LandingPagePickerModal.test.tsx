@@ -297,7 +297,9 @@ describe('LandingPagePickerModal: Use saved profile (no new read)', () => {
     expect(q('[data-reused-profile]')?.textContent).toMatch(/approve/i)
     expect(Array.from(document.body.querySelectorAll('input')).some((i) => i.value === 'Acme Plumbing')).toBe(true)
     expect(Array.from(document.body.querySelectorAll('button')).some((b) => b.textContent === 'Approve and see designs')).toBe(true)
-    expect(fetchSpy).not.toHaveBeenCalled()
+    // Only the owner's own account copies (saved clients, saved library) may be touched; no website is read.
+    const urls = fetchSpy.mock.calls.map((c: any[]) => String(c[0]))
+    expect(urls.every((u: string) => u.includes('/api/personalization/business-profiles') || u.includes('/api/landing-pages/library'))).toBe(true)
     vi.unstubAllGlobals()
   })
   it("never offers another user's profile or another site's", async () => {
@@ -305,5 +307,37 @@ describe('LandingPagePickerModal: Use saved profile (no new read)', () => {
     mount(<Modal video={video} onClose={() => {}} />); await flush()
     click(q('[data-from-website-button]')); await flush()
     setUrl('acme.example'); expect(q('[data-use-saved-profile]')).toBeNull()
+  })
+})
+
+describe('a SmartReports audit seed', () => {
+  const seed = {
+    eyebrow: 'A review made for you', headline: 'A closer look at Acme Plumbing\'s online presence', subhead: 'What an audit found.', bullets: [],
+    button: { label: 'Book a visit', url: 'https://acme.example/book' },
+    sections: [{ eyebrow: 'Found on your website', title: 'What an audit of your site found', text: '• No video found on 6 pages read (seen on acme.example, 2026-06-01)' }],
+    accent: '',
+  }
+  beforeEach(() => {
+    document.body.innerHTML = ''; createPage.mockReset(); puckProps.last = null
+    customersState.value = { customers: [], activeId: '', loading: false }
+    createPage.mockResolvedValue({ id: 'pg12345678', published: false, config: {} })
+  })
+  const design = () => document.body.querySelector('div.grid button') as HTMLElement
+
+  it('says the copy is ready, and puts it into the design the person picks (text only, nothing saved yet)', async () => {
+    mount(<Modal video={video} auditSeed={seed} onClose={() => {}} />)
+    expect(q('[data-audit-seed]')?.textContent).toMatch(/Nothing is saved or published until you press Save/)
+    click(design()); await flush()
+    const text = JSON.stringify(puckProps.last.data)
+    expect(text).toContain('A closer look at Acme Plumbing')
+    expect(text).toContain('seen on acme.example, 2026-06-01')
+    expect(createPage).not.toHaveBeenCalled()
+  })
+
+  it('shows no notice and changes nothing without a seed', async () => {
+    mount(<Modal video={video} onClose={() => {}} />)
+    expect(q('[data-audit-seed]')).toBeNull()
+    click(design()); await flush()
+    expect(JSON.stringify(puckProps.last.data)).not.toContain('A closer look at')
   })
 })
