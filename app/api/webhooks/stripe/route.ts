@@ -3,11 +3,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getSupabaseAdmin } from '@/src/lib/supabaseServer';
 import {
-  emailOnlyClerkId,
+  accountIdOfRowKey,
   isEmailOnlyClerkId,
   grantEntitlement,
   newGuestRowKey,
-  recordEmailOnlyPurchase,
+  purchaseRowKey,
   revokeEntitlement,
   setEntitlementStatus,
 } from '@/access/resolveAccess';
@@ -47,11 +47,6 @@ const HANDLED_EVENTS = new Set<string>([
   'customer.subscription.updated',
   'customer.subscription.deleted',
 ]);
-
-interface RevokeTarget {
-  clerkUserId?: string;
-  stripeCustomerId?: string;
-}
 
 class WebhookStatusError extends Error {
   status: number;
@@ -209,8 +204,7 @@ type LedgerPurchase = {
   clerk_user_id?: string | null;
   email?: string | null;
   stripe_customer_id?: string | null;
-  /** Not in the ledger: only what the Stripe event itself says. */
-  unrecorded?: boolean;
+  metadata?: Record<string, unknown> | null;
 };
 
 /**
@@ -234,8 +228,8 @@ async function rowKeysForPurchases(purchases: LedgerPurchase[]): Promise<string[
       if (purchase.stripe_customer_id) found = await lookup('stripe_customer_id', purchase.stripe_customer_id);
       if (found.length === 0 && purchase.email) {
         found = await lookup('email', normalizeEmail(purchase.email));
-        // The same Stripe account sells other products. A refund the ledger does not know must not end a purchase it does know.
-        if (purchase.unrecorded && found.length > 0) {
+        // A row that holds a recorded purchase holds that one, not this one, which has no key.
+        if (found.length > 0) {
           const { data, error } = await supabase.from('user_purchases').select('clerk_user_id').in('clerk_user_id', found);
           if (error) throw new Error('Failed to look up purchase');
           const recorded = new Set((data || []).map((row: { clerk_user_id: string }) => row.clerk_user_id));
@@ -301,11 +295,14 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event): Promise<void
 
   const normalizedEmail = normalizeEmail(customerEmail);
 
-  // The entitlement row this purchase goes to. The buyer's own account when they were signed in (the id is set by our server when the
-  // checkout is created), else the email placeholder: the address was only typed, so it never selects an account by itself. An event
+  // The entitlement row this purchase goes to. A row of the buyer's account when they were signed in (the id is set by our server when
+  // the checkout is created; handleSubscriptionEvent uses the same key, as either event can come first), else the email placeholder: the address was only typed, so it never selects an account by itself. An event
   // that is processed again uses the row the purchase is already on, which may have been claimed since.
   const rowKey =
-    (await ledgerRowKey(session.id)) || clerkUserId || (await newGuestRowKey(normalizedEmail, session.id));
+    (await ledgerRowKey(session.id)) ||
+    (clerkUserId
+      ? purchaseRowKey(clerkUserId, subscriptionId || session.id)
+      : await newGuestRowKey(normalizedEmail, session.id));
 
   const record = (entitlementKeys: string[]) =>
     recordPurchase({
@@ -392,7 +389,7 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event): Promise<void
     stripe_subscription_id: subscriptionId || undefined,
   };
 
-  // (b) A signed-in buyer: their own row, whatever address they typed. Nothing that belongs to that address is touched.
+  // (b) A signed-in buyer: a row of their account, whatever address they typed. Nothing that belongs to that address is touched.
   if (!isEmailOnlyClerkId(rowKey)) {
     for (const key of entitlementKeys) {
       await grantEntitlement(rowKey, normalizedEmail, key, 'stripe', grantOpts);
@@ -443,13 +440,6 @@ export async function resolveEntitlementKeysForSession(
     if (fromMetadata) keys.add(fromMetadata);
   }
   return Array.from(keys);
-}
-
-function subscriptionRevocationTarget(subscription: Stripe.Subscription): RevokeTarget {
-  return {
-    clerkUserId: subscription.metadata?.clerk_user_id,
-    stripeCustomerId: typeof subscription.customer === 'string' ? subscription.customer : undefined,
-  };
 }
 
 /** A Dispute may carry nothing but the charge id: the charge then says which purchase it is about. */
@@ -527,7 +517,6 @@ async function handleRefundLike(
         clerk_user_id: object.metadata?.clerk_user_id,
         email: object.receipt_email || object.billing_details?.email,
         stripe_customer_id: customerId,
-        unrecorded: true,
       },
     ];
   }
@@ -569,6 +558,92 @@ function mapSubscriptionStatus(status?: string | null): EntitlementStatus {
   }
 }
 
+type SubscriptionRow = {
+  clerk_user_id: string;
+  email?: string | null;
+  status?: string | null;
+  entitlements?: Record<string, boolean> | null;
+  stripe_subscription_id?: string | null;
+};
+
+async function readRows(column: string, value: string): Promise<SubscriptionRow[]> {
+  if (!value) return [];
+  const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('*').eq(column, value);
+  if (error) throw new Error('Failed to look up entitlement');
+  return data || [];
+}
+
+/** A one-time purchase made while signed in: its row is keyed by the checkout session and records no subscription. */
+const isOneTimeKey = (rowKey: string, subscriptionId: unknown) => rowKey.includes('#cs_') && !subscriptionId;
+
+/**
+ * The customer's rows from before the subscription id was recorded, which may hold this subscription. Not a row that records another
+ * subscription, a one-time purchase, a lifetime grant, or only other products.
+ */
+function rowsWithoutSubscriptionId(customerRows: SubscriptionRow[], entitlementKeys: string[]): SubscriptionRow[] {
+  return customerRows.filter(
+    (row) =>
+      !row.stripe_subscription_id &&
+      row.status !== 'lifetime' &&
+      !isOneTimeKey(row.clerk_user_id, row.stripe_subscription_id) &&
+      (entitlementKeys.length === 0 || entitlementKeys.some((key) => row.entitlements?.[key] === true))
+  );
+}
+
+/** The ledger's purchase of this subscription; else the customer's latest one from before the ledger recorded subscriptions. */
+async function ledgerPurchaseOfSubscription(customerId: string, subscriptionId: string): Promise<LedgerPurchase | null> {
+  if (!customerId) return null;
+  const { data, error } = await getSupabaseAdmin()
+    .from('user_purchases')
+    .select('*')
+    .eq('stripe_customer_id', customerId)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error('Failed to look up purchase');
+  const purchases = (data || []) as LedgerPurchase[];
+  return (
+    purchases.find((purchase) => subscriptionId && purchase.metadata?.stripe_subscription_id === subscriptionId) ||
+    purchases.find(
+      (purchase) =>
+        !purchase.metadata?.stripe_subscription_id &&
+        purchase.metadata?.checkout_mode !== 'payment' &&
+        !isOneTimeKey(purchase.clerk_user_id || '', null)
+    ) ||
+    null
+  );
+}
+
+/** The row an active subscription is granted on: the one it is already on, else one of its own. */
+async function rowForSubscription(
+  subscriptionId: string,
+  customerId: string,
+  clerkUserId: string,
+  entitlementKeys: string[]
+): Promise<{ key: string; email: string } | null> {
+  const customerRows = await readRows('stripe_customer_id', customerId);
+  const [known] = [
+    ...(await readRows('stripe_subscription_id', subscriptionId)),
+    ...rowsWithoutSubscriptionId(customerRows, entitlementKeys),
+  ];
+  if (known) return { key: known.clerk_user_id, email: known.email || '' };
+
+  const purchase = await ledgerPurchaseOfSubscription(customerId, subscriptionId);
+  const email = purchase?.email ? normalizeEmail(purchase.email) : '';
+  if (purchase?.clerk_user_id) {
+    const [row] = await readRows('clerk_user_id', purchase.clerk_user_id);
+    // The row of an older purchase may record another subscription since.
+    const shared = row?.stripe_subscription_id && row.stripe_subscription_id !== subscriptionId;
+    return {
+      key: shared ? purchaseRowKey(accountIdOfRowKey(purchase.clerk_user_id), subscriptionId) : purchase.clerk_user_id,
+      email: row?.email || email,
+    };
+  }
+  if (email) return { key: await newGuestRowKey(email, subscriptionId), email };
+
+  // Another subscription of a customer we know, or the event came before the checkout's.
+  const owner = customerRows[0] ? accountIdOfRowKey(customerRows[0].clerk_user_id) : clerkUserId;
+  return owner ? { key: purchaseRowKey(owner, subscriptionId), email: customerRows[0]?.email || '' } : null;
+}
+
 async function handleSubscriptionEvent(subscription: any): Promise<void> {
   const priceId = subscription?.items?.data?.[0]?.price?.id || '';
   const productId = idOf(subscription?.items?.data?.[0]?.price?.product);
@@ -583,82 +658,42 @@ async function handleSubscriptionEvent(subscription: any): Promise<void> {
   const status = mapSubscriptionStatus(subscription?.status);
   const customerId = idOf(subscription?.customer);
   const subscriptionId = idOf(subscription?.id) || '';
-  const clerkUserIdFromMetadata = String(subscription?.metadata?.clerk_user_id || '');
-  const supabase = getSupabaseAdmin();
 
-  let targetClerkUserId = '';
-  let targetEmail = '';
-
-  if (customerId) {
-    const { data: row } = await supabase
-      .from('user_entitlements')
-      .select('clerk_user_id, email')
-      .eq('stripe_customer_id', customerId)
-      .limit(1)
-      .maybeSingle();
-
-    if (row?.clerk_user_id) {
-      targetClerkUserId = String(row.clerk_user_id);
-      targetEmail = String(row.email || '');
+  if (status !== 'active') {
+    // Not paid (yet). It can only end what it gave itself; "pending" gave nothing, or arrives after the payment.
+    if (status === 'pending') return;
+    for (const row of await readRows('stripe_subscription_id', subscriptionId)) {
+      await setEntitlementStatus(row.clerk_user_id, status);
     }
+    return;
   }
 
-  if (!targetClerkUserId && !targetEmail && customerId) {
-    const { data: purchase } = await supabase
-      .from('user_purchases')
-      .select('clerk_user_id, email')
-      .eq('stripe_customer_id', customerId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (purchase) {
-      targetClerkUserId = String(purchase.clerk_user_id || '');
-      targetEmail = purchase.email ? normalizeEmail(String(purchase.email)) : '';
-    }
-  }
-
-  if (!targetClerkUserId && !targetEmail && clerkUserIdFromMetadata) {
-    targetClerkUserId = clerkUserIdFromMetadata;
-  }
-
-  if (!targetClerkUserId && !targetEmail) {
+  const target = await rowForSubscription(
+    subscriptionId,
+    customerId,
+    String(subscription?.metadata?.clerk_user_id || ''),
+    entitlementKeys
+  );
+  if (!target) {
     console.warn('[stripe webhook] no entitlement target for subscription:', subscriptionId);
     return;
   }
 
-  const grantOpts: any = {
-    stripe_customer_id: customerId || undefined,
-    stripe_subscription_id: subscriptionId || undefined,
-  };
-
-  if (status === 'active') {
-    for (const key of entitlementKeys) {
-      if (targetClerkUserId) {
-        await grantEntitlement(targetClerkUserId, targetEmail, key, 'stripe', grantOpts);
-      } else {
-        await recordEmailOnlyPurchase(targetEmail, key, {
-          ...grantOpts,
-          source: 'stripe',
-        });
-      }
-    }
-    return;
-  }
-
-  if (targetClerkUserId) {
-    await setEntitlementStatus(targetClerkUserId, status);
-  } else {
-    await setEntitlementStatus(emailOnlyClerkId(targetEmail), status);
+  for (const key of entitlementKeys) {
+    await grantEntitlement(target.key, target.email, key, 'stripe', {
+      stripe_customer_id: customerId || undefined,
+      stripe_subscription_id: subscriptionId || undefined,
+    });
   }
 }
 
 async function revokeForSubscription(event: Stripe.Event): Promise<void> {
   const subscription = event.data.object as Stripe.Subscription;
 
+  // "incomplete" was never paid, so it gave nothing; the event can also arrive after the payment.
   if (
     event.type === 'customer.subscription.updated' &&
-    mapSubscriptionStatus(subscription.status) === 'active'
+    (mapSubscriptionStatus(subscription.status) === 'active' || subscription.status === 'incomplete')
   ) {
     return;
   }
@@ -666,68 +701,48 @@ async function revokeForSubscription(event: Stripe.Event): Promise<void> {
   // Revoke what this subscription granted, and only that:
   //  1. rows recorded with this subscription id;
   //  2. otherwise, unless the price is a known non-SmartVideo price, the
-  //     customer's rows (legacy rows granted before the subscription id was
-  //     recorded must still not outlive their subscription);
-  //  3. a subscription whose price is present but unmapped is unrelated and
-  //     must not revoke a lifetime purchase or another active subscription.
-  const target = subscriptionRevocationTarget(subscription);
+  //     customer's rows that record no subscription (granted before the id was
+  //     recorded, they must still not outlive their subscription);
+  //  3. otherwise the row the ledger names. Never a row that records another
+  //     subscription.
   const subscriptionId = idOf(subscription?.id) || '';
-  let result = subscriptionId
-    ? await revokeEntitlement({ ...target, stripeSubscriptionId: subscriptionId }, { reason: event.type })
-    : { revoked: false, matched: 0, reason: event.type };
-  if (result.revoked) {
-    console.log(`[stripe webhook] revoked ${result.matched} entitlement row(s) for ${event.type}:`, subscription.id);
-    return;
-  }
+  const customerId = idOf(subscription?.customer);
+  let rowKeys = (await readRows('stripe_subscription_id', subscriptionId)).map((row) => row.clerk_user_id);
 
-  const priceId = (subscription as { items?: { data?: Array<{ price?: { id?: string } }> } })
-    ?.items?.data?.[0]?.price?.id || '';
-  // A present-but-unmapped price identifies a subscription that is not a
-  // SmartVideo product. A payload with no price at all is ambiguous, so it
-  // keeps the fail-closed customer revocation below.
-  const subProductId = idOf(
-    (subscription as { items?: { data?: Array<{ price?: { product?: unknown } }> } })
-      ?.items?.data?.[0]?.price?.product
-  );
-  if (priceId && !getStripeProductMap()[priceId] && entitlementsForProduct(subProductId).length === 0) {
-    console.warn(
-      `[stripe webhook] ${event.type} for an unmapped subscription with no entitlement of its own; nothing revoked:`,
-      subscription.id
+  if (rowKeys.length === 0) {
+    const price = subscription?.items?.data?.[0]?.price;
+    const priceId = price?.id || '';
+    const mapped = splitEntitlements(getStripeProductMap()[priceId] || '');
+    const entitlementKeys = mapped.length > 0 ? mapped : entitlementsForProduct(idOf(price?.product));
+    // A present-but-unmapped price identifies a subscription that is not a
+    // SmartVideo product. A payload with no price at all is ambiguous, so it
+    // keeps the fail-closed customer revocation below.
+    if (priceId && entitlementKeys.length === 0) {
+      console.warn(
+        `[stripe webhook] ${event.type} for an unmapped subscription with no entitlement of its own; nothing revoked:`,
+        subscription.id
+      );
+      return;
+    }
+
+    rowKeys = rowsWithoutSubscriptionId(await readRows('stripe_customer_id', customerId), entitlementKeys).map(
+      (row) => row.clerk_user_id
     );
-    return;
-  }
-
-  result = await revokeEntitlement(target, { reason: event.type });
-
-  // A subscription can outlive the customer-id link on the entitlement row.
-  // Fall back to the purchase ledger, same as the grant/status path.
-  if (!result.revoked) {
-    const customerId = idOf(subscription?.customer);
-    if (customerId) {
-      const supabase = getSupabaseAdmin();
-      const { data: purchase } = await supabase
-        .from('user_purchases')
-        .select('clerk_user_id, email, stripe_customer_id')
-        .eq('stripe_customer_id', customerId)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      for (const clerkUserId of purchase ? await rowKeysForPurchases([purchase]) : []) {
-        result = await revokeEntitlement({ clerkUserId }, { reason: event.type });
+    if (rowKeys.length === 0) {
+      const purchase = await ledgerPurchaseOfSubscription(customerId, subscriptionId);
+      for (const key of purchase ? await rowKeysForPurchases([purchase]) : []) {
+        const [row] = await readRows('clerk_user_id', key);
+        if (row && !row.stripe_subscription_id) rowKeys.push(key);
       }
     }
   }
 
-  if (!result.revoked) {
+  if (rowKeys.length === 0) {
     console.warn(`[stripe webhook] no entitlement row matched ${event.type}:`, subscription.id);
     return;
   }
-
-  console.log(
-    `[stripe webhook] revoked ${result.matched} entitlement row(s) for ${event.type}:`,
-    subscription.id
-  );
+  for (const clerkUserId of rowKeys) await revokeEntitlement({ clerkUserId }, { reason: event.type });
+  console.log(`[stripe webhook] revoked ${rowKeys.length} entitlement row(s) for ${event.type}:`, subscription.id);
 }
 
 async function routeEvent(event: Stripe.Event): Promise<void> {

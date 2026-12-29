@@ -1,3 +1,4 @@
+import { isQualifyingStatus } from '@/access/entitlements';
 import bundlesManifest from '@/data/resellerAppBundles.json';
 
 /**
@@ -138,17 +139,12 @@ export function listResellerAppIds(): string[] {
 /*  Pure entitlement checks (no I/O — safe for unit tests)             */
 /* ------------------------------------------------------------------ */
 
-/** Mirrors src/access/resolveAccess.ts hasSmartVideoGo() status handling. */
-function isStatusActive(status?: string): boolean {
-  return status === undefined || status === '' || status === 'active';
-}
-
 function holds(
   user: ResellerUser | null | undefined,
   key: ResellerEntitlementKey,
 ): boolean {
   if (!user || !user.entitlements) return false;
-  if (!isStatusActive(user.status)) return false;
+  if (!isQualifyingStatus(user.status)) return false;
   return user.entitlements[key] === true;
 }
 

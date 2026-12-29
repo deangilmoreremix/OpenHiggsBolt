@@ -162,6 +162,10 @@ function createFakeSupabase(seed: { user_entitlements?: Row[]; user_purchases?: 
         state.filters.push({ col, compare: (v: any) => String(v).startsWith(pattern.slice(0, -1)) });
         return builder;
       },
+      ilike: (col: string, value: string) => {
+        state.filters.push({ col, compare: (v: any) => String(v).toLowerCase() === value.toLowerCase() });
+        return builder;
+      },
       in: (col: string, values: any[]) => {
         state.filters.push({ col, compare: (v: any) => values.includes(v) });
         return builder;
@@ -275,7 +279,7 @@ describe('stripe webhook lifecycle', () => {
     const entitlements = h.supabase.current.tables.user_entitlements;
     expect(entitlements).toHaveLength(1);
     expect(entitlements[0]).toMatchObject({
-      clerk_user_id: 'user_buyer',
+      clerk_user_id: 'user_buyer#sub_test_123',
       email: 'buyer@example.com',
       status: 'active',
       source: 'stripe',
@@ -286,7 +290,7 @@ describe('stripe webhook lifecycle', () => {
     const purchases = h.supabase.current.tables.user_purchases;
     expect(purchases).toHaveLength(1);
     expect(purchases[0]).toMatchObject({
-      clerk_user_id: 'user_buyer',
+      clerk_user_id: 'user_buyer#sub_test_123',
       email: 'buyer@example.com',
       stripe_session_id: 'cs_test_123',
       stripe_customer_id: 'cus_123',
@@ -620,7 +624,7 @@ describe('stripe webhook lifecycle', () => {
 
     const entitlements = h.supabase.current.tables.user_entitlements;
     expect(entitlements).toHaveLength(1);
-    expect(entitlements[0].clerk_user_id).toBe('user_buyer');
+    expect(entitlements[0].clerk_user_id).toBe('user_buyer#ent_1');
 
     // Repeated restore stays idempotent and never duplicates the row.
     const again = await restoreAccessByEmail('user_buyer', 'buyer@example.com');

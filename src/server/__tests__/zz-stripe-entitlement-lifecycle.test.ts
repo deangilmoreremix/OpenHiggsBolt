@@ -89,6 +89,7 @@ const fakeSupabase = {
       op.filters.push({ column, value, isLike: true });
       return builder;
     };
+    builder.ilike = (column: string, value: string) => builder.like(column, `${value}%`);
     builder.in = (column: string, value: any[]) => {
       op.filters.push({ column, value, isIn: true });
       return builder;

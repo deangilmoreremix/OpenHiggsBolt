@@ -165,6 +165,7 @@ const fakeSupabase = {
       op.filters.push({ column, value, isLike: true });
       return builder;
     };
+    builder.ilike = (column: string, value: string) => builder.like(column, `${value}%`);
     builder.in = (column: string, value: any[]) => {
       op.filters.push({ column, value, isIn: true });
       return builder;
@@ -350,7 +351,7 @@ describe('stripe webhook payment gates', () => {
 
       const [row] = db.user_entitlements;
       expect(row).toMatchObject({
-        clerk_user_id: 'user_123',
+        clerk_user_id: expect.stringMatching(/^user_123#cs_/),
         email: 'buyer@example.com',
         entitlements: { smartvideo_go: true },
         status: 'active',
@@ -359,7 +360,7 @@ describe('stripe webhook payment gates', () => {
       });
     });
 
-    it('keeps existing entitlements when re-granting', async () => {
+    it('keeps an existing row as it is and adds the purchase next to it', async () => {
       seedEntitlementRow({ entitlements: { founders: true } });
       process.env.STRIPE_PRODUCT_MAP = JSON.stringify({
         [PRICE_LIFETIME]: 'smartvideo_go',
@@ -368,11 +369,7 @@ describe('stripe webhook payment gates', () => {
       const res = await route.POST(makeRequest(checkoutSessionEvent()));
 
       expect(res.status).toBe(200);
-      expect(db.user_entitlements).toHaveLength(1);
-      expect(db.user_entitlements[0].entitlements).toEqual({
-        founders: true,
-        smartvideo_go: true,
-      });
+      expect(db.user_entitlements.map((r) => r.entitlements)).toEqual([{ founders: true }, { smartvideo_go: true }]);
       expect(db.user_entitlements[0].status).toBe('active');
     });
 
@@ -402,7 +399,7 @@ describe('stripe webhook payment gates', () => {
       expect(res.status).toBe(200);
       expect(db.user_entitlements).toHaveLength(1);
       expect(db.user_entitlements[0]).toMatchObject({
-        clerk_user_id: 'user_123',
+        clerk_user_id: expect.stringMatching(/^user_123#cs_/),
         entitlements: { smartvideo_go: true },
         status: 'active',
         source: 'stripe',

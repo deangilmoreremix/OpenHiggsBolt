@@ -39,6 +39,8 @@ vi.mock('@clerk/nextjs/server', () => ({
   currentUser: async () => h.accounts.find((a) => a.id === h.session) ?? null,
 }))
 
+vi.mock('@clerk/nextjs/webhooks', () => ({ verifyWebhook: async (req: Request) => req.json() }))
+
 const UNIQUE: Record<string, string[]> = {
   user_entitlements: ['id', 'clerk_user_id'],
   user_purchases: ['id', 'stripe_session_id'],
@@ -85,6 +87,11 @@ function from(table: string) {
       filters.push((r) => re.test(r[c]))
       return q
     },
+    ilike: (c: string, p: string) => {
+      const re = new RegExp(`^${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.')}$`, 'i')
+      filters.push((r) => re.test(r[c]))
+      return q
+    },
     order: () => q,
     limit: (n: number) => { take = n; return q },
     maybeSingle: async () => {
@@ -99,6 +106,7 @@ function from(table: string) {
 vi.mock('@/lib/supabaseServer', () => ({ getSupabaseAdmin: () => ({ from }) }))
 vi.mock('@/src/lib/supabaseServer', () => ({ getSupabaseAdmin: () => ({ from }) }))
 
+import { POST as clerkPOST } from '@/app/api/webhooks/clerk/route'
 import { POST } from '@/app/api/webhooks/stripe/route'
 import { resolveSmartVideoAccessForUser, restoreAccessByEmail, grantEntitlement } from '@/access/resolveAccess'
 import { getResellerUserState } from '@/lib/reseller/entitlements'
@@ -149,6 +157,12 @@ const sub = (b: Bought, status: string, type = 'updated') =>
   stripeEvent(`customer.subscription.${type}`, { id: b.subscription, customer: b.customer, status, items: { data: [{ price: { id: b.price } }] }, metadata: {} })
 const refund = (b: Bought, email: string) =>
   stripeEvent('charge.refunded', { id: 'ch', payment_intent: b.intent, customer: b.customer, receipt_email: email, billing_details: { email } })
+/** The one row an account has, whatever its key. */
+const only = (userId: string) => {
+  const rows = h.db.user_entitlements.filter((r) => r.clerk_user_id === userId || r.clerk_user_id.startsWith(`${userId}#`))
+  expect(rows).toHaveLength(1)
+  return rows[0]
+}
 const row = (key: string) => h.db.user_entitlements.find((r) => r.clerk_user_id === key)
 
 beforeEach(() => {
@@ -232,7 +246,7 @@ describe('attacks', () => {
     await buy('price_viral', VICTIM, { by: 'user_victim' })
     account('user_attacker', OTHER)
     const first = await buy('price_outreach', VICTIM, { by: 'user_attacker', subscription: true })
-    await buy('price_outreach', VICTIM, { by: 'user_attacker', subscription: true }) // replaces the ids on the attacker's row
+    await buy('price_outreach', VICTIM, { by: 'user_attacker', subscription: true })
     await sub(first, 'canceled', 'deleted')
     expect((await access('user_victim')).viral).toBe(true)
   })
@@ -256,7 +270,7 @@ describe('attacks', () => {
     for (let i = 0; i < 150; i++) account(`user_claim${i}`, `x${i}@example.com`, `?${VICTIM}`)
     account('user_victim', VICTIM)
     await buy('price_viral', VICTIM)
-    expect(row('user_victim')?.entitlements).toEqual({ go_viral_ai: true })
+    expect(only('user_victim').entitlements).toEqual({ go_viral_ai: true })
   })
 
   it('an account whose id matches another one as a LIKE pattern does not read its claimed purchases', async () => {
@@ -278,7 +292,7 @@ describe('buyers always get what they paid for', () => {
   it('a guest who already has an account with the verified address, at once', async () => {
     account('user_1', VICTIM)
     await buy('price_viral', VICTIM)
-    expect(row('user_1')).toMatchObject({ entitlements: { go_viral_ai: true }, status: 'active' })
+    expect(only('user_1')).toMatchObject({ entitlements: { go_viral_ai: true }, status: 'active' })
     expect(h.invited).toEqual([])
   })
 
@@ -296,12 +310,11 @@ describe('buyers always get what they paid for', () => {
     expect((await access('user_1')).viral).toBe(true)
   })
 
-  it('signed in, another address: the account gets it, and keeps its own address', async () => {
+  it('signed in, another address: the account gets it, and nothing waits under that address', async () => {
     account('user_1', VICTIM)
     await buy('price_viral', VICTIM, { by: 'user_1' })
     await buy('price_outreach', OTHER, { by: 'user_1' })
     expect(await access('user_1')).toMatchObject({ viral: true, outreach: true })
-    expect(row('user_1')!.email).toBe(VICTIM)
     expect(row(`email:${OTHER}`)).toBeUndefined()
   })
 
@@ -360,7 +373,7 @@ describe('buyers always get what they paid for', () => {
     await buy('price_outreach', VICTIM, { by: 'user_1' })
     h.fail = (table, op) => table === 'user_entitlements' && op === 'select'
     expect(await stripeEvent('checkout.session.completed', session)).toBe(500)
-    expect(row('user_1')!.entitlements).toEqual({ video_outreach: true })
+    expect(only('user_1').entitlements).toEqual({ video_outreach: true })
 
     h.fail = null
     expect(await stripeEvent('checkout.session.completed', session)).toBe(200)
@@ -514,5 +527,217 @@ describe('reseller packages', () => {
   it('is not lost when Stripe cannot list the items', async () => {
     h.retrieve.mockRejectedValue(new Error('stripe is down'))
     expect(await stripeEvent('checkout.session.completed', { id: 'cs_r', customer_details: { email: VICTIM }, metadata: { entitlement: 'apps_studio_diy' } })).toBe(500)
+  })
+})
+
+/** A row from before purchases had rows of their own. */
+const legacyRow = (key: string, more: Row = {}) =>
+  h.db.user_entitlements.push({ id: `old_${key}`, clerk_user_id: key, email: VICTIM, entitlements: { go_viral_ai: true }, status: 'active', ...more })
+
+describe('every purchase of an account stands alone', () => {
+  it('a stranger who pays as a guest with the address, and asks the money back, ends nothing', async () => {
+    account('user_victim', VICTIM)
+    const gift = await buy('price_outreach', VICTIM)
+    await buy('price_viral', VICTIM, { by: 'user_victim' })
+    expect(await access('user_victim')).toMatchObject({ viral: true, outreach: true })
+    await refund(gift, VICTIM)
+    expect(await access('user_victim')).toMatchObject({ viral: true, outreach: false })
+    expect(row('user_victim')).toBeUndefined()
+  })
+
+  it('refunding one signed-in purchase keeps the other, and buying again does not revive it', async () => {
+    account('user_1', VICTIM)
+    const viral = await buy('price_viral', VICTIM, { by: 'user_1' })
+    const outreach = await buy('price_outreach', VICTIM, { by: 'user_1' })
+    await refund(viral, VICTIM)
+    expect(await access('user_1')).toMatchObject({ viral: false, outreach: true, status: 'active' })
+    await refund(outreach, VICTIM)
+    await buy('price_go', VICTIM, { by: 'user_1' })
+    expect(await access('user_1')).toMatchObject({ viral: false, outreach: false, status: 'active' })
+  })
+
+  it.each(['canceled', 'past_due', 'incomplete', 'incomplete_expired'])('a subscription that becomes %s changes no other purchase', async (status) => {
+    account('user_1', VICTIM)
+    legacyRow('user_1', { entitlements: { go_viral_ai: true, video_outreach: true } })
+    await buy('price_viral', VICTIM, { by: 'user_1' })
+    const kept = await buy('price_outreach', VICTIM, { by: 'user_1', subscription: true })
+    const before = structuredClone(h.db.user_entitlements)
+    // Never paid, so no checkout was completed; only our id on the subscription says whose it is.
+    const event = { id: 'sub_new', customer: 'cus_new', status, items: { data: [{ price: { id: 'price_outreach' } }] }, metadata: { clerk_user_id: 'user_1' } }
+    for (const type of ['created', 'updated', 'deleted']) await stripeEvent(`customer.subscription.${type}`, event)
+    expect(h.db.user_entitlements).toEqual(before)
+    await sub(kept, 'active')
+    expect(await access('user_1')).toMatchObject({ viral: true, outreach: true })
+  })
+
+  it.each(['the subscription event', 'the checkout event'])('the two events of one purchase use the same row when %s comes first', async (first) => {
+    account('user_1', VICTIM)
+    const n = purchases + 1
+    const created = () => stripeEvent('customer.subscription.created', {
+      id: `sub_${n}`, customer: `cus_${n}`, status: 'active', items: { data: [{ price: { id: 'price_viral' } }] }, metadata: { clerk_user_id: 'user_1' },
+    })
+    if (first === 'the subscription event') await created()
+    const bought = await buy('price_viral', VICTIM, { by: 'user_1', subscription: true })
+    if (first === 'the checkout event') await created()
+    expect(only('user_1')).toMatchObject({ clerk_user_id: `user_1#${bought.subscription}`, stripe_subscription_id: bought.subscription })
+    await sub(bought, 'canceled', 'deleted')
+    expect((await access('user_1')).viral).toBe(false)
+  })
+
+  it('a late "incomplete" event does not end a subscription that was paid', async () => {
+    account('user_1', VICTIM)
+    const bought = await buy('price_viral', VICTIM, { by: 'user_1', subscription: true })
+    await sub(bought, 'incomplete', 'created')
+    await sub(bought, 'incomplete')
+    expect((await access('user_1')).viral).toBe(true)
+  })
+
+  it('a second subscription of the same Stripe customer gets a row of its own', async () => {
+    account('user_1', VICTIM)
+    const first = await buy('price_viral', VICTIM, { by: 'user_1', subscription: true })
+    const second = { ...first, subscription: 'sub_portal', price: 'price_outreach' }
+    await sub(second, 'active', 'created')
+    expect(await access('user_1')).toMatchObject({ viral: true, outreach: true })
+    await sub(second, 'canceled', 'deleted')
+    expect(await access('user_1')).toMatchObject({ viral: true, outreach: false })
+  })
+
+  it('a one-time purchase survives the end of a subscription of the same Stripe customer', async () => {
+    account('user_1', VICTIM)
+    await buy('price_viral', VICTIM, { by: 'user_1', session: { customer: 'cus_same' } })
+    const s = { session: '', intent: '', customer: 'cus_same', subscription: 'sub_same', price: 'price_viral' }
+    await sub(s, 'canceled', 'deleted')
+    expect((await access('user_1')).viral).toBe(true)
+  })
+
+  it('a cancelled subscription cannot come back through a reseller or lifetime purchase', async () => {
+    account('user_1', VICTIM)
+    const bought = await buy('price_viral', VICTIM, { by: 'user_1', subscription: true })
+    await sub(bought, 'canceled', 'deleted')
+    await buy('price_diy', VICTIM, { by: 'user_1' })
+    expect((await access('user_1')).viral).toBe(false)
+    h.session = 'user_1'
+    expect((await getResellerUserState('user_1')).hasDiy).toBe(true)
+  })
+})
+
+describe('rows from before purchases had rows of their own', () => {
+  it('keep working next to a new purchase, which can be refunded alone', async () => {
+    account('user_1', VICTIM)
+    legacyRow('user_1')
+    const bought = await buy('price_outreach', VICTIM, { by: 'user_1' })
+    expect(await access('user_1')).toMatchObject({ viral: true, outreach: true })
+    await refund(bought, VICTIM)
+    expect(await access('user_1')).toMatchObject({ viral: true, outreach: false })
+  })
+
+  it.each([undefined, 'sub_old'])('a subscription renews and ends on the same row (recorded id: %s)', async (id) => {
+    account('user_1', VICTIM)
+    legacyRow('user_1', { stripe_customer_id: 'cus_old', stripe_subscription_id: id })
+    const old = { session: '', intent: '', customer: 'cus_old', subscription: 'sub_old', price: 'price_viral' }
+    await sub(old, 'past_due')
+    expect((await access('user_1')).viral).toBe(false)
+    await sub(old, 'active')
+    expect((await access('user_1')).viral).toBe(true)
+    await sub(old, 'canceled', 'deleted')
+    expect((await access('user_1')).viral).toBe(false)
+    expect(h.db.user_entitlements).toHaveLength(1)
+  })
+
+  it('a lifetime row is not turned into a subscription', async () => {
+    account('user_1', VICTIM)
+    legacyRow('user_1', { status: 'lifetime', stripe_customer_id: 'cus_old' })
+    const old = { session: '', intent: '', customer: 'cus_old', subscription: 'sub_new', price: 'price_viral' }
+    await sub(old, 'active')
+    await sub(old, 'canceled', 'deleted')
+    expect(await access('user_1')).toMatchObject({ viral: true, status: 'lifetime' })
+  })
+
+  it('two subscriptions that shared a row: ending the older one leaves the one the row records', async () => {
+    account('user_1', VICTIM)
+    legacyRow('user_1', { entitlements: { go_viral_ai: true, video_outreach: true }, stripe_customer_id: 'cus_b', stripe_subscription_id: 'sub_b' })
+    h.db.user_purchases.push({ id: 'p', clerk_user_id: 'user_1', email: VICTIM, stripe_session_id: 'cs_a', stripe_customer_id: 'cus_a', metadata: { stripe_subscription_id: 'sub_a' } })
+    const a = { session: '', intent: '', customer: 'cus_a', subscription: 'sub_a', price: 'price_viral' }
+    await sub(a, 'active')
+    expect(row('user_1')!.stripe_subscription_id).toBe('sub_b')
+    await sub(a, 'canceled', 'deleted')
+    expect((await access('user_1')).outreach).toBe(true)
+    await sub({ ...a, customer: 'cus_b', subscription: 'sub_b' }, 'canceled', 'deleted')
+    expect(await access('user_1')).toMatchObject({ viral: false, outreach: false })
+  })
+
+  it('refunding an old guest purchase does not end one that is recorded elsewhere', async () => {
+    account('user_1', VICTIM)
+    await buy('price_viral', VICTIM, { by: 'user_1' })
+    h.db.user_purchases.push({ id: 'p', clerk_user_id: null, email: VICTIM, stripe_session_id: 'cs_old', stripe_payment_intent_id: 'pi_old' })
+    await stripeEvent('charge.refunded', { id: 'ch', payment_intent: 'pi_old', receipt_email: VICTIM })
+    expect((await access('user_1')).viral).toBe(true)
+  })
+})
+
+describe('placeholders made by hand', () => {
+  it.each([
+    ['email:vip-7', VICTIM, 'active'],
+    ['lifetime', 'Victim@Example.com', 'lifetime'],
+    ['email:Victim@Example.com', VICTIM, 'lifetime'],
+  ])('%s goes to the account that verified its address', async (key, email, status) => {
+    legacyRow(key, { email, status })
+    account('user_attacker', OTHER, `?${VICTIM}`)
+    expect((await access('user_attacker')).viral).toBe(false)
+    account('user_1', VICTIM)
+    expect(await access('user_1')).toMatchObject({ viral: true, status })
+  })
+
+  it('a key that names another address than the row goes to neither the address of the row nor an account row', async () => {
+    legacyRow(`email:${OTHER}`)
+    legacyRow('user_2')
+    account('user_1', VICTIM)
+    expect((await access('user_1')).viral).toBe(false)
+    account('user_3', OTHER)
+    expect((await access('user_3')).viral).toBe(true)
+  })
+})
+
+describe('a deleted account', () => {
+  const remove = async (id: string) => {
+    h.accounts = h.accounts.filter((a) => a.id !== id)
+    return (await clerkPOST(new Request('http://localhost/x', { method: 'POST', body: JSON.stringify({ type: 'user.deleted', data: { id } }) }) as any)).status
+  }
+  const ledger = (session: string) => h.db.user_purchases.find((p) => p.stripe_session_id === session)!.clerk_user_id
+
+  it('gives its claimed guest purchases back to their address, not the ones it made signed in', async () => {
+    account('user_1', VICTIM, OTHER)
+    const guest = await buy('price_viral', OTHER)
+    const second = await buy('price_outreach', OTHER, { subscription: true })
+    const own = await buy('price_viral', OTHER, { by: 'user_1' })
+    const ownSub = await buy('price_viral', OTHER, { by: 'user_1', subscription: true })
+    expect(ledger(guest.session)).toMatch(/^user_1#/)
+    expect(await remove('user_1')).toBe(200)
+    expect(h.db.user_entitlements).toEqual([])
+    expect(ledger(guest.session)).toMatch(new RegExp(`^email:${OTHER}(#|$)`))
+    expect(ledger(own.session)).toBe(`user_1#${own.session}`)
+    expect(ledger(ownSub.session)).toBe(`user_1#${ownSub.subscription}`)
+
+    // The subscription is still being paid: its renewal reaches the next account that verifies the address.
+    await sub(second, 'active')
+    account('user_2', OTHER)
+    expect(await access('user_2')).toMatchObject({ viral: false, outreach: true })
+    // And a late refund of the old purchase ends nothing newer under the address.
+    await buy('price_viral', OTHER)
+    await refund(guest, OTHER)
+    expect(await access('user_2')).toMatchObject({ viral: true, outreach: true })
+  })
+
+  it.each([
+    ['user_purchases', 'select'], ['user_purchases', 'update'], ['user_entitlements', 'delete'], ['app_users', 'delete'],
+  ])('answers 500 when %s cannot %s, and a repeat finishes the work', async (table, op) => {
+    account('user_1', VICTIM)
+    const guest = await buy('price_viral', VICTIM)
+    h.fail = (t, o) => t === table && o === op
+    expect(await remove('user_1')).toBe(500)
+    h.fail = null
+    expect(await remove('user_1')).toBe(200)
+    expect(h.db.user_entitlements).toEqual([])
+    expect(ledger(guest.session)).toMatch(/^email:/)
   })
 })
