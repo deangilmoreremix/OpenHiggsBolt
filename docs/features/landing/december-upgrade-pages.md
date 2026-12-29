@@ -7,13 +7,14 @@ pr: deangilmoreremix/OpenHiggsBolt#0
 route: smartvideo-go-december.netlify.app/upgrades/<name>/
 code:
   - marketing/december-upgrades/build.ts
+  - marketing/december-upgrades/template.html
   - src/data/upgradePricing.ts
   - src/data/upgradeContent.ts
   - src/data/whiteLabel.ts
 ---
 
 ## What it does
-A sales page for each upgrade (GO-Viral, Video Outreach, SmartWarmupAI, SmartAgentSDR, AI Apps, White Label) in the look of the December to Remember sale page.
+A sales page for each upgrade (GO-Viral, Video Outreach, SmartWarmupAI, SmartAgentSDR, AI Apps, White Label) built on a copy of the December to Remember sale page: same sections and design, with the upgrade's content.
 
 ## Where in the app
 Not in the app: separate static pages on the sale site, under `/upgrades/`.
@@ -22,4 +23,4 @@ Not in the app: separate static pages on the sale site, under `/upgrades/`.
 The sale site's `/assets/site.css`, `site.js`, logo script and `/deep-dives/` videos. White Label's film loads from go.smartvid.app and its buy button is a Stripe link; the other buy buttons open go.smartvid.app.
 
 ## How to test
-`npx tsx marketing/december-upgrades/build.ts`, then commit `dist/` with `git add -f` and copy it onto the sale site. Open each page, play its video and check phone width.
+`npm i --no-package-lock` in `marketing/december-upgrades`, then `SITE_DIR=<local copy of the sale site> npx tsx marketing/december-upgrades/build.ts`, then commit `dist/` with `git add -f` and copy it onto the sale site. Open each page, play its video and check phone width.
