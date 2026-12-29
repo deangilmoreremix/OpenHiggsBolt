@@ -18,6 +18,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
 | Business profile stays private whether or not the private-data migration is applied | landing | live | (server only) | 2026-12-23 | [page](landing/private-profile-compat.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
+| December sale upgrade pages | landing | beta | smartvideo-go-december.netlify.app/upgrades/<name>/ | 2026-12-29 | [page](landing/december-upgrade-pages.md) |
 | Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
 | Demo detail page | landing | live | /demo/[slug] | 2026-12-13 | [page](landing/demo-detail-page.md) |
 | Email me new leads - owner e-mail alert for Video Pages | landing | beta | Video Pages > My pages > the page > Leads tab > "Where leads go" > "Email me new leads" | 2026-12-16 | [page](landing/lead-email-alert.md) |
