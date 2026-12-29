@@ -69,7 +69,7 @@ export function createEngagementReport({ ui, getCampaigns, getPeople, load, down
     d.appendChild(el('summary', 'cursor-pointer text-sm font-semibold text-white/80', `Compare campaigns (${cmp.rows.length})`));
     if (cmp.rows.length) {
       d.appendChild(table(['Campaign', 'Prospects', 'Opened', 'Watched', 'Watched of opened', 'Finished of watched', 'Button clicks (not bookings)', 'Form submissions', ''],
-        cmp.rows.map((r) => [r.name, r.contacts, r.opened, r.watched, rateText(r.watchedRate, r.watched, r.opened), rateText(r.finishedRate, r.finished, r.watched), r.clicks, r.leads, r.id === cmp.leader ? 'Highest watched rate' : '']), 'data-report-campaign-table'));
+        cmp.rows.map((r) => [r.name, r.contacts, countText(r.opened, false), countText(r.watched, false), rateText(r.watchedRate, r.watched, r.opened), rateText(r.finishedRate, r.finished, r.watched), countText(r.clicks, false), countText(r.leads, false), r.id === cmp.leader ? 'Highest watched rate' : '']), 'data-report-campaign-table'));
     }
     d.appendChild(el('p', 'mt-2 text-[11px] text-white/45', `${cmp.note ? `${cmp.note} ` : ''}These totals cover each campaign's whole life, not the date range above.`));
     box.appendChild(d);

@@ -4717,7 +4717,7 @@ export function OutreachStudio() {
   // Engagement report card (date range, filters, thumbnail and campaign comparison, CSV). Reads only.
   const engagementReport = createEngagementReport({
     ui: { el, button, card },
-    getCampaigns: () => campaigns.rows.map((r) => ({ id: r.id, name: r.campaign?.name || r.title || r.id, contacts: Number(r.campaign?.contacts) || 0, summary: summarize(campaigns.stats[r.id]) })),
+    getCampaigns: () => campaigns.rows.map((r) => ({ id: r.id, name: r.campaign?.name || r.title || r.id, contacts: Number(r.campaign?.contacts) || 0, summary: Array.isArray(campaigns.stats[r.id]) ? summarize(campaigns.stats[r.id]) : undefined })), // not loaded (still loading, or the stats call failed) = no summary = "not measured", never zeros
     getPeople: (id) => {
       const links = draft.campaign?.id === id ? draft.campaign.links : []; // names exist only for the campaign open in this browser
       return { links: links.length ? links : (campaigns.stats[id] || []).filter((x) => x.contactId).map((x) => ({ contactId: x.contactId, name: '' })), contacts: Object.fromEntries(draft.contacts.map((c) => [c.id, c])) };
