@@ -1,0 +1,93 @@
+{
+ "version": "1.0",
+ "output_path": "public/vsl/smartvideo-go-vsl.mp4",
+ "status": "revise",
+ "checks": {
+  "technical_probe": {
+   "valid_container": true,
+   "duration_seconds": 984.96,
+   "resolution": "1280x720",
+   "fps": 25,
+   "has_audio": true,
+   "codec": "h264+aac",
+   "file_size_bytes": 45532005,
+   "issues": []
+  },
+  "visual_spotcheck": {
+   "frames_sampled": 14,
+   "frame_paths": [
+    "frame_2s.jpg",
+    "frame_30s.jpg",
+    "frame_60s.jpg",
+    "frame_120s.jpg",
+    "frame_200s.jpg",
+    "frame_300s.jpg",
+    "frame_400s.jpg",
+    "frame_500s.jpg",
+    "frame_600s.jpg",
+    "frame_700s.jpg",
+    "frame_800s.jpg",
+    "frame_900s.jpg",
+    "frame_960s.jpg",
+    "frame_983s.jpg"
+   ],
+   "black_frames_detected": false,
+   "broken_overlays": false,
+   "missing_assets": false,
+   "unreadable_text": false,
+   "issues": [
+    "scene_detect (ffmpeg mode, threshold 0.3) found 93 scenes; shortest 0.52 s, longest 90.8 s (a long screen recording), no unexpected cuts under 0.5 s."
+   ]
+  },
+  "audio_spotcheck": {
+   "narration_present": true,
+   "music_present": false,
+   "unexpected_silence": false,
+   "clipping_detected": false,
+   "mix_intelligible": true,
+   "issues": [
+    "Integrated loudness -17.3 LUFS, loudness range 3.7 LU, mean volume -19 to -23 dB at 14 sample points, peak -1.9 dB at most. No silence of 1.5 s or longer."
+   ]
+  },
+  "promise_preservation": {
+   "delivery_promise_honored": true,
+   "renderer_family_used": "screen recording with narration, generated b-roll and text cards",
+   "render_runtime_used": "ffmpeg",
+   "runtime_swap_detected": true,
+   "runtime_swap_check": "detected - brief locked Remotion; ffmpeg ran; no logged decision approving the swap",
+   "silent_downgrade_detected": false,
+   "issues": [
+    "Render runtime swap: the approved brief locked Remotion, the final was assembled and encoded with ffmpeg, and no decision was logged to approve the change."
+   ]
+  },
+  "subtitle_check": {
+   "subtitles_expected": true,
+   "subtitles_present": false,
+   "coverage_ratio": 0.84,
+   "timing_drift_detected": false,
+   "issues": [
+    "No caption track ships with the go.smartvid.app player (VslPlayer has no track element). 233 timed cues exist only outside the site, and 3 spot checks found no timing drift against the audio."
+   ]
+  }
+ },
+ "issues_found": [
+  "Render runtime swap: the approved brief locked Remotion, the final was assembled and encoded with ffmpeg, and no decision was logged to approve the change.",
+  "No caption track ships with the go.smartvid.app player (VslPlayer has no track element). 233 timed cues exist only outside the site, and 3 spot checks found no timing drift against the audio.",
+  "Nine b-roll windows are weaker than available existing clips (see docs/vsl/v2/broll-shortlist.md); 0-5 s is a text card with no business owner on screen.",
+  "The personalization demo (about 177-402 s) uses a real law firm (Kreindler & Kreindler LLP, with its phone number and website) as the sample business, labelled SAMPLE.",
+  "Known open scenes: Video Pages still shows template copy, Layers shows a sample card, SmartDownloader scene is cut.",
+  "No music bed (narration only). Not an error unless music was intended."
+ ],
+ "recommended_action": "present_to_user",
+ "metadata": {
+  "reviewed_with": [
+   "visual_qa (probe, review, audio_levels)",
+   "audio_probe",
+   "scene_detect",
+   "source_media_review (193 history clips, earlier)"
+  ],
+  "also_ran": "ffmpeg silencedetect, blackdetect, ebur128 and a Whisper read-back of 3 windows",
+  "not_applicable": "atelier composition checks (not an atelier render)",
+  "reviewer_skill": "checks applied by hand from skills/meta/reviewer.md; the reviewer skill itself was not run as an agent"
+ }
+}
