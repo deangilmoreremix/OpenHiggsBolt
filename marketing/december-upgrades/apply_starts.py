@@ -29,6 +29,22 @@ READABLE = ('<style>.stats b{color:#fff}.stats span,.stats small,.stats div>span
             '.win span{background:#fff}.ddplayer .win span{background:#0a0b0f}</style>')
 
 
+# studios whose picture was nearly black: the second to show and start at, or None to use the large player's picture
+DARK = {'lipsync': 6, 'media': 57, 'design-agent': 66, 'layers': None, 'edit': None, 'skills': None}
+
+
+def studio_list(m):
+    button, name, img = m.groups()
+    if name not in DARK:
+        return m.group(0)
+    at = DARK[name]
+    if at is not None:
+        poster = f'/upgrades/thumbs/list-{name}.jpg'
+        button = set_attr(button.rstrip(), 'data-poster', poster)
+        button = set_attr(button, 'data-src', f'{attr(button, "data-src").split("#")[0]}#t={at}')
+    return button + set_attr(img, 'src', attr(button, 'data-poster'))
+
+
 def apply(page):
     assert '</head>' in page
     page = page.replace('</head>', READABLE + '</head>', 1)
@@ -81,6 +97,7 @@ def apply(page):
         return tag
 
     page = re.sub(r'<(?:button|div)[^>]*\sdata-src="[^"]*"[^>]*>', panel, page)
+    page = re.sub(r'(<button[^>]*\sdata-dd="([^"]+)"[^>]*>\s*)(<img[^>]*>)', studio_list, page)
     return page, counts
 
 
