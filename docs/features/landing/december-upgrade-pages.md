@@ -20,7 +20,7 @@ Every section is about that one upgrade. Screenshots and clips are cut from its 
 
 GO-Viral and White Label include personalization, so they also carry the sale page's industry demo gallery and its Personalize tab (`/assets/go-pz.js`).
 
-The logo and scrolling sale bar come from the sale page (`/brand/`, `/sale/`); the bar names the upgrade's own features. The sale page's exit popup is left out.
+The logo and scrolling sale bar come from the sale page (`/brand/`, `/sale/`); the bar names the upgrade's own features. The sale page's exit popup is left out. On screens up to 700px wide the logo is the finished still image, not the animation.
 
 ## Where in the app
 Not in the app: separate static pages on the sale site, under `/upgrades/`.
