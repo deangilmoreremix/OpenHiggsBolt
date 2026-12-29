@@ -30,12 +30,17 @@ const asVideo = (item, url) => ({
   record: { ...item.record, mediaType: 'video', media: [{ type: 'video', role: 'result', previewUrl: url, sourceUrl: url }] },
 });
 
-// Loads an address as a video and reports when it is one.
-function probeVideo(address, found) {
+// Every address an item has, once each.
+const addresses = (item) => [...new Set([item.url, ...(item.fallbacks || [])].filter(Boolean))];
+
+// Tries each address as a video, in turn, and reports the first that is one.
+function probeVideo([address, ...rest], found) {
+  if (!address) return;
   const video = document.createElement('video');
   video.muted = true;
   video.preload = 'metadata';
   video.addEventListener('loadedmetadata', () => found(address), { once: true });
+  video.addEventListener('error', () => probeVideo(rest, found), { once: true });
   video.src = address;
 }
 
@@ -45,23 +50,21 @@ export default function ViralViewer(props) {
   return <Viewer {...props} item={url ? asVideo(props.item, url) : props.item} onFoundVideo={(id, address) => setFound((f) => ({ ...f, [id]: address }))} />;
 }
 
-// A related picture, its other address, or the first frame of the video it turns out to be; else the entry goes.
+// A related picture from any of its addresses, else the first frame of the video it turns out to be; else the entry goes.
 function Related({ other, onSelect }) {
-  const first = other.type === 'video' ? other.poster : other.url;
-  const [src, setSrc] = useState(first);
-  const [as, setAs] = useState('picture');
-  if (as === 'none') return null;
-  const failed = () => {
-    const next = other.type === 'video' ? null : (other.fallbacks || []).find((u) => u !== other.url);
-    if (next && src !== next) setSrc(next);
-    else if (other.type !== 'video') setAs('video');
-  };
+  const list = other.type === 'video' ? [other.poster] : addresses(other);
+  // Steps through the addresses as pictures, then again as videos.
+  const [step, setStep] = useState(0);
+  const asVideoFrame = step >= list.length;
+  if (other.type === 'video' ? step > 0 && other.poster : step >= list.length * 2) return null;
+  const src = list[step % list.length];
+  const next = () => setStep((n) => n + 1);
   return (
     <li className="shrink-0">
       <button type="button" onClick={() => onSelect(other)} aria-label={`Open ${other.title}`} className="block h-20 w-24 overflow-hidden rounded-md border border-white/10 bg-black hover:border-white/40">
-        {as === 'video'
-          ? <video src={`${src}#t=0.1`} muted playsInline preload="metadata" onError={() => setAs('none')} className="h-full w-full object-cover" />
-          : <img src={src} alt="" loading="lazy" onError={failed} className="h-full w-full object-cover" />}
+        {asVideoFrame && other.type !== 'video'
+          ? <video key={src} src={`${src}#t=0.1`} muted playsInline preload="metadata" onError={next} className="h-full w-full object-cover" />
+          : <img src={src} alt="" loading="lazy" onError={other.type === 'video' ? undefined : next} className="h-full w-full object-cover" />}
       </button>
     </li>
   );
@@ -124,7 +127,7 @@ function Viewer({ item, items = /** @type {any[]} */ ([]), onSelect, onClose, on
       const next = others.shift();
       if (next) s.setUrl(next);
       // No address shows as a picture: it may be a video.
-      else if (/^https?:/i.test(s.getUrl())) probeVideo(s.getUrl(), (address) => { if (live) onFoundVideo(item.id, address); });
+      else probeVideo(addresses(item).filter((u) => /^https?:/i.test(u)), (address) => { if (live) onFoundVideo(item.id, address); });
     };
     const onChange = () => setUrl(s.getUrl());
     s.img.addEventListener('error', onError);
@@ -144,7 +147,7 @@ function Viewer({ item, items = /** @type {any[]} */ ([]), onSelect, onClose, on
       s.el.remove();
       stage.current = null;
     };
-  }, [item.id, item.url]);
+  }, [item.id, item.url, image]);
 
   useEffect(() => {
     const opener = document.activeElement;

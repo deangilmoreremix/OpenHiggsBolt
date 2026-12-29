@@ -11,7 +11,7 @@ import GoAiViralStudio from '../GoAiViralStudio';
 
 describe('GO-Viral on a phone', () => {
   it('keeps the filters behind a button so the feed has the width', () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ items: [], records: [], total: 0 }) })));
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ data: [], meta: {}, pagination: { totalPages: 1 } }) })));
     vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
     const { container } = render(<GoAiViralStudio />);
     const filters = container.querySelector('aside')!;

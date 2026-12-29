@@ -118,10 +118,11 @@ function getModelDisplay(model: string): string {
 }
 
 // The feed labels some videos as pictures: when no address loads as a picture, show the first frame.
-function VideoFrame({ url, fallback }: { url: string; fallback: React.ReactElement }) {
-  const [failed, setFailed] = useState(false)
-  if (failed) return fallback
-  return <video src={`${url}#t=0.1`} muted playsInline preload="metadata" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+function VideoFrame({ urls, fallback }: { urls: string[]; fallback: React.ReactElement }) {
+  const [at, setAt] = useState(0)
+  const url = [...new Set(urls.filter(Boolean))][at]
+  if (!url) return fallback
+  return <video key={url} src={`${url}#t=0.1`} muted playsInline preload="metadata" onError={() => setAt((n) => n + 1)} className="h-full w-full object-cover" />
 }
 
 // ── PromptCard ────────────────────────────────────────────────────────────────
@@ -214,7 +215,7 @@ export function PromptCard({ record, isSelected, onSelect }: PromptCardProps) {
           </div>
         ) : resolvedImage.imageUrl ? (
           <div className="aspect-video w-full overflow-hidden bg-white/5">
-            <VideoFrame url={resolvedImage.imageUrl} fallback={
+            <VideoFrame urls={[resolvedImage.imageUrl, ...resolvedImage.candidates]} fallback={
               <div className="flex h-full w-full items-center justify-center"><MediaIcon size={32} style={{ color: semantic.textMuted }} /></div>
             } />
           </div>
@@ -519,7 +520,7 @@ export function ListRowThumbnail({ record }: { record: PromptRecord }) {
       <Video size={16} style={{ color: semantic.textMuted }} />
     </div>
   )
-  return resolvedImage.imageUrl ? <VideoFrame url={resolvedImage.imageUrl} fallback={icon} /> : icon
+  return resolvedImage.imageUrl ? <VideoFrame urls={[resolvedImage.imageUrl ?? '', ...resolvedImage.candidates]} fallback={icon} /> : icon
 }
 
 export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {

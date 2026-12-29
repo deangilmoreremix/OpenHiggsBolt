@@ -50,4 +50,35 @@ describe('GO-Viral viewer audit', () => {
     expect(column.className).toContain('md:min-h-0');
     expect(screen.getByRole('dialog').className).toContain('md:grid-rows-[minmax(0,1fr)]');
   });
+  it('tries each address as a video before giving up', () => {
+    const made = videos();
+    show([{ ...pic('1'), fallbacks: ['https://x.test/1', 'https://x.test/1b'] }]);
+    act(() => { document.querySelector('.ims-img').dispatchEvent(new Event('error')); });
+    act(() => { document.querySelector('.ims-img').dispatchEvent(new Event('error')); });
+    act(() => { made.at(-1).dispatchEvent(new Event('error')); });
+    act(() => { made.at(-1).dispatchEvent(new Event('loadedmetadata')); });
+    expect(screen.getByTestId('player').getAttribute('src')).toBe('https://x.test/1b');
+  });
+  it('closes on the first Escape after a full screen picture turns into a video', () => {
+    const made = videos();
+    const onClose = vi.fn();
+    render(<ViralViewer item={pic('1')} items={[pic('1')]} onSelect={vi.fn()} onClose={onClose} onCreateStyle={vi.fn()} />);
+    act(() => { document.querySelector('[data-tool="fullscreen"]').click(); });
+    act(() => { document.querySelector('.ims-img').dispatchEvent(new Event('error')); });
+    act(() => { made.at(-1).dispatchEvent(new Event('loadedmetadata')); });
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    expect(onClose).toHaveBeenCalled();
+  });
+  it('tries every related address as a picture, then as a video', () => {
+    const other = { ...pic('2'), fallbacks: ['https://x.test/2', 'https://x.test/2b', 'https://x.test/2c'] };
+    show([pic('1'), other]);
+    const button = screen.getByLabelText('Open Picture 2');
+    const fail = (tag) => act(() => { button.querySelector(tag).dispatchEvent(new Event('error')); });
+    fail('img'); fail('img');
+    expect(button.querySelector('img').getAttribute('src')).toBe('https://x.test/2c');
+    fail('img');
+    expect(button.querySelector('video').getAttribute('src')).toBe('https://x.test/2#t=0.1');
+    fail('video');
+    expect(button.querySelector('video').getAttribute('src')).toBe('https://x.test/2b#t=0.1');
+  });
 });
