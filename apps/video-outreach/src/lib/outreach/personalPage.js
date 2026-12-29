@@ -13,6 +13,9 @@
 import { buildProspectVariant, cleanProspectPage, attachPageLink, sameBusiness } from './prospectPage.js';
 import { researchValues } from './research/personalize.js';
 import { chosenItem } from './research/selectedItem.js';
+import { variantFields } from './research/approvedVars.js';
+import { shareImageFor } from './thumb/link.js';
+import { reviewEntryAfterBuild } from './pageShare.js';
 
 const PAGE_ID = /^[A-Za-z0-9_-]{8,32}$/;
 const httpsUrl = (v) => (/^https:\/\/[^\s"'<>()\\]+$/i.test(String(v || '')) ? String(v) : '');
@@ -20,7 +23,8 @@ const httpsUrl = (v) => (/^https:\/\/[^\s"'<>()\\]+$/i.test(String(v || '')) ? S
 /**
  * The approved facts of one prospect in the shape buildProspectVariant reads. Only what researchValues returns is used: values the user
  * approved or typed (business name, product, service, an offer that is still in date). Pictures and the logo need usage rights, which Outreach does
- * not track, so none are passed on; brand colours and contact details are never passed on.
+ * not track, so none are passed on. Brand colour, contact details, price, headline, button text and booking / purchase links are passed on ONLY when the user
+ * approved (or typed) that exact value as an approved variable (VO-10, research/approvedVars.js); an unapproved or missing one is absent.
  */
 export function approvedProfileFor(prospect, rec, profile = null, { now = Date.now() } = {}) {
   const v = researchValues(rec, { now }).values;
@@ -36,10 +40,11 @@ export function approvedProfileFor(prospect, rec, profile = null, { now = Date.n
     services: v.service ? [{ name: v.service, approved: true, ...(chosenItem(rec, 'service')?.description ? { description: chosenItem(rec, 'service').description } : {}) }] : [],
     products: v.product ? [{ name: v.product, approved: true, ...(chosenItem(rec, 'product')?.description ? { description: chosenItem(rec, 'product').description } : {}) }] : [],
     offers: v.offer ? [{ name: v.offer, approved: true, ...(ends ? { endsAt: ends } : {}) }] : [],
+    ...(() => { const f = variantFields(rec, { now }); return { approvedVars: f.fields, approvedVarsOmitted: f.omitted }; })(),
   };
 }
 
-const hasApproved = (p) => !!(p.approvedFields.length || p.services.length || p.products.length || p.offers.length);
+const hasApproved = (p) => !!(p.approvedFields.length || p.services.length || p.products.length || p.offers.length || Object.keys(p.approvedVars || {}).length);
 const REVIEWED = ['approved', 'overridden'];
 
 /** What would go on the page, and whether it may be made at all. `factsStatus` is the Review card's state of the prospect's "Business facts". */
@@ -79,7 +84,7 @@ export async function createPersonalPage({ prospect, rec = null, profile = null,
   // Whatever the host says, the page is a draft unless it reports the master page already live (published somewhere else, never here).
   const page = cleanProspectPage({ pageId: out?.pageId, contactId: out?.contactId, url: out?.url, status: out?.published === true ? 'published' : 'draft', updatedAt: new Date(now).toISOString() });
   if (!page) return { ok: false, reason: 'The page tool returned an unusable link' };
-  return { ok: true, page, masterPageId: PAGE_ID.test(String(out?.masterPageId || out?.pageId || '')) ? (out.masterPageId || out.pageId) : page.pageId, transfer: plan.transfer, warnings: plan.warnings };
+  return { ok: true, page, masterPageId: PAGE_ID.test(String(out?.masterPageId || out?.pageId || '')) ? (out.masterPageId || out.pageId) : page.pageId, transfer: plan.transfer, warnings: plan.warnings, variant: plan.variant };
 }
 
 /** The contacts with the page link set on one prospect (every other field and contact untouched). */
@@ -105,15 +110,19 @@ export function createPageMaker({ getDraft, recOf, profileOf, factsStatusOf, hos
     const draft = getDraft();
     const rec = recOf(contact); let profile = null; try { profile = profileOf(rec); } catch { profile = null; }
     const video = draft.campaign?.url || draft.video?.url || '';
+    // THIS prospect's own thumbnail (their link only, matched by contact id; a still, never an animated GIF): their page's poster and link preview.
+    const thumbnail = shareImageFor((draft.campaign?.links || []).find((l) => String(l.contactId) === String(contact.id)));
     const done = await createPersonalPage({
       prospect: contact, rec, profile, factsStatus: factsStatusOf(contact), host: host(),
       master: { pageId: draft.personalPages?.masterPageId || draft.campaign?.page?.id || '', template: draft.page?.template || '', title: draft.name || '', videoUrl: video, duration: draft.video?.duration },
-      extras: { video, personalImage: getDraft().hostImages?.[String(contact.id)]?.images?.[0] || '', thumbnail: (draft.campaign?.links || []).find((l) => String(l.contactId) === String(contact.id))?.thumbnailUrl || '', bookingUrl: draft.cta?.url || '', ctaLabel: draft.cta?.label || '' },
+      extras: { video, personalImage: getDraft().hostImages?.[String(contact.id)]?.images?.[0] || '', thumbnail, bookingUrl: draft.cta?.url || '', ctaLabel: draft.cta?.label || '' },
       now: now(),
     });
     if (!done.ok) return done;
     draft.personalPages = { ...(draft.personalPages || {}), masterPageId: done.masterPageId };
     draft.contacts = attachPage(draft.contacts, contact.id, done.page);
+    // What the review table shows for this page (facts used, the thumbnail on it). Making the page again with new facts or a new thumbnail needs a new look.
+    draft.pageReview = { ...(draft.pageReview || {}), [String(contact.id)]: reviewEntryAfterBuild(draft.pageReview?.[String(contact.id)], { transfer: done.transfer, thumbnailUrl: done.variant?.thumbnail || '', now: now() }) };
     persist();
     return done;
   };

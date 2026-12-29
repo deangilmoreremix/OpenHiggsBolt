@@ -1,0 +1,31 @@
+[
+ {
+  "category": "render_runtime_selection",
+  "selected": "hyperframes",
+  "options_considered": [
+   {
+    "option": "hyperframes",
+    "reason": "HTML/GSAP captions and labels over footage"
+   },
+   {
+    "option": "ffmpeg",
+    "reason": "plain cuts only, no animated overlays"
+   },
+   {
+    "option": "remotion",
+    "rejected_because": "runtime not available on this machine"
+   }
+  ],
+  "approved_by": "user"
+ },
+ {
+  "category": "broll_source",
+  "selected": "existing app footage, $0",
+  "options_considered": [
+   "existing app footage",
+   "free stock via direct_clip_search",
+   "MuAPI generations"
+  ],
+  "approved_by": "user"
+ }
+]

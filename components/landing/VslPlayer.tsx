@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useRef, useState, type RefObject } from 'react';
-import { VSL } from '@/data/vsl';
+import { VSL, type VslVideo } from '@/data/vsl';
 
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 
@@ -8,7 +8,7 @@ const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 
  * The main overview video for the hero. A big play-arrow overlay makes it obvious this is a video,
  * and disappears once playing. preload="none": nothing downloads until play. Chapters seek and play.
  */
-export default function VslPlayer({ vsl = VSL, sectionId = 'vsl' }: { vsl?: typeof VSL; sectionId?: string }) {
+export default function VslPlayer({ vsl = VSL, sectionId = 'vsl' }: { vsl?: VslVideo; sectionId?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -112,7 +112,7 @@ export default function VslPlayer({ vsl = VSL, sectionId = 'vsl' }: { vsl?: type
           );
         })}
       </ol>
-      <p className="mt-3 text-center text-xs text-white/40">The studio results shown are real MuAPI output from this account: new runs made for this video, and finished runs shown in the studio's history. The SmartDownloader scene is the live app fetching, downloading and transcribing a free, openly licensed film. The personalization walkthrough uses a sample business. Generating your own uses your own MuAPI key.</p>
+      <p className="mt-3 text-center text-xs text-white/40">{vsl.extraNote ? `${vsl.extraNote} ` : null}The studio results shown are real MuAPI output from this account: new runs made for this video, and finished runs shown in the studio's history. The SmartDownloader scene is the live app fetching, downloading and transcribing a free, openly licensed film. The personalization walkthrough uses a sample business. Generating your own uses your own MuAPI key.</p>
     </div>
   );
 }

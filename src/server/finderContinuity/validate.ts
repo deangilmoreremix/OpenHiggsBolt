@@ -82,7 +82,7 @@ export function mapRpcError(error: { code?: string; message?: string } | null | 
 /** Text fields of a saved client that are kept. Anything else in the body is dropped, never stored. */
 const CLIENT_TEXT_FIELDS = [
   'name', 'businessName', 'industry', 'location', 'productService', 'offer', 'ctaHeadline', 'callToAction',
-  'phone', 'website', 'email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok', 'brandDescription',
+  'phone', 'website', 'email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok', 'brandDescription', 'tagline',
 ] as const
 const AUDIENCES = ['me', 'my-business', 'customer'] as const
 

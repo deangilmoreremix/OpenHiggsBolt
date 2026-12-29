@@ -30,6 +30,7 @@ import { slotFields, SLOT_DEFAULTS } from './slotFields.js';
 import { VideoReplyComponent } from './videoReply.jsx';
 import { ThanksContext, FormSettingsContext } from './context.js';
 import { choicesField } from './choicesField.jsx';
+import { ctaButtonsField, ctaBarPresetField, resolveCtaBar } from './CtaPresetFields.jsx';
 import { formOptionsField } from './formOptions.jsx';
 import { ListBuilderForm, OptinGate, PixelLoader, optinConfigField, defaultListBuilder, publicOptinConfig } from './optinForm.jsx';
 
@@ -40,6 +41,7 @@ const EXT_COMPONENTS = Object.assign({}, ...EXT.map((m) => m.components || {}));
 const T = (label) => ({ type: 'text', label });
 const tipped = (field, id) => ({ ...field, labelIcon: <VpTip id={id} /> });
 const A = (label) => ({ type: 'textarea', label });
+const SHOW_FIELD = (label) => ({ type: 'radio', label, options: [{ label: 'Show', value: true }, { label: 'Hide', value: false }] });
 // Words like "picture" or "image" in a text field's label would turn it into a library picker, so the alt prompt avoids them.
 const ALT_LABEL = 'Description for screen readers (required: say what it shows; leave empty only when it is purely decorative)';
 const lookFields = () => ({
@@ -50,7 +52,7 @@ const lookFields = () => ({
 });
 const iconField = { type: 'select', label: 'Icon', options: [{ label: 'None', value: '' }, ...ICON_KEYS.map((k) => ({ label: k, value: k }))] };
 const cols = { type: 'select', label: 'Width (grid columns)', options: [1, 2, 3, 4, 5, 6].map((n) => ({ label: `${n}`, value: n })) };
-const buttonArray = { type: 'array', label: 'Buttons', arrayFields: { label: T('Text'), url: T('Link (https, mailto: or tel:)'), style: { type: 'radio', label: 'Style', options: [{ label: 'Primary', value: 'primary' }, { label: 'Secondary', value: 'secondary' }] } }, getItemSummary: (i) => i.label || 'Button', defaultItemProps: { label: 'Button', url: '', style: 'secondary' } };
+const buttonArray = { type: 'array', label: 'Buttons', arrayFields: { label: T('Text'), url: T('Link (https, mailto: or tel:)'), style: { type: 'radio', label: 'Style', options: [{ label: 'Primary', value: 'primary' }, { label: 'Secondary', value: 'secondary' }] }, embed: { type: 'radio', label: 'Show the booking calendar under the buttons (Calendly, Cal.com or Google Calendar link only)', options: [{ label: 'No, just the button', value: 'no' }, { label: 'Yes, show it on the page', value: 'yes' }] } }, getItemSummary: (i) => i.label || 'Button', defaultItemProps: { label: 'Button', url: '', style: 'secondary', embed: 'no' } };
 const linkArray = (label) => ({ type: 'array', label, arrayFields: { label: T('Text'), url: T('Link (optional)') }, getItemSummary: (i) => i.label || 'Link', defaultItemProps: { label: 'Link', url: '' } });
 const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'number', 'date', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v === 'tel' ? 'phone' : v, value: v })) }, options: choicesField('Dropdown choices'), placeholder: T('Placeholder (shown before a choice is picked)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] }, step: { type: 'select', label: 'Step (multi-step form; 1 = single step)', options: [1, 2, 3, 4].map((n) => ({ label: `${n}`, value: n })) }, showIf: { type: 'object', label: 'Only show when an earlier box…', objectFields: { key: T('Earlier box name (a-z)'), op: { type: 'select', label: '…', options: [{ label: 'equals', value: 'equals' }, { label: 'does not equal', value: 'notEquals' }, { label: 'is one of (comma separated)', value: 'in' }, { label: 'is filled in', value: 'exists' }, { label: 'is empty', value: 'notExists' }, { label: 'contains', value: 'contains' }] }, value: T('Value') } } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
 
@@ -66,6 +68,7 @@ export const puckConfig = {
     fields: {
       design: { type: 'select', label: 'Look', options: [{ label: 'Clean', value: 'clean' }, ...PUCK_TEMPLATES.filter((t) => t.designClass).map((t) => ({ label: t.name, value: t.designClass }))] },
       accent: tipped(T('Accent colour (#hex)'), 'brandColor'),
+      secondary: T('Secondary colour (#hex, optional)'),
       background: T('Page background (#hex)'),
       text: T('Text colour (#hex)'),
       surface: T('Card colour (#hex)'),
@@ -76,14 +79,15 @@ export const puckConfig = {
       afterSubmitUrl: T('Link or section for the choice above (https link, or #name to scroll to)'),
       greeting: T('Greeting strip shown only on a personal link (e.g. "A personal video for {{firstname|you}}"; empty = none)'),
     },
-    defaultProps: { design: 'clean', accent: '#2563eb', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', greeting: '', afterSubmit: 'message', afterSubmitUrl: '' },
-    render: ({ children, design, accent, background, text, surface, headingFont, bodyFont, thanks, greeting, afterSubmit, afterSubmitUrl }) => {
+    defaultProps: { design: 'clean', accent: '#2563eb', secondary: '', background: '#ffffff', text: '#0f172a', surface: '', headingFont: '', bodyFont: '', thanks: 'Thanks! Check your inbox.', greeting: '', afterSubmit: 'message', afterSubmitUrl: '' },
+    render: ({ children, design, accent, secondary, background, text, surface, headingFont, bodyFont, thanks, greeting, afterSubmit, afterSubmitUrl }) => {
       const ok = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : d);
       const acc = ok(accent, '#2563eb');
       // Button text: whichever of white and near-black (#0b0f19, luminance 0.0053) has the higher contrast on the accent, so every accent stays as readable as it can be (WCAG AA 4.5:1 wherever one of the two can reach it).
       const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
       const style = { '--pk-accent': acc, '--pk-on-accent': (lum(acc) + 0.05) / 0.0553 > 1.05 / (lum(acc) + 0.05) ? '#0b0f19' : '#ffffff', '--pk-bg': ok(background, '#ffffff'), '--pk-text': ok(text, '#0f172a') };
       if (ok(surface, '')) style['--pk-card'] = surface;
+      if (ok(secondary, '')) style['--pk-secondary'] = secondary;
       // Optional font overrides: only allow-listed keys map to a CSS stack (see fontChoices.js).
       const fh = fontStack(headingFont); const fb = fontStack(bodyFont);
       if (fh) style['--pk-fh'] = fh;
@@ -115,7 +119,7 @@ export const puckConfig = {
         headline: A('Headline (wrap words in [[double brackets]] to highlight)'),
         subhead: A('Sub-headline'),
         bullets: { type: 'array', label: 'Tick list', arrayFields: { text: T('Text') }, getItemSummary: (i) => i.text || 'Item', defaultItemProps: { text: 'New point' } },
-        buttons: buttonArray,
+        buttons: ctaButtonsField(),
         chip: T("Label on the video (your own words over the picture; text inside a photo can't be edited, so swap the picture)"),
         photo: T('Placeholder image before the video plays (https link)'),
         ...slotFields(),
@@ -177,7 +181,7 @@ export const puckConfig = {
       defaultProps: { config: publicOptinConfig(defaultListBuilder('lead-generator')) },
       render: (p) => <><ListBuilderForm {...p} kind="lead-generator" /><OptinGate config={p.config} /><PixelLoader config={p.config} /></>,
     },
-    CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, offerFrom: tipped(T('Offer text shows from (date, empty = already started)'), 'offerWindow'), offerUntil: tipped(T('Offer text shows until (date, empty = no end date published)'), 'offerWindow'), icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
+    CtaBar: { label: 'Bottom button bar', resolveData: resolveCtaBar, fields: { text: T('Text beside the button (empty = button only)'), ctaPreset: ctaBarPresetField, label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, offerFrom: tipped(T('Offer text shows from (date, empty = already started)'), 'offerWindow'), offerUntil: tipped(T('Offer text shows until (date, empty = no end date published)'), 'offerWindow'), icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
     Footer: { label: 'Footer', fields: { text: T('Footer text'), logo: tipped(T('Logo image (https link)'), 'brandLogo'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, links: linkArray('Footer links') }, defaultProps: { text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [] }, render: (p) => <C.Footer {...p} /> },
     Showcase: {
       label: 'Text + picture (or photo banner)',
@@ -242,9 +246,10 @@ export const puckConfig = {
       fields: {
         role: { type: 'select', label: 'What the cards show', options: PROFILE_CARD_ROLES.map((r) => ({ label: { products: 'Products', services: 'Services', team: 'Team', events: 'Events', ratings: 'Ratings', offers: 'Offers', locations: 'Locations' }[r], value: r })) },
         title: T('Heading'), text: A('Text under the heading'),
+        showImage: SHOW_FIELD('Show the picture'), showPrice: SHOW_FIELD('Show the price (short fact)'), showDescription: SHOW_FIELD('Show the description'), showLink: SHOW_FIELD('Show the link'),
         items: { type: 'array', label: 'Cards (up to 12)', arrayFields: { image: T('Picture (https link, optional)'), imageAlt: T(ALT_LABEL), title: T('Title'), text: A('Text'), meta: T('Short fact (price, date, rating)'), url: T('Link (https, mailto: or tel:)'), linkLabel: T('Link text'), offerMeta: T('Offer badge (shown only while the offer runs)'), validFrom: T('Offer starts (date, optional)'), validUntil: T('Offer ends (date, optional)') }, getItemSummary: (i) => i.title || 'Card', defaultItemProps: { image: '', imageAlt: '', title: 'Card', text: '', meta: '', url: '', linkLabel: '' } },
       },
-      defaultProps: { role: 'services', title: 'What we offer', text: '', items: [{ image: '', imageAlt: '', title: 'First card', text: 'Say what it is in a sentence.', meta: '', url: '', linkLabel: '' }] },
+      defaultProps: { role: 'services', title: 'What we offer', text: '', showImage: true, showPrice: true, showDescription: true, showLink: true, items: [{ image: '', imageAlt: '', title: 'First card', text: 'Say what it is in a sentence.', meta: '', url: '', linkLabel: '' }] },
       render: (p) => <ProfileCards {...p} />,
     },
     ImageGallery: {

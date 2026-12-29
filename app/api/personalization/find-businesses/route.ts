@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { geocodeLocation, discoverBusinesses, searchBusinessesViaNominatim, deduplicateBusinesses, scoreAndSort, classifyRecords, excludeNationalChains, createCacheKey, businessDiscoveryCache } from '@/server/businessDiscovery'
 import type { BusinessDiscoveryRecord, OwnershipType } from '@/server/businessDiscovery'
+import { OSM_ATTRIBUTION_TEXT, OSM_COPYRIGHT_URL, OsmRateLimited } from '@/server/businessDiscovery/osmPolicy'
 import { getNicheMapping, getSupportedNiches } from '@/server/businessDiscovery'
 import { createStageDeadline, withDeadline, DeadlineExceededError, ROUTE_DEADLINE_MS } from '@/server/businessDiscovery/deadline'
 import { runBackfill, planBackfillStages, mergeDuplicates, BACKFILL_TARGET } from '@/server/businessDiscovery/backfill'
@@ -59,6 +60,7 @@ const ERROR_CODES = {
   UNEXPECTED_ERROR: 'UNEXPECTED_ERROR',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   RATE_LIMITED: 'RATE_LIMITED',
+  OSM_RATE_LIMITED: 'OSM_RATE_LIMITED',
 } as const
 
 // Client IP for rate limiting: see `@/server/clientIp` (Netlify's own header first, then x-real-ip, then the
@@ -121,6 +123,20 @@ function isUpstreamProviderError(message: string): boolean {
 function isBudgetExhausted(err: unknown): boolean {
   if (err instanceof DeadlineExceededError) return true
   return err instanceof Error && err.name === 'AbortError'
+}
+
+// The free OpenStreetMap services answered 429/503 (or told us to wait): say so, with how long, instead of the
+// generic "busy" copy. Results already found are kept by the client and the user can simply retry.
+function retryAfterSecondsOf(...errors: Array<Error | undefined>): number | null {
+  let wait: number | null = null
+  for (const e of errors) {
+    const ms = (e as { retryAfterMs?: unknown } | undefined)?.retryAfterMs
+    if (typeof ms === 'number' && ms > 0) wait = wait === null ? ms : Math.min(wait, ms)
+  }
+  return wait === null ? null : Math.max(1, Math.ceil(wait / 1000))
+}
+function osmRateLimitedMessage(seconds: number): string {
+  return `The free OpenStreetMap search services are rate-limited right now. Please try again in about ${seconds} second${seconds === 1 ? '' : 's'}, or enter a business website manually to continue.`
 }
 
 // Free-path actionable copy: when every Overpass mirror is down the caller
@@ -462,6 +478,7 @@ export async function POST(req: NextRequest) {
         count: cached.length,
         businesses: cached,
         providerUsed: 'OPENSTREETMAP',
+        attribution: { text: OSM_ATTRIBUTION_TEXT, url: OSM_COPYRIGHT_URL },
         durationMs: 0,
         cached: true,
       })
@@ -495,7 +512,22 @@ export async function POST(req: NextRequest) {
         return searchTimeoutResponse(correlationId)
       }
       const message = err instanceof Error ? err.message : 'Geocoding failed'
-      if (isUpstreamProviderError(message)) {
+      const geocodeWait = retryAfterSecondsOf(err instanceof Error ? err : undefined)
+      if (geocodeWait !== null) {
+        logPersonalization({
+          route: '/api/personalization/find-businesses',
+          stage: 'geocode',
+          provider: 'NOMINATIM',
+          httpStatus: 502,
+          safeErrorCode: ERROR_CODES.OSM_RATE_LIMITED,
+          safeMessage: 'Nominatim rate limited',
+          correlationId,
+          durationMs: Date.now() - startTime,
+        })
+        return serverErrorResponse(osmRateLimitedMessage(geocodeWait), correlationId, ERROR_CODES.OSM_RATE_LIMITED, { retryAfterSeconds: geocodeWait })
+      }
+      // A rate limit with no positive wait (Retry-After: 0) is still an upstream failure, not a bad request.
+      if (isUpstreamProviderError(message) || err instanceof OsmRateLimited) {
         logPersonalization({
           route: '/api/personalization/find-businesses',
           stage: 'geocode',
@@ -654,12 +686,16 @@ export async function POST(req: NextRequest) {
         nominatimError?.message ||
         'No businesses found for this niche and location'
 
+      const discoverWait = retryAfterSecondsOf(overpassError, nominatimError)
+
       logPersonalization({
         route: '/api/personalization/find-businesses',
         stage: 'discover',
         provider: 'OPENSTREETMAP',
         httpStatus: 502,
-        safeErrorCode: overpassError
+        safeErrorCode: discoverWait !== null
+          ? ERROR_CODES.OSM_RATE_LIMITED
+          : overpassError
           ? ERROR_CODES.OVERPASS_ALL_MIRRORS_FAILED
           : ERROR_CODES.DISCOVERY_UPSTREAM_FAILED,
         safeMessage,
@@ -668,12 +704,15 @@ export async function POST(req: NextRequest) {
       })
 
       return serverErrorResponse(
-        ALL_OVERPASS_FAILED_USER_MESSAGE,
+        discoverWait !== null ? osmRateLimitedMessage(discoverWait) : ALL_OVERPASS_FAILED_USER_MESSAGE,
         correlationId,
-        overpassError
+        discoverWait !== null
+          ? ERROR_CODES.OSM_RATE_LIMITED
+          : overpassError
           ? ERROR_CODES.OVERPASS_ALL_MIRRORS_FAILED
           : ERROR_CODES.DISCOVERY_UPSTREAM_FAILED,
         {
+          ...(discoverWait !== null ? { retryAfterSeconds: discoverWait } : {}),
           partial: {
             geocode: {
               latitude: geocodeResult.latitude,
@@ -827,6 +866,8 @@ export async function POST(req: NextRequest) {
         businesses: limited,
         stats,
         providerUsed: winner.source,
+        // OSM-derived data must be attributed wherever it is shown or exported (ODbL). Listings are never "verified".
+        attribution: { text: OSM_ATTRIBUTION_TEXT, url: OSM_COPYRIGHT_URL },
         durationMs,
         correlationId,
         ...(backfillMeta ? { backfill: backfillMeta } : {}),

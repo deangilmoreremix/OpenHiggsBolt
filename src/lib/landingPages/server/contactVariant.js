@@ -5,7 +5,7 @@
  * returns ONLY the allow-listed variant keys (sanitizeVariant): never the contact's email, notes or other fields.
  */
 import { CONTACT_ID_RE } from '../ids.js';
-import { sanitizeVariant, stripUnapprovedAssets, unapprovedAssetUrls, variantStale, VARIANT_LIMITS } from '../enhance/variants.js';
+import { sanitizeVariant, dropExpiredPrice, stripUnapprovedAssets, unapprovedAssetUrls, variantStale, VARIANT_LIMITS } from '../enhance/variants.js';
 import { getPublishedPage, validPageId } from './pages.js';
 import { PUBLIC_TOKEN_KEYS } from '../templates.js';
 
@@ -47,7 +47,7 @@ export async function getContactVariant(db, pageId, contactId) {
     if (variantStale(variant, current)) return null;
     if (data.fields.linkRevoked === true) return null;
     // Public output never carries a picture the page's own profile lists as unapproved.
-    const safe = stripUnapprovedAssets(variant, await blockedAssets(db, page.id));
+    const safe = stripUnapprovedAssets(dropExpiredPrice(variant), await blockedAssets(db, page.id));
     return Object.keys(safe).length ? safe : null;
   } catch {
     return null;
@@ -75,4 +75,15 @@ export async function resolvePublicContact(db, pageId, contactId) {
   } catch {
     return empty;
   }
+}
+
+/**
+ * The variant as the PUBLIC page may render it. The prospect's text, pictures and cards come from the stored variant. A
+ * booking or checkout link is in the variant ONLY when the owner ticked "Use each business's own booking and checkout
+ * link" while preparing it (default off; sanitizeVariant keeps calendar/checkout links only). The prospect's own email,
+ * phone and website are never part of a variant, so they can never become a button link.
+ */
+export function renderableVariant(variant) {
+  if (!variant || typeof variant !== 'object') return null;
+  return Object.keys(variant).length ? variant : null;
 }

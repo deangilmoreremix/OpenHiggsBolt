@@ -23,3 +23,8 @@
 .ims-compare .ims-compare-range { z-index: 1; }
 .ims-missing { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; text-align: center; color: #a1a1aa; font-size: 13px; }
 .ims-missing[hidden] { display: none; }
+/* Previous / next inside full screen. */
+.ims-step { display: none; position: absolute; top: 50%; z-index: 1; transform: translateY(-50%); min-width: 44px; min-height: 44px; font-size: 22px; background: rgba(0, 0, 0, 0.6); }
+.ims.is-fullscreen .ims-step { display: block; }
+.ims-step-prev { left: 8px; }
+.ims-step-next { right: 8px; }

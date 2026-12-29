@@ -140,7 +140,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
             <option value="">All sources</option>
             {sources.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
-          <button type="button" className={ui.ghost} disabled={!leads.length} onClick={download}><Download size={13} /> CSV</button>
+          <button type="button" className={ui.ghost} disabled={!leads.length} onClick={download} aria-label="Download CSV" title="Download this page's leads as a CSV file"><Download size={13} /> Download CSV</button>
         </div>
         {rules ? <p className="text-[11px] text-white/40">{SCORE_NOTE} Hover a score to see why.</p> : null}
         {!shown.length ? <p className="text-sm text-white/40">{leads.length ? 'No leads match.' : 'No leads yet. Form answers appear here, matched to the personal link they came from.'}</p> : (

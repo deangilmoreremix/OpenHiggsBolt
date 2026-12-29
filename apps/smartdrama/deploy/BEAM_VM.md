@@ -39,7 +39,7 @@ bash beam-vm-install.sh
 
 It asks for:
 
-- the studio's public https address (`AID_PUBLIC_URL`), for example `https://studio.smartvid.app`;
+- the studio's public https address (`AID_PUBLIC_URL`), for example `https://smartdrama.smartvid.app`;
 - `AID_CLERK_INSTANCES`, one line of JSON (format in [CLERK_SIGN_IN.md](CLERK_SIGN_IN.md); typing is hidden).
   Each instance's `origins` must list the address users open.
 
@@ -73,7 +73,7 @@ beam vm ports smartdrama
 
 Do not expose 8089. Leave the VM without an idle `--ttl`, or it will sleep.
 
-### studio.smartvid.app and studio.go.smartvid.app
+### smartdrama.smartvid.app and microdrama.go.smartvid.app
 
 Beam gives each port its own `*.app.beam.cloud` address. **Its documentation describes no custom domains for
 VMs**, and Clerk production sign-in does not work on the Beam address. Put one of these in front
@@ -93,7 +93,7 @@ With a tunnel you do not need `beam vm expose` at all.
 **B. A small server of your own running Caddy** (any DNS host). Point both names' A records at it. Caddyfile:
 
 ```
-studio.smartvid.app, studio.go.smartvid.app {
+smartdrama.smartvid.app, microdrama.go.smartvid.app {
     reverse_proxy https://YOUR-BEAM-HOST.app.beam.cloud {
         header_up Host {upstream_hostport}
     }
