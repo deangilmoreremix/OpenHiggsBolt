@@ -18,7 +18,7 @@ export const BRANDS = {
   }
 } as const
 
-const SMARTVID_HOSTS = ['studio.smartvid.app', 'smartvid.app', ...(process.env.NEXT_PUBLIC_SMARTVID_HOSTS || '')
+const SMARTVID_HOSTS = ['smartdrama.smartvid.app', 'smartvid.app', ...(process.env.NEXT_PUBLIC_SMARTVID_HOSTS || '')
   .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean)]
 
 export function resolveBrand(hostname: string): BrandId {

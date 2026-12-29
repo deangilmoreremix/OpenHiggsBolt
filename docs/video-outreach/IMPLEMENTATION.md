@@ -2,6 +2,40 @@
 
 Branch: `feat/video-outreach-scrapling-enhancements`. The per-item status is in [FEATURE_MATRIX.md](FEATURE_MATRIX.md) (generated from `scripts/video-outreach-matrix.mjs`). Read that first: this work does **not** deliver all 104 items. See "What is and is not done" below.
 
+## Merge ledger (VO-04 to VO-10)
+
+Taken from the GitHub pull request records (`merge_commit_sha`, `merged_at`) when this table was written. "Merged" means merged into the base branch only; none of it is production-verified. OHB merges into `main`; remix-new-editor (RNE) merges into `develop`.
+
+| Item | OHB pull request | OHB merge commit | RNE pull request | RNE merge commit |
+|---|---|---|---|---|
+| VO-04 local AI voiceover and script writer | 489 | `5b0a23ef22872a7dce13881d17c4802d416a5393` | 632 | `4de6c60c9019bd4da81eac5ad565db4bac7f8b74` |
+| VO-04 review fixes | none recorded here | | 680 (fixes for PR 632 review defects) | `07ac954cf6dbfa525413697156cb9cce5178bea2` |
+| VO-05 Scrapling research | 493 | `c363e58da9d0e1b1ec8f01a859ce25a1d329bcd3` | 633 | `05a458db555762016fb2b42d6496a14729eedf6e` |
+| VO-05 review fixes | none recorded here | | 681 (port of OHB 493 review findings) | `7059cdb65314fafeb6d616fde592a315db10ebb3` |
+| VO-06 recording, audio, editing, export | 499 | `a91ec48ff2cb32119e327feb554fda59ec161bbf` | 639 | `6e65b4096c86369826727e5ce89d760ecb3dbbbf` |
+| VO-07 free sound effects, music, audio library | 505 | `44c80310920e2e91ba3245e0629fd62374406ed1` | 651 | `9087bb4110ff5011fec2f4c1abd007f844c93b34` |
+| VO-07 review fixes | 510 | `9c6f550e7c5ad44304721faf44b87f9ec2b7ff15` | 653 | `dc77a5bc2294f947fe7be748f9be7ccf4f153fd0` |
+| VO-08 eye-contact coaching and experimental gaze adjustment | 518 | `545424d4cb1c996af47d2dfc6d2c056c6c722184` | 658 | `10c0c4fdb8466ba66c5474689a0d50933d119414` |
+| Recorder JSX runtime fix (studio build) | 524 | `34d4bcffa2e1b01f29db7e0ef412112d98552871` | none recorded here | |
+| VO-09 name card, greeting cover, record-the-name, mouth check | 528 | `062eddb0998cee845c3578bffc01019139f99f7b` | 673 | `c3826eed84bf751e8f65ba581f8651e477a394de` |
+| VO-10 slice B approved business variables and approval history | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | none recorded here | |
+| VO-10 slice A batch reliability | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 694 (port of VO-10 slices A and B to `develop`) | `608f9d52dd7480b42406dd443592b1d317655207` |
+| VO-10 slice D2 honest engagement analytics | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | none recorded here | |
+| VO-10 slice C thumbnails on personal pages, draft pages review and sharing | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | none recorded here | |
+| VO-10 slice D1 Lead Finder follows the OpenStreetMap usage policies | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | none recorded here | |
+
+Merge times (UTC, 2026-12-28): OHB 499 04:33, 505 06:27, 510 07:59, 518 11:46, 524 15:02, 528 16:09, 489 18:49, 493 18:50. RNE 632, 633, 639 04:13 to 04:14, 651 06:31, 653 07:59, 658 11:51, 680 17:19, 681 17:19, 673 18:39.
+
+VO-10 merge times (UTC, from the GitHub pull request records): OHB 537 2026-12-28 19:45, 539 2026-12-28 20:12, 541 2026-12-28 20:37, 543 2026-12-28 20:53, 544 2026-12-29 00:21; RNE 694 2026-12-28 23:29 (merged into `develop`). Not production-verified.
+
+### Owner decisions still open
+
+These are not resolved by any pull request above.
+
+- (a) Two competing approval stores on the shared Supabase project: OHB `outreach_prospect_reviews` / `outreach_business_profiles` against RNE `outreach_research_profiles` / `outreach_research_approvals`.
+- (b) Two different 30-layout thumbnail engines (one in each repository).
+- (c) Two video-reply storage designs: bucket `page-responses` against bucket `page-video-responses`.
+
 ## What was added to the existing studio
 
 Everything lives inside the existing Video Outreach app (`apps/video-outreach`). Nothing was duplicated: the research card is one new section on the existing Prospects step, and the existing writer, thumbnail, website-background and landing-link code was extended rather than replaced.
@@ -206,6 +240,8 @@ Evidence: [evidence/vo-06-workflow.md](evidence/vo-06-workflow.md). One headless
 
 ## VO-07: free sound effects, background music and audio library
 
+**Status: merged.** OHB pull request 505 into `main` as `44c80310920e2e91ba3245e0629fd62374406ed1`; RNE pull request 651 into `develop` as `9087bb4110ff5011fec2f4c1abd007f844c93b34`. Not production-verified.
+
 Evidence: [evidence/vo-07-audio.md](evidence/vo-07-audio.md). Levels: unit / build / browser (synthetic: stand-in providers, host page, storage) / live-provider (**none**) / production (**none**).
 
 ### Audit before the work
@@ -284,6 +320,8 @@ Each added asset stores title, creator, source URL, licence name and URL, the cr
 
 ### VO-07 review fixes
 
+**Status: merged.** OHB pull request 510 into `main` as `9c6f550e7c5ad44304721faf44b87f9ec2b7ff15`; RNE pull request 653 into `develop` as `dc77a5bc2294f947fe7be748f9be7ccf4f153fd0`. Not production-verified.
+
 Follow-up to the review of pull request 505 (branch `fix/vo-07-review-findings`, after the merge `44c80310`). Every inline comment was checked against the code; a regression test was written first and seen to fail on the merged code where the defect was in code (browser check below for ducking). Levels: unit / build / browser (synthetic) / live-provider (**none**) / production (**none**).
 
 | Finding | Verdict | Fix |
@@ -326,6 +364,8 @@ Limits left: a failed silence scan is retried on every preview refresh (not reme
 
 
 ## VO-08: experimental small gaze adjustment in the recorder (OpenHiggsBolt part)
+
+**Status: merged.** OHB pull request 518 into `main` as `545424d4cb1c996af47d2dfc6d2c056c6c722184` (this pull request carries both the gaze adjustment and the coaching sections below); RNE pull request 658 into `develop` as `10c0c4fdb8466ba66c5474689a0d50933d119414`. Not production-verified; no real-face check.
 
 Evidence: [evidence/vo-08-eye-correction.md](evidence/vo-08-eye-correction.md). Porting guide for remix-new-editor: [vo-08-port-note.md](vo-08-port-note.md). Levels: unit / build / browser (synthetic: a still, fake camera, software rendering, no GPU) / **real face (none)** / production (**none**).
 
@@ -402,6 +442,8 @@ Browser check of fix 1 on the built studio: `scripts/e2e-outreach/recorder-vo08-
 
 ## VO-08 coaching: eye-contact tracking, live coach, calibration, teleprompter guidance and report (OpenHiggsBolt port)
 
+**Status: merged** (with VO-08 above: OHB 518, RNE 658; see the merge ledger). Not production-verified; no real-face check.
+
 Evidence: [evidence/vo-08-eye-coaching.md](evidence/vo-08-eye-coaching.md). Parity notes: [vo-08-port-note.md](vo-08-port-note.md) section 6. Feature page: `docs/features/studio/video-outreach-eye-coaching.md`. Levels: unit / build / browser (synthetic: an AI-generated still and a warped copy, fake camera, no GPU) / **real face (none)** / production (**none**).
 
 Wording: it **measures and coaches**; it does not correct eye contact. The pixel correction above is a separate experimental option. Every figure is labelled "estimated".
@@ -449,6 +491,8 @@ Real-face thresholds and calibration quality are unverified. The Remotion Record
 
 
 ## VO-09 A (gap A): name card and greeting cover, no lip-sync
+
+**Status: merged.** VO-09 (A, B, C, the integration and the final repairs below) was merged as OHB pull request 528 into `main` as `062eddb0998cee845c3578bffc01019139f99f7b`; RNE pull request 673 into `develop` as `c3826eed84bf751e8f65ba581f8651e477a394de`. Not production-verified.
 
 Wording used everywhere: "Covers the mouth while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice." Nothing in this task lip-syncs, alters the mouth or face, or claims to. The optional paid MuAPI lip-sync (`lib/outreach/lipsync.js`) is unchanged, opt-in and never switched on here; when it is on, the cover steps aside (the mouth is already matched) and only the name card stays.
 
@@ -713,9 +757,44 @@ Review findings on the research card, all in `apps/video-outreach/src/lib/outrea
 
 ## Recorder JSX runtime in the studio build
 
+**Status: merged.** OHB pull request 524 into `main` as `34d4bcffa2e1b01f29db7e0ef412112d98552871`. Not production-verified.
+
 The full-screen recorder (`src/features/recorder`, `.tsx`) is written for the automatic JSX runtime, and several files use JSX with no React value import (`RescanDevices.tsx` imports nothing from React as a value; `RecordingView.tsx` has only `import type React`). The studio is built by `apps/video-outreach/vite.config.mjs` (root script `build:video-outreach`), which has no React plugin, and the folder has no `tsconfig.json`, so esbuild emitted bare `React.createElement` and the recorder threw `ReferenceError: React is not defined` as soon as it opened. `vite.config.mjs` now sets `esbuild: { jsx: 'automatic' }`; files that import React are unaffected. `tests/video-outreach/recorder/jsxRuntime.vitest.test.js` transforms every recorder `.tsx` with that config and fails on any unbound `React.*`. Checked in Chromium against the built studio: before, "React is not defined" and no recorder; after, the recorder opens and `recorder-vo08-reopen.cjs` passes 11 of 11 (Chromium fake camera, stand-in host; not production).
 
+## VO-09 known limitations carried forward
+
+**Status: merged** (OHB 528, RNE 673). What follows is not done or not verified as of this ledger.
+
+1. The optional "Short fade" between a recorded name clip and the shared recording does nothing on website-background layouts: the second-camera track is excluded from transition pairing in `timelineToComposition`. It is cosmetic. It was found by review on RNE 673; it probably applies to this repository too, but that has **not been verified here**.
+2. Carried forward to VO-11: real-face calibration, real devices, Firefox, Safari and mobile.
+3. Carried forward to VO-12: production verification of go.smartvid.app and smartvid.app; legal review of the face-model licence (the model cards say Apache-2.0, but the stated intended use is "AR entertainment"); redeploy of the Beam / Scrapling worker (the deployed worker is older than the source; this needs owner approval and Beam credentials, and has not been done); Freesound API terms.
+
+The open owner decisions (approval stores, thumbnail engines, video-reply storage) are listed in the merge ledger at the top of this file.
+
+## VO-10 slice A: batch reliability
+
+**Status: merged.** OHB pull request 539 into `main` as `ad27e10e0323bfa608c00af5109c77416abb413e`; ported to `develop` with slice B as RNE pull request 694 (`608f9d52dd7480b42406dd443592b1d317655207`). Not production-verified.
+
+Scope: the Generate step of `OutreachStudio.js` for larger campaigns. New pure module `lib/outreach/batchRun.js`; `prospectRetry.js` and `lipsync.js` extended (ported from the RNE design: `retryPlan`, `retryCostMessage`, `mergeRetriedLinks`, `generateCampaign({ only, payLipsync })`, `lipsyncContacts({ only })`).
+
+- **Approved-only rule** (`generationScope`): with no `only`, a campaign that has approved prospects generates only those, each skipped prospect shown with its reason and left with the link it had; with none approved, or no campaign yet, it generates everyone and says so. Never zero. "Generate everyone instead" overrides it. Approvals go stale when a thumbnail is remade (the review fingerprint includes it): the prospect shows "changed since approved" and is approved again by a person.
+- **Progress rows**: the run record (ids and step states: site, voice, lip-sync, thumbnail) drives one row per prospect; saved in this browser per owner and campaign like `bulkCampaign.saveRun`.
+- **Retry / Regenerate one**: `generateCampaign({ only })` voices, lip-syncs and republishes through the same caches; every other prospect's link is kept (`mergeRetriedLinks`), only the target's thumbnail is remade. A failed greeting voice is now isolated per prospect (`voiceEach`) and listed (`draft.voiceErrors`); a run in which nothing could be voiced still fails as before. Regenerate reuses saved greetings, lip-sync clips and website pictures (it does not force a fresh take), republishes the campaign project and remakes that thumbnail; it re-asks before any paid request (`retryCostMessage`).
+- **Pause / Resume**: Pause holds before the next prospect (site capture, voicing, lip-sync job start, thumbnail), so running jobs finish; Resume continues in the same run, or after a reload from the saved record (confirm again, then cached work is skipped, a published campaign is not republished). Stop is unchanged.
+- **Not changed**: no new dependency, paid API, Beam deployment, table, migration or entitlement; no lip-sync or eye-contact claim; VO-09 name card, clip, cutaway and mouth check untouched; nothing is sent.
+
+### Evidence (honest labels)
+
+| Check | Result | Kind |
+|---|---|---|
+| `tests/video-outreach/outreach/batchRun.vitest.test.js` (28): scope rule, run record, pause/resume persistence, failed voice isolation and listing, retry merge, cost messages, `lipsyncContacts` with `only`, no duplicate paid calls, Pause between jobs | pass (they fail on `origin/main`: the module and options do not exist) | unit |
+| Built studio in real headless Chromium (`scripts/e2e-outreach-vo10/batch.cjs`, scenarios `five`, `pause`, `reload`, `stop`, `approved`, `big`), stand-in host, Supabase, speech service and test-pattern video; contacts are made-up `*.example` addresses; **nothing real, nothing sent** | see the PR | browser, stand-in |
+
+Not covered by the browser run: lip-sync (needs the WebCodecs cut and a paid request; covered by unit tests of `lipsyncContacts` only), the real speech service, real Supabase, a very large campaign (500). A retry or regenerate that makes a greeting longer than every other greeting changes the lip-sync window; the other prospects' lip-sync clips are then not remade (they are not paid for in a single-prospect run), which is a known edge.
+
 ## VO-10 slice B: approved business variables and the approval history
+
+**Status: merged.** OHB pull request 537 into `main` as `06fea344dc47e4e44859ee7aec38321254e49137`; ported to `develop` with slice A as RNE pull request 694. Not production-verified.
 
 Nine business details (price, headline, call-to-action text, booking link, purchase link, phone, email, address, brand colour) are used in scripts, messages and personal page variants only after a person approves or types them; each keeps its page and read time. Pure logic in `apps/video-outreach/src/lib/outreach/research/approvedVars.js` (stored in `rec.approved.vars`, so a new scan keeps it); page side in `prospectPage.js` / `personalPage.js` and the server allow-list `src/lib/landingPages/enhance/variants.js` (`price`, `contact`; headline / subhead / button text now HTML-stripped). The Review card shows a per-prospect "Approval history" (`review/trail.js`; `stamp()` keeps a capped `history`). The Research card has a "Details for pages and messages" block (`ApprovedVarsCard.js`, mounted in `ResearchPanel.js`). No new dependency, table, migration, deployment or entitlement change; `OutreachStudio.js` is not touched.
 
@@ -724,3 +803,45 @@ Nine business details (price, headline, call-to-action text, booking link, purch
 | New tests: `tests/outreach/research/approvedVars.vitest.test.ts`, `approvedVarsPanel.vitest.test.ts`, `tests/outreach/review/trail.vitest.test.ts`, `src/lib/landingPages/__tests__/approvedVariantFields.test.js`, `approvedVariantRender.test.jsx` | pass | unit / jsdom / server-render |
 | Headless Chromium (`scripts/e2e-outreach-vo10b/render.cjs`) loads the server-rendered page of a prospect with approved fields and of one with none: approved ones visible, rejected / unapproved ones absent, only https / tel: / mailto: links | pass | browser (rendered markup, not a deployed page) |
 | Not verified: a real worker scan feeding the candidates (the fixture is the VO-05 contract fixture), a deployed page, the booking / purchase link swap on a real calendar or checkout button | not verified | n/a |
+
+**VO-10 slice A, review round 4.** A first generation (nothing reviewed yet) now says so on screen. A subset run (retry/regenerate) restores every other prospect's published greeting (`draft.publishedVariants`) even if the cache now holds a different one; a campaign published before greetings were recorded, or a shared lip-sync window/clip that would change, stops before anything is paid or published with a plain message. A paid lip-sync clip is saved with the draft the moment it exists, a thumbnail is recorded done only after a successful save, Pause is honoured during picture-layout thumbnails and page publishing, and the run record keeps the current run's targets so Resume never picks up rows of an earlier run. Evidence: vitest `tests/video-outreach/outreach/batchRun.vitest.test.js`, headless Chromium `scripts/e2e-outreach-vo10/batch.cjs`.
+
+## VO-10 slice D1: Lead Finder follows the free OpenStreetMap services' usage policies
+
+**Status: merged.** OHB pull request 544 into `main` as `992436fd161865c8ce0b832d86e79ca04493a3a1`. Not production-verified; the live services were not called.
+
+Overpass is asked one endpoint at a time with fallback (not five in parallel; maps.mail.ru and the duplicate z. endpoint dropped), with `Retry-After` honoured, a shared 1 s start gate and a bounded in-memory cache; the Lead Finder geocoder, its business-list search and the Outreach site-shot map background now share ONE Nominatim client (`src/server/businessDiscovery/nominatimClient.ts`: one 1 s+ gate, one cache, one generic app User-Agent). "© OpenStreetMap contributors (ODbL)" (link to openstreetmap.org/copyright) is shown under results and added to the CSV export as a separate trailing row; a rate-limited answer says so with the wait. Evidence: **mocked-service** vitest only (`zz-osm-usage-policy.test.ts`, `osmSharedGeocoder.vitest.test.ts`, `osmAttribution.test.tsx`); the live Overpass/Nominatim were not called, so real-service behaviour is not verified. Details: `docs/features/studio/video-outreach-lead-finder-osm-policy.md`.
+
+**Status (slice D2): merged.** OHB pull request 541 into `main` as `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089`. Not production-verified.
+
+**VO-10 slice D2 (analytics honesty).** The engagement report and card keep "not measured" (null, shown as a dash) apart from a real 0; rates show their denominator and never turn 0 or unknown into 0%; per-prospect watch time is shown (plays with no recorded seconds read "not measured"); button clicks are labelled as clicks and the card splits "Clicked to book" from "Booking confirmed" (only a `booking_confirmed` event); a legend explains the dash. `engagementReconcile.js` recomputes the report from raw sessions/events/clicks. Evidence: vitest `tests/outreach/engagementHonesty.vitest.test.js` (13 tests, SYNTHETIC events, not production data), headless Chromium `scripts/e2e-outreach-vo10d2/render.cjs` on the real component's markup (not a deployed page). Not verified: a live database, real viewer traffic. Detail: `docs/features/studio/video-outreach-analytics-honesty.md`.
+
+## VO-10 slice C: thumbnail on each prospect's page, draft pages review and sharing
+
+**Status: merged.** OHB pull request 543 into `main` as `17c8c33844a35e40a495538794e4e1401ba9c5d0`. Not production-verified.
+
+A prospect's own thumbnail is now attached to their page: the variant allow-list (`sanitizeVariant`) carries one more key, `thumbnail` (a plain https still: no credentials, no secret in the address, never an animated GIF, at most 2048 characters, refused rather than cut). `applyVariantToPuck` puts it in the hero's picture slot (the video's poster) and the route `app/p/[slug]/page.tsx` also uses it as that link's `poster_url` and, through `buildMetadata({ personal, personalImage })`, as the `og:image` / `twitter:image` of a personal link. The route reads it for ONE contact through the existing `resolvePublicContact` (one read per request, shared by the metadata and the page): an unknown, malformed, other-page, revoked or unpublished contact gives nothing, so the generic picture stays. Title and description of a personal link stay the page's own (no name or company). The studio picks the thumbnail from THAT prospect's link only (`shareImageFor`: a still, never the GIF).
+
+Bulk draft pages reuse `bulkSteps` / `createPageMaker` (no rebuild): a "Make draft pages for everyone" button starts the existing bulk run with pages on. `lib/outreach/pageShare.js` (pure) keeps `draft.pageReview[id]` (facts used, left out, thumbnail on the page, human approval) and builds the review rows and the share outputs; `PageReview.js` / `PageReviewGlue.js` are the card. Approval is a person's tick and survives only an identical update; a new thumbnail or new facts need a new look. Publish is one button (after a confirm) behind a new host hook `window.__ovPublishPersonalPages(pageId)` (`src/lib/outreach/personalPagePublish.ts`, kept apart from `personalPageHost.ts`, which still has no way to publish), calling the existing `updatePage(id, { published: true })` with its server-side checks. Sharing offers only ticked pages: CSV (prospect, company, personal link, thumbnail URL, status; email only on request), copy one / all links, email text (subject and body with the link, copied by the person, never sent), QR PNG (existing `qrcode` helpers) and a preview link. Re-making a page keeps the same personal link, so links already shared keep working.
+
+| Check | Result | Kind |
+|---|---|---|
+| `src/lib/landingPages/__tests__/personalThumbnail.test.js` (24), `personalThumbnailRoute.test.tsx` (6), `personalThumbnailRender.test.jsx` (5); `tests/outreach/bulk/pageShare.vitest.test.ts` (13), `pageReview.vitest.test.ts` (14) | pass | unit / jsdom / route with a fake database / server-render |
+| Headless Chromium (`scripts/e2e-outreach-vo10c/render.cjs`): server-rendered pages of two prospects and one without a thumbnail, with the preview tags: each page's video poster and `og:image` is its own prospect's thumbnail, never the other's; none keeps the page's own | pass | browser (rendered markup, pictures not fetched, not a deployed page; the `<head>` is built with `previewMetaTags` from `buildMetadata`'s output, Next's own head rendering was not run) |
+| Not verified: a real publish against Video Pages, a real link preview in a chat app (apps cache previews), a deployed page, a printed QR scan | not verified | n/a |
+
+**Follow-up (links stay off until ticked; previews are not visits).** Publish (N) first switches off (existing `revokeContactLink`) every personal link on the campaign page whose page is not ticked, and switches ticked ones that were held back on (`restoreContactLink`), then publishes. It is fail-closed: the host hook `window.__ovHoldPersonalLinks` (`holdPersonalLinks` in `src/lib/outreach/personalPagePublish.ts`) revokes first, stops at the first failure, and the studio then publishes nothing. `draft.linksHeld[contactId]` remembers what was switched off so repeats make no needless calls; un-ticking a page of a live campaign page, and making new draft pages on a live one, switch the links off at once (`linkPlan`, `publishConfirmText` in `pageShare.js`). The confirm states exactly how many links go live and how many stay off. Unticked links resolve to nothing on the public route (the existing `linkRevoked` path). "Preview what they see" opens the link with `?preview=1`: `app/p/[slug]/page.tsx` honours it only when the signed-in viewer owns the page (`isPageOwner`) and then passes `previewing` to `PublicPage`, which records no view, click, scroll, heat or tracker event and submits no form; for anyone else the flag does nothing (same page, recorded as usual). Tests: `tests/outreach/bulk/pageLinkHold.vitest.test.ts`, `src/lib/landingPages/__tests__/publicPagePreview.test.jsx`, `personalThumbnailRoute.test.tsx` (preview block).
+
+Limits: an owner who is signed out (or in a browser without the app's session) who opens a preview link is recorded as that prospect; "Preview what they see" cannot be used by someone who is not the owner to skip recording; draft pages made on an already-live campaign page by the per-prospect "Update personal page" button (not the bulk button) stay open until the next Publish, Clear approvals or bulk run switches them off; no new dependency, table, migration, paid request, deployment or entitlement change.
+
+## VO-10 known limitations and not-yet-verified
+
+**Status: merged** (OHB 537, 539, 541, 543, 544; RNE 694). What follows is taken from the slice sections above and the pull request descriptions; it is not done or not verified as of this ledger.
+
+1. The per-prospect "Update personal page" button (not the bulk button) can leave a new link open until the next Publish, Clear approvals or bulk run switches it off (slice C).
+2. The booking / purchase link swap on a real calendar or checkout button is not verified (slice B).
+3. A retry or regenerate that makes a greeting longer than every other greeting changes the lip-sync window; the other prospects' clips are then not remade, and a shared lip-sync window or clip that would change stops the run before anything is paid, so it needs a full regenerate (slice A).
+4. A campaign published before greetings were recorded (no `publishedVariants`) stops a subset run with a plain message; it needs one full regenerate (slice A).
+5. Finder (slice D1) and analytics (slice D2) were tested with mocked services and synthetic events only. Nothing was verified against the live Overpass or Nominatim services, a live Supabase database, real viewer traffic or a deployed page. Slice B candidates come from the VO-05 contract fixture, not a live worker scan; slice C was not checked against a real Video Pages publish, a real link preview in a chat app or a printed QR scan.
+6. Follow-up needing `OutreachStudio.js` (not edited in slice D2): campaigns whose stats are not yet loaded are summarized as zeros before they reach `compareCampaigns`; the fix is to pass null or omit the summary for those.
+7. In remix-new-editor (RNE 694) the personal-page variant builder and the Review card are not present, so approved variables reach scripts but not personal pages there yet.

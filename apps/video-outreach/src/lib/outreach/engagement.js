@@ -43,7 +43,7 @@ export function allowedEvents(events) {
   return out;
 }
 
-const blank = (id) => ({ prospectId: id, views: 0, plays: 0, watchPercent: 0, completes: 0, ctaClicks: 0, bookingClicks: 0, productClicks: 0, serviceClicks: 0, formStarts: 0, formSubmits: 0, visits: 0, repeatVisits: 0, maxScroll: 0, heatClicks: 0, watchSeconds: 0, lastSeen: '', sources: [] });
+const blank = (id) => ({ prospectId: id, views: 0, plays: 0, watchPercent: 0, completes: 0, ctaClicks: 0, bookingClicks: 0, bookingsConfirmed: 0, productClicks: 0, serviceClicks: 0, formStarts: 0, formSubmits: 0, visits: 0, repeatVisits: 0, maxScroll: 0, heatClicks: 0, watchSeconds: 0, lastSeen: '', sources: [] });
 const later = (a, b) => (!a || Date.parse(b) > Date.parse(a) ? b : a);
 
 /**
@@ -80,7 +80,8 @@ export function buildEngagement({ videoByContact = null, pageByContact = null, e
     const pid = pageContactToProspect[e.contactId]; if (!pid) return;
     const r = get(String(pid)); mark(r, 'events');
     if (e.kind === 'view') { (visitsBy[pid] ||= new Set()).add(e.session); }
-    else if (e.kind === 'booking_click' || e.kind === 'booking_confirmed') r.bookingClicks += 1;
+    else if (e.kind === 'booking_click') r.bookingClicks += 1;
+    else if (e.kind === 'booking_confirmed') r.bookingsConfirmed += 1; // only a recorded confirmation is a booking; a click is only a click
     else if (e.kind === 'form_start') r.formStarts += 1;
     else if (e.kind.startsWith('scroll_')) r.maxScroll = Math.max(r.maxScroll, n(e.kind.slice(7)));
     else if (e.kind === 'cue_click') { const k = componentKinds[e.componentId]; if (k === 'product') r.productClicks += 1; else if (k === 'service') r.serviceClicks += 1; }
@@ -103,7 +104,8 @@ export function scoreEngagement(rec) {
   if (n(r.watchPercent) >= 90) add(WEIGHTS.watch90, 'Watched at least 90%');
   else if (n(r.watchPercent) >= 50) add(WEIGHTS.watch50, 'Watched at least half');
   if (n(r.ctaClicks) > 0) add(WEIGHTS.cta, 'Clicked the button');
-  if (n(r.bookingClicks) > 0) add(WEIGHTS.booking, 'Clicked to book');
+  if (n(r.bookingsConfirmed) > 0) add(WEIGHTS.booking, 'Booking confirmed');
+  else if (n(r.bookingClicks) > 0) add(WEIGHTS.booking, 'Clicked to book');
   if (n(r.productClicks) + n(r.serviceClicks) > 0) add(WEIGHTS.productOrService, 'Clicked a product or service');
   if (n(r.formStarts) > 0 && n(r.formSubmits) === 0) add(WEIGHTS.formStart, 'Started the form');
   if (n(r.formSubmits) > 0) add(WEIGHTS.formSubmit, 'Sent the form');
@@ -117,18 +119,21 @@ export function scoreEngagement(rec) {
 }
 
 /** Campaign view: counts of prospects (not events) at each step, plus the average of the scores. Rates divide by prospects with a link. */
-export function summarizeEngagement(list, { total } = {}) {
+export function summarizeEngagement(list, { total, eventsMeasured = true } = {}) {
   const rows = Array.isArray(list) ? list : [];
   const count = (f) => rows.filter(f).length;
   const base = Math.max(n(total), rows.length);
   const rate = (x) => (base > 0 ? Math.round((x / base) * 1000) / 10 : null);
   const s = {
     prospects: base, withActivity: count((r) => r.score > 0), opened: count((r) => r.views > 0), played: count((r) => r.plays > 0), watched50: count((r) => r.watchPercent >= 50), completed: count((r) => r.completes > 0 || r.watchPercent >= 100),
-    clicked: count((r) => r.ctaClicks > 0), booked: count((r) => r.bookingClicks > 0), productOrService: count((r) => r.productClicks + r.serviceClicks > 0), formStarted: count((r) => r.formStarts > 0 || r.formSubmits > 0), formSubmitted: count((r) => r.formSubmits > 0), returned: count((r) => r.repeatVisits > 0),
+    clicked: count((r) => r.ctaClicks > 0), bookingClicked: count((r) => r.bookingClicks > 0 || r.bookingsConfirmed > 0), bookingConfirmed: count((r) => r.bookingsConfirmed > 0), productOrService: count((r) => r.productClicks + r.serviceClicks > 0), formStarted: count((r) => r.formStarts > 0 || r.formSubmits > 0), formSubmitted: count((r) => r.formSubmits > 0), returned: count((r) => r.repeatVisits > 0),
     scrolled75: count((r) => r.maxScroll >= 75), avgScore: rows.length ? Math.round(rows.reduce((a, r) => a + n(r.score), 0) / rows.length) : 0,
     bands: Object.fromEntries(BANDS.map((b) => [b.id, count((r) => r.band === b.id)])), note: NOTE,
   };
   s.rates = { opened: rate(s.opened), played: rate(s.played), completed: rate(s.completed), clicked: rate(s.clicked), formSubmitted: rate(s.formSubmitted) };
+  // Numbers that only the page's visit events can show are not measured when those events were not read: null, never 0.
+  if (!eventsMeasured) ['returned', 'scrolled75', 'bookingClicked', 'bookingConfirmed', 'productOrService'].forEach((k) => { s[k] = null; });
+  s.eventsMeasured = !!eventsMeasured;
   if (total != null && n(total) > rows.length) s.bands.none += n(total) - rows.length;
   return s;
 }
@@ -142,8 +147,8 @@ export function rankEngagement(prospects, records) {
 const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 /** CSV of the engagement counts and score per prospect (no emails, no form content). */
 export function engagementCsv(ranked) {
-  const head = ['name', 'company', 'score', 'band', 'views', 'plays', 'watch_percent', 'completed', 'button_clicks', 'booking_clicks', 'product_clicks', 'service_clicks', 'form_started', 'form_sent', 'repeat_visits', 'max_scroll', 'last_seen', 'why'];
+  const head = ['name', 'company', 'score', 'band', 'views', 'plays', 'watch_percent', 'completed', 'button_clicks', 'booking_clicks', 'bookings_confirmed', 'product_clicks', 'service_clicks', 'form_started', 'form_sent', 'repeat_visits', 'max_scroll', 'last_seen', 'why'];
   const lines = [head.join(',')];
-  (ranked || []).forEach(({ prospect: p, rec }) => lines.push([[p.firstName, p.lastName].filter(Boolean).join(' ') || p.name || '', p.company || '', rec.score, rec.bandLabel, rec.views, rec.plays, rec.watchPercent, rec.completes, rec.ctaClicks, rec.bookingClicks, rec.productClicks, rec.serviceClicks, rec.formStarts, rec.formSubmits, rec.repeatVisits, rec.maxScroll, rec.lastSeen, rec.reasons.join('; ')].map(cell).join(',')));
+  (ranked || []).forEach(({ prospect: p, rec }) => lines.push([[p.firstName, p.lastName].filter(Boolean).join(' ') || p.name || '', p.company || '', rec.score, rec.bandLabel, rec.views, rec.plays, rec.watchPercent, rec.completes, rec.ctaClicks, rec.bookingClicks, rec.bookingsConfirmed, rec.productClicks, rec.serviceClicks, rec.formStarts, rec.formSubmits, rec.repeatVisits, rec.maxScroll, rec.lastSeen, rec.reasons.join('; ')].map(cell).join(',')));
   return lines.join('\r\n');
 }

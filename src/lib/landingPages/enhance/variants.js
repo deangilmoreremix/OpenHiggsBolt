@@ -38,6 +38,16 @@ export function variantVideoUrl(raw) {
   return VIDEO_EXT.test(u) ? u : '';
 }
 
+// A prospect's own thumbnail (VO-10 slice C): a STILL picture (never an animated GIF: chat and social previews do not animate it) at a plain https address,
+// without credentials or a secret in the address. It becomes that contact's video poster and, on a personal link, the social preview picture.
+const SECRET_QUERY = /[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i;
+export function variantThumbnail(v) {
+  if (typeof v !== 'string' || v.length > 2048) return ''; // a longer address is refused, never cut short into a different one
+  const s = https(v);
+  if (!s || SECRET_QUERY.test(s)) return '';
+  try { const u = new URL(s); return u.username || u.password || /\.gif$/i.test(u.pathname) ? '' : s; } catch { return ''; }
+}
+
 /** A phone number worth a tel: link: 7 to 15 digits, an optional leading +, nothing else but spacing. Returns { text, dial } or null. */
 export function variantPhone(v) {
   const raw = String(v ?? '').trim();
@@ -95,7 +105,7 @@ export function sanitizeVariant(raw) {
     price: /\d/.test(price) && priceMethod ? price : '', priceMethod: /\d/.test(price) && priceMethod ? priceMethod : '', priceReadAt: /\d/.test(price) ? priceReadAt : '', contact: Object.keys(cleanContact).length ? cleanContact : null,
     logo: safeImageUrl(r.logo), accent: HEX6.test(r.accent || '') ? String(r.accent).toLowerCase() : '',
     bookingUrl: isCalendarUrl(r.bookingUrl) ? clip(r.bookingUrl, 2048) : '', purchaseUrl: checkoutHref(clip(r.purchaseUrl, 2048)),
-    heroImage: safeImageUrl(r.heroImage), poster: safeImageUrl(r.poster), video: variantVideoUrl(r.video),
+    heroImage: safeImageUrl(r.heroImage), poster: safeImageUrl(r.poster), thumbnail: variantThumbnail(r.thumbnail), video: variantVideoUrl(r.video),
     offer: offer && offer.name ? offer : null,
     products: (Array.isArray(r.products) ? r.products : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.products),
     services: (Array.isArray(r.services) ? r.services : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.services),
@@ -174,6 +184,9 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   // The picture shown before play: the prospect's thumbnail, else their approved picture. A variant never keeps the page's own picture over a video of its own (see VideoPlayer).
   if (v.poster || v.heroImage) { if (hero) { hero.props.slotImage = v.poster || v.heroImage; applied.push(v.poster ? 'thumbnail' : 'hero image'); } else fallbacks.push(v.poster ? 'thumbnail' : 'hero image'); }
   if (v.video) { if (hero) { hero.props.slotVideo = v.video; applied.push('video'); } else fallbacks.push('video'); }
+  // The prospect's own thumbnail is the picture the video shows before it plays (the hero's picture slot is the video's poster). It is the picture they clicked in
+  // the email, so it wins over a generic hero picture; a page without a hero keeps its own, and the server also sets it as the page poster (app/p/[slug]/page.tsx).
+  if (v.thumbnail) { if (hero) { hero.props.slotImage = v.thumbnail; applied.push('thumbnail'); } else fallbacks.push('thumbnail (this page has no picture slot)'); }
   // The label changes; the destination (url) never does.
   // The bottom button bar when the design has one, else the hero's first button that already links somewhere.
   if (v.ctaLabel) {
@@ -339,7 +352,7 @@ export function stripUnapprovedAssets(variantRaw, blocked) {
   const v = sanitizeVariant(variantRaw);
   if (!blocked || !blocked.size) return v;
   const out = { ...v };
-  for (const k of ['logo', 'heroImage', 'poster', 'video']) if (out[k] && blocked.has(out[k])) delete out[k];
+  for (const k of ['logo', 'heroImage', 'poster', 'thumbnail', 'video']) if (out[k] && blocked.has(out[k])) delete out[k];
   for (const k of ['products', 'services']) if (out[k]) { out[k] = out[k].map((c) => (c.image && blocked.has(c.image) ? { ...c, image: '' } : c)).map((c) => Object.fromEntries(Object.entries(c).filter(([, x]) => x))); }
   return out;
 }

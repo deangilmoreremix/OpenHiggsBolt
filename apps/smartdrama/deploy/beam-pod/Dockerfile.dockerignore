@@ -1,0 +1,12 @@
+# Docker rules, relative to apps/smartdrama.
+**/node_modules
+**/target
+**/.next
+**/.env
+**/.env.*
+frontend/web/out
+frontend/web/dist
+frontend/admin/dist
+deliverables
+references
+.git
