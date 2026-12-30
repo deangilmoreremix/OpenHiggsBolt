@@ -10,6 +10,7 @@
 import { SITE_TEMPLATES } from './siteTemplates.js';
 import { ICON_KEYS } from './siteIcons.js';
 import { EDITABLE_TEMPLATES } from './editor/designs.js';
+import { fixByKey } from '../nameCase.js';
 
 export const TEMPLATES = Object.freeze([
   {
@@ -736,7 +737,8 @@ export function formatTranscript(items = []) {
  * email is private by design (the contact lookup never returns it), so it is never revealed to a link holder.
  */
 export function prefillFor(key, tokens = {}) {
-  const t = (k) => String(tokens[k] ?? '').trim();
+  // The same name case the page text shows (fixByKey leaves a role or city alone), so the form box agrees with "Made for Acme Dental".
+  const t = (k) => fixByKey(k, String(tokens[k] ?? '').trim());
   if (key === 'name') return [t('firstname'), t('lastname')].filter(Boolean).join(' ');
   if (key === 'firstname' || key === 'lastname' || key === 'company' || key === 'role' || key === 'city') return t(key);
   return '';
@@ -781,7 +783,7 @@ export function formatDuration(seconds) {
 export function fillTokens(text, tokens = {}) {
   return String(text ?? '').replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
     const v = tokens[key];
-    if (v != null && String(v).trim() !== '') return String(v).trim();
+    if (v != null && String(v).trim() !== '') return fixByKey(key, String(v).trim());
     return fallback != null ? fallback.trim() : '';
   });
 }

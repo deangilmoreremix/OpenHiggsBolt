@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Globe, Loader2, Check } from 'lucide-react';
 import { panels, buttons, semantic } from '@/shared/styles/designTokens';
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider';
@@ -93,7 +94,7 @@ export default function BrandStudioLanding() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://your-brand.com"
-                className="flex-1 rounded-lg px-4 py-3 outline-none"
+                className="min-w-0 flex-1 rounded-lg px-4 py-3 outline-none"
                 style={panels.card}
                 disabled={loading}
               />
@@ -104,7 +105,7 @@ export default function BrandStudioLanding() {
                 style={buttons.primary}
               >
                 {loading ? <Loader2 size={18} className="animate-spin" /> : <Globe size={18} />}
-                Analyze
+                {loading ? 'Extracting…' : 'Analyze'}
               </button>
             </div>
             {loading && (
@@ -129,6 +130,11 @@ export default function BrandStudioLanding() {
         <div className="mt-6 flex justify-center gap-2">
           <LatestCreationPersonalize studioTab="brand-studio" />
           <LatestCreationVideoPage studioTab="brand-studio" />
+        </div>
+
+        <div className="mt-6 flex justify-center gap-6 text-sm" style={{ color: semantic.textSecondary }}>
+          <Link href="/photo-studio" className="hover:underline">Photo Studio →</Link>
+          <Link href="/animate" className="hover:underline">Animate →</Link>
         </div>
 
         <p className="mt-6 text-center text-sm" style={{ color: semantic.textMuted }}>

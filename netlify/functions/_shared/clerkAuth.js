@@ -19,7 +19,10 @@
 //   corsHeaders() / handleCors(event) — house CORS pattern (matches
 //                              intelligence-api.js)
 
-import { createRemoteJWKSet, decodeJwt, jwtVerify } from 'jose';
+// `jose` is ESM-only and loaded on first use: a CommonJS function (personalization-browser-discovery.cjs) bundles this file,
+// and a static import there becomes a require() that the Netlify runtime refuses (ERR_REQUIRE_ESM).
+let josePromise = null;
+const loadJose = () => (josePromise ??= import('jose'));
 
 // ─── Instance / JWKS resolution ──────────────────────────────────────────────
 
@@ -98,11 +101,12 @@ export function resolveJwksUrl() {
 }
 
 let jwksCache = null;
-function getJwks() {
+async function getJwks() {
   const url = resolveJwksUrl();
   if (!url) return null;
   if (!jwksCache) {
     try {
+      const { createRemoteJWKSet } = await loadJose();
       jwksCache = createRemoteJWKSet(new URL(url));
     } catch (err) {
       console.error('[clerkAuth] could not use the Clerk JWKS URL:', err?.message || err);
@@ -132,20 +136,23 @@ function devTestAccess() {
 }
 
 let devJwksCache = null; // { url, set }
-function getDevJwks(issuer) {
+async function getDevJwks(issuer) {
   const url = `${issuer}/.well-known/jwks.json`;
+  const { createRemoteJWKSet } = await loadJose();
   if (!devJwksCache || devJwksCache.url !== url) devJwksCache = { url, set: createRemoteJWKSet(new URL(url)) };
   return devJwksCache.set;
 }
 
 /** The unverified `iss` of a token (only used to choose which instance's keys to check it against). */
-function unverifiedIssuer(token) {
+async function unverifiedIssuer(token) {
+  const { decodeJwt } = await loadJose();
   try { return String(decodeJwt(token).iss || '').replace(/\/+$/, ''); } catch { return ''; }
 }
 
 async function verifyDevTestToken(token, access) {
   try {
-    const { payload } = await jwtVerify(token, getDevJwks(access.issuer), { issuer: access.issuer });
+    const { jwtVerify } = await loadJose();
+    const { payload } = await jwtVerify(token, await getDevJwks(access.issuer), { issuer: access.issuer });
     const userId = payload?.sub;
     if (!userId || !access.ids.has(userId)) {
       console.error('[clerkAuth] development-instance token is not for an allowed test account');
@@ -171,10 +178,10 @@ export async function verifyClerkToken(token) {
 
   // Deploy previews only (see above): a development-instance token for an allowed test account.
   const dev = devTestAccess();
-  if (dev && unverifiedIssuer(token) === dev.issuer) return verifyDevTestToken(token, dev);
+  if (dev && (await unverifiedIssuer(token)) === dev.issuer) return verifyDevTestToken(token, dev);
 
   const env = process.env || {};
-  const jwks = getJwks();
+  const jwks = await getJwks();
   if (!jwks) {
     console.error('[clerkAuth] Clerk instance not configured (missing CLERK_PUBLISHABLE_KEY / CLERK_SECRET_KEY / CLERK_JWKS_URL)');
     return null;
@@ -191,6 +198,7 @@ export async function verifyClerkToken(token) {
 
   try {
     const verifyOptions = issuer ? { issuer } : {};
+    const { jwtVerify } = await loadJose();
     const { payload } = await jwtVerify(token, jwks, verifyOptions);
     const claims = payload || {};
     const userId = claims.sub;

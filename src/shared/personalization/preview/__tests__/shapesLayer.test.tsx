@@ -24,6 +24,16 @@ describe('ShapesLayer', () => {
     const box = container.querySelector('[data-shape-id="a"] > div') as HTMLElement
     expect(box.style.transform).toContain(`translate(${Math.round(0.25 * 1920 - 384 / 2)}px, ${Math.round(0.75 * 1080 - 384 / 2)}px)`)
   })
+  it('pads the bar-chart SVG by the stroke so the web renderer does not clip the outer outline (round 18 export measurement)', () => {
+    const { container } = draw([defaultShape('bar-chart', 'a', { stroke: '#ff0000', strokeWidth: 8, animation: 'none' })], 90)
+    const svg = container.querySelector('[data-testid="shape-chart"]') as SVGElement
+    const [vx, vy, vw, vh] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+    expect(vx).toBeLessThan(0)
+    expect(vy).toBeLessThan(0)
+    expect(Number(svg.getAttribute('width'))).toBe(vw)
+    expect(Number(svg.getAttribute('height'))).toBe(vh)
+    expect(vw).toBeGreaterThan(Math.round(0.3 * 1920))
+  })
   it('applies rotation about the centre and opacity', () => {
     const { container } = draw([defaultShape('rect', 'a', { rotation: 30, opacity: 0.5, animation: 'none' })], 30)
     const box = container.querySelector('[data-shape-id="a"] > div') as HTMLElement

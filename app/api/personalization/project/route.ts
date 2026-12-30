@@ -73,18 +73,6 @@ function readSourceDemoId(row: unknown): string | null {
   return null
 }
 
-/** The statuses the table's check constraint (`personalization_saved_projects_status_check`) accepts. */
-const SAVED_PROJECT_STATUSES = new Set(['idle', 'generating', 'complete', 'failed', 'error'])
-
-/**
- * The editor autosaves a project that has no finished video as "draft", which the table does not accept: every save of a restored
- * project (an edited text layer, a Bulk Create row) was refused with a 500 by the constraint. Anything outside the accepted set is
- * saved as "idle" (nothing generated yet), the table's own default.
- */
-function savedProjectStatus(value: unknown): string {
-  return typeof value === 'string' && SAVED_PROJECT_STATUSES.has(value) ? value : 'idle'
-}
-
 function sanitizeValue(value: unknown, maxLength = MAX_STRING_LENGTH): unknown {
   if (typeof value === 'string') {
     return value.length > maxLength ? value.slice(0, maxLength) + '...' : value
@@ -331,6 +319,12 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/** The table accepts fewer states than the app has: in-progress ones are saved as "generating", unknown ones as "idle". */
+function savedStatus(status: unknown): string {
+  if (status === 'personalizing-prompt' || status === 'processing') return 'generating'
+  return ['generating', 'complete', 'failed', 'error'].includes(status as string) ? (status as string) : 'idle'
+}
+
 export async function POST(req: NextRequest) {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), 30_000)
@@ -438,7 +432,7 @@ export async function POST(req: NextRequest) {
         p_generation: generation as never,
         p_output_type: typeof project.outputType === 'string' ? project.outputType : 'prompt',
         p_mode: typeof project.mode === 'string' ? project.mode : null,
-        p_status: savedProjectStatus(project.status),
+        p_status: savedStatus(project.status),
         p_error_message: typeof project.errorMessage === 'string' ? project.errorMessage : null,
       })
 

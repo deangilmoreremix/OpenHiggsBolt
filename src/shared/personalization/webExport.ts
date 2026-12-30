@@ -20,6 +20,7 @@
 
 import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
+import { withTextShadowAlphaFix } from './templates/designs/webExportCompat/textShadowAlpha'
 import type {
   CanRenderMediaOnWebOptions,
   CanRenderMediaOnWebResult,
@@ -45,6 +46,7 @@ import {
   type WebExportPlan,
   type WebRenderCodecSupport,
 } from './finalOutput'
+import { withWorkerBlobCleanup } from './workerBlobCleanup'
 
 
 /** Video codecs the export engine can ask the renderer for. */
@@ -88,6 +90,13 @@ export interface WebExportOptions {
   videoBitrate?: WebExportQuality
   /** Make an animated GIF instead of a video (see `gifExport.ts`): 480 px wide at most, no sound, same length as the video. Codec/quality/scale are ignored. */
   gif?: boolean
+  /** Make an animated WebP instead (same frames and limits as the GIF, see `gifExport.ts` / `webpAnim.ts`). */
+  webp?: boolean
+  /**
+   * WebM with an alpha channel: the picture behind your layers (footage, backdrop colour, dim) is left transparent, so only text, logos and shapes are in the file.
+   * Forces VP9 (or VP8) in WebM; the footage's own sound is not included (it belongs to the hidden footage). Not available with library animations.
+   */
+  transparent?: boolean
 }
 
 /** The renderer's video quality presets, lowest to highest bitrate. */
@@ -168,6 +177,7 @@ type LoadedWebRenderer = {
     muted: boolean
     scale?: number
     videoBitrate?: WebExportQuality
+    transparent?: boolean
     /** Container metadata tags; the credits for openly licensed media go in `description` (or null for none). */
     metadata?: { description?: string } | null
     licenseKey: string
@@ -189,6 +199,40 @@ let cancelRequestedAt = 0
  */
 export const CANCEL_SETTLE_GRACE_MS = 5_000
 
+/** A render that reports no progress for this long is stopped and reported, instead of leaving the customer on a bar that never moves. */
+export const RENDER_STALL_MS = 60_000
+export const RENDER_STALLED_MESSAGE = 'The render stopped because it made no progress for about a minute. The video may be slow to load or too heavy for this browser. Check your connection and try again.'
+
+/**
+ * Stops a render that has gone quiet. `touch()` (called on every progress report) restarts the clock; when it runs out the render is
+ * aborted AND `guard()` settles at once, so a renderer that ignores the abort cannot keep the customer waiting.
+ */
+export function createStallWatch(controller: AbortController, ms: number = RENDER_STALL_MS, onStall?: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let stalled = false
+  let fire!: (error: Error) => void
+  const stalledPromise = new Promise<never>((_, reject) => { fire = reject })
+  stalledPromise.catch(() => {})
+  const touch = () => {
+    if (stalled) return
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      stalled = true
+      onStall?.()
+      controller.abort()
+      fire(new Error(RENDER_STALLED_MESSAGE))
+    }, ms)
+  }
+  touch()
+  return {
+    touch,
+    stop: () => { if (timer) clearTimeout(timer) },
+    isStalled: () => stalled,
+    // (the first expression keeps a late rejection of the abandoned work from surfacing as an unhandled one)
+    guard: <T,>(work: Promise<T>): Promise<T> => (work.then(undefined, () => undefined), Promise.race([work, stalledPromise])),
+  }
+}
+
 /** True for an SVG file or data URL, the format the web renderer cannot draw. */
 export function isSvgImageUrl(url: string | null | undefined): boolean {
   if (typeof url !== 'string' || !url) return false
@@ -197,7 +241,7 @@ export function isSvgImageUrl(url: string | null | undefined): boolean {
 }
 
 /** Longest side of the PNG an SVG is drawn into. */
-const SVG_RASTER_SIZE = 1024
+const SVG_RASTER_SIZE = 3072
 
 /** Draws an SVG into a PNG data URL, or returns null when it cannot be read. */
 async function svgToPng(url: string): Promise<string | null> {
@@ -466,20 +510,24 @@ async function exportPersonalizedVideoPrepared(
     return { ok: false, reason: 'cancelled', error: 'Render cancelled before it started.' }
   }
 
-  if (options.gif) {
+  if (options.gif || options.webp) {
     const { exportPersonalizedGif } = await import('./gifExport')
-    return exportPersonalizedGif({ inputProps: rawInputProps, onProgress, signal })
+    return exportPersonalizedGif({ animated: options.webp ? 'webp' : 'gif', inputProps: rawInputProps, onProgress, signal })
   }
 
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
-  const inputProps = await rasterizeSvgImages(rawInputProps)
+  const rasterized = await rasterizeSvgImages(rawInputProps)
+  const transparent = options.transparent === true
+  const inputProps = transparent ? { ...rasterized, transparent: true } : rasterized
   const settings = inputProps.settings
   // Library animations are drawn by a second pass: the first pass stays full size (the animations are laid out on it), and the
   // customer's size and quality are applied to the FINAL file by that second pass. Without animations they apply to the only pass.
   const withLibrary = hasLibraryAnimations(settings)
   const finalScale = clampExportScale(options.scale)
   const scale = withLibrary ? 1 : finalScale
+  if (transparent && withLibrary) return { ok: false, reason: 'unsupported-codec', error: 'A transparent video cannot include library animations (they are drawn by a second pass that has no alpha). Remove them or turn transparency off.' }
+  if (transparent && options.videoCodec && options.videoCodec !== 'vp8' && options.videoCodec !== 'vp9') return { ok: false, reason: 'unsupported-codec', error: 'Transparent video needs WebM (VP9 or VP8), and MP4 (H.264) has no alpha channel.' }
   const chosenQuality = options.videoBitrate && WEB_EXPORT_QUALITIES.includes(options.videoBitrate) ? options.videoBitrate : null
   // The first pass of a library export is an intermediate that gets encoded again: it keeps the renderer's default quality.
   const quality = withLibrary ? null : chosenQuality
@@ -535,7 +583,7 @@ async function exportPersonalizedVideoPrepared(
   const plan = chooseWebExportProfile({
     video: codecSupport.video,
     audio: codecSupport.audio,
-    requestedVideoCodec: options.videoCodec ?? null,
+    requestedVideoCodec: options.videoCodec ?? (transparent ? 'vp9' : null),
     requestedAudioCodec: options.audioCodec ?? null,
   })
   if (plan.error) {
@@ -552,6 +600,7 @@ async function exportPersonalizedVideoPrepared(
       height: evenDimension(settings?.height ?? 0),
       ...(scale < 1 ? { scale } : {}),
       ...(quality ? { videoBitrate: quality } : {}),
+      ...(transparent ? { transparent: true } : {}),
       muted: plan.muted,
     })
   } catch (error) {
@@ -604,8 +653,9 @@ async function exportPersonalizedVideoPrepared(
 
   // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
   const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
+  const stall = createStallWatch(controller, RENDER_STALL_MS, () => { cancelRequestedAt = Date.now() })
   try {
-    const result = await renderer.renderMediaOnWeb({
+    const result = await stall.guard(withWorkerBlobCleanup(() => withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
@@ -618,6 +668,7 @@ async function exportPersonalizedVideoPrepared(
       },
       ...(scale < 1 ? { scale } : {}),
       ...(quality ? { videoBitrate: quality } : {}),
+      ...(transparent ? { transparent: true } : {}),
       inputProps,
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
@@ -629,14 +680,15 @@ async function exportPersonalizedVideoPrepared(
       licenseKey: process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY || 'free-license',
       signal: controller.signal,
       onProgress: (progress) => {
+        stall.touch()
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
         onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
-    })
-    const blob = await result.getBlob()
+    }))))
+    const blob = await stall.guard(result.getBlob())
     if (withLibrary) {
       // The animations run in the studio's sandboxed export page: render them over the finished video (and around it, for intros and outros).
-      const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+      const second = await stall.guard(addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
         // Same container and codec as the first pass, so a browser without H.264 still works.
         container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
         videoCodec: plan.profile.videoCodec,
@@ -645,8 +697,11 @@ async function exportPersonalizedVideoPrepared(
         ...(finalScale < 1 ? { scale: finalScale } : {}),
         ...(chosenQuality ? { videoQuality: chosenQuality } : {}),
         signal: controller.signal,
-        onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
-      })
+        onProgress: (p) => {
+          stall.touch()
+          onProgress?.(clampProgress(0.7 + p * 0.3))
+        },
+      }))
       if (!second.ok) {
         return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
       }
@@ -660,6 +715,7 @@ async function exportPersonalizedVideoPrepared(
       warning: plan.warning,
     }
   } catch (error) {
+    if (stall.isStalled()) return { ok: false, reason: 'render-failed', error: RENDER_STALLED_MESSAGE }
     if (controller.signal.aborted) {
       return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     }
@@ -669,6 +725,7 @@ async function exportPersonalizedVideoPrepared(
       error: friendlyRenderError(error),
     }
   } finally {
+    stall.stop()
     if (signal) signal.removeEventListener('abort', forwardAbort)
     if (activeController === controller) activeController = null
   }
@@ -682,6 +739,11 @@ export function friendlyRenderError(error: unknown): string {
   const message = error instanceof Error ? error.message : ''
   if (/^(failed to fetch|load failed|networkerror)/i.test(message.trim())) {
     return "We couldn't read this video in your browser. Try a different demo or upload your own."
+  }
+  // Remotion's own wait for a frame that never arrived (a video that is slow or never answers) reads as a stack trace, or as the bare
+  // label "Extracting frame at time 0 from <url>", otherwise.
+  if (/delayRender\(\)|was called but not cleared|^Extracting frame at time/i.test(message.trim())) {
+    return 'This video took too long to load in your browser, so the render was stopped. Check your connection and try again, or choose a different video.'
   }
   return message || 'The in-browser render failed.'
 }

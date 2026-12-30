@@ -144,6 +144,7 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
   const transitions = [];
   const skipped = [];
   const media = []; // base video/image clips, for transition pairing
+  const camMedia = []; // the second camera's clips (a website / picture background layout draws the recording as the second camera): paired only when the main clips cannot be
   const camActive = multiCamActive(state?.multiCam, tracks);
   const secondCam = (track) => camActive && track.id === state.multiCam.secondTrackId;
 
@@ -238,7 +239,7 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
       if (clip.type === 'video' && src) {
         const layer = { ...base, kind: 'video', src, trimBefore, ...speed, ...flip, fit: clip.transform?.fit || clip.fit || 'cover', volume: audible.has(track.id) ? volume : 0, ...(clip.compoundGroup ? { compoundGroup: String(clip.compoundGroup) } : {}) };
         layers.push(layer);
-        if (isVideoTrack(track) && !secondCam(track)) media.push(layer);
+        if (isVideoTrack(track)) (secondCam(track) ? camMedia : media).push(layer);
         return;
       }
       if (clip.type === 'image' && src) {
@@ -261,11 +262,23 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
   });
 
   // Pair each video transition with the clips either side of its centre.
+  // VO-10 gap fix: on a website / picture background layout the recording (and a name clip before it) is the SECOND camera, so no main-track clip can be
+  // paired with the transition (the background is one long picture) and the optional "Short fade" did nothing. Then the second camera's clips are paired.
+  // The result is the same two ids the other layouts get, and preview, export and the published page all read this one model.
   media.sort((a, b) => a.from - b.from);
-  transitions.forEach((tr) => {
+  camMedia.sort((a, b) => a.from - b.from);
+  const pairIn = (list, tr) => {
     const mid = tr.from + tr.durationInFrames / 2;
-    const out = [...media].reverse().find((m) => m.from < mid && m.from + m.durationInFrames <= mid + tr.durationInFrames);
-    const into = media.find((m) => m !== out && m.from >= mid - tr.durationInFrames);
+    const out = [...list].reverse().find((m) => m.from < mid && m.from + m.durationInFrames <= mid + tr.durationInFrames);
+    const into = list.find((m) => m !== out && m.from >= mid - tr.durationInFrames);
+    return { out, into };
+  };
+  transitions.forEach((tr) => {
+    let { out, into } = pairIn(media, tr);
+    if (!(out && into) && camMedia.length) {
+      const cam = pairIn(camMedia, tr);
+      if (cam.out && cam.into) ({ out, into } = cam);
+    }
     tr.outgoingId = out?.id || null;
     tr.incomingId = into?.id || null;
   });

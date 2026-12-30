@@ -59,6 +59,18 @@ describe('Freesound sounds for a film (upstream sfx-sourcing)', () => {
     expect(soundCredits(out)[0]).toMatch(/by Qvantor \(CC0\), Freesound: https:\/\/freesound\.org\//);
   });
 
+  it('stops asking and reports it when the server says Freesound is disabled', async () => {
+    const project = planToProject(plan, { aspectRatio: '16:9', capture: { screens: ['https://img/page.jpg'], crops: [], title: 'Acme' } });
+    let asked = 0;
+    const refuse = async () => { asked++; throw Object.assign(new Error('Freesound is disabled: no commercial agreement.'), { code: 'FREESOUND_DISABLED', status: 403 }); };
+    const { project: out, sounds, kept, disabled } = await sourceFilmSounds(project, refuse, async () => analysis);
+    expect(disabled).toBe(true);
+    expect(asked).toBe(1);
+    expect(Object.keys(sounds)).toEqual([]);
+    expect(kept.length).toBeGreaterThan(0);
+    expect(out).toEqual(project);
+  });
+
   it('keeps the library sound where Freesound has nothing', async () => {
     const project = planToProject(plan, { aspectRatio: '16:9', capture: { screens: ['https://img/page.jpg'], crops: [], title: 'Acme' } });
     const { project: out, kept } = await sourceFilmSounds(project, async () => null, async () => analysis);

@@ -1140,7 +1140,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze' | 'videoSegments' | 'videoLayers'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze' | 'videoSegments' | 'videoLayers'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -6452,7 +6452,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze' | 'videoSegments' | 'videoLayers'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'endCardLogoDelay' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze' | 'videoSegments' | 'videoLayers'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         // A new frame rate keeps every duration: the frame counts scale with it (see preview/fpsRetime.ts).
@@ -6738,7 +6738,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
       const brandedResult: GenerationResult = {
         // An animated GIF is shown and saved as a picture (a <video> cannot play it).
-        type: exported.extension === 'gif' ? 'image' : 'video',
+        type: (exported.extension === 'gif' || exported.extension === 'webp') ? 'image' : 'video',
         url: objectUrl,
         metadata: {
           source: 'branded-render',
@@ -6751,7 +6751,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
       lastResultRef.current = brandedResult
       setResult(brandedResult)
-      setResultTab(exported.extension === 'gif' ? 'images' : 'videos')
+      setResultTab((exported.extension === 'gif' || exported.extension === 'webp') ? 'images' : 'videos')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'complete',

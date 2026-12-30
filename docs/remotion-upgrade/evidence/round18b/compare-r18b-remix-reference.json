@@ -1,0 +1,20 @@
+{
+ "he-word-outline": {
+  "hot": 35,
+  "mismatch": 27,
+  "ink": 30610,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "j-gradient": {
+  "hot": 26,
+  "mismatch": 0,
+  "ink": 93613,
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

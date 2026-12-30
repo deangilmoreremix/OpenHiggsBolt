@@ -20,6 +20,12 @@ describe('bulk contact list', () => {
     expect(m).toMatchObject({ Name: 'name', Company: 'business', URL: 'website', Logo: 'logo', 'Brand Colour': 'brandColor', Notes: null })
     expect(m.Business).toBeNull() // "business" is already used by Company
   })
+  it('matches headers written without underscores or in camelCase', () => {
+    expect(guessMapping(['businessName', 'FirstName', 'lastName', 'callToAction', 'Brand_Color']))
+      .toEqual({ businessName: 'business', FirstName: 'firstName', lastName: 'lastName', callToAction: 'cta', Brand_Color: 'brandColor' })
+    const t = parseTable('name,businessName\nPriya,Nair Dental')
+    expect(contactData(contactsFromTable(t, guessMapping(t[0])).contacts[0], null).data.businessName).toBe('Nair Dental')
+  })
   it('builds each contact from their own row only', () => {
     const t = parseTable(sample)
     const { contacts } = contactsFromTable(t, guessMapping(t[0]))

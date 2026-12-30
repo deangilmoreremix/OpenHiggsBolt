@@ -228,6 +228,7 @@
     "@huggingface/transformers": "3.8.1",
     "@lottiefiles/dotlottie-react": "0.20.0",
     "@mediapipe/tasks-vision": "0.10.17",
+    "@mlc-ai/web-llm": "0.2.89",
     "@mozilla/readability": "^0.6.0",
     "@netlify/functions": "^6.1.2",
     "@netlify/plugin-nextjs": "^5.15.12",

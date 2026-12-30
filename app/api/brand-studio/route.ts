@@ -4,6 +4,7 @@ import { requireApiEntitlement, entitlementForbiddenResponse } from '@/access/ap
 import { ENTITLEMENTS } from '@/access/entitlements'
 import { createMuapi, MuapiError } from '@/src/lib/brandStudio/muapiServer'
 import { analyzeSite, generateConcepts, generateAsset, regenerateAssetImage, generateProductPhoto } from '@/src/lib/brandStudio/pipeline'
+import { normalizeDuration } from '@/src/lib/brandStudio/animate'
 import { UnsafeUrlError, scrapeBrandStatic, sanitizeSite, type SiteScrape } from '@/src/lib/brandStudio/staticScrape'
 import { scrapeSite } from '@/src/lib/brandStudio/siteScrape'
 
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
         return ok({ url: await mu.upload(body.data, String(body.filename || 'upload.png'), String(body.contentType || 'image/png')) })
       case 'animate': {
         if (!body.sourceUrl) return apiError('bad_request', 'sourceUrl is required', 400)
-        const duration = Math.min(12, Math.max(3, Number(body.duration) || 5))
+        const duration = normalizeDuration(body.duration)
         const resolution = ['480p', '720p', '1080p'].includes(body.resolution) ? body.resolution : '480p'
         const sub = await mu.submit('seedance-lite-i2v', { prompt: String(body.prompt || ''), image_url: body.sourceUrl, resolution, duration })
         const requestId = sub?.request_id || sub?.id

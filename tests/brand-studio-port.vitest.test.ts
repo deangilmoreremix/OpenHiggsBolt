@@ -8,6 +8,8 @@ import { buildConceptsPrompt, buildImagePrompt } from '../src/lib/brandStudio/pr
 import { parseBrandHtml, looksBlocked } from '../src/lib/brandStudio/staticScrape'
 import { createMuapi, renderCampaignImage, errorDetail } from '../src/lib/brandStudio/muapiServer'
 import { pickPalette } from '../src/lib/brandStudio/pipeline'
+import { DURATIONS, normalizeDuration } from '../src/lib/brandStudio/animate'
+import { TEXT_MODEL } from '../src/lib/brandStudio/muapiServer'
 
 describe('Brand Studio parity data', () => {
   it('has the 8 upstream platforms with their copy caps', () => {
@@ -108,5 +110,22 @@ describe('MuAPI client', () => {
   it('falls back when the logo-referenced edit fails', async () => {
     const mu: any = { imageEdit: vi.fn().mockRejectedValue(new Error('nope')), image: vi.fn().mockResolvedValue('https://img/2.png') }
     expect(await renderCampaignImage(mu, 'https://x/logo.png', 'p', '1:1')).toBe('https://img/2.png')
+  })
+})
+
+describe('MuAPI model constraints (verified against the live API)', () => {
+  it('animation durations are only 5 or 10 seconds', () => {
+    expect([...DURATIONS]).toEqual([5, 10])
+    expect([3, 5, 7, 8, 12, 'x', undefined].map(normalizeDuration)).toEqual([5, 5, 5, 10, 10, 5, 5])
+  })
+  it('text and vision use a current model, not the deprecated gpt-5-nano/mini', () => {
+    expect(TEXT_MODEL).toBe('gpt-5-4')
+    expect(TEXT_MODEL).not.toMatch(/nano|mini/)
+  })
+  it('text calls hit the current model endpoint', async () => {
+    const urls: string[] = []
+    const f = vi.fn(async (u: any) => { urls.push(String(u)); return new Response(JSON.stringify(urls.length === 1 ? { request_id: 'r' } : { status: 'completed', outputs: ['hi'] }), { status: 200 }) })
+    await createMuapi({ key: 'k', fetchImpl: f as any, pollMs: 1 }).text('p')
+    expect(urls[0]).toMatch(/\/gpt-5-4$/)
   })
 })

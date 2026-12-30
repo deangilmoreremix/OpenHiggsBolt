@@ -153,15 +153,15 @@ export async function fetchPageInteractionsResult(id, { days = 30 } = {}) {
 /**
  * A visitor sends one recorded (or chosen) video answer to a published page. The raw video is the body; the small text answers travel in
  * X-Reply-* headers (never the URL). `onProgress(0..1)` uses XMLHttpRequest because fetch cannot report upload progress.
- * @param {{ pageId: string, blob: Blob, contactId?: string|null, name?: string, email?: string, message?: string, submissionId?: string, attribution?: object|null, session?: string }} reply
+ * @param {{ pageId: string, blob: Blob, contactId?: string|null, name?: string, email?: string, message?: string, submissionId?: string, attribution?: object|null, session?: string, consent?: string, duration?: number }} reply
  */
-export function submitVideoReply({ pageId, blob, contactId = null, name = '', email = '', message = '', submissionId = '', attribution = null, session = '' }, { onProgress, signal } = {}) {
+export function submitVideoReply({ pageId, blob, contactId = null, name = '', email = '', message = '', submissionId = '', attribution = null, session = '', consent = '', duration = 0 }, { onProgress, signal } = {}) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${BASE}/${encodeURIComponent(pageId)}/response`);
     xhr.setRequestHeader('Content-Type', String(blob.type || 'video/webm').split(';')[0]);
     // The small answers go in X-Reply-* headers (URL-encoded, capped; see replyHeaders), so no personal data is in the URL.
-    for (const [k, v] of Object.entries(replyHeaders({ contactId, name, email, message, submissionId, session, attribution }))) xhr.setRequestHeader(k, v);
+    for (const [k, v] of Object.entries(replyHeaders({ contactId, name, email, message, submissionId, session, attribution, consent, duration: duration ? String(Math.round(duration * 10) / 10) : '' }))) xhr.setRequestHeader(k, v);
     xhr.responseType = 'json';
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
     xhr.onerror = () => reject(Object.assign(new Error('Could not send. Check your connection and try again.'), { code: 'NETWORK' }));
