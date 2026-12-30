@@ -59,4 +59,14 @@ describe('speakLine', () => {
     await expect(speakLine({ ...base, script: 'Hi.' }, { kokoro: async () => tone(1), signal: c.signal })).rejects.toBeInstanceOf(LineError)
     await expect(speakLine({ ...base, script: 'Hi.', provider: 'piper', voice: 'en_US-ryan-medium', language: 'ar' }, {})).rejects.toThrow(/does not speak Arabic|does not offer/)
   })
+
+  it('clearVoicedSentences drops every recipient-specific sentence (Clear batch purge)', async () => {
+    const kokoro = vi.fn(async () => tone(1))
+    await speakLine(base, { kokoro })
+    await speakLine(base, { kokoro })
+    expect(kokoro).toHaveBeenCalledTimes(3) // second run served from the cache
+    clearVoicedSentences()
+    await speakLine(base, { kokoro })
+    expect(kokoro).toHaveBeenCalledTimes(6)
+  })
 })
