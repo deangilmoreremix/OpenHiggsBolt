@@ -1,4 +1,9 @@
-export const DURATION_RANGE = { min: 3, max: 12, default: 5 } as const
+/** seedance-lite-i2v only accepts 5 or 10 seconds (checked against MuAPI's OpenAPI schema and a live 422). */
+export const DURATIONS = [5, 10] as const
+export const DEFAULT_DURATION = 5
+
+/** Any number -> the nearest duration MuAPI accepts. */
+export const normalizeDuration = (d: unknown): 5 | 10 => (Number(d) > 7 ? 10 : 5)
 export const RESOLUTIONS = ['480p', '720p', '1080p'] as const
 
 /** Default motion prompt per source type (Open-Pomelli's DEFAULT_PROMPTS). */
