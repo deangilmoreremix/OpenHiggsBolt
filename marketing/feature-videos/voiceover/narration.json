@@ -65,5 +65,19 @@
  "opener-free": "Free on your computer. Captions, rendering and background removal, with no credits.",
  "opener-thumbs": "Personalized thumbnails, with their name and their business on the picture.",
  "opener-pages": "Video pages. Put your video on a page that collects leads.",
- "modal-layouts": "One hundred and forty six animated designs, and five ready layouts. Pick one, and it appears on your video."
+ "modal-layouts": "One hundred and forty six animated designs, and five ready layouts. Pick one, and it appears on your video.",
+ "outreach-campaign-types": "Start a campaign. Name it, then choose the same audio for everyone, an A I greeting, or a greeting with several details.",
+ "outreach-recorder": "Record your camera, your screen, both, or just your voice. Then trim your take, retake it, or use it.",
+ "outreach-camera-effects": "Change your background in the recorder. Blur it, or choose office or studio.",
+ "outreach-teleprompter": "Paste your script into the teleprompter, and set the speed, size and position.",
+ "outreach-recording-checks": "Check your recording. You get a sound score and an estimate of your eye contact.",
+ "outreach-page-wording": "Write your page once, with fields like first name and company. The preview fills them in.",
+ "outreach-landing-designs": "Choose a landing page design from the gallery, then edit it in the page editor.",
+ "outreach-thumbnail-designer": "Design your thumbnail. Set the look, the colours and the layouts.",
+ "outreach-import-csv": "Upload a C S V of your prospects, match the columns, and import them.",
+ "outreach-duplicates": "If two contacts share a business, you can merge them, skip the extra one, or keep both.",
+ "outreach-review-approve": "Review and approve what each prospect will get, before you generate.",
+ "outreach-generate": "Press generate campaign, and each prospect gets their own video entry and thumbnail.",
+ "outreach-email-thumbnails": "Download an animated thumbnail and an Outlook still image for every prospect.",
+ "outreach-reuse-video": "New prospects? Start another campaign with the same video, without recording again."
 }
