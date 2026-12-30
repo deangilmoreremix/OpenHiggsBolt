@@ -16,10 +16,25 @@ for old, new in [
     ("(n === 1 ? ' studio' : ' studios')", "(n === 1 ? ' item' : ' items')"),
     ("if (e.target.closest('.bye-go')) { e.preventDefault(); close(true); }", "if (e.target.closest('.bye-go')) return;"),
 ]:
-    if old not in script:
+    if old not in script and new not in script:
         sys.exit(f'popup script changed, not found: {old}')
     script = script.replace(old, new)
 (root / 'upgrades' / 'bye.js').write_text(script, encoding='utf-8')
+
+# The sale page's popup button goes straight to the front-end checkout.
+FRONT = 'https://buy.stripe.com/cNi00icoY9Uk59X4w85Rm1D'
+sale = root / 'index.html'
+page = sale.read_text(encoding='utf-8')
+page, found = re.subn(r'<a class="btn bye-go" href="[^"]*"[^>]*>[^<]*</a>',
+                      f'<a class="btn bye-go" href="{FRONT}" rel="noopener">Get it for $99</a>', page)
+code = root / 'sale' / 'december-sale.js'
+text = code.read_text(encoding='utf-8')
+old, new = "if (e.target.closest('.bye-go')) { e.preventDefault(); close(true); }", "if (e.target.closest('.bye-go')) return;"
+if found != 1 or (old not in text and new not in text):
+    sys.exit('sale page popup button or its script has changed')
+sale.write_text(page, encoding='utf-8')
+code.write_text(text.replace(old, new), encoding='utf-8')
+print('sale popup button goes to checkout')
 
 for slug in SLUGS:
     path = root / 'upgrades' / slug / 'index.html'
