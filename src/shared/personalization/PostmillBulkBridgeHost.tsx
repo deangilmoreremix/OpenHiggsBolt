@@ -26,6 +26,9 @@ import { POSTMILL_BRIDGE_APP_ID, POSTMILL_BRIDGE_TOKEN_ENDPOINT, bridgeConfigFro
 import { createBulkGenerate, createStorageGenerationCache, type GenerationKind, type GenerationProvider, type ModelCatalogLike } from './bulkGeneration'
 import { bulkGenerationApprovals, type ApprovalStore } from './bulkGenerationApproval'
 import { BulkGenerationApprovalPanel } from './BulkGenerationApprovalPanel'
+import { createDefaultBatchStore, type BatchStore } from './bulkBatchStore'
+import { BulkBatchPanel } from './BulkBatchPanel'
+import { createSaveBulkProjects } from './bulkProjects'
 
 export type PostmillBridgeStatus = 'starting' | 'ready' | 'no-masters' | 'not-configured' | 'error'
 
@@ -95,6 +98,13 @@ export interface PostmillBulkBridgeHostProps {
    * paid modes only if the person approved a request AND the server signed a spend authorization into the token. Free mode is unaffected.
    */
   generation?: boolean | { catalog: ModelCatalogLike; provider: GenerationProvider | null; store?: ApprovalStore }
+  /**
+   * One editable SmartVideo project per row, through the app's saved-project store (bulkProjects.ts). Default: the real one. `false` turns
+   * it off (the batch then has videos only). Never renders or pays for anything.
+   */
+  saveProjects?: HostBridgeOptions['saveProjects'] | false
+  /** Opens one saved project in the editor from the batch panel. The page passes its personalization provider's opener (default: opens `/social?openBulkProject=`). */
+  openProject?: (projectId: string) => void
   /** Test / QA seam; default loads the persistent bridge lazily so the render engine is only fetched on the page that needs it. */
   startBridge?: typeof StartHostBridge | typeof StartPersistentHostBridge
   fetchImpl?: typeof fetch
@@ -156,7 +166,7 @@ async function resolvePaidGeneration(option: PostmillBulkBridgeHostProps['genera
 
 const LINES: Record<PostmillBridgeStatus, string> = {
   starting: 'Getting video rendering ready for Bulk Create…',
-  ready: 'Bulk Create can render personalized videos here. Keep this tab open while a batch runs.',
+  ready: 'Bulk Create can render personalized videos here. Keep this tab open while a batch runs; if you reload, start the same batch again and the videos already finished are not rendered twice.',
   'no-masters': 'Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then reload.',
   'not-configured': 'Personalized video output for Bulk Create is not set up on this site yet.',
   error: 'Could not get video rendering ready for Bulk Create.',
@@ -169,6 +179,8 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
   const [pendingPublish, setPendingPublish] = useState<PendingNativePublish | null>(null)
   const [pendingAction, setPendingAction] = useState<PendingNativeAction | null>(null)
   const [paid, setPaid] = useState<PaidGeneration | null>(null)
+  // The batch store is shared by the bridge (which writes it) and the batch panel (which reads the history from it).
+  const [batchStore, setBatchStore] = useState<BatchStore | null>(null)
   // One approval dialog at a time (the runner also refuses a second `publish.request` while one is open).
   const requestNativePublish = useCallback<NonNullable<HostBridgeOptions['requestNativePublish']>>(
     async (req, ctx) => {
@@ -219,9 +231,17 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
         const generation = await resolvePaidGeneration(p.generation, () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null)
         if (cancelled) return
         setPaid(generation)
-        const start = p.startBridge ?? (await import('./postmillBatchBridge')).startPersistentHostBridge
+        const saveProjects = p.saveProjects === false ? undefined : (p.saveProjects ?? createSaveBulkProjects({ fetchImpl: p.fetchImpl }))
+        let store: BatchStore | null = null
+        const start = p.startBridge ?? await (async () => {
+          const { startPersistentHostBridge } = await import('./postmillBatchBridge')
+          store = createDefaultBatchStore()
+          const shared = store
+          return ((opts: HostBridgeOptions, win?: Window) => startPersistentHostBridge(opts, { store: shared }, win)) as typeof StartPersistentHostBridge
+        })()
         if (cancelled) return
         stop = start({
+          saveProjects,
           verifier: config,
           issueToken: createTokenIssuer({
             endpoint: p.tokenEndpoint ?? POSTMILL_BRIDGE_TOKEN_ENDPOINT,
@@ -241,20 +261,25 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
             return createBrowserChannelDiscovery()(signal)
           }),
         })
+        setBatchStore(store)
         update(catalog.masters.length > 0 ? 'ready' : 'no-masters')
       } catch {
         update('error')
       }
     })()
-    return () => { cancelled = true; stop?.(); stop = null }
+    return () => { cancelled = true; stop?.(); stop = null; setBatchStore(null) }
   }, [appId, props.config, requestNativePublish, requestNativeAction])
 
   // Finished videos are uploaded with the customer's own storage key; without one the adapter cannot deliver an https URL.
-  const needsKey = status === 'ready' && !(props.getApiKey ? props.getApiKey() : readStoredApiKey())
+  // Free videos are stored and delivered without a MuAPI key (the uploader keeps them in the app's own storage). A key is needed only for
+  // Hybrid and Full, which generate media with AI: say so only when this build offers them.
+  const needsKey = status === 'ready' && !!paid && !(props.getApiKey ? props.getApiKey() : readStoredApiKey())
+  const openProject = (id: string) => { if (props.openProject) props.openProject(id); else if (typeof window !== 'undefined') window.open(`/social?openBulkProject=${encodeURIComponent(id)}`, '_blank', 'noopener') }
   return (
     <div data-postmill-bridge-status={status} role="status" aria-live="polite" style={{ fontSize: 12.5, color: '#a1a1aa' }}>
       {LINES[status]}
-      {needsKey ? ' Add your MuAPI key in Settings so finished videos can be delivered.' : ''}
+      {needsKey ? ' Free videos need no key. Hybrid and Full AI modes need your MuAPI key: add it in Settings.' : ''}
+      {batchStore && <BulkBatchPanel store={batchStore} engine={null} onOpenProject={openProject} />}
       {paid && <BulkGenerationApprovalPanel catalog={paid.catalog} modelIds={paid.modelIds} store={paid.store} />}
       {pendingAction && (
         <PostmillApprovalDialog

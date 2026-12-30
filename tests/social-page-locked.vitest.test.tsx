@@ -11,7 +11,7 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('@clerk/nextjs', () => ({ useAuth: () => m.auth }))
 vi.mock('@/access/SmartVideoAccessProvider', () => ({ useSmartVideoAccess: () => m.access }))
-vi.mock('@/shared/personalization/PostmillBulkBridgeHost', () => ({ PostmillBulkBridgeHost: () => null }))
+vi.mock('@/shared/personalization/SocialBridge', () => ({ SocialBridge: () => null }))
 
 import SocialPage from '../app/social/page'
 import { SOCIAL_PREVIEW_SLIDES, socialPreviewImage } from '../components/social/SocialPreview'

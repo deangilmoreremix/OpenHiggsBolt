@@ -93,8 +93,16 @@ describe('PostmillBulkBridgeHost', () => {
     expect(start).not.toHaveBeenCalled()
   })
 
-  it('hints when no storage key is saved', async () => {
+  it('does not ask for a MuAPI key in Free mode: uploads need none', async () => {
     const el = await mount({ config, loadCatalog: async () => catalog(), startBridge: (() => () => {}) as never, getApiKey: () => '' })
+    expect(el.textContent).not.toMatch(/MuAPI key/)
+    expect(el.textContent).toMatch(/Keep this tab open/)
+  })
+
+  it('mentions the MuAPI key only when a paid mode is offered and no key is saved', async () => {
+    const el = await mount({ config, loadCatalog: async () => catalog(), startBridge: (() => () => {}) as never, getApiKey: () => '', generation: { catalog: { models: () => [], get: () => null } as never, provider: null } })
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    expect(el.textContent).toMatch(/Free videos need no key/)
     expect(el.textContent).toMatch(/MuAPI key/)
   })
 

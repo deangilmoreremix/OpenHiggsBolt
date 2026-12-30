@@ -6,7 +6,7 @@ import { useAuth } from '@clerk/nextjs'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { SocialPreview, SOCIAL_LOCKED_ERRORS } from '@/components/social/SocialPreview'
 import { SMARTSOCIAL_HOST } from '@/smartsocial/renderSmartSocial.js'
-import { PostmillBulkBridgeHost } from '@/shared/personalization/PostmillBulkBridgeHost'
+import { SocialBridge } from '@/shared/personalization/SocialBridge'
 import { AgentSpendHost } from '@/shared/personalization/AgentSpendHost'
 import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, POSTMILL_STARTING_NOTE, waitForPostmillUrl } from '@/lib/postmill/sessionClient'
 
@@ -54,7 +54,7 @@ export default function SocialPage() {
       {frameUrl ? (
         <>
           <div style={{ flex: 'none', padding: '6px 14px', borderBottom: '1px solid #27272a' }}>
-            <PostmillBulkBridgeHost />
+            <SocialBridge />
           </div>
           {/* Where the customer approves or rejects what an AI agent wants to spend; renders nothing until an agent asks. */}
           <div data-social-agent-spend="" style={{ flex: 'none', padding: '0 14px' }}>

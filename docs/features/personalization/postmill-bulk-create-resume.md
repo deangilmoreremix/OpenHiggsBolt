@@ -26,3 +26,6 @@ The browser's IndexedDB (`bulkBatchStore`), the existing in-browser renderer (`e
 
 ## How to test
 Unit tests above. Real-browser run and evidence: `docs/postmill/evidence/pm17-ohb/README.md`, driven with `tools/postmill-render-harness/pm17-run.mjs`.
+
+## Editable projects per row (2026-12-30)
+In video mode each row is also saved as its own SmartVideo project before any video renders (`bulkProjects.ts`, through the existing saved-project route; no new table). The dialog says "N projects created" apart from "M videos rendered", lets you render all, the first few, or none now, and links "Open project" (opens the project in the editor on `/social`). The strip under the SmartSocial title shows the batch history from this browser's store. Unit-tested only in this repository; the same dialog was run in a real browser in remix-new-editor (`docs/postmill/evidence/bulk-fix-ohb/README.md`).
