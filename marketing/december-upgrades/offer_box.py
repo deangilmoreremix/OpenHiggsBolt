@@ -16,8 +16,18 @@ OFFERS = {
     'white-label': ('White Label', 999, 499, 'aFabJ0ex66I859XgeQ5Rm1B'),
 }
 
+# The links that offer upgrades as add-ons (see swap_links.py), used when a page already carries them.
+NEW = {
+    'eVq3cu60A9Uk1XLe6I5Rm1C': 'cNi00icoY9Uk59X4w85Rm1D',
+    '9B6eVcfBa3vW45TaUw5Rm1w': '5kQ3cu2Ood6w31PbYA5Rm1E',
+    'eVq8wOdt2d6w59X1jW5Rm1x': 'cNi4gy2OofeEauhfaM5Rm1F',
+    '6oU00ibkU6I88m96Eg5Rm1y': 'bJe00idt2d6w6e19Qs5Rm1G',
+    'bJe28qdt25E4gSF6Eg5Rm1z': '4gM8wO60A8Qgbyl9Qs5Rm1H',
+    'aFabJ060A1nO45T9Qs5Rm1A': '8x27sK60AaYo7i58Mo5Rm1I',
+}
+
 CSS = ('<style id="obox-css">'
-       '#obox{position:fixed;right:18px;bottom:18px;z-index:900;width:304px;box-sizing:border-box;background:#fff;color:#0d0f1a;border:2px solid #0d0f1a;'
+       '#obox{position:fixed;right:18px;bottom:18px;z-index:200;width:304px;box-sizing:border-box;background:#fff;color:#0d0f1a;border:2px solid #0d0f1a;'
        'border-radius:20px;overflow:hidden;box-shadow:5px 5px 0 #0d0f1a;padding:16px 18px 18px;text-align:left;line-height:1.35}'
        '#obox:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#dc2000,#d4005a 55%,#9400ff)}'
        '#obox .otag{display:inline-block;background:#fff0ec;color:#c22a12;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:4px 10px}'
@@ -53,6 +63,7 @@ def apply(root):
         path = root / 'upgrades' / folder / 'index.html' if folder else root / 'index.html'
         html = path.read_text(encoding='utf-8')
         html = re.sub(r'<style id="obox-css">.*?</style>|<aside id="obox".*?</aside>|<script id="obox-js">.*?</script>', '', html, flags=re.S)
+        link = next((new for new in (NEW.get(link), link) if new and PAY + new in html), link)
         if PAY + link not in html or html.count('</head>') != 1 or html.count('</body>') != 1:
             sys.exit(f'{path}: checkout link or page structure has changed; check before adding the box')
         html = html.replace('</head>', CSS + '</head>').replace('</body>', box(name, was, now, link) + SCRIPT + '</body>')
