@@ -959,7 +959,8 @@ async function verifyClerkSessionToken(token) {
   try {
     // eslint-disable-next-line global-require
     verifyClerkToken = require('./_shared/clerkAuth.js').verifyClerkToken
-  } catch {
+  } catch (err) {
+    console.error('[personalization-browser-discovery] sign-in check failed to load:', err?.code, err?.message)
     return { error: 'Authentication service unavailable', status: 500 }
   }
   if (typeof verifyClerkToken !== 'function') {
