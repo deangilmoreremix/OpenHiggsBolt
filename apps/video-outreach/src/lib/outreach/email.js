@@ -12,8 +12,17 @@ export { DEFAULT_EMAIL };
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 
+// Pure and called for every link of every prospect on every render of a large campaign: the answer for an address never changes, so it is remembered (bounded).
+const SAFE_MEMO = new Map();
 const safeHttps = (url) => {
-  try { const u = new URL(String(url)); return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : ''; } catch { return ''; }
+  const key = String(url);
+  const hit = SAFE_MEMO.get(key);
+  if (hit !== undefined) return hit;
+  let out = '';
+  try { const u = new URL(key); out = u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : ''; } catch { out = ''; }
+  if (SAFE_MEMO.size >= 2000) SAFE_MEMO.clear();
+  SAFE_MEMO.set(key, out);
+  return out;
 };
 
 // Stands in for {{link}} while the rest is filled (fillTemplate would drop an unknown token).

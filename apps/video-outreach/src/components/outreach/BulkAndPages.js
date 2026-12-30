@@ -29,6 +29,9 @@ export function createInsightsGlue({ getDraft, persist, rerender, research, revi
     listIds: () => (getDraft().contacts || []).map((c) => String(c.id)), worker, onChange: rerender,
   });
 
+  // The review table and its one explicit Publish button (VO-10 slice C): PageReviewGlue.js. Made first: "Update personal page" below uses its link hold.
+  let pageReview = null;
+
   async function createPage(c) {
     const id = String(c.id); if (ui.busy.has(id)) return;
     ui.busy.add(id); delete ui.messages[id]; rerender();
@@ -37,12 +40,18 @@ export function createInsightsGlue({ getDraft, persist, rerender, research, revi
       ui.messages[id] = r.ok
         ? { ok: true, text: `Draft page saved. It is not published. ${r.transfer.included.length ? `Includes: ${r.transfer.included.join(', ')}.` : ''}${r.transfer.omitted.length ? ` Left out: ${r.transfer.omitted.map((o) => `${o.what} (${o.why})`).join('; ')}.` : ''}` }
         : { ok: false, text: r.reason };
+      // Fail closed (VO-10 gap fix): on a live campaign page this prospect's new or updated link is switched off until a person ticks its page in the review table
+      // (an update with the same facts and thumbnail keeps its tick, so that link stays on). The same hold the bulk "Make draft pages" run uses.
+      if (r.ok && pageReview) {
+        const held = await pageReview.holdIfLive();
+        if (held.ok === false) ui.messages[id] = { ok: false, text: `${ui.messages[id].text} ${held.text.replace(', so nothing was published', '. This prospect\u2019s link may still be open, so switch it off in Video Pages or try again')}` };
+        else if (!held.skipped && getDraft().linksHeld?.[r.page.contactId]) ui.messages[id] = { ok: true, text: `${ui.messages[id].text} Its personal link stays switched off (visitors see the generic page) until you tick this page in the review table.` };
+      }
     } catch (err) { ui.messages[id] = { ok: false, text: String(err?.message || 'The page could not be made').slice(0, 200) }; }
     ui.busy.delete(id); rerender();
   }
 
-  // The review table and its one explicit Publish button (VO-10 slice C): PageReviewGlue.js.
-  const pageReview = createPageReviewGlue({ getDraft, persist, rerender, driver, setPagesOption: () => { ui.options = { ...ui.options, pages: true }; }, pagesReason, win });
+  pageReview = createPageReviewGlue({ getDraft, persist, rerender, driver, setPagesOption: () => { ui.options = { ...ui.options, pages: true }; }, pagesReason, win });
 
   async function loadInteractions(pageIds) {
     const host = hostPageInteractions(win);

@@ -7,6 +7,7 @@
 import type { BrandingMode, SenderBrand } from './branding'
 import type { CoLogoPos } from './brandKit'
 import { resolveToken, resolveTokensInText, TOKEN_PATTERN } from '../../../../../src/components/personalize/tokenSchema.js'
+import { fixPersonName, fixBusinessName } from '../../../../../src/lib/nameCase.js'
 
 export type Industry = 'general' | 'real-estate' | 'restaurant' | 'automotive' | 'fitness' | 'beauty' | 'professional' | 'ecommerce' | 'agency'
 
@@ -94,15 +95,15 @@ export function toThumbData(profile: Profile | null | undefined, extra: Partial<
   const get = (k: string): string => clean(resolveToken(p, k) ?? '')
   const assets = (p.personalization?.assets || p.assets || {}) as Profile
   const urls = (list: unknown): string[] => (Array.isArray(list) ? list : []).map((x: any) => safeImageUrl(typeof x === 'string' ? x : x?.url)).filter(Boolean)
-  const firstName = get('firstName')
-  const lastName = get('lastName')
+  const firstName = fixPersonName(get('firstName'))
+  const lastName = fixPersonName(get('lastName'))
   const website = get('website')
   const custom: Record<string, string> = {}
   for (const [k, v] of Object.entries((p.variables || {}) as Profile)) if (clean(v) && typeof v !== 'object') custom[k] = clean(v)
   const base: ThumbData = {
     firstName, lastName,
-    fullName: get('fullName') || [firstName, lastName].filter(Boolean).join(' '),
-    businessName: get('businessName') || get('company'),
+    fullName: fixPersonName(get('fullName')) || [firstName, lastName].filter(Boolean).join(' '),
+    businessName: fixBusinessName(get('businessName') || get('company')),
     website, domain: domainOf(website),
     industry: get('industry'), location: get('location'),
     headline: get('ctaHeadline') === get('callToAction') ? '' : get('ctaHeadline'),
@@ -127,7 +128,7 @@ export function brandToThumbData(b: Record<string, unknown> | null | undefined):
   if (!b || typeof b !== 'object') return {}
   const out: Partial<ThumbData> = {}
   const t = (k: string) => clean(b[k])
-  if (t('businessName')) out.businessName = t('businessName')
+  if (t('businessName')) out.businessName = fixBusinessName(t('businessName'))
   if (t('offer')) out.offer = t('offer')
   if (t('cta')) out.cta = t('cta')
   if (t('headline') && t('headline') !== t('cta')) out.headline = t('headline')

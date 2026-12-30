@@ -22,8 +22,10 @@ Generating a campaign for many prospects is now steady and repeatable. Each pros
 - **Pause / Resume** (`data-outreach-pause`, `data-outreach-resume`): Pause finishes the prospect being worked on, then holds; Resume continues. **Stop** (`data-outreach-stop`) still ends the run.
 - **Resume banner** (`data-outreach-resume-banner`, `data-outreach-resume-run`, `data-outreach-discard-run`): after a reload, a paused or interrupted run is offered back; finished work is reused, nothing is made twice. Discard forgets the saved run.
 - **Progress rows** (`data-outreach-progress-row`): one per prospect, during and after a run. Rows offer **Try again** (`data-outreach-retry-prospect`) for a failed prospect and **Regenerate** (`data-outreach-regenerate`) for any other.
-- **Needs attention** (`data-outreach-attention-row`): lists failed website captures, failed greeting voices and failed lip-syncs, one row per prospect, each with **Try again**; **Try all the failed ones again** reruns everyone with the caches.
+- **Needs attention** (`data-outreach-attention-row`): lists failed website captures, failed greeting voices and failed lip-syncs, one row per prospect, each with **Try again**; **Try all the failed ones again** redoes only the failed prospects (the same path as Try again on a row, one cost question for all of them); every other prospect keeps their row, link, thumbnail and page tick.
 - **Regenerate this video** in each prospect's menu in the Generated videos table.
+
+- **A prospect that cannot be redone alone** (a regenerated greeting changes the lip-sync window every prospect shares, or the campaign was published before greetings were recorded): the run stops in plain words before anything more is paid. For a changed window, if every other prospect's published greeting is on record the studio asks first whether to remake everyone's lip-sync now (one paid lip-sync request per distinct greeting, no new speech); otherwise, or if you say no, a **Regenerate everyone** card (`data-outreach-regen-offer`, `data-outreach-regenerate-everyone`) shows the cost and runs the whole campaign through the caches. Nothing is published partly.
 
 ## Where in the app
 Video Outreach > Generate & share. Needs the `video_outreach` purchase to generate; others see a read-only sample.

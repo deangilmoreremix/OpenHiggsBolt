@@ -7,7 +7,7 @@
   "fullDescription": "Audio Studio has one settings panel on the left and a player area on the right. The panel is built from the model you choose. The Audio Model dropdown lists many music, speech, voice-cloning and sound models. The fields below it change to match the selected model. These fields include the prompt, style, toggles, sliders, dropdowns and audio upload boxes.\n\nAn Estimated cost line sits above the Generate Track button. When a track is ready, it appears in a player with Play/Pause, a seek bar, volume and a Save button. The last results are kept in a Generation History strip at the bottom of the page.",
   "keyFeatures": [
     "Audio Model dropdown with a short description for every model; the form below it changes with the model",
-    "Suno models for songs. These are Create Music, Remix Music, Extend Music, Add Vocals, Add Instrumental, Generate Sounds and Convert to WAV. The list also shows a mashup model named 'Suno Geneate Mashup', plus Suno Voice Cloning.",
+    "Suno models for songs. These are Create Music, Remix Music, Extend Music, Add Vocals, Add Instrumental, Generate Sounds and Convert to WAV. The list also shows a mashup model named 'Suno Generate Mashup', plus Suno Voice Cloning.",
     "Speech and voice models. These are Minimax Speech HD / Turbo, Minimax Voice Clone, ElevenLabs TTS Turbo 2.5, Eleven v4, ElevenLabs Text to Dialogue V3, Gemini 3.1 Flash TTS and Gemini 2.5 Pro TTS. The list also includes 3.8 Flash, 3.8 Flash Lite, v4 Turbo Text to Speech and Fish Audio S2.1 Pro.",
     "Music and sound models. These are MiniMax Music 3.0, Lyria 3, Lyria 3 Pro, Lyria 2 and MM Audio V2.",
     "Audio upload boxes for models that take a source track or voice sample",
@@ -667,7 +667,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read AudioStudio.jsx (required-field check, upload handler, history cap, save, field rendering), CostEstimator.jsx, audioStudio.json, uploadContract.js and the audioModels definitions in models.js (listed every model with its required fields, defaults and slider ranges). Corrected model names (Gemini 3.1 Flash TTS, Gemini 2.5 Pro TTS, 3.8 Flash, 3.8 Flash Lite, v4 Turbo, 'Suno Geneate Mashup'), which fields are required per model, the Voice ID requirement, and the cost and error wording.",
+    "evidence": "Read AudioStudio.jsx (required-field check, upload handler, history cap, save, field rendering), CostEstimator.jsx, audioStudio.json, uploadContract.js and the audioModels definitions in models.js (listed every model with its required fields, defaults and slider ranges). Corrected model names (Gemini 3.1 Flash TTS, Gemini 2.5 Pro TTS, 3.8 Flash, 3.8 Flash Lite, v4 Turbo, 'Suno Generate Mashup'), which fields are required per model, the Voice ID requirement, and the cost and error wording.",
     "verifiedAt": "2026-12-08",
     "verifiedBy": "Code review (LLM-assisted)"
   },

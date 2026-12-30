@@ -141,7 +141,23 @@ describe('applyVariantToPuck: where the new fields land', () => {
     const r = applyVariantToPuck(bare, A);
     expect(JSON.stringify(bare)).toBe(before);
     expect(r.data.content[0].props.chip).toBe('Own label');
-    expect(r.fallbacks.join('|')).toMatch(/price/); expect(r.fallbacks.join('|')).toMatch(/contact details/);
+    expect(r.data.content[0].props.bullets).toEqual([{ text: 'Price: $1,200.00' }]); // a taken label no longer loses the price: it goes on the hero's bullet list
+    expect(r.fallbacks.join('|')).not.toMatch(/price/); expect(r.fallbacks.join('|')).toMatch(/contact details/);
+    const noHero = { content: [{ type: 'ContactDetails', props: { id: 'c', items: [] } }], root: { props: {} } };
+    expect(applyVariantToPuck(noHero, A).fallbacks.join('|')).toMatch(/price \(this page has no hero/);
+  });
+  it('is idempotent and keeps every existing bullet and the label when the label is taken', () => {
+    const p = { content: [{ type: 'Hero', props: { id: 'h', headline: 'G', chip: 'Hi!', bullets: [{ text: 'one' }, { text: 'two' }] } }], root: { props: {} } };
+    const once = applyVariantToPuck(p, A); const twice = applyVariantToPuck(once.data, A);
+    expect(once.data.content[0].props.bullets.map((b) => b.text)).toEqual(['one', 'two', 'Price: $1,200.00']);
+    expect(twice.data.content[0].props.bullets).toEqual(once.data.content[0].props.bullets); expect(twice.data.content[0].props.chip).toBe('Hi!');
+    expect(p.content[0].props.bullets).toHaveLength(2);
+  });
+  it('an expired researched price and an unapproved one are not placed', () => {
+    const p = { content: [{ type: 'Hero', props: { id: 'h', headline: 'G', chip: 'Hi!' } }], root: { props: {} } };
+    const old = { price: '$5', priceMethod: 'researched', priceReadAt: new Date(Date.now() - 2 * 86400000).toISOString() };
+    const r = applyVariantToPuck(p, old); expect(r.data.content[0].props.bullets).toBeUndefined(); expect(r.fallbacks.join('|')).toMatch(/more than a day old/);
+    expect(applyVariantToPuck(p, { price: '$5' }).data.content[0].props.bullets).toBeUndefined();
   });
   it('a variant with no contact or price leaves the sender\'s own contact block untouched', () => {
     const r = applyVariantToPuck(page(), { headline: 'Only a headline' });

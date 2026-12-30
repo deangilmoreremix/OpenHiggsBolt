@@ -134,7 +134,7 @@ describe('teleprompter hand-off', () => {
     const r = transferScriptToTeleprompter('[pause]\nHello Zed', { businessName: 'Zed', businessId: 'b1' })
     expect(r).toMatchObject({ ok: true, truncated: false, route: '/studio/video-outreach' })
     expect(TELEPROMPTER_KEY).toBe('recorder-teleprompter')
-    expect(JSON.parse(localStorage.getItem('recorder-teleprompter')!)).toEqual({ on: true, script: '[pause]\nHello Zed', wpm: 180, fontSize: 30, follow: true })
+    expect(JSON.parse(localStorage.getItem('recorder-teleprompter')!)).toEqual({ on: true, script: '[pause]\nHello Zed', wpm: 180, fontSize: 30, follow: true, position: 'top', width: 'full' })
     expect(peekPitch()).toMatchObject({ text: '[pause]\nHello Zed', source: 'smartsales-pitch', businessName: 'Zed', businessId: 'b1' })
     expect(fetchSpy).not.toHaveBeenCalled()
   })

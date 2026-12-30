@@ -93,7 +93,7 @@ export default function BrandStudioLanding() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://your-brand.com"
-                className="flex-1 rounded-lg px-4 py-3 outline-none"
+                className="min-w-0 flex-1 rounded-lg px-4 py-3 outline-none"
                 style={panels.card}
                 disabled={loading}
               />

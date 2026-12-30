@@ -635,7 +635,7 @@ export default function HelpAgent({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ask GO AI — open the help assistant"
-          className="group fixed bottom-5 right-5 z-[60] flex items-center rounded-full p-3 text-sm font-bold shadow-[0_8px_30px_rgba(0,0,0,0.6)] transition-transform hover:scale-[1.03] focus:outline-none focus-visible:ring-2"
+          className="group fixed bottom-5 right-5 max-sm:bottom-1/2 max-sm:right-0 max-sm:rounded-r-none max-sm:p-2 z-[60] flex items-center rounded-full p-3 text-sm font-bold shadow-[0_8px_30px_rgba(0,0,0,0.6)] transition-transform hover:scale-[1.03] focus:outline-none focus-visible:ring-2"
           style={{ background: colors.primary, color: '#000' }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>

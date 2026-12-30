@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import FirstFrame from '../FirstFrame.jsx';
+import { probeVideo } from '../probeVideo';
 import { holdReferrer } from '../videoReferrer';
 
 afterEach(cleanup);
@@ -24,5 +25,18 @@ describe('loading from video.twimg.com', () => {
     expect(policy()).toBe('no-referrer');
     second();
     expect(policy()).toBe('strict-origin-when-cross-origin');
+  });
+});
+
+describe('giving up on a video check', () => {
+  it('stops the download, not only the answer', () => {
+    const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+    const stop = probeVideo(['https://video.twimg.com/a.mp4'], () => {});
+    load.mockClear();
+    stop();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(load.mock.contexts[0].hasAttribute('src')).toBe(false);
+    expect(policy()).toBe('strict-origin-when-cross-origin');
+    load.mockRestore();
   });
 });

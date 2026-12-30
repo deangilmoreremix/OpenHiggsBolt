@@ -29,8 +29,9 @@ import { withRetry } from '../lib/outreach/retry.js';
 import { assertUploadSize, checkUploadSize, isVideoFile, progressText } from '../lib/outreach/uploadGuard.js';
 import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
-import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
+import { summarizeLoaded, combineMeasured, isMeasured, measuredText, NOT_MEASURED, ownGet, dataMap, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { createEngagementReport } from './outreach/EngagementReport.js';
+import { campaignsForReport } from '../lib/outreach/engagementReport.js';
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
 import { finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
 import { isCutsOnly } from '../lib/outreach/editPath.js';
@@ -52,10 +53,10 @@ import { voicedContacts as voicedContactsOf, eligibleClips, ineligibleClips, pub
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
 import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js';
-import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage } from '../lib/outreach/prospectRetry.js';
+import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage, retryAllPlan, retryAllCostMessage, lipsyncPayIds } from '../lib/outreach/prospectRetry.js';
 import {
   generationScope, summarizeReasons, newBatch, restartItems, setStep as batchSetStep, setState as batchSetState, rowState, rowText, batchCounts, pendingIds, scopeIds, isResumable, interrupted,
-  saveBatch, loadBatch, clearBatch, voiceEach, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher, scopeContacts, subsetNeedsSnapshot, composedFailed, droppedClips, windowChanged,
+  saveBatch, loadBatch, clearBatch, voiceEach, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher, scopeContacts, subsetNeedsSnapshot, composedFailed, droppedClips, everyoneCostText, lipsyncRebuildPlan,
 } from '../lib/outreach/batchRun.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
@@ -264,6 +265,8 @@ export function OutreachStudio() {
   let progress = null;
   // VO-10 A: the run record (one row per prospect: ids and step states only, kept in this browser so a reload can offer Resume) and Pause.
   let batch = null;
+  // VO-10 gap fix: a run that cannot go on one prospect at a time says why in words and offers "Regenerate everyone" with its cost (never a silent partial publish).
+  let regenOffer = null; // { why, cost }
   let pauseReq = false; // Pause was pressed: the run holds before its next prospect
   let resumeWaiters = [];
   let progressTimer = null;
@@ -309,7 +312,7 @@ export function OutreachStudio() {
   let retryUpload = null;   // the last video upload that failed or was cancelled, for the "Try again" button
   let uploadingVideo = false;
   let lastExport = null; // { owner, blob, name }: the finished edit, kept in memory (until the next render, "Back to the original", or another campaign / recording is opened) so it can be downloaded
-  const campaigns = { loaded: false, loading: false, rows: [], error: '', openId: null, stats: {} };
+  const campaigns = { loaded: false, loading: false, rows: [], error: '', openId: null, stats: Object.create(null) };
 
   const stepper = el('div', 'flex flex-wrap gap-2 px-4 md:px-8 pt-5');
   const scroll = el('div', 'studio-short-body flex-1 overflow-y-auto');
@@ -384,7 +387,13 @@ export function OutreachStudio() {
       modal.open();
     },
     upload: (file) => uploadToStorage(file, { kind: 'recording' }),
-    publish: () => generateCampaign({ confirmed: true }),
+    // "Publish again" runs the whole campaign through the caches: ask what is paid first (confirmed:true skips the run's own question).
+    publish: async () => {
+      let ask = null;
+      try { const est = await everyoneEstimate(); if (est.speech || est.lipsync) ask = everyoneCostText(est, 'Publish again for'); } catch { ask = 'Publish again for every prospect? Greetings and clips already saved are reused for free; new ones are paid requests on your MuAPI key. Continue?'; }
+      if (ask && !window.confirm(ask)) return false;
+      return generateCampaign({ confirmed: true });
+    },
     openingPause: () => openingPause,
   });
   // Campaign tiers (Prospects step) and the campaign-wide review (Generate step). Decisions are saved inside each prospect's research record (draft.research[id].review).
@@ -1378,7 +1387,7 @@ export function OutreachStudio() {
 
   // What a single-prospect run would cost, in plain words (null when it is free): the greeting is only paid for when it is not already voiced
   // (and the voice is not the free local one), the lip-sync only when its clip is not already saved. The same caches the full run uses decide this.
-  async function singleRunCost(plan, verb) {
+  async function singleRunState(plan) {
     const c = draft.contacts.find((x) => String(x.id) === plan.contactId);
     let voiceCached = true; let lipsyncCached = false;
     // Any speech request this run could make for the prospect, whatever failed before (a website-only retry with an unsaved greeting still voices it).
@@ -1396,7 +1405,24 @@ export function OutreachStudio() {
         lipsyncCached = isLipsyncCached(draft, variants, plan.contactId, draft.lipsyncCache || {});
       }
     }
-    return retryCostMessage(plan, { voiceCached, lipsyncCached, localVoice: draft.voice.mode === 'local', verb });
+    return { voiceCached, lipsyncCached };
+  }
+  async function singleRunCost(plan, verb) {
+    return retryCostMessage(plan, { ...(await singleRunState(plan)), localVoice: draft.voice.mode === 'local', verb });
+  }
+
+  // "Try all the failed ones again": ONLY the failed prospects go through the same single-prospect path as "Try again" on a row (website, greeting and lip-sync
+  // made again through the caches, their thumbnail remade). Every other prospect's row, link, thumbnail and page tick stays exactly as it was. The paid
+  // requests are asked first, once for all of them.
+  async function retryFailedProspects() {
+    if (busy) return;
+    const all = retryAllPlan(draft);
+    if (!all) { notice = 'There is nothing to try again: no failed prospect has anything to redo here (turn lip-sync back on, or fix the website address on Prospects).'; render(); return; }
+    const states = {};
+    for (const p of all.plans) states[p.contactId] = await singleRunState(p);
+    const ask = retryAllCostMessage(all.plans, states, { localVoice: draft.voice.mode === 'local' });
+    if (ask && !window.confirm(ask)) return;
+    await generateCampaign({ confirmed: true, only: all.only, payLipsync: all.lipsyncIds });
   }
 
   // Try ONE prospect again, on its own: their website is captured again (free), their greeting voiced again and/or their lip-sync made again
@@ -1450,8 +1476,8 @@ export function OutreachStudio() {
     const again = button('Try all the failed ones again', { small: true, primary: true });
     again.setAttribute('data-outreach-retry-failed', '');
     again.disabled = !!busy;
-    again.addEventListener('click', () => generateCampaign({ only: null }));
-    card.append(again, el('p', 'text-[11px] text-white/45', 'Try again on a row redoes only that prospect (a website capture is free; a greeting or a lip-sync is one paid request, asked first) and leaves everyone else as they are. The button below runs the whole campaign again: greetings, website pictures and lip-sync clips that already finished are reused, and you are asked before any paid step.'));
+    again.addEventListener('click', () => retryFailedProspects());
+    card.append(again, el('p', 'text-[11px] text-white/45', 'Try again on a row redoes only that prospect (a website capture is free; a greeting or a lip-sync is one paid request, asked first) and leaves everyone else as they are. The button below does the same for every failed prospect at once: only those prospects are redone (you are asked once before any paid step) and everyone else keeps their row, link, thumbnail and ticks.'));
     return card;
   }
 
@@ -1781,7 +1807,7 @@ export function OutreachStudio() {
   function renderFollowUp() {
     const card = card_('Who to follow up first', 'Ranked by what was recorded: form, button click, finishing the video, how far they watched, plays. It shows facts, not intentions.', 3);
     card.setAttribute('data-outreach-follow-up', '');
-    if (!linkStats.byContact) { card.appendChild(el('p', 'text-sm text-white/55', linkStats.loading ? 'Loading who watched…' : 'Activity appears here once prospects open their links.')); return card; }
+    if (!linkStats.byContact) { card.appendChild(el('p', 'text-sm text-white/55', linkStats.loading ? 'Loading who watched…' : `${NOT_MEASURED}: this campaign's activity has not loaded, which is not the same as nobody opening their link.`)); return card; }
     const links = draft.campaign.links;
     const ranked = rankProspects(links, linkStats.byContact, { followedUp: links.filter((l) => l.followedUpAt).map((l) => l.contactId) });
     const list = el('div', 'flex flex-col divide-y divide-white/5');
@@ -1795,7 +1821,7 @@ export function OutreachStudio() {
       if (topics.length) { const t = el('div', 'text-xs text-white/60'); t.setAttribute('data-follow-up-topics', r.link.contactId); t.textContent = `Could mention: ${topics.map((x) => x.text).join(' · ')}`; who.appendChild(t); }
       // A suggested follow-up message from what was recorded (copy only; nothing is sent).
       const fu = button('Copy suggested follow-up', { small: true }); fu.setAttribute('data-follow-up-copy', r.link.contactId);
-      fu.addEventListener('click', async () => { const m = research.followUpMessageFor(contactOf(r.link), linkStats.byContact[r.link.contactId], linkOf(r.link)); try { await navigator.clipboard.writeText(m.text); notice = 'Follow-up text copied. Nothing was sent.'; } catch { notice = 'Your browser did not allow copying.'; } render(); });
+      fu.addEventListener('click', async () => { const m = research.followUpMessageFor(contactOf(r.link), ownGet(linkStats.byContact, r.link.contactId), linkOf(r.link)); try { await navigator.clipboard.writeText(m.text); notice = 'Follow-up text copied. Nothing was sent.'; } catch { notice = 'Your browser did not allow copying.'; } render(); });
       const done = button(r.followedUp ? 'Followed up' : 'Mark followed up', { small: true, selected: r.followedUp });
       done.addEventListener('click', () => { const l = draft.campaign.links.find((x) => x.contactId === r.link.contactId); if (l) { l.followedUpAt = l.followedUpAt ? '' : new Date().toISOString(); persist(); render(); } });
       row.append(who, fu, done);
@@ -3176,6 +3202,54 @@ export function OutreachStudio() {
     }
   }
 
+  // What "Regenerate everyone" would cost right now, from the same caches a full run uses: speech only for greetings not voiced yet, lip-sync only for clips not saved yet.
+  async function everyoneEstimate() {
+    const personal = draft.kind !== 'same' && tokensIn(draft.greeting).length > 0;
+    const out = { prospects: draft.contacts.length, speech: 0, lipsync: 0, localVoice: draft.voice.mode === 'local' };
+    if (!personal) return out;
+    const [{ resolveLineFor }, { everyoneLipsyncUpperBound }] = await Promise.all([import('../lib/editor/personalize/perContact.js'), import('../lib/outreach/lipsync.js')]);
+    const clipFree = new Set(voicedContactsOf(draft).map((c) => String(c.id)));
+    const lines = new Map(); const known = {};
+    for (const c of draft.contacts) {
+      if (!clipFree.has(String(c.id))) continue;
+      const line = resolveLineFor(draft.greeting, contactProfile(c));
+      const hit = cachedVoice(draft, line);
+      if (hit) known[String(c.id)] = hit; else lines.set(line, true);
+    }
+    out.speech = out.localVoice ? 0 : lines.size;
+    if (draft.voice.lipsync) out.lipsync = everyoneLipsyncUpperBound(draft, known, draft.lipsyncCache || {}, lines.size);
+    return out;
+  }
+  // Stop, say why in plain words, and put "Regenerate everyone" (with its cost) on screen. Nothing more is paid or published.
+  async function offerRegenerateEveryone(why) {
+    let cost = '';
+    try { cost = everyoneCostText(await everyoneEstimate()); } catch { cost = 'Regenerate all prospects? Greetings and clips already saved are reused for free; new ones are paid requests on your MuAPI key. Continue?'; }
+    regenOffer = { why, cost };
+    notice = why;
+    busy = ''; progress = null;
+    render();
+  }
+  async function regenerateEveryone() {
+    if (busy || !regenOffer) return;
+    const { cost } = regenOffer;
+    if (!window.confirm(cost)) return;
+    regenOffer = null;
+    await generateCampaign({ confirmed: true, only: null, payLipsync: true });
+  }
+  function renderRegenOffer() {
+    const box = card('One prospect cannot be redone alone', regenOffer.why);
+    box.setAttribute('data-outreach-regen-offer', '');
+    box.appendChild(el('p', 'text-xs text-white/60', regenOffer.cost.replace(/ Continue\?$/, '')));
+    const go = button('Regenerate everyone', { small: true, primary: true });
+    go.setAttribute('data-outreach-regenerate-everyone', '');
+    go.disabled = !!busy;
+    go.addEventListener('click', regenerateEveryone);
+    const no = button('Not now', { small: true });
+    no.addEventListener('click', () => { regenOffer = null; render(); });
+    const row = el('div', 'flex flex-wrap gap-2'); row.append(go, no); box.appendChild(row);
+    return box;
+  }
+
   // Returns true when the campaign is published. `confirmed` skips the cost question (the caller asked already);
   // onStage(stage, part) follows the real work, part = 0..1 of that stage: 'site' (website screenshots), 'voice'
   // (greetings), 'render' (publishing the personal videos and rendering their thumbnails), 'page' (the landing
@@ -3207,6 +3281,7 @@ export function OutreachStudio() {
     if (personal && !confirmed && localVoice && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once) with the free local voice on this computer. No credits are used; a prospect that failed can be retried without redoing the others. You can stop at any time.${wantSync ? ' Lip-sync is on: that part is still paid.' : ''} Continue?`)) return false;
     if (personal && !confirmed && !localVoice && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once). Each one is a paid speech request on your MuAPI key.${wantSync ? ` Lip-sync is on: each different greeting is also a paid lip-sync video request (up to ${names}; ones made before are reused for free), which costs more and takes about a minute each, 3 at a time.` : ''} Continue?`)) return false;
     notice = '';
+    regenOffer = null;
     localVoiceNotice = '';
     abort = new AbortController();
     // The run record: a fresh one, one prospect started over inside the existing one, or the saved one carried on (Resume).
@@ -3251,9 +3326,9 @@ export function OutreachStudio() {
         // A campaign published before greetings were recorded cannot restore another prospect's greeting the cache no longer holds: stop before anything is spent.
         const lost = subsetNeedsSnapshot({ contacts: draft.contacts, onlyIds, previous: draft.publishedVariants, links: draft.campaign?.links, cachedFor: (c) => !!cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c))) });
         if (lost.length) {
-          busy = ''; progress = null; batchUpdate((b) => batchSetState(b, 'stopped'));
-          notice = `Nothing was changed or paid for. ${lost.length} other prospect${lost.length === 1 ? '' : 's'} would lose ${lost.length === 1 ? 'its' : 'their'} published greeting, because this campaign was published before greetings were kept and the script or voice has changed since. Regenerate the whole campaign once, then single prospects can be redone safely.`;
-          render(); return false;
+          batchUpdate((b) => batchSetState(b, 'stopped'));
+          await offerRegenerateEveryone(`Nothing was changed or paid for. ${lost.length} other prospect${lost.length === 1 ? '' : 's'} would lose ${lost.length === 1 ? 'its' : 'their'} published greeting, because this campaign was published before greetings were kept and the script or voice has changed since. This campaign has to be regenerated once for everyone; after that, single prospects can be redone safely.`);
+          return false;
         }
         targets.filter((c) => !clipFree.has(String(c.id))).forEach((c) => settle(c.id, 'voice', 'cached')); // their own recorded clip plays: nothing to voice
         onStage('voice');
@@ -3348,11 +3423,20 @@ export function OutreachStudio() {
           const { detectSilences } = await import('../lib/editor/ml/localAI.js');
           warn = pauseWarning(introSeconds(draft, variants), speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2, signal: abort.signal })));
         } catch { /* no audio or not decodable: go on */ }
-        // One prospect longer than the rest changes the lip-sync window every prospect shares: the others' published clips would no longer fit, so stop before paying.
-        if (onlyIds && windowChanged(draft.publishedLipsyncSeconds, introSeconds(draft, variants))) {
-          busy = ''; progress = null; batchUpdate((b) => batchSetState(b, 'stopped'));
-          notice = 'Nothing was published or paid for. This greeting is a different length from the others, which changes the lip-sync window every prospect shares, so their published lip-sync would no longer fit. Regenerate the whole campaign to apply it.';
-          render(); return false;
+        // One prospect longer than the rest changes the lip-sync window every prospect shares: the others' published clips no longer fit.
+        // Every other prospect's published greeting is on record here (carryVariants / the snapshot check above), so their clips CAN be remade with
+        // the existing lipsync.js: one paid request per distinct greeting, no new speech. Asked first; declined = stop with "Regenerate everyone" offered.
+        let rebuildAll = false;
+        if (onlyIds) {
+          const rb = lipsyncRebuildPlan({ onlyIds, publishedSeconds: draft.publishedLipsyncSeconds, seconds: introSeconds(draft, variants), jobs: paidJobCount(draft, variants, draft.lipsyncCache || {}), others: draft.contacts.filter((c) => !isTarget(c) && variants[String(c.id)]).length });
+          if (rb.needed) {
+            if (!window.confirm(rb.text)) {
+              batchUpdate((b) => batchSetState(b, 'stopped'));
+              await offerRegenerateEveryone('Nothing was published and no lip-sync was paid for. This greeting is a different length from the others, which changes the lip-sync window every prospect shares, so their published lip-sync would no longer fit. Regenerate everyone to apply it, or change the greeting.');
+              return false;
+            }
+            rebuildAll = true;
+          }
         }
         const jobs = paidJobCount(draft, variants, draft.lipsyncCache || {});
         if (warn && !confirmed && !window.confirm(`${warn}\n\nLip-sync ${jobs} greeting${jobs === 1 ? '' : 's'} anyway?`)) {
@@ -3365,7 +3449,7 @@ export function OutreachStudio() {
           draft, variants, upload: uploadToStorage, signal: abort.signal, cache: draft.lipsyncCache,
           lipSync: ({ video_url, audio_url, signal }) => muapi.processLipSync({ model: LIPSYNC_MODEL, video_url, audio_url }, signal),
           // A subset run pays for lip-sync only for its own prospects (a single-prospect run only when asked and confirmed); everyone else only reuses saved clips.
-          only: onlyIds ? (scope.mode === 'only' && !payLipsync ? [] : scope.ids) : null,
+          only: onlyIds && !rebuildAll ? lipsyncPayIds(scope, payLipsync) ?? scope.ids : null, // rebuildAll: the window changed and the person agreed to remake everyone's clips
           beforeJob: () => holdIfPaused(),
           onContact: ({ contactIds, status, error }) => { if (status === 'done') persist(); contactIds.forEach((id) => stepOf(id, 'lipsync', status, error)); }, // a paid clip is saved with the draft the moment it exists, before it is recorded as done
           deps: {
@@ -3381,9 +3465,9 @@ export function OutreachStudio() {
         persist(); // keep what was paid for, even if a later step fails
         const lostClips = droppedClips({ contacts: draft.contacts, onlyIds, links: draft.campaign?.links, clips: lipsync.clips });
         if (lostClips.length) {
-          busy = ''; progress = null; batchUpdate((b) => batchSetState(b, 'stopped'));
-          notice = `Nothing was published. ${lostClips.length} other prospect${lostClips.length === 1 ? '' : 's'} would lose the lip-sync clip published for ${lostClips.length === 1 ? 'them' : 'them'}. What was made is saved; regenerate the whole campaign to apply this change.`;
-          render(); return false;
+          batchUpdate((b) => batchSetState(b, 'stopped'));
+          await offerRegenerateEveryone(`Nothing was published. ${lostClips.length} other prospect${lostClips.length === 1 ? '' : 's'} would lose the lip-sync clip published for them. What was made is saved. Regenerate everyone to apply this change.`);
+          return false;
         }
       }
       await holdIfPaused();
@@ -3653,6 +3737,7 @@ export function OutreachStudio() {
     }
     top.appendChild(actions);
     wrap.appendChild(top);
+    if (regenOffer && !busy) wrap.appendChild(renderRegenOffer());
     if (attentionList().length) wrap.appendChild(renderAttention());
     if (!draft.campaign && draft.contacts.length) wrap.appendChild(renderMergeQa());
     if (batch && batch.campaignId === batchKeyId() && !draft.contacts.every((p) => !batch.items.some((i) => i.id === String(p.id)))) {
@@ -3716,11 +3801,11 @@ export function OutreachStudio() {
     const stats = linkStats.byContact;
     const card_el = card('Thumbnail looks compared', 'Prospects were split between two looks by a fixed rule. These are counts of what was recorded, not a prediction.', 2);
     card_el.setAttribute('data-outreach-look-compare', '');
-    if (!stats) { card_el.appendChild(el('p', 'text-xs text-white/55', 'Engagement is not available yet. It appears here once prospects open their pages.')); box.appendChild(card_el); return box; }
+    if (!stats) { card_el.appendChild(el('p', 'text-xs text-white/55', `${NOT_MEASURED}: engagement has not loaded yet. It appears here once prospects open their pages.`)); box.appendChild(card_el); return box; }
     import('../lib/outreach/thumbnail.js').then((T) => T.templateBridge()).then((B) => {
       const names = Object.fromEntries(B.outreachTemplates().map((t) => [t.id, t.name]));
       const group = (id) => links.filter((l) => l.thumbVariant === id);
-      const stat = (id) => { const g = group(id); const n = (f) => g.filter((l) => (stats[l.contactId]?.[f] || 0) > 0).length; return { id: `${id}: ${names[g[0]?.thumbLook] || 'Classic'}`, sent: g.length, clicks: n('views'), played: n('plays'), buttonClicks: n('ctaClicks'), leads: n('leads') }; };
+      const stat = (id) => { const g = group(id); const n = (f) => g.filter((l) => (ownGet(stats, l.contactId)?.[f] || 0) > 0).length; return { id: `${id}: ${names[g[0]?.thumbLook] || 'Classic'}`, sent: g.length, clicks: n('views'), played: n('plays'), buttonClicks: n('ctaClicks'), leads: n('leads') }; };
       const rep = B.reportAb([stat('A'), stat('B')]);
       rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-sm text-white/80', `${v.id}: ${v.sent} prospect${v.sent === 1 ? '' : 's'}, ${v.clicks} opened their page${v.rate === null ? '' : ` (${Math.round(v.rate * 100)}%${v.low === null ? '' : `, range ${Math.round(v.low * 100)}-${Math.round(v.high * 100)}%`})`}`)));
       rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-[11px] text-white/60', `${v.id}: ${v.played ?? 0} played the video, ${v.buttonClicks ?? 0} clicked the button, ${v.leads ?? 0} left details (out of ${v.sent}).`)));
@@ -3747,7 +3832,7 @@ export function OutreachStudio() {
     try {
       const { fetchVideoStats } = await import('../lib/editor/publish/publishClient.js');
       const rows = await fetchVideoStats(await ownerClient(), id);
-      linkStats = { id, loading: false, byContact: Object.fromEntries(rows.filter((r) => r.contactId).map((r) => [r.contactId, r])) };
+      linkStats = { id, loading: false, byContact: dataMap(rows.filter((r) => r.contactId).map((r) => [r.contactId, r])) }; // prototype-free: a contact id is data
       if (step === 5 && !busy) render();
     } catch {
       linkStats = { id, loading: false, byContact: null }; // stats are optional here
@@ -4702,7 +4787,7 @@ export function OutreachStudio() {
       campaigns.rows = data || [];
       const { fetchVideoStats } = await import('../lib/editor/publish/publishClient.js');
       const stats = await Promise.all(campaigns.rows.map((r) => fetchVideoStats(client, r.id).catch(() => null)));
-      campaigns.stats = Object.fromEntries(campaigns.rows.map((r, i) => [r.id, stats[i]]));
+      campaigns.stats = dataMap(campaigns.rows.map((r, i) => [r.id, stats[i]])); // prototype-free: a campaign id is data
       campaigns.loaded = true;
     } catch (err) {
       campaigns.error = err?.message || 'Could not load your campaigns.';
@@ -4712,15 +4797,15 @@ export function OutreachStudio() {
     }
   }
 
-  const summarize = (rows) => summarizeCampaign(rows);
+  const summarize = (rows) => summarizeLoaded(rows); // null when the stats did not load: "Not measured", never zeros
 
   // Engagement report card (date range, filters, thumbnail and campaign comparison, CSV). Reads only.
   const engagementReport = createEngagementReport({
     ui: { el, button, card },
-    getCampaigns: () => campaigns.rows.map((r) => ({ id: r.id, name: r.campaign?.name || r.title || r.id, contacts: Number(r.campaign?.contacts) || 0, summary: summarize(campaigns.stats[r.id]) })),
+    getCampaigns: () => campaignsForReport(campaigns.rows, campaigns.stats, summarize), // not loaded (still loading, or the stats call failed) = no summary = "Not measured", never zeros
     getPeople: (id) => {
       const links = draft.campaign?.id === id ? draft.campaign.links : []; // names exist only for the campaign open in this browser
-      return { links: links.length ? links : (campaigns.stats[id] || []).filter((x) => x.contactId).map((x) => ({ contactId: x.contactId, name: '' })), contacts: Object.fromEntries(draft.contacts.map((c) => [c.id, c])) };
+      return { links: links.length ? links : (ownGet(campaigns.stats, id) || []).filter((x) => x.contactId).map((x) => ({ contactId: x.contactId, name: '' })), contacts: dataMap(draft.contacts.map((c) => [c.id, c])) };
     },
     load: async (id, range) => {
       const { fetchContactEngagement, fetchThumbnailPerformance } = await import('../lib/editor/publish/publishClient.js');
@@ -4750,8 +4835,8 @@ export function OutreachStudio() {
   let librarySort = 'new';
   let libraryQuery = '';
   function renderLibrary() {
-    const statsFor = (id) => summarize(campaigns.stats[id]);
-    const lib = [...listLibrary()].sort((a, b) => (librarySort === 'name' ? String(a.name).localeCompare(String(b.name)) : librarySort === 'watched' ? statsFor(b.id).watched - statsFor(a.id).watched : new Date(b.savedAt) - new Date(a.savedAt)));
+    const statsFor = (id) => summarize(ownGet(campaigns.stats, id));
+    const lib = [...listLibrary()].sort((a, b) => (librarySort === 'name' ? String(a.name).localeCompare(String(b.name)) : librarySort === 'watched' ? (statsFor(b.id)?.watched ?? -1) - (statsFor(a.id)?.watched ?? -1) : new Date(b.savedAt) - new Date(a.savedAt))); // Not measured sorts last, below a measured 0
     const box = el('div', 'flex flex-col gap-4');
     box.setAttribute('data-outreach-library', '');
     // Work added since the offer was made takes the offer away (the backup is never allowed to replace it).
@@ -4807,7 +4892,7 @@ export function OutreachStudio() {
       c.appendChild(go);
       grid.appendChild(c);
     }
-    const statsOf = (id) => summarize(campaigns.stats[id]);
+    const statsOf = (id) => summarize(ownGet(campaigns.stats, id));
     lib.forEach((e) => {
       const c = el('div', 'flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-panel-bg');
       c.setAttribute('data-library-item', e.id);
@@ -4817,7 +4902,9 @@ export function OutreachStudio() {
       if (draft.campaign?.id === e.id) media.appendChild(el('span', 'absolute bottom-2 right-2 rounded-full border border-primary/40 bg-black/70 px-2 py-0.5 text-[10px] font-bold text-primary', 'Open now'));
       const body = el('div', 'flex flex-1 flex-col gap-2 p-4');
       const st = statsOf(e.id);
-      body.append(el('div', 'truncate font-extrabold', e.name), el('div', 'text-xs text-secondary', `${new Date(e.savedAt).toLocaleDateString()} \u00b7 ${e.contacts} prospect${e.contacts === 1 ? '' : 's'} \u00b7 ${st.watched} watched \u00b7 ${st.clicks} click${st.clicks === 1 ? '' : 's'}`));
+      const statLine = el('div', 'text-xs text-secondary', `${new Date(e.savedAt).toLocaleDateString()} \u00b7 ${e.contacts} prospect${e.contacts === 1 ? '' : 's'} \u00b7 ${st ? `${st.watched} watched \u00b7 ${st.clicks} click${st.clicks === 1 ? '' : 's'}` : `Watched and clicks: ${NOT_MEASURED}`}`);
+      statLine.setAttribute('data-library-stats', st ? 'measured' : 'not-measured');
+      body.append(el('div', 'truncate font-extrabold', e.name), statLine);
       const row = el('div', 'mt-auto flex flex-wrap gap-2 pt-1');
       const open = button('Open', { small: true, primary: true });
       open.disabled = !!busy;
@@ -4850,6 +4937,9 @@ export function OutreachStudio() {
     const card2 = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4 flex flex-col gap-3');
     card2.setAttribute('data-outreach-reach', '');
     card2.appendChild(el('div', 'text-sm font-bold', 'How far prospects watched'));
+    // No campaign has loaded numbers: this is "Not measured", not "nobody opened their link".
+    if (!t.totalCampaigns) { card2.appendChild(el('p', 'text-xs text-white/55', 'No campaigns yet.')); return card2; }
+    if (!t.measuredCampaigns) { card2.appendChild(el('p', 'text-xs text-white/55', `${NOT_MEASURED}: the numbers for ${t.totalCampaigns === 1 ? 'a campaign have' : 'your campaigns have'} not loaded.`)); return card2; }
     if (!t.opened && !t.watched) { card2.appendChild(el('p', 'text-xs text-white/55', 'Appears once prospects open their links.')); return card2; }
     if (!t.hasProgress) { card2.appendChild(el('p', 'text-xs text-white/55', 'How far each prospect watched is not available for this account yet.')); }
     else {
@@ -4866,6 +4956,7 @@ export function OutreachStudio() {
       card2.appendChild(el('p', 'text-[11px] text-white/45', `Average ${t.avgProgress}% of the video among ${t.watched} prospect${t.watched === 1 ? '' : 's'} who pressed play.`));
     }
     card2.appendChild(el('p', 'text-xs text-white/70', `${t.opened} opened their link \u00b7 ${t.leads} form lead${t.leads === 1 ? '' : 's'} \u00b7 ${t.clicks} button click${t.clicks === 1 ? '' : 's'}`));
+    if (t.measuredCampaigns < t.totalCampaigns) card2.appendChild(el('p', 'text-[11px] text-amber-300', `Counts only the ${t.measuredCampaigns} of ${t.totalCampaigns} campaigns whose numbers loaded; the rest are ${NOT_MEASURED}, not zero.`));
     return card2;
   }
 
@@ -4873,20 +4964,24 @@ export function OutreachStudio() {
     if (!campaigns.loaded && !campaigns.loading && !campaigns.error) setTimeout(loadCampaigns, 0);
     const wrap = el('div', 'flex flex-col gap-5');
     wrap.appendChild(renderLibrary());
-    const all = campaigns.rows.map((r) => ({ r, s: summarize(campaigns.stats[r.id]) }));
+    const all = campaigns.rows.map((r) => ({ r, s: summarize(ownGet(campaigns.stats, r.id)) }));
+    const combined = combineMeasured(all.map((x) => x.s));
     const totals = el('div', 'grid grid-cols-2 md:grid-cols-4 gap-3');
     for (const [label, value] of [
       ['Campaigns', all.length],
       ['Contacts', all.reduce((n, x) => n + (Number(x.r.campaign?.contacts) || 0), 0)],
-      ['Watched', all.reduce((n, x) => n + x.s.watched, 0)],
-      ['Button clicks', all.reduce((n, x) => n + x.s.clicks, 0)],
+      ['Watched', combined.watched],
+      ['Button clicks', combined.clicks],
     ]) {
+      // Watched and clicks sum only the campaigns whose numbers loaded; an unloaded one is never counted as 0.
+      const partial = label === 'Watched' || label === 'Button clicks';
       const f = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4');
-      f.append(el('div', 'text-2xl font-black', String(value)), el('div', 'text-xs text-secondary', label));
+      f.setAttribute('data-outreach-total', label);
+      f.append(el('div', isMeasured(value) ? 'text-2xl font-black' : 'text-lg font-black text-white/60', measuredText(value)), el('div', 'text-xs text-secondary', partial && all.length && combined.measuredCampaigns < all.length ? `${label} (${combined.measuredCampaigns} of ${all.length} campaigns measured)` : label));
       totals.appendChild(f);
     }
     wrap.appendChild(totals);
-    wrap.appendChild(renderReach(combineSummaries(all.map((x) => x.s))));
+    wrap.appendChild(renderReach(combined));
     wrap.appendChild(engagementReport.render());
 
     const table = card('Results');
@@ -4908,17 +5003,19 @@ export function OutreachStudio() {
         grid.append(nameBtn,
           el('div', 'py-2 text-white/60', new Date(r.updated_at).toLocaleDateString()),
           el('div', 'py-2 tabular-nums', String(Number(r.campaign?.contacts) || 0)),
-          el('div', 'py-2 tabular-nums', String(s.watched)),
-          el('div', 'py-2 tabular-nums', String(s.clicks)));
+          el('div', 'py-2 tabular-nums', measuredText(s?.watched)),
+          el('div', 'py-2 tabular-nums', measuredText(s?.clicks)));
         if (campaigns.openId === r.id) {
           const detail = el('div', 'col-span-5 mb-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm');
-          const names = Object.fromEntries((draft.campaign?.id === r.id ? draft.campaign.links : []).map((l) => [l.contactId, l.name]));
-          const rows = (campaigns.stats[r.id] || []).filter((x) => x.contactId);
-          if (!rows.length) detail.appendChild(el('p', 'text-secondary', 'Nobody has opened a personal link yet.'));
+          const names = dataMap((draft.campaign?.id === r.id ? draft.campaign.links : []).map((l) => [l.contactId, l.name]));
+          const loadedRows = Array.isArray(ownGet(campaigns.stats, r.id)) ? ownGet(campaigns.stats, r.id) : null;
+          const rows = (loadedRows || []).filter((x) => x.contactId);
+          if (!loadedRows) detail.appendChild(el('p', 'text-secondary', `${NOT_MEASURED}: this campaign's numbers did not load. Use Refresh to try again.`));
+          else if (!rows.length) detail.appendChild(el('p', 'text-secondary', 'Nobody has opened a personal link yet.'));
           rows.forEach((x) => {
             const line = el('div', 'flex gap-3 py-1');
-            line.append(el('span', 'flex-1 truncate', names[x.contactId] || `Contact ${x.contactId}`),
-              el('span', 'text-white/60', `${x.views} view${x.views === 1 ? '' : 's'} · ${x.plays} play${x.plays === 1 ? '' : 's'} · ${x.ctaClicks} click${x.ctaClicks === 1 ? '' : 's'}`));
+            line.append(el('span', 'flex-1 truncate', ownGet(names, x.contactId) || `Contact ${x.contactId}`),
+              el('span', 'text-white/60', `Views: ${measuredText(x.views)} · Plays: ${measuredText(x.plays)} · Clicks: ${measuredText(x.ctaClicks)}`));
             detail.appendChild(line);
           });
           const link = el('a', 'mt-2 inline-block text-xs text-primary underline', 'Open the video page');
@@ -4980,6 +5077,7 @@ export function OutreachStudio() {
   const VIEWS = { 1: () => renderRecord(), 2: () => renderVoice(), 3: () => renderCustomize(), 4: () => renderContacts(), 5: () => renderGenerate(), 6: () => renderCampaigns() };
 
   function render() {
+    review.beginRender?.(); // share each prospect's review context between the row chips and the Review card for this one render
     dropPreviewHandles();
     pushCardHandle?.destroy?.(); pushCardHandle = null;
     syncHostLine();
