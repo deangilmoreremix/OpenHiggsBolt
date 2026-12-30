@@ -174,39 +174,6 @@ export const BrandColors = () => {
   );
 };
 
-// picker-carousel-feature-cycle: fixed focus pill, rows pass through, outQuint snap + rest, pill breath.
-export const Layouts = () => {
-  const f = useCurrentFrame();
-  const ITEMS = ['Business Introduction', 'Product Showcase', 'Service Promotion', 'Special Offer', 'Branded Ending'];
-  const STEPS = 4, HOLD = 5 / 14, T = 210;
-  const g = seg(f / T, 0.05, 0.95) * STEPS;
-  const step = Math.min(STEPS - 1, Math.floor(g)), local = Math.min(1, g - step);
-  const pos = step + E.outQuint(Math.min(1, local / (1 - HOLD)));
-  const land = Math.max(0, (local - (1 - HOLD)) / HOLD);
-  const breath = land > 0 ? Math.sin(Math.min(1, land / 0.6) * Math.PI) * 0.06 : 0;
-  const RH = 112, P = '#F3F3F1';
-  const shots = [['lay-bi', 33, 190, 410, 232], ['lay-ps', 33, 192, 410, 232], ['move-resize-0', 34, 140, 587, 328], ['lay-so', 33, 193, 410, 232], ['end-card-3', 34, 140, 587, 328]];
-  return (
-    <Fill bg={P}>
-      <div style={at(60, 165, {width: 700, height: RH * 5, overflow: 'hidden'})}>
-        <div style={at(0, RH * 2, {right: 0, height: RH, borderRadius: 999, background: '#fff', border: '3px solid #E3E3E6', boxShadow: '0 8px 24px rgba(0,0,0,.08)', transform: `scaleY(${1 + breath})`})} />
-        <div style={at(0, 0, {right: 0, transform: `translateY(${RH * 2 - pos * RH}px)`})}>
-          {ITEMS.map((t, i) => {
-            const d = Math.abs(i - pos), k = Math.min(2, d);
-            return <div key={t} style={{height: RH, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: G, fontWeight: 800, fontSize: lerp(Math.min(1, d / 2), 54, 44), color: d < 0.5 ? '#111113' : d < 1.5 ? '#8A8A8F' : '#B9B9BE', opacity: k <= 1 ? lerp(k, 1, 0.55) : lerp(k - 1, 0.55, 0.18)}}>{t}</div>;
-          })}
-        </div>
-        <div style={{position: 'absolute', inset: 0, background: `linear-gradient(180deg,${P} 0%,rgba(243,243,241,0) 26%,rgba(243,243,241,0) 74%,${P} 100%)`}} />
-      </div>
-      <div style={at(820, 160, {width: 1040, height: 582, borderRadius: 20, overflow: 'hidden', boxShadow: '0 24px 60px rgba(0,0,0,.3)', background: INK})}>
-        {shots.map(([s, x, y, w, h], i) => <C key={s} s={s} x={x} y={y} w={w} h={h} width={1040} style={{position: 'absolute', opacity: clamp01(1 - Math.abs(pos - i) * 1.6 + 0.3)}} />)}
-      </div>
-      <div style={at(820, 80, {fontFamily: G, fontWeight: 800, fontSize: 38, color: '#d4351c'})}>Five ready layouts</div>
-      {[0, 1, 2, 3].map((i) => <S key={i} at={Math.round((0.05 + (i + 0.35) * 0.225) * T)} n="ui/switch-tap" v={0.55} />)}
-    </Fill>
-  );
-};
-
 // chip-grid-single-select-blackout: staggered in, 1f grey press, blackout in 5f, others 18% locked, lift + shrink, result.
 export const Captions = () => {
   const f = useCurrentFrame();

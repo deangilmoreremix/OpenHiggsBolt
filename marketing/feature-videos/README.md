@@ -12,7 +12,7 @@ One video per tested feature, each using a different video-shotcraft recipe. Bui
 | Upload your own video | videos/modal-upload-video.mp4 | camera/space-camera-moves (drone dive landing) |
 | Suggested wording | videos/modal-suggest-wording.mp4 | interaction/ai-stream-response |
 | Set brand colours | videos/modal-brand-colors.mp4 | interaction/theme-switch-moves (theme sweep) |
-| Five ready layouts | videos/modal-layouts.mp4 | interaction/picker-carousel-feature-cycle |
+| 146 designs and 5 layouts | videos/modal-layouts.mp4 | wall-reveal-moves (grid-wave-flip) |
 | Import and style captions | videos/modal-captions.mp4 | interaction/chip-grid-single-select-blackout |
 | Free local voiceover | videos/modal-free-voice.mp4 | interaction/voice-waveform-live |
 | Translate your text | videos/modal-translate-text.mp4 | interaction/glass-pill-dictation-typing |

@@ -5,7 +5,7 @@
  "modal-upload-video": "camera/space-camera-moves (drone dive landing)",
  "modal-suggest-wording": "interaction/ai-stream-response",
  "modal-brand-colors": "interaction/theme-switch-moves (theme sweep)",
- "modal-layouts": "interaction/picker-carousel-feature-cycle",
+ "modal-layouts": "ui-entrance/wall-reveal-moves (B: grid-wave-flip)",
  "modal-captions": "interaction/chip-grid-single-select-blackout",
  "modal-free-voice": "interaction/voice-waveform-live",
  "modal-translate-text": "interaction/glass-pill-dictation-typing",

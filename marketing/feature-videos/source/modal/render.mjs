@@ -18,7 +18,7 @@ for (const {clip: c} of features) {
       let k = 0;
       for (const p of [0.12, 0.3, 0.45, 0.6, 0.78, 0.97]) await renderStill({serveUrl, composition, browserExecutable, frame: Math.floor((d - 1) * p), output: `stills/${id}-${k++}.png`, scale: 0.5});
     } else {
-      await renderMedia({serveUrl, composition, browserExecutable, codec: 'h264', crf: 22, concurrency: 1, outputLocation: `${out}/${c}.mp4`});
+      await renderMedia({serveUrl, composition, browserExecutable, codec: 'h264', crf: 20, concurrency: 2, ...(id === 'layouts' ? {scale: 1.5} : {}), outputLocation: `${out}/${c}.mp4`});
     }
     console.log('done', id);
   } catch (e) { console.log('FAIL', id, e.message.slice(0, 400)); }
