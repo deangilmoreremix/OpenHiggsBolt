@@ -133,4 +133,18 @@ describe('scoring rules see the answers the public form really stores (label tok
     expect(leadScore(rules as never, { 'WHEN DO YOU WANT TO START': 'asap' })?.score).toBe(40)
     expect(leadScore(rules as never, { 'WHEN DO YOU WANT TO START': 'month' })?.score).toBe(0)
   })
+
+  it('scores hero-form leads stored under upper-cased labels ("YOUR NAME") against lower-case rule keys', () => {
+    const r = [
+      { id: 'a', key: 'email', op: 'exists', points: 30, reason: 'Gave an email' },
+      { id: 'b', key: 'name', op: 'exists', points: 20, reason: 'Gave a name' },
+      { id: 'c', key: 'budget', op: 'equals', value: 'over-20k', points: 20, reason: 'Budget' },
+    ]
+    const stored = { 'YOUR NAME': 'Maya', 'YOUR EMAIL': 'm@x.com', BUDGET: 'over-20k' }
+    const sc = leadScore(r as never, stored)
+    expect(sc?.score).toBe(70)
+    expect(sc?.band).toBe('high')
+    expect(leadScore(r as never, { 'YOUR NAME': 'Maya' })?.score).toBe(20)
+    expect(leadScore(r as never, { OTHER: 'x' })?.score).toBe(0)
+  })
 })
