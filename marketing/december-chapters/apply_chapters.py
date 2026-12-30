@@ -38,7 +38,7 @@ def media(f, title):
         return f'<a class="pshot" href="{img}" target="_blank" rel="noopener"><img loading="lazy" src="{img}" alt="{title}"></a>'
     base = f'/chapters/{f["clip"]}'
     return (f'<div class="pshot"><video muted loop playsinline preload="none" poster="{base}.webp" aria-label="How to use: {title}">'
-            f'<source src="{base}.webm" type="video/webm"><source src="{base}.mp4" type="video/mp4"></video></div>')
+            f'<source src="{base}.mp4" type="video/mp4"></video></div>')
 
 
 def step(i, f):
@@ -54,7 +54,9 @@ def step(i, f):
 def features(chapter):
     """The chapter's tested features from features.json, as numbered steps, three to a row."""
     all_ = json.loads((HERE / 'features.json').read_text(encoding='utf-8')).get(chapter, [])
-    rows = []
+    base = f'/chapters/opener-{chapter}'
+    rows = [f'<div class="gc-opener"><div class="pshot"><video muted loop playsinline preload="none" poster="{base}.webp" aria-label="Section introduction">'
+            f'<source src="{base}.mp4" type="video/mp4"></video></div></div>']
     for start in range(0, len(all_), 3):
         group = all_[start:start + 3]
         steps = ''.join(step(start + n, f) for n, f in enumerate(group))

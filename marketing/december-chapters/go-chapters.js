@@ -72,7 +72,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 /* Step clips play only while on screen; a click shows one full screen. */
-document.querySelectorAll('.gc-step video').forEach(function (v) {
+document.querySelectorAll('.gc-step video, .gc-opener video').forEach(function (v) {
   v.addEventListener('click', function () {
     if (v.requestFullscreen) v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
   });
