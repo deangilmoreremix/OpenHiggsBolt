@@ -29,10 +29,10 @@ export const SCENES={
 };
 const Video=({slug,title,text,num})=>{const [Scene,,sfx]=SCENES[slug];
  return <AbsoluteFill style={{background:'#000'}}>
-  <div style={{position:'absolute',left:0,top:0,width:1920,height:1080,overflow:'hidden',transform:'scale(0.6666667)',transformOrigin:'0 0'}}>
+  <div style={{position:'absolute',left:0,top:0,width:1920,height:1080,overflow:'hidden',transformOrigin:'0 0'}}>
    <Scene/><Caption title={title} text={text} num={num}/>
   </div>
   {sfx.map(([at,n,v],i)=><Sequence key={i} from={at}><Audio src={staticFile(`sfx/${n}.mp3`)} volume={v}/></Sequence>)}
  </AbsoluteFill>;};
-const Root=()=><>{Object.keys(SCENES).map(k=><Composition key={k} id={k} component={Video} width={1280} height={720} fps={30} durationInFrames={SCENES[k][1]} defaultProps={{slug:k,title:'',text:'',num:1}}/>)}</>;
+const Root=()=><>{Object.keys(SCENES).map(k=><Composition key={k} id={k} component={Video} width={1920} height={1080} fps={30} durationInFrames={SCENES[k][1]} defaultProps={{slug:k,title:'',text:'',num:1}}/>)}</>;
 registerRoot(Root);

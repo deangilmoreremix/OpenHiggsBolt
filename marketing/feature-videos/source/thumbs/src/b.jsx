@@ -5,8 +5,8 @@ import {INK,PAPER,YELLOW,clamp,ip,E,lerp,seg,useT,Pic} from './lib';
 // 6 reticle-lock-on
 export const Finder=()=>{const f=useCurrentFrame();
  // board: the recorded picture finder, then the lock on the suggested picture
- const PX=1240,PY=15,PW=528,PH=875,k=PW/338;
- const CX0=PX+(598-590)*k,CY0=PY+(80-30)*k,CW=(922-598)*k,CH=(152-80)*k; // suggestion row
+ const PX=1240,PY=15,PW=528,PH=875,k=PW/312;
+ const CX0=PX+8*k,CY0=PY+50*k,CW=296*k,CH=65*k; // suggestion row
  const TCX=CX0+CW/2,TCY=CY0+CH/2,PAD=14;
  const fly=ip(f,[24,34],[0,1],Easing.out(Easing.cubic));
  const sh=ip(f,[34,48,53,56],[2.2,1.06,.94,1],Easing.inOut(Easing.cubic));
@@ -16,7 +16,7 @@ export const Finder=()=>{const f=useCurrentFrame();
  return <AbsoluteFill style={{background:'#ececea',fontFamily:'Gabarito'}}>
   <Pic n="finder-panel" x={PX} y={PY} w={PW} h={PH}/>
   <Pic n="made" x={70} y={150} w={1090} h={587} style={{border:`4px solid ${INK}`}}/>
-  <div style={{position:'absolute',left:70,top:40,fontSize:64,fontWeight:800,color:INK}}>Deep search of nairdental.com</div>
+  <div style={{position:'absolute',left:70,top:40,fontSize:64,fontWeight:800,color:INK}}>Deep search of their website</div>
   {f>=56&&<div style={{position:'absolute',left:CX0,top:CY0,width:CW,height:CH,background:'#fff',opacity:glow,borderRadius:10}}/>}
   {f>=24&&<div style={{position:'absolute',left:0,top:0,transform:`translate(${(1-fly)*-1100}px,${(1-fly)*620}px)`}}>
    {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sy],i)=><div key={i} style={{position:'absolute',left:TCX+sx*hw,top:TCY+sy*hh,transform:`scale(${-sx},${-sy})`,transformOrigin:'0 0'}}>
@@ -59,7 +59,7 @@ export const Draw=()=>{const frame=useCurrentFrame();
    <div style={{position:'absolute',left:1920,top:0,width:1900,height:1080,background:'#f7f7f6'}}/>
    {lab(400,'Add an arrow')}
    <div style={{position:'absolute',left:1600,top:420,fontFamily:'Gabarito',fontWeight:800,fontSize:64,color:'#2f2f2f',whiteSpace:'nowrap',opacity:ip(frame,[36,50],[0,1])*ip(frame,[84,94],[1,0])}}>then drag it into place</div>
-   <Pic n="priya" x={400} y={180} w={1100} h={594} style={{objectFit:'cover'}}/>
+   <Pic n="draw-before" x={400} y={180} w={1100} h={594} style={{objectFit:'cover'}}/>
    <div style={{position:'absolute',left:400,top:827,width:560,height:6,background:'#dcdcda'}}/>
    <Pic n="draw" x={2188} y={118} w={1104} h={624} r={0} style={{opacity:c}}/>
    <div style={{position:'absolute',left:2180,top:772,fontFamily:'Gabarito',fontWeight:800,fontSize:56,color:'#2f2f2f',opacity:c}}>Drag it into place. Undo or redo.</div>
@@ -74,7 +74,7 @@ export const Markup=()=>{const t=useT(150);
  // markup crop 548x308 shown at 384x216 design
  const X=48,Y=8,S=384/548;const A='#9fb6e8',RGB='159,182,232';
  const bx=(x,y,w,hh)=>({x:X+x*S,y:Y+y*S,w:w*S,h:hh*S});
- const T=[{...bx(20,75,190,115),label:'THEIR NAME',side:'l'},{...bx(336,86,76,72),label:'CIRCLE',side:'r'},{...bx(216,164,104,44),label:'CURVED ARROW',side:'l2'},{...bx(20,200,160,28),label:'THEIR BUSINESS',side:'l'}];
+ const T=[{...bx(22,86,194,44),label:'THEIR NAME',side:'l'},{...bx(240,121,68,68),label:'CIRCLE',side:'r'},{...bx(224,137,103,40),label:'CURVED ARROW',side:'l2'},{...bx(22,205,138,36),label:'THEIR BUSINESS',side:'l'}];
  let prev=-1;for(const g of [...T].sort((a,b)=>a.y+a.h-b.y-b.h)){g.ft=Math.max(.06+((g.y+g.h+30)/330)*.6,prev+.05);prev=g.ft;}
  const ly=lerp(seg(t,.06,.66),-30,300),lo=seg(t,.04,.09)*(1-seg(t,.66,.71));
  const fired=T.filter(g=>t>g.ft).length,done=seg(t,.74,.8);

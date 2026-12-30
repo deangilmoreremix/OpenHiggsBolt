@@ -29,7 +29,7 @@ export const Background=()=>{const t=useT(156);const f=useCurrentFrame();
 
 // 12 corner-spotlight-reveal
 export const Cutout=()=>{const f=useCurrentFrame();
- const panel=(n)=>{const d=ip(f,[0,100],[0,1]);return <div style={{position:'absolute',inset:0,transform:`scale(${1.75-.28*d-.47*ip(f,[100,130],[0,1],Easing.inOut(Easing.cubic))}) translate(${(-20+40*d)*(1-ip(f,[100,130],[0,1]))}px,0px) rotate(${-1.2+1.2*d}deg)`,transformOrigin:'50% 88%'}}><Pic n={n} x={160} y={0} w={1600} h={899} r={0}/></div>;};
+ const panel=(n)=>{const d=ip(f,[0,100],[0,1]);return <div style={{position:'absolute',inset:0,transform:`scale(${1.2-.08*d-.12*ip(f,[100,130],[0,1],Easing.inOut(Easing.cubic))}) translate(${(-20+40*d)*(1-ip(f,[100,130],[0,1]))}px,0px) rotate(${-1.2+1.2*d}deg)`,transformOrigin:'50% 88%'}}><Pic n={n} x={160} y={0} w={1600} h={899} r={0}/></div>;};
  const r=ip(f,[0,100],[160,1300]),cx=ip(f,[0,96],[500,780]),cy=ip(f,[0,96],[300,470]),fe=r*.85;
  const mask=`radial-gradient(circle ${r+fe}px at ${cx}px ${cy}px,#fff ${Math.max(0,(r-fe*.25)/(r+fe)*100)}%,rgba(255,255,255,0) 100%)`;
  // the cut: wipe from before to after once the picture is fully lit
@@ -52,7 +52,7 @@ export const Frames=()=>{const frame=useCurrentFrame();const F=[30,52,70];
  const live=ip(frame,[0,30],[1.16,1.2],Easing.inOut(Easing.quad));
  return <AbsoluteFill style={{background:'#2f2f2f',overflow:'hidden',fontFamily:'Gabarito'}}>
   <div style={{position:'absolute',inset:0,transform:`translate(${jx}px,${jy+y}px)`}}>
-   <div style={{position:'absolute',width:1920,height:910,transform:`scale(${s<0?live:sc*(s===0?1.6:1)})`,transformOrigin:s===0?'960px 230px':'960px 455px'}}>
+   <div style={{position:'absolute',width:1920,height:910,transform:`scale(${s<0?live:sc})`,transformOrigin:s===0?'960px 230px':'960px 455px'}}>
     <Pic n={s<0?'fr-main':names[s]} x={151} y={0} w={1618} h={910} r={0}/></div></div>
   <div style={{position:'absolute',left:60,top:40,fontSize:52,fontWeight:800,color:'#fff',background:'rgba(10,13,22,.88)',padding:'10px 26px',borderRadius:14}}>{s<0?'Your own video':labels[s]}</div>
   {fl>0&&<AbsoluteFill style={{background:'#fff',opacity:fl}}/>}
@@ -88,12 +88,12 @@ export const Sizes=()=>{const t=useT(180);
  const SL=[[0,0,3,2],[3,0,1,1],[4,0,1,1],[5,0,1,1],[3,1,2,1],[5,1,1,1],[0,2,1,1],[1,2,2,1],[3,2,1,2],[4,2,2,1],[0,3,3,1],[4,3,2,1]];
  const B=SL.map(([c,r,cw,rh])=>({x:4+c*(uw+1.2),y:4+r*(uh+1.2),w:cw*uw+(cw-1)*1.2,h:rh*uh+(rh-1)*1.2,rot:0}));
  const C=Array.from({length:12},(_,i)=>({x:1+i*6.4,y:6+i*5.7,w:23,h:27,rot:-15+i*3}));
- const N=['sz-yt','sz-ig','sz-45','sz-reel','tile0','sz-ig','sz-reel','sz-yt','sz-45','tile1','sz-yt','tile2'];
+ const N=['sz-yt','sz-ig','sz-45','sz-reel','sz-t0','sz-ig','sz-reel','sz-yt','sz-45','sz-t1','sz-yt','sz-t2'];
  const L=['YouTube','Instagram 1:1','4:5','Reels','Email','Square','Portrait','Full HD','Social','Small email','Landscape','Custom'];
  return <AbsoluteFill style={{background:'#0a0b10',fontFamily:'Gabarito'}}><div style={{position:'absolute',left:0,top:0,width:1920,height:905}}>
   {A.map((base,i)=>{const st=i*.007;const v=acc(base,[{at:[.26+st,.42+st],to:B[i]},{at:[.62+st,.8+st],to:C[i]}]);const pop=seg(t,i*.012,i*.012+.14,E.outCubic);
    return <div key={i} style={{position:'absolute',borderRadius:18,overflow:'hidden',boxShadow:'0 8px 22px rgba(0,0,0,.45)',border:'2px solid #3b4a7a',background:'#0c1f4d',left:`${v.x}%`,top:`${v.y}%`,width:`${v.w}%`,height:`${v.h}%`,transform:`rotate(${v.rot}deg) scale(${lerp(pop,.82,1)})`,opacity:pop,zIndex:10+(i===0?5:0)}}>
-    <Pic n={i===0?'gif':N[i]} w="100%" h="100%" r={0}/>
+    <Pic n={N[i]} w="100%" h="100%" r={0}/>
     <div style={{position:'absolute',left:8,bottom:8,background:'rgba(10,13,22,.88)',color:'#fff',font:'800 24px Gabarito',padding:'2px 10px',borderRadius:8,whiteSpace:'nowrap'}}>{L[i]}</div></div>;})}
  </div></AbsoluteFill>;};
 
@@ -129,7 +129,7 @@ export const Bulk=()=>{const frame=useCurrentFrame();
  const lr=ip(frame,[I2-9,I2,SE],[0,-3,0]);
  let sx=-440;if(frame>=I2&&frame<SE)sx=-440+452*Easing.out(Easing.cubic)((frame-I2)/(SE-I2));else if(frame>=SE&&frame<SS)sx=12*(1-Easing.inOut(Easing.quad)((frame-SE)/(SS-SE)));else if(frame>=SS)sx=0;
  const CW=340,CH=200,G2=30,left=440,top=560;
- const cards=[['priya','Priya'],['marco','Marco'],['dana','Dana'],['layouts','+ the rest']];
+ const cards=[['bulk-ruth','Ruth'],['bulk-leo','Leo'],['bulk-amara','Amara'],['bulk-hana','Hana']];
  const zip=ip(frame,[112,122],[0,1],Easing.out(Easing.back(2)));
  return <AbsoluteFill style={{background:'#ececea',overflow:'hidden',fontFamily:'Gabarito'}}><div style={{position:'absolute',inset:0,transform:`translateY(${sy}px)`}}>
   <div style={{position:'absolute',left:left-30,top:top+CH+58,width:4*CW+3*G2+60,height:6,background:'#c2c2c0',borderRadius:3}}/>
@@ -138,7 +138,7 @@ export const Bulk=()=>{const frame=useCurrentFrame();
     <Pic n={n} w={CW} h={CH} r={14} style={{border:'3px solid #fff',boxShadow:'0 4px 14px rgba(0,0,0,.2)',boxSizing:'border-box'}}/><div style={{textAlign:'center',fontSize:34,fontWeight:800,color:'#2f2f2f'}}>{l}</div></div>)}
   <div style={{position:'absolute',left:0,top:0,width:390,height:1080,background:'#3a3a3a',transform:`translateX(${sx}px)`,color:'#fff',padding:'90px 34px',boxSizing:'border-box'}}>
    <div style={{fontSize:46,fontWeight:800,color:YELLOW,marginBottom:30}}>contacts.csv</div>
-   {['Priya · Nair Dental','Marco · Rossi Kitchen','Dana · Harbor Fitness'].map(x=><div key={x} style={{fontSize:29,fontWeight:500,marginBottom:26,borderBottom:'2px solid #5a5a58',paddingBottom:14}}>{x}</div>)}</div>
+   {['Ruth · Maple Vet Clinic','Leo · Tidal Surf School','Amara · Kite Yoga Studio','Hana · Bluebird Books'].map(x=><div key={x} style={{fontSize:29,fontWeight:500,marginBottom:26,borderBottom:'2px solid #5a5a58',paddingBottom:14}}>{x}</div>)}</div>
   <div style={{position:'absolute',left:left,width:4*CW+3*G2,top:370,textAlign:'center',transform:`scale(${zip})`}}><span style={{background:INK,color:'#fff',fontSize:52,fontWeight:800,padding:'14px 46px',borderRadius:60}}>Download the zip</span></div>
  </div></AbsoluteFill>;};
 

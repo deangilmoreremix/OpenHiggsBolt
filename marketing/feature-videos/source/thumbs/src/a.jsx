@@ -9,7 +9,7 @@ export const Templates=()=>{const f=useCurrentFrame();
  const LAST=FS+16+3,HOLD=LAST+14,END=HOLD+14;
  const breath=f>=LAST&&f<HOLD?1+0.008*Math.sin(Math.PI*(f-LAST)/14):1;
  const zoom=ip(f,[HOLD,END],[1,3.28],Easing.in(Easing.cubic));
- const names=['tile0','tile1','tile2','tile12','tc-fitness','tile13','tile14','tile15','tile16'];
+ const names=['tile0','tile7','tile2','tile12','tc-fitness','tile16','tile11','tile15','tile14'];
  const intro=ip(f,[0,8],[0,1]);
  const final2=ip(f,[END+45,END+45+1],[0,1]); // second layout lands on the canvas, hard cut
  return <AbsoluteFill style={{background:'#ececea'}}>
@@ -77,7 +77,7 @@ export const Colours=()=>{const frame=useCurrentFrame();
  const ROW=150,WORDS=['your logo','primary','secondary','accent','neutral'];
  const BL=18,FB=30,N=3;
  const TH=[{pill:'#d8d8d4',bg:'#241a12'},{pill:'#0d9488',bg:'#06302d'},{pill:'#4f9f98',bg:'#1c3f3d'},{pill:'#f97316',bg:'#3d1c06'}];
- const HEX=['Extract colours','#0d9488','#78c3bc','#f97316'];
+ const HEX=['Extract colours','#0d9488','#56b4ac','#f97316'];
  const snap=t=>interpolate(t,[0,1],[0,1],{...clamp,easing:x=>1-Math.pow(1-x,3.2)});
  const raw=(frame-FB)/BL;const beat=Math.min(N,Math.max(0,Math.floor(raw)+1));
  const tb=beat===0?1:snap((frame-(FB+(beat-1)*BL))/6);const step=beat===0?0:beat-1+tb;
