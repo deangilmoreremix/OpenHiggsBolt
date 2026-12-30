@@ -11,5 +11,6 @@ describe('landing outcomes section', () => {
     expect(html).not.toMatch(/<details[^>]* open/);
     for (const title of ['How you get there', 'What you need', 'What you walk away with']) expect(html.split(title).length - 1, title).toBe(STUDIO_GOALS.length);
     expect(html).toContain('href="/outcomes"');
+    expect(html).toMatch(/data-watch="" href="\/demos\/[^"]+\/#demo-video"/);
   });
 });

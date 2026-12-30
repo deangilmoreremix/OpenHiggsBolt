@@ -8,7 +8,8 @@ const LISTS = [['need', 'What you need'], ['get', 'What you walk away with'], ['
 
 export default function LandingOutcomes() {
   const guides = getAllGuides();
-  const apps = stepApps(outcomeTiles(guides, getAllDemos()), guides);
+  const demos = getAllDemos();
+  const apps = stepApps(outcomeTiles(guides, demos), guides, demos);
   return (
     <section id="outcomes" className="scroll-mt-24 mx-auto max-w-5xl px-6 py-24">
       <div className="mx-auto max-w-3xl text-center">
@@ -39,6 +40,11 @@ export default function LandingOutcomes() {
                       </span>
                       <span className="block">{does}</span>
                       <span className="block text-white/50">You get: {hands}</span>
+                      {ids.filter((id) => apps[id].watch).map((id) => (
+                        <a key={id} data-watch="" href={apps[id].watch.href} aria-label={`Watch the ${apps[id].name} demo, ${apps[id].watch.length}`} className="mr-2 mt-1.5 inline-block rounded-full border border-cyan-400/40 px-2.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-400/10">
+                          ▶ Watch {ids.length > 1 ? `${apps[id].name} · ` : ''}{apps[id].watch.length}
+                        </a>
+                      ))}
                     </li>
                   ))}
                 </ol>

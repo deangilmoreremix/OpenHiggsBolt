@@ -10,7 +10,7 @@ import sitemap from '../app/sitemap.js';
 const guides = getAllGuides();
 const demos = getAllDemos();
 const tiles = outcomeTiles(guides, demos);
-const html = renderOutcomesHtml(tiles, guides.length, getGuideGroups(), guides);
+const html = renderOutcomesHtml(tiles, guides.length, getGuideGroups(), guides, demos);
 
 describe('/outcomes', () => {
   it('lists every studio in the menu under a goal', () => {
@@ -32,6 +32,12 @@ describe('/outcomes', () => {
       for (const key of ['need', 'get', 'limits']) expect(p[key]?.length, `${goal.id} ${key}`).toBeGreaterThan(0);
     }
     for (const title of ['How you get there', 'What you need', 'What you walk away with', "What it won't do"]) expect(html.split(title).length - 1, title).toBe(STUDIO_GOALS.length);
+  });
+
+  it('puts a watch button on the steps, pointing at a demo that exists', () => {
+    const links = [...html.matchAll(/data-watch href="\/demos\/([^/]+)\/#demo-video"/g)].map((m) => m[1]);
+    expect(links.length).toBeGreaterThan(30);
+    for (const id of links) expect(demos.map((d) => d.id)).toContain(id);
   });
 
   it('has no broken link or image', () => {

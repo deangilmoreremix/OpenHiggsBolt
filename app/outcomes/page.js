@@ -23,7 +23,7 @@ export default function OutcomesPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(outcomesHead(t).jsonLd).replace(/</g, '\\u003c') }} />
       <style dangerouslySetInnerHTML={{ __html: GUIDE_CSS }} />
-      <div dangerouslySetInnerHTML={{ __html: renderOutcomesHtml(t, getAllGuides().length, getGuideGroups(), getAllGuides()) }} />
+      <div dangerouslySetInnerHTML={{ __html: renderOutcomesHtml(t, getAllGuides().length, getGuideGroups(), getAllGuides(), getAllDemos()) }} />
     </>
   );
 }

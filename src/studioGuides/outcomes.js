@@ -167,11 +167,14 @@ export const OUTCOME_PATHS = {
 // A studio with no screenshot of its own yet shows the Video Studio one.
 const FALLBACK_IMAGE = '/studio-guides/shots/video.jpg';
 
+/** The studio's own demo, not a side demo filed under it. */
+const demoFor = (demos, id) => demos.find((d) => (GUIDE_ID_FOR_DEMO[d.id] || d.id) === id && d.id !== 'caption-studio' && d.id !== 'personalization');
+
 /** One tile per studio: the guide if it has one, else its demo page, else the studio itself (sign-in). */
 export function outcomeTiles(guides, demos) {
   return Object.fromEntries(Object.entries(TAB_LABELS).map(([id, name]) => {
     const guide = guides.find((g) => g.studioId === id);
-    const demo = demos.find((d) => (GUIDE_ID_FOR_DEMO[d.id] || d.id) === id && d.id !== 'caption-studio' && d.id !== 'personalization');
+    const demo = demoFor(demos, id);
     const guideHref = guide ? `/studios/${encodeURIComponent(guide.slug)}/` : '';
     // /banner.png is the guides' generic last-resort image, not a picture of the studio, so it is not used here.
     const own = guide && guide.thumbnail !== '/banner.png' ? guide.thumbnail : '';
@@ -191,21 +194,31 @@ const tile = (t) => `<div class="sg-tile"><a href="${esc(t.href)}" style="displa
 
 const list = (title, items) => `<div class="sg-card"><h3>${title}</h3><ul class="sg-ul">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
 
-/** Name and public page of each app a step can use. */
-export function stepApps(tiles, guides) {
+/** Name, public page and demo video (if it has one) of each app a step can use. */
+export function stepApps(tiles, guides, demos = []) {
+  const watch = (id) => {
+    const demo = demoFor(demos, id);
+    return demo?.seconds ? { href: `${demoHref(demo.id)}#demo-video`, length: demoLength(demo.seconds) } : null;
+  };
   const extras = Object.entries(EXTRA_APPS).map(([id, name]) => [id, { name, href: `/studios/${encodeURIComponent(guides.find((g) => g.studioId === id).slug)}/` }]);
-  return { ...tiles, ...Object.fromEntries(extras) };
+  return Object.fromEntries([...Object.entries(tiles), ...extras].map(([id, app]) => [id, { ...app, watch: watch(id) }]));
+}
+
+// One watch button per app in the step that has a demo video.
+function watchLinks(ids, apps) {
+  const links = ids.filter((id) => apps[id].watch).map((id) => `<a data-watch href="${esc(apps[id].watch.href)}" aria-label="Watch the ${esc(apps[id].name)} demo, ${apps[id].watch.length}" style="display:inline-block;margin:6px 6px 0 0;padding:1px 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:13px;font-weight:700;text-decoration:none">▶ Watch ${ids.length > 1 ? `${esc(apps[id].name)} · ` : ''}${apps[id].watch.length}</a>`).join('');
+  return links ? `<br>${links}` : '';
 }
 
 function path(p, apps) {
   const names = (ids) => ids.map((id) => `<a href="${esc(apps[id].href)}" style="color:var(--accent)">${esc(apps[id].name)}</a>`).join(' + ');
-  const steps = p.steps.map(([ids, does, hands]) => `<li><strong>${names(ids)}</strong><br>${esc(does)}<br><span style="color:var(--mute)">You get: ${esc(hands)}</span></li>`).join('');
+  const steps = p.steps.map(([ids, does, hands]) => `<li><strong>${names(ids)}</strong><br>${esc(does)}<br><span style="color:var(--mute)">You get: ${esc(hands)}</span>${watchLinks(ids, apps)}</li>`).join('');
   return `<h3>How you get there</h3><ol class="sg-steps">${steps}</ol>
     <div class="sg-grid" style="margin:16px 0 28px">${list('What you need', p.need)}${list('What you walk away with', p.get)}${list("What it won't do", p.limits)}</div>`;
 }
 
-export function renderOutcomesHtml(tiles, guideCount, guideGroups = [], guides = []) {
-  const apps = stepApps(tiles, guides);
+export function renderOutcomesHtml(tiles, guideCount, guideGroups = [], guides = [], demos = []) {
+  const apps = stepApps(tiles, guides, demos);
   return `<div class="sg" data-guide="outcomes">${topBar()}<main class="sg-wrap">
   <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Outcomes</span></nav>
   <section class="sg-hero" style="grid-template-columns:1fr"><div>
