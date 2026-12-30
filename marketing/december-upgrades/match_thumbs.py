@@ -23,7 +23,7 @@ def start(tag, seconds):
 def fix(match):
     tag, img = match.groups()
     if 'ai-apps/img/4.jpg' in img:          # this picture is in the video at 5 seconds
-        return start(tag, 5) + img
+        return start(tag, 5.25) + img
     if any(name in img for name in ('ai-apps-poster.jpg', 'ai-apps/img/5.jpg', NEW)):
         return start(tag, 22) + re.sub(r'src="[^"]*"', f'src="{NEW}"', img)
     sys.exit(f'unexpected thumbnail: {img}')
