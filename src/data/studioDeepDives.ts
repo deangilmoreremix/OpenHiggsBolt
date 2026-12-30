@@ -63,6 +63,11 @@ const DRAFTS: readonly Draft[] = [
   { id: 'outreach', index: 30, name: 'Video Outreach', family: 'Publish and grow', href: '/studio/video-outreach', tagline: 'One video, personalized per person, from your own mailbox' },
   { id: 'smartwarmupai', index: 32, name: 'SmartWarmupAI', family: 'Publish and grow', href: '/studio/smartwarmupai', tagline: 'Cold email workspace: accounts, warmup and campaigns' },
   { id: 'agentsdr', index: 33, name: 'SmartAgentSDR', family: 'Publish and grow', href: '/studio/agentsdr', tagline: 'AI sales rep: leads, outreach sequences, inbox and pipeline' },
+  { id: 'microdrama', index: 34, name: 'AI Micro Drama', family: 'Create media', href: '/studio/microdrama', tagline: 'An idea or a script becomes a short drama: script, assets, storyboard, clips, voices and export' },
+  { id: 'smartchat', index: 35, name: 'SmartChat', family: 'Edit and finish', href: '/studio/smartchat', tagline: 'A chat-driven video editor: media, timeline, captions, skills, versions and export' },
+  { id: 'smartreports', index: 36, name: 'SmartReports', family: 'Plan and brand', href: '/studio/smartreports', tagline: 'Audit a business, find the gaps and turn the findings into reports and a proposal' },
+  { id: 'personalization', index: 37, name: 'Personalization', family: 'Publish and grow', href: '/studio/lipsync', tagline: 'One video, personalized per business: find them, brand it, preview and export' },
+  { id: 'smartsales', index: 38, name: 'SmartSales AI', family: 'Publish and grow', href: '/studio/smartsales', tagline: 'Practice sales calls, get coaching, and learn from scenarios and the Academy' },
 ];
 
 export const STUDIO_DEEP_DIVES: readonly StudioDeepDive[] = DRAFTS.map((d) => ({
