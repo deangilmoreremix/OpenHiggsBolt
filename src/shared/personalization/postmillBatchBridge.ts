@@ -1,4 +1,10 @@
 /**
+ * SUPERSEDED IN THE APP (2026-12-30): `SocialBridge` now mounts `PostmillBulkBridgeHost` with `durable`, which uses the shared durable engine
+ * (`postmillHostEngine.ts` through `postmillDurableBridge.ts`, the same design remix-new-editor runs: the batch is keyed by the bridge's own batch id, a
+ * reload resumes the unfinished approved rows by itself and the history panel gets live Retry / Render / Cancel). Batches this file wrote (ids
+ * `pm-<hash>`) are still read and resumed by that engine, nothing is migrated or deleted. This file stays only because the PM-17 / PM-18 /
+ * dialog-gaps / paid-host / scale QA harnesses under tools/postmill-render-harness/ and its own spec still drive it; nothing in the app imports it.
+ *
  * The host side of the Postmill Bulk Create "Personalized video" output WITH the durable batch store connected.
  *
  * `services/postmill/bridge/src/hostAdapters.ts` binds the bridge runner to the real engine (queue, factory, renderer, upload) but

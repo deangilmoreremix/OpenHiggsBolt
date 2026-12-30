@@ -12,6 +12,9 @@ import { createRenderBridgeHost } from '../../../../services/postmill/bridge/src
 import { createHostVerifier } from '../../../../services/postmill/bridge/src/verifier'
 import { fakeBuildProjects, fakeExporter, fakeQueueFactory, envelope, startPayload, type FakeProps } from '../../../../services/postmill/bridge/test/helpers'
 
+const durableStarter = vi.hoisted(() => vi.fn((...args: unknown[]) => { void args; return () => {} }))
+vi.mock('../postmillDurableBridge', () => ({ startDurableHostBridge: durableStarter }))
+
 beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519')
@@ -93,10 +96,29 @@ describe('PostmillBulkBridgeHost', () => {
     expect(start).not.toHaveBeenCalled()
   })
 
+  it('uses the durable batch-store bridge only when asked, with the same options and the embedder\'s reattach', async () => {
+    durableStarter.mockClear()
+    const reattach = vi.fn(() => null)
+    await mount({ config, loadCatalog: async () => catalog(1), durable: { reattach }, getApiKey: () => 'k' })
+    expect(durableStarter).toHaveBeenCalledTimes(1)
+    const [opts, durable] = durableStarter.mock.calls[0] as unknown as [{ verifier: unknown; masters: unknown[]; getApiKey: () => string | null }, { reattach: unknown }]
+    expect(opts.verifier).toBe(config)
+    expect(opts.masters).toHaveLength(1)
+    expect(opts.getApiKey()).toBe('k')
+    expect(durable.reattach).toBe(reattach)
+    durableStarter.mockClear()
+    await mount({ config, loadCatalog: async () => catalog(1), durable: true })
+    // `durable: true` (the SmartSocial mount): a batch that was running when the page reloaded resumes with no dialog, from the shared store.
+    const defaults = durableStarter.mock.calls[0][1] as { reattach: (m: { origin: string }) => { source: unknown; origin: string } | null; store: unknown }
+    expect(defaults.reattach({ origin: 'https://social.example' })).toEqual({ source: null, origin: 'https://social.example' })
+    expect(defaults.store).toBeTruthy()
+  })
+
   it('does not ask for a MuAPI key in Free mode: uploads need none', async () => {
     const el = await mount({ config, loadCatalog: async () => catalog(), startBridge: (() => () => {}) as never, getApiKey: () => '' })
     expect(el.textContent).not.toMatch(/MuAPI key/)
-    expect(el.textContent).toMatch(/Keep this tab open/)
+    expect(el.textContent).not.toMatch(/delivered/)
+    expect(el.textContent).toMatch(/carries on from where it stopped/)
   })
 
   it('mentions the MuAPI key only when a paid mode is offered and no key is saved', async () => {
@@ -106,7 +128,7 @@ describe('PostmillBulkBridgeHost', () => {
     expect(el.textContent).toMatch(/MuAPI key/)
   })
 
-  it('with no test seam it starts the persistent bridge (durable batch store) on the window, and removes its listener on unmount', async () => {
+  it('with no test seam it starts the in-memory bridge on the window, and removes its listener on unmount', async () => {
     const added: string[] = []; const removed: string[] = []
     const add = window.addEventListener.bind(window); const remove = window.removeEventListener.bind(window)
     window.addEventListener = ((t: string, fn: EventListenerOrEventListenerObject, o?: unknown) => { if (t === 'message') added.push(t); return add(t, fn, o as never) }) as typeof window.addEventListener

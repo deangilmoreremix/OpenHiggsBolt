@@ -26,7 +26,8 @@ function SocialBridgeInner() {
   }, [open])
   return (
     <>
-      <PostmillBulkBridgeHost openProject={open} />
+      {/* durable: every batch and finished video is kept in this browser, so a reload resumes a running batch and the batch panel keeps the history. */}
+      <PostmillBulkBridgeHost durable openProject={open} />
       {note && <p role="alert" data-social-open-project-error="" style={{ margin: '4px 0 0', color: '#fca5a5', fontSize: 12.5 }}>{note}</p>}
     </>
   )

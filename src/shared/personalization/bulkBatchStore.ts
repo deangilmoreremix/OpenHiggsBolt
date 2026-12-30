@@ -76,6 +76,18 @@ export interface BatchProjectRecord {
   projectUrl?: string | null
 }
 
+/**
+ * Set by the Postmill Bulk Create host engine (postmillHostEngine.ts): where the batch came from, so a reloaded host page can
+ * resume it and keep reporting to the same dialog. Absent for batches made by other callers.
+ */
+export interface BatchBridgeMeta {
+  appId: 'smartvid' | 'go'
+  /** The Postmill origin that started the batch (results are posted back only to this origin). */
+  origin: string
+  /** Aspect ratios requested by the dialog; the queue item ids are `<project id>@<aspect>`. */
+  aspects: string[]
+}
+
 export interface BatchRecord {
   version: 1
   batchId: string
@@ -93,6 +105,8 @@ export interface BatchRecord {
   items: BatchItemRecord[]
   /** Hybrid / Full only: what the approved generation did before rendering (calls, reuse, estimated spend, limits). Absent in Free mode. */
   generation?: GenerationUsage
+  /** Only for batches started through the Postmill bridge. */
+  bridge?: BatchBridgeMeta
   /** Bridge batches: every row was approved for rendering when the batch started (no `renderFirst`), so a resume renders them all. */
   renderAll?: boolean
 }
@@ -271,6 +285,7 @@ export interface CreateBatchInput {
   fieldMap: FieldMap
   rows: Array<Record<string, unknown>>
   projects: FactoryProject[]
+  bridge?: BatchBridgeMeta
   generation?: GenerationUsage
   now?: number
 }
@@ -280,7 +295,7 @@ export function createBatchRecord(input: CreateBatchInput): MergeResult {
   const empty: BatchRecord = {
     version: 1, batchId: input.batchId, masterId: input.masterId, createdAt: now, updatedAt: now, mode: input.mode ?? 'free', aspect: input.aspect,
     durationSec: input.durationSec ?? null, fieldMap: input.fieldMap, rows: input.rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, readCell(v)]))),
-    projects: [], items: [], ...(input.generation ? { generation: input.generation } : {}),
+    projects: [], items: [], ...(input.bridge ? { bridge: input.bridge } : {}), ...(input.generation ? { generation: input.generation } : {}),
   }
   return mergeProjects(empty, input.projects, now)
 }

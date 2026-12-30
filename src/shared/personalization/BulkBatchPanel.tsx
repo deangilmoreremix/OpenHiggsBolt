@@ -97,7 +97,7 @@ export function BulkBatchPanel({ store, engine, onOpenProject, pollMs = 1500, ma
     try {
       const summaries = (await store.listBatches()).filter((s) => s.projects > 0).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, maxBatches)
       const loaded = await Promise.all(summaries.map((s) => store.loadBatch(s.batchId)))
-      if (alive.current) setViews(loaded.filter((b): b is BatchRecord => !!b).filter((b) => !!(b as { bridge?: unknown }).bridge || b.batchId.startsWith('pm-')).map(viewOfBatch))
+      if (alive.current) setViews(loaded.filter((b): b is BatchRecord => !!b).filter((b) => !!b.bridge || b.batchId.startsWith('pm-')).map(viewOfBatch))
     } catch { /* the store is unavailable (private mode): no history to show */ }
   }, [store, maxBatches])
 
