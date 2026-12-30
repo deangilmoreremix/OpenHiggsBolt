@@ -9,13 +9,11 @@ describe('Video Outreach on this site', () => {
       expect(rules.find((r) => r.source === path)?.destination).toBe(`https://smartvid.app${path}`)
     }
   })
-  it('lets the studio files load a voice clip (blob:) and frame a prospect page', () => {
+  it('lets the studio files load a voice clip (blob:) and pages frame a prospect page', () => {
     const csp = readFileSync('netlify.toml', 'utf8').split('\n').filter((l) => l.includes("default-src 'self';") && l.includes('frame-src'))
     expect(csp.length).toBeGreaterThan(0)
-    for (const line of csp) {
-      expect(line).toMatch(/connect-src [^;]*blob:/)
-      expect(line).toMatch(/frame-src [^;]*https:\/\/smartvid\.app/)
-    }
+    for (const line of csp) expect(line).toMatch(/connect-src [^;]*blob:/)
+    expect(readFileSync('middleware.js', 'utf8')).toMatch(/frame-src 'self' https:\/\/smartvid\.app/)
   })
   it('does not take the campaign routes away from Next.js', () => {
     expect(readFileSync('netlify/functions/personalization-api.mts', 'utf8')).not.toContain("'/api/outreach/*'")
