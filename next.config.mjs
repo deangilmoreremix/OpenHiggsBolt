@@ -201,6 +201,11 @@ const nextConfig = {
       { source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true },
       // GO AI Studio used to live at /studio/muapi-studio.
       { source: '/studio/muapi-studio', destination: '/studio/go-ai-studio', permanent: true },
+      // Published-video pages (Video Outreach prospect links) are played by the Smart Video app, which reads the same
+      // published videos. This app has no player, so links made or already shared from here are sent there (query kept).
+      { source: '/watch/:id', destination: 'https://smartvid.app/watch/:id', permanent: false },
+      { source: '/embed/:id', destination: 'https://smartvid.app/embed/:id', permanent: false },
+      { source: '/v/:business/:slug', destination: 'https://smartvid.app/v/:business/:slug', permanent: false },
     ];
   },
   // SmartWarmupAI studio: client-side routes of the embedded dashboard (public/smartwarmupai-app) serve its own index.html, and Help

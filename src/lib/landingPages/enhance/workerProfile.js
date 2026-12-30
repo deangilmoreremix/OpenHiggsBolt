@@ -17,6 +17,14 @@ const list = (v) => (Array.isArray(v) ? v : []);
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
+// A site's "you have no JavaScript" warning is an ordinary paragraph to the worker (python.org puts one first on every page), so it can
+// arrive as the business description. Drop the sentences that are that warning and keep the rest.
+const SCRIPT_NOTICE = /scripts? did not (run|load)|(enable|allow|activate|turn on|switch on) (java ?script|scripts)\b|turn (java ?script|scripts) on\b|java ?script (is )?(currently )?(disabled|turned off|switched off|not enabled|not available|required|not essential)|(requires?|needs) java ?script|disabled java ?script|does(n't| not) support java ?script/i;
+export function withoutScriptNotice(text) {
+  if (!SCRIPT_NOTICE.test(text.replace(/\s+/g, ' '))) return text;
+  return text.split(/(?<=[.!?])\s+/).filter((sentence) => !SCRIPT_NOTICE.test(sentence.replace(/\s+/g, ' '))).join(' ').trim();
+}
+
 /** Worker extraction method -> one of the profile fact methods (businessProfile.js METHODS). Unknown stays `worker`. */
 export function workerMethod(m) {
   switch (str(m).toLowerCase()) {
@@ -86,8 +94,9 @@ export function adaptWorkerProfile(bp) {
   const hrs = hoursText(src.opening_hours);
   if (hrs) { out.hours = hrs; _prov.hours = prov(list(src.opening_hours)[0], site, 'structured-data'); }
 
-  if (str(src.about_text)) { keep('description', str(src.about_text)); _prov.description = { sourceUrl: str(src.about_source_url) || site, method: 'page-text', confidence: null }; }
-  else if (str(brand.messaging)) { keep('description', str(brand.messaging)); _prov.description = { sourceUrl: str(brand.source_url) || site, method: 'meta-tag', confidence: num(brand.confidence) }; }
+  const about = withoutScriptNotice(str(src.about_text));
+  if (about) { keep('description', about); _prov.description = { sourceUrl: str(src.about_source_url) || site, method: 'page-text', confidence: null }; }
+  else if (withoutScriptNotice(str(brand.messaging))) { keep('description', withoutScriptNotice(str(brand.messaging))); _prov.description = { sourceUrl: str(brand.source_url) || site, method: 'meta-tag', confidence: num(brand.confidence) }; }
   if (str(brand.slogan)) { keep('tagline', str(brand.slogan)); _prov.tagline = { sourceUrl: str(brand.source_url) || site, method: 'structured-data', confidence: num(brand.confidence) }; }
 
   out.products = list(src.products).map((p) => ({ ...rec(p), ...sourced(p), currency: rec(p).currency || priceCurrency(rec(p).price), image: rec(p).image_url || rec(p).image }));
@@ -138,7 +147,7 @@ export function adaptWorkerProfile(bp) {
     url: str(rec(e).url), description: str(rec(e).description), status: str(rec(e).status), ...sourced(e),
   })).filter((e) => e.name);
   out.team = list(src.team_members).map((m) => ({ name: str(rec(m).name), role: str(rec(m).role), profileUrl: str(rec(m).profile_url), ...sourced(m) })).filter((m) => m.name);
-  out.headlines = list(src.headlines).map((h) => ({ text: str(rec(h).text), subtext: str(rec(h).subtext), kind: str(rec(h).kind), ...sourced(h) })).filter((h) => h.text);
+  out.headlines = list(src.headlines).map((h) => ({ text: str(rec(h).text), subtext: withoutScriptNotice(str(rec(h).subtext)), kind: str(rec(h).kind), ...sourced(h) })).filter((h) => h.text);
   out.industryHints = list(src.industry_hints).map((h) => ({ value: str(rec(h).value), label: str(rec(h).label) || str(rec(h).value), kind: str(rec(h).kind), ...sourced(h) })).filter((h) => h.value);
 
   // Videos: the rich list (title, thumbnail, kind, source page) when the worker sends it, else the plain addresses of an older worker.

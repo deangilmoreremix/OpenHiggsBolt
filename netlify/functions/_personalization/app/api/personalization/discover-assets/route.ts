@@ -208,7 +208,9 @@ async function dispatchBackgroundJob(
     })
 
     if (!response.ok) {
-      return { dispatched: false, reason: `BACKGROUND_WORKER_${response.status}` }
+      // Keep what the worker said: without it a failed dispatch cannot be told apart in the logs.
+      const detail = await response.text().catch(() => '')
+      return { dispatched: false, reason: `BACKGROUND_WORKER_${response.status}: ${sanitizeErrorMessage(detail.slice(0, 300))}` }
     }
     return { dispatched: true }
   } catch (err) {
