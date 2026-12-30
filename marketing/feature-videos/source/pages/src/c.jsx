@@ -28,14 +28,14 @@ export const Schedule = ({title, how}) => {
 // 14 value-stagger-gradient on the 12 real stat tiles: delay i*.02, travel [46,14] and blur [8,2] gradients, then centre-out pulse (150f clock)
 export const Analytics = ({title, how}) => {
   const f = useCurrentFrame();
-  const t = Math.min(1, f / 150), N = 12;
+  const t = Math.min(1, f / 150), N = 9;
   return (<AbsoluteFill style={{background: '#0a0b10'}}>
     {Array.from({length: N}, (_, i) => {
       const k = i / (N - 1), d = i * 0.02, e = seg(t, 0.06 + d, 0.28 + d, E.outCubic);
-      const col = i % 4, row = Math.floor(i / 4), dist = Math.hypot(col - 1.5, row - 1) / Math.hypot(1.5, 1);
+      const col = i % 3, row = Math.floor(i / 3), dist = Math.hypot(col - 1, row - 1) / Math.hypot(1, 1);
       const w = seg(t, 0.56 + dist * 0.13, 0.74 + dist * 0.13), pulse = Math.sin(w * Math.PI), amp = lerp(1 - dist, 0.02, 0.14);
       const hue = lerp(k, 6, 48);
-      return (<div key={i} style={{position: 'absolute', left: 58 + col * 294, top: 214 + row * 130, width: 282, height: 83, borderRadius: 10, overflow: 'hidden', borderTop: `6px solid hsl(${hue},90%,58%)`, boxShadow: `0 0 ${18 + pulse * 40}px hsla(${hue},85%,58%,${0.25 + pulse * 0.5})`, opacity: e, filter: `blur(${(1 - e) * lerp(k, 8, 2)}px) brightness(${1.1 + pulse * 0.55})`, transform: `translateY(${(1 - e) * lerp(k, 46, 14) * 2.67}px) scale(${1 + pulse * amp}, ${e * (1 + pulse * amp)})`, transformOrigin: '50% 100%', zIndex: Math.round(10 - dist * 8)}}><Pic n={`an${i}`} style={{width: 282}} /></div>);
+      return (<div key={i} style={{position: 'absolute', left: 115 + col * 355, top: 214 + row * 138, width: 340, height: 104, borderRadius: 10, overflow: 'hidden', borderTop: `6px solid hsl(${hue},90%,58%)`, boxShadow: `0 0 ${18 + pulse * 40}px hsla(${hue},85%,58%,${0.25 + pulse * 0.5})`, opacity: e, filter: `blur(${(1 - e) * lerp(k, 8, 2)}px) brightness(${1.1 + pulse * 0.55})`, transform: `translateY(${(1 - e) * lerp(k, 46, 14) * 2.67}px) scale(${1 + pulse * amp}, ${e * (1 + pulse * amp)})`, transformOrigin: '50% 100%', zIndex: Math.round(10 - dist * 8)}}><Pic n={`an${i}`} style={{width: 340}} /></div>);
     })}
     <Copy title={title} how={how} align="center" x={60} y={50} color="#fff" size={58} howY={134} accent={YELLOW} />
     <div style={{position: 'absolute', left: 0, width: 1280, top: 640, textAlign: 'center', font: `500 20px ${G}`, color: '#8f97b3', opacity: ip(f, [60, 74], [0, 1])}}>Example numbers from a test page</div>
@@ -47,7 +47,7 @@ export const Analytics = ({title, how}) => {
 export const Ab = ({title, how}) => {
   const f = useCurrentFrame();
   const t = Math.min(1, f / 190);
-  const items = [['ab_orig', 'FIRST VERSION: THE PAGE AS IT IS', 240], ['ab1', 'VERSION B: A NEW HEADLINE', 420], ['ab0', 'FIRST VERSION: 50 PERCENT OF VISITS', 420], ['ab2', 'WHAT COUNTS AS A WIN', 400]];
+  const items = [['ab_orig', 'FIRST VERSION: THE PAGE AS IT IS'], ['ab1', 'VERSION B: A NEW HEADLINE'], ['ab0', 'THEN SET THE TEST RUNNING'], ['ab2', 'PICK WHAT COUNTS AS A WIN']];
   let pos = 0, breath = 0;
   [0.24, 0.46, 0.68].forEach((s) => { pos += seg(t, s, s + 0.14, (k) => E.spring(k, 0.25)); breath += Math.sin(seg(t, s, s + 0.1) * Math.PI); });
   const BW = 500, BH = 210, STEP = 175;
@@ -55,10 +55,10 @@ export const Ab = ({title, how}) => {
     <div style={{position: 'absolute', left: 150, top: 390, font: `800 52px ${G}`, color: '#eef1f8'}}>Visitors see</div>
     <div style={{position: 'absolute', left: 1010, top: 390, font: `800 52px ${G}`, color: '#eef1f8'}}>and you compare</div>
     <div style={{position: 'absolute', left: 500, top: 420, width: 0, height: 0}}>
-      {items.map(([n, , w], k) => {
+      {items.map(([n], k) => {
         const d = Math.abs(k - pos);
         return <div key={k} style={{position: 'absolute', left: 0, top: -90, width: 500, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translate(-30px, ${(k - pos) * STEP}px) scale(${Math.max(0.5, 1 - d * 0.38)})`, opacity: Math.max(0, 1 - d * 0.62) * seg(t, 0.02 + k * 0.03, 0.12 + k * 0.03), filter: `blur(${Math.min(3, d * 2.4)}px)`}}>
-          <div style={{borderRadius: 12, overflow: 'hidden', boxShadow: '0 6px 18px rgba(0,0,0,.4)', border: '1px solid #3b4252'}}><Pic n={n} style={{maxWidth: 440, maxHeight: 150, width: n === 'ab_orig' ? 'auto' : 440, height: n === 'ab_orig' ? 147 : 'auto'}} /></div>
+          <div style={{borderRadius: 12, overflow: 'hidden', boxShadow: '0 6px 18px rgba(0,0,0,.4)', border: '1px solid #3b4252'}}><Pic n={n} style={{width: 440}} /></div>
         </div>;
       })}
     </div>

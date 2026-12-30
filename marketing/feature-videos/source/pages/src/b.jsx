@@ -1,4 +1,4 @@
-import {React, AbsoluteFill, Easing, spring, interpolate, useCurrentFrame, INK, PAPER, RED, YELLOW, ip, E, lerp, seg, rand, Pic, Clip, Sfx, Copy} from './base';
+import {React, AbsoluteFill, Easing, spring, interpolate, useCurrentFrame, INK, PAPER, RED, YELLOW, ip, E, lerp, seg, rand, Pic, Sfx, Copy} from './base';
 const G = 'Gabarito';
 
 // 7 product-card-progressive-assemble: recipe frames /60 over a 150f clock, rise 6px / pop outBack .4, demotion at f26, marker swipes, 1->1.06 push
@@ -10,7 +10,7 @@ export const Lead = ({title, how}) => {
   const lines = [['A ', 'second question', ' appears'], ['based on ', 'what the visitor', ' enters.']];
   return (<AbsoluteFill style={{background: '#0d0e13'}}>
     <div style={{position: 'absolute', left: 90, top: 178, width: 1100, height: 505, transform: `scale(${lerp(seg(t, 0, 0.75, E.outQuad), 1, 1.04)})`, background: '#f6f5f2', borderRadius: 24, display: 'flex', padding: 30, gap: 46, boxSizing: 'border-box', fontFamily: G, boxShadow: '0 40px 110px rgba(0,0,0,.6)'}}>
-      <div style={{width: 530, height: 445, borderRadius: 16, overflow: 'hidden', ...fs(0)}}><Clip c="lead-form" /></div>
+      <div style={{width: 436, height: 445, borderRadius: 16, overflow: 'hidden', position: 'relative', margin: '0 47px', background: '#f7f5ff', ...fs(0)}}>{[0, 30, 66, 100].map((at, i) => <Pic key={i} n={`lf${[0, 1, 3, 4][i]}`} style={{position: 'absolute', width: 436, opacity: ip(f, [at, at + 5], [i ? 0 : 1, 1])}} />)}</div>
       <div style={{flex: 1, display: 'flex', flexDirection: 'column', color: INK}}>
         <div style={{fontWeight: 800, fontSize: 38, lineHeight: 1.1, ...fs(4)}}>Get Your Personalized Video Strategy</div>
         <div style={{display: 'flex', gap: 10, margin: '18px 0'}}>{['Your Name', 'Work Email', 'Company'].map((p, i) => <div key={p} style={{fontSize: 20, fontWeight: 800, background: '#e9e7e1', padding: '7px 16px', borderRadius: 99, ...fs(8 + i * 2, 'pop')}}>{p}</div>)}</div>
@@ -28,8 +28,9 @@ export const Lead = ({title, how}) => {
 };
 
 // 8 neon-frame-forerun: frame traces both ways from left mid (2-28), panel lights 24->78, parts fall with same-shape shadows (34-98), bg neon dies
-const PW = 960, PH = 760;
-const PARTS = [['v_left', 0, 0, 240, .24, 84], ['v_player', 282, 0, 446, .30, 90], ['v_form', 764, 0, 192, .38, 80], ['v_prompt', 190, 388, 580, .52, 76], ['v_logos', 195, 540, 710, .66, 66], ['v_head', 50, 632, 860, .78, 64]];
+const PW = 864, PH = 756, Q = 1.08;
+const at_ = (n, x, y, w, land, H) => [n, (x - 320) * Q, (y - 205) * Q, w * Q, land, H];
+const PARTS = [at_('v_head', 440, 218, 560, .24, 84), at_('v_player', 416, 288, 608, .30, 90), at_('v_text', 540, 640, 360, .38, 80), at_('v_fields', 598, 670, 244, .52, 76), at_('v_consent', 436, 770, 566, .66, 66), at_('v_btns', 562, 852, 302, .78, 64)];
 const Float = ({h, x, y, w, n}) => (<div style={{position: 'absolute', left: x, top: y, width: w}}>
   {h > 1 ? <Pic n={n} style={{position: 'absolute', width: w, transform: `translate(${h * 0.26}px, ${h * 0.48}px) scale(${1 + h * 0.0012})`, filter: `blur(${2.5 + h * 0.09}px) brightness(.32) saturate(.4)`, opacity: Math.min(0.4, 0.16 + h * 0.005)}} /> : null}
   <Pic n={n} style={{position: 'relative', width: w, transform: `translate(${-h * 0.36}px, ${-h * 0.82}px)`, borderRadius: 6}} />
@@ -44,15 +45,16 @@ export const Reply = ({title, how}) => {
   const fall = bez([0.5, 0.05, 0.6, 1]);
   const lift = (land, H) => (1 - fall(Math.min(1, Math.max(0, (drop - (land - 0.3)) / 0.3)))) * H * 1.7;
   const D = `M 0 ${PH / 2} L 0 0 L ${PW} 0 L ${PW} ${PH} L 0 ${PH} Z`, head = trace * 500;
-  const clipIn = ip(f, [112, 126], [0, 1]);
+  const clipIn = ip(f, [112, 126], [0, 1]) * ip(f, [222, 236], [1, 0]);
+  const rec = Math.floor(Math.max(0, f - 112) / 5) % 14;
   return (<AbsoluteFill style={{background: '#060509', overflow: 'hidden'}}>
     {Array.from({length: 14}, (_, i) => <div key={i} style={{position: 'absolute', left: rand(i) * 1300 - 80, top: rand(i + 20) * 700 - 40, width: 110 + rand(i + 40) * 300, height: 50 + rand(i + 60) * 140, border: `2px solid ${['#d4351c', '#ffd23f', '#6a7df0', '#e0679a'][i % 4]}`, boxShadow: '0 0 14px currentColor', opacity: bg * (0.2 + 0.3 * (0.5 + 0.5 * Math.sin((f + rand(i + 3) * 90) / 14))), transform: 'skewX(-10deg)'}} />)}
     <div style={{position: 'absolute', inset: 0, perspective: 1100, perspectiveOrigin: '42% 40%'}}>
-      <div style={{position: 'absolute', left: 160, top: -92, width: PW, height: PH, transform: `translate(0px, ${lerp(flat, 0, 50)}px) scale(${(0.6 + 0.07 * settle) * lerp(flat, 1, 1.02)}) rotateY(${(-26 + 15 * settle) * (1 - flat)}deg) rotateX(${(7 - 3 * settle) * (1 - flat)}deg) rotateZ(${(-9 + 4.5 * settle) * (1 - flat)}deg)`}}>
+      <div style={{position: 'absolute', left: 208, top: -146, width: PW, height: PH, transform: `translate(0px, ${lerp(flat, 0, 50)}px) scale(${(0.6 + 0.07 * settle) * lerp(flat, 1, 1.09)}) rotateY(${(-26 + 15 * settle) * (1 - flat)}deg) rotateX(${(7 - 3 * settle) * (1 - flat)}deg) rotateZ(${(-9 + 4.5 * settle) * (1 - flat)}deg)`}}>
         <div style={{position: 'absolute', inset: 0, opacity: trace > 0.55 ? 1 : 0, filter: `brightness(${Math.max(0.05, lit)})`, background: '#f9f8fe', borderRadius: 6}}>
           {PARTS.map(([n, x, y, w, land, H]) => <Float key={n} n={n} x={x} y={y} w={w} h={lift(land, H)} />)}
           <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(150deg, rgba(30,20,60,.5), rgba(0,0,0,.78))', opacity: 1 - lit}} />
-          {clipIn > 0 ? <div style={{position: 'absolute', inset: 0, opacity: clipIn, overflow: 'hidden'}}><Clip c="video-reply" from={112} start={45} /></div> : null}
+          {clipIn > 0 ? <div style={{position: 'absolute', inset: 0, opacity: clipIn, overflow: 'hidden', background: '#f9f8fe'}}><Pic n={`vr_rec${String(rec).padStart(2, '0')}`} style={{position: 'absolute', left: 0, top: 30, width: PW}} /></div> : null}
         </div>
         <div style={{position: 'absolute', inset: -8, borderRadius: 12, opacity: rim * Math.min(1, trace * 1.6), boxShadow: '-12px -6px 30px 4px rgba(212,53,28,.5), 14px 16px 40px 8px rgba(255,210,63,.35)'}} />
         <svg width={PW + 80} height={PH + 80} viewBox={`-40 -40 ${PW + 80} ${PH + 80}`} style={{position: 'absolute', left: -40, top: -40}}>
@@ -66,36 +68,38 @@ export const Reply = ({title, how}) => {
   </AbsoluteFill>);
 };
 
-// 9 list-stack-press: cards rise 600px on cues 6/18/30/42/54 (22f, bezier .45,.05,.25,1.12), stack press 6px, odometer counter, one glaze
-const CUES = [6, 18, 30, 42, 54];
+// 9 list-stack-press: cards rise 600px on staggered cues (22f, bezier .45,.05,.25,1.12), stack press 6px, odometer counter, one glaze
+const CUES = [6, 18, 30, 40, 50, 60, 70];
 export const Leads = ({title, how}) => {
   const f = useCurrentFrame();
-  const cards = [['l_stats', 66], ['l_head', 20], ['l_r0', 42], ['l_r1', 37], ['l_r2', 37]];
-  const K = 1.2, ys = [];
-  cards.reduce((y, [, h]) => { ys.push(y); return y + h * K + 26; }, 236);
-  let pos = 0; [2, 3, 4].forEach((i) => { pos += ip(f, [CUES[i] + 22, CUES[i] + 30], [0, 1], Easing.bezier(0.25, 0.8, 0.25, 1)); });
+  const K = 1076 / 960;
+  const cards = [['l_stats', 87 * 1076 / 1230], ['l_head', 20 * K], ...[0, 1, 2, 3, 4].map((r) => [`l_r${r}`, 29 * K])];
+  const ys = [];
+  cards.reduce((y, [, h]) => { ys.push(y); return y + h + 16 + 9; }, 210);
+  let pos = 0; [2, 3, 4, 5, 6].forEach((i) => { pos += ip(f, [CUES[i] + 22, CUES[i] + 30], [0, 1], Easing.bezier(0.25, 0.8, 0.25, 1)); });
   const press = (i) => Math.max(0, ...CUES.slice(i + 1).map((c) => ip(f, [c, c + 4, c + 8], [0, 6, 0])), 0);
   const ant = ip(f, [0, 6], [0, 1], Easing.out(Easing.quad));
-  const csv = ip(f, [100, 116], [0, 1], Easing.out(Easing.cubic));
+  const csv = ip(f, [110, 126], [0, 1], Easing.out(Easing.cubic));
   return (<AbsoluteFill style={{background: PAPER, fontFamily: G}}>
-    <div style={{position: 'absolute', inset: 0, transform: `scale(${ip(f, [0, 82], [1.06, 1], Easing.out(Easing.cubic))})`}}>
+    <div style={{position: 'absolute', inset: 0, transform: `scale(${ip(f, [0, 90], [1.06, 1], Easing.out(Easing.cubic))})`}}>
       {cards.map(([n, h], i) => {
         const p = ip(f, [CUES[i], CUES[i] + 22], [0, 1], Easing.bezier(0.45, 0.05, 0.25, 1.12));
         if (p <= 0) return null;
-        return (<div key={n} style={{position: 'absolute', left: 88, top: ys[i], width: 1104, height: h * K + 16, padding: '8px 0', boxSizing: 'border-box', background: '#0b0c10', borderRadius: 14, overflow: 'hidden', transform: `translateY(${600 * (1 - p) + (p >= 0.999 ? press(i) : 0)}px) rotate(${(i % 2 ? -2 : 2) * (1 - p)}deg) scale(${1.06 - 0.06 * p})`, boxShadow: p >= 0.999 ? '0 2px 8px rgba(60,45,30,.2)' : '0 32px 64px rgba(60,45,30,.3)', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
-          <Pic n={n} style={{width: 915 * K * 0.98, height: h * K}} />
-          <div style={{position: 'absolute', left: 0, bottom: 0, height: 6, width: `${ip(f, [CUES[i] + 22, CUES[i] + 29], [0, 40])}%`, background: RED, opacity: ip(f, [CUES[i] + 29, CUES[i] + 34], [1, 0])}} />
+        return (<div key={n} style={{position: 'absolute', left: 88, top: ys[i], width: 1104, height: h + 16, background: '#0b0c10', borderRadius: 12, overflow: 'hidden', transform: `translateY(${600 * (1 - p) + (p >= 0.999 ? press(i) : 0)}px) rotate(${(i % 2 ? -2 : 2) * (1 - p)}deg) scale(${1.06 - 0.06 * p})`, boxShadow: p >= 0.999 ? '0 2px 8px rgba(60,45,30,.2)' : '0 32px 64px rgba(60,45,30,.3)', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+          <Pic n={n} style={{width: 1076, height: h}} />
+          <div style={{position: 'absolute', left: 0, bottom: 0, height: 5, width: `${ip(f, [CUES[i] + 22, CUES[i] + 29], [0, 40])}%`, background: RED, opacity: ip(f, [CUES[i] + 29, CUES[i] + 34], [1, 0])}} />
         </div>);
       })}
-      <div style={{position: 'absolute', top: 210, height: 400, left: ip(f, [80, 94], [-500, 1500], Easing.bezier(0.45, 0, 0.35, 1)), width: 300, transform: 'rotate(14deg)', background: 'linear-gradient(90deg, transparent, rgba(255,240,214,.45), transparent)'}} />
+      <div style={{position: 'absolute', top: 200, height: 420, left: ip(f, [94, 108], [-500, 1500], Easing.bezier(0.45, 0, 0.35, 1)), width: 300, transform: 'rotate(14deg)', background: 'linear-gradient(90deg, transparent, rgba(255,240,214,.45), transparent)'}} />
     </div>
     <div style={{position: 'absolute', right: 90, top: 30, textAlign: 'right', opacity: 0.3 + 0.7 * ant, transform: `scale(${0.96 + 0.04 * ant})`}}>
       <div style={{fontSize: 24, fontWeight: 800, letterSpacing: 4}}>LEADS</div>
-      <div style={{display: 'inline-block', height: 110, overflow: 'hidden'}}><div style={{transform: `translateY(${-pos * 110}px)`}}>{[0, 1, 2, 3].map((d) => <div key={d} style={{height: 110, lineHeight: '110px', fontSize: 100, fontWeight: 800, color: RED}}>{d}</div>)}</div></div>
+      <div style={{display: 'inline-block', height: 110, overflow: 'hidden'}}><div style={{transform: `translateY(${-pos * 110}px)`}}>{[0, 1, 2, 3, 4, 5].map((d) => <div key={d} style={{height: 110, lineHeight: '110px', fontSize: 100, fontWeight: 800, color: RED}}>{d}</div>)}</div></div>
     </div>
-    <div style={{position: 'absolute', left: 420, top: 614, width: 528, opacity: csv, transform: `translateY(${(1 - csv) * 40}px)`, border: `4px solid ${YELLOW}`, borderRadius: 10, overflow: 'hidden'}}><Pic n="l_csv" style={{width: '100%'}} /></div>
-    <Copy title={title} how={how} x={88} y={46} w={860} />
-    {CUES.map((c) => <Sfx key={c} at={c + 20} s="paper-staple" v={0.22} />)}<Sfx at={84} s="click-camera" /><Sfx at={104} s="ui-success-soft" />
+    <div style={{position: 'absolute', left: 500, top: 646, width: 280, opacity: csv, transform: `translateY(${(1 - csv) * 40}px)`, border: `4px solid ${YELLOW}`, borderRadius: 10, overflow: 'hidden'}}><Pic n="l_csv" style={{width: 272}} /></div>
+    <div style={{position: 'absolute', right: 40, top: 690, font: `500 18px ${G}`, color: '#6b6658'}}>Example leads</div>
+    <Copy title={title} how={how} x={88} y={40} w={860} />
+    {CUES.map((c) => <Sfx key={c} at={c + 20} s="paper-staple" v={0.22} />)}<Sfx at={98} s="click-camera" /><Sfx at={114} s="ui-success-soft" />
   </AbsoluteFill>);
 };
 
@@ -110,8 +114,9 @@ export const Publish = ({title, how}) => {
   const rect = {x: 3, y: 3, width: CW - 6, height: CH - 6, rx: 22, fill: 'none', pathLength: 1, strokeLinecap: 'round'};
   return (<AbsoluteFill style={{background: PAPER}}>
     <div style={{position: 'absolute', left: X, top: Y, width: CW, height: CH, borderRadius: 22, background: '#0b0c10', opacity: content, overflow: 'hidden'}}>
-      <div style={{position: 'absolute', left: 33, top: 46, width: 1053}}><Pic n="p_pub" style={{width: 1053 * 1, height: 83}} /></div>
-      <div style={{position: 'absolute', left: 33, top: 196, width: 1053, opacity: ip(f, [64, 76], [0, 1])}}><Pic n="p_link" style={{width: 864, height: 30}} /></div>
+      <div style={{position: 'absolute', left: 33, top: 30, width: 1053}}><Pic n="p_pub_r" style={{width: 1053}} /></div>
+      <div style={{position: 'absolute', left: 33, top: 150, width: 640, opacity: ip(f, [56, 68], [0, 1])}}><Pic n="p_name" style={{width: 640}} /></div>
+      <div style={{position: 'absolute', left: 33, top: 232, width: 862, opacity: ip(f, [64, 76], [0, 1])}}><Pic n="p_ok" style={{width: 862}} /></div>
     </div>
     {f < 48 ? <div style={{position: 'absolute', left: X, top: Y + 110, width: CW, opacity: 1 - ip(f, [40, 47], [0, 1])}}><Pic n="p_draft" style={{width: CW, borderRadius: 10}} /></div> : null}
     <div style={{position: 'absolute', left: X, top: Y, width: CW, height: CH, borderRadius: 22, border: `3px solid ${INK}`, boxSizing: 'border-box', opacity: 1 - trace, boxShadow: `12px 12px 0 ${YELLOW}`}} />
@@ -119,7 +124,7 @@ export const Publish = ({title, how}) => {
       <rect {...rect} stroke={flash > 0.5 ? '#000' : INK} strokeWidth={6 + flash * 6} strokeDasharray="1" strokeDashoffset={1 - p} />
       {p > 0.02 && p < 0.985 ? <rect {...rect} stroke={RED} strokeWidth={13} strokeDasharray="0.045 0.955" strokeDashoffset={0.045 - p} /> : null}
     </svg> : null}
-    <svg width={900} height={20} style={{position: 'absolute', left: X + 33, top: Y + 234, overflow: 'visible'}}>{up > 0 ? <line x1={0} y1={6} x2={864} y2={6} stroke={YELLOW} strokeWidth={6} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - up} strokeLinecap="round" /> : null}</svg>
+    <svg width={900} height={20} style={{position: 'absolute', left: X + 33, top: Y + 268, overflow: 'visible'}}>{up > 0 ? <line x1={0} y1={6} x2={860} y2={6} stroke={YELLOW} strokeWidth={6} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - up} strokeLinecap="round" /> : null}</svg>
     <Copy title={title} how={how} align="center" x={60} y={70} size={66} howY={164} howSize={30} />
     <Sfx at={8} s="swoosh-quick" v={0.3} /><Sfx at={48} s="switch-click-quick" v={0.7} /><Sfx at={68} s="sparkle" v={0.3} />
   </AbsoluteFill>);
@@ -133,20 +138,20 @@ export const Links = ({title, how}) => {
   const pop = spring({frame: f - HOLD - 10, fps: 30, config: {damping: 11, stiffness: 200, mass: 0.7}, durationInFrames: 18});
   const hero = f >= HOLD + 10 ? 1 + 0.08 * Math.sin(pop * Math.PI) : 1;
   const up = ip(f, [100, 118], [0, 1], Easing.inOut(Easing.cubic));
-  const Card = () => <div style={{width: 560, height: 337, borderRadius: 16, overflow: 'hidden', background: '#fff', border: `3px solid ${INK}`, boxSizing: 'border-box'}}><Pic n="yt_page" style={{width: 560}} /></div>;
+  const Card = ({n = 0}) => <div style={{width: 560, height: 343, borderRadius: 16, overflow: 'hidden', background: '#fff', border: `3px solid ${INK}`, boxSizing: 'border-box'}}><Pic n={`pl${n}`} style={{width: 554, height: 337, objectFit: 'cover'}} /></div>;
   return (<AbsoluteFill style={{background: PAPER, overflow: 'hidden'}}>
     <div style={{position: 'absolute', inset: 0, perspective: 1600, perspectiveOrigin: '58% 46%', transform: `translateY(${-70 * up}px) scale(${1 - 0.12 * up})`}}>
       <div style={{position: 'absolute', left: 260, top: 300, transformStyle: 'preserve-3d', transform: `rotateY(16deg) translateX(${80 * up}px)`}}>
         {[7, 6, 5, 4, 3, 2, 1].map((idx) => {
           const s = spring({frame: f - 18 - (idx - 1) * 1.6, fps: 30, config: {damping: 14, stiffness: 160, mass: 0.8}, durationInFrames: 16});
           const p = s * (1 - merge), op = (1 - (idx / 7) * 0.8) * s * (1 - merge);
-          return op <= 0.005 ? null : <div key={idx} style={{position: 'absolute', transform: `translate3d(${64 * idx * p}px, ${-34 * idx * p}px, ${-120 * idx * p}px)`, opacity: op}}><Card /></div>;
+          return op <= 0.005 ? null : <div key={idx} style={{position: 'absolute', transform: `translate3d(${64 * idx * p}px, ${-34 * idx * p}px, ${-120 * idx * p}px)`, opacity: op}}><Card n={idx % 4} /></div>;
         })}
-        <div style={{position: 'absolute', transform: `scale(${hero})`, boxShadow: '0 14px 44px rgba(31,28,23,.28)', borderRadius: 16}}><Card /></div>
+        <div style={{position: 'absolute', transform: `scale(${hero})`, boxShadow: '0 14px 44px rgba(31,28,23,.28)', borderRadius: 16}}><Card n={f < 126 ? 0 : f < 148 ? 1 : f < 172 ? 2 : 3} /></div>
       </div>
     </div>
-    <div style={{position: 'absolute', left: 250, top: 512, width: 780, opacity: up, transform: `translateY(${(1 - up) * 60}px)`, borderRadius: 12, overflow: 'hidden', background: '#0b0c10', padding: '10px 0'}}>
-      <Pic n="pl_banner" style={{width: 780}} /><Pic n="pl_rows" style={{width: 780}} />
+    <div style={{position: 'absolute', left: 410, top: 494, width: 460, opacity: up, transform: `translateY(${(1 - up) * 60}px)`, borderRadius: 12, overflow: 'hidden', background: '#0b0c10', padding: '10px 0'}}>
+      <Pic n="pl_rows" style={{width: 460}} />
     </div>
     <Copy title={title} how={how} x={60} y={30} />
     {[0, 1, 2, 3, 4, 5, 6].map((i) => <Sfx key={i} at={18 + i * 1.6} s="pop" v={0.15} />)}<Sfx at={HOLD} s="ui-zoom-in" /><Sfx at={HOLD + 10} s="hit-weak" v={0.7} />
@@ -173,7 +178,7 @@ export const Qr = ({title, how}) => {
     </div>
     <Tape f={f} land={58} cx={CX + 30} cy={CY + 30} rot={-45} fx={-170} fy={-130} />
     <Tape f={f} land={82} cx={CX + CW - 30} cy={CY + CH - 30} rot={-45} fx={170} fy={130} />
-    <div style={{position: 'absolute', left: 140, top: 532, width: 1000, opacity: code, transform: `translateY(${(1 - code) * 50}px)`, borderRadius: 10, overflow: 'hidden', border: `3px solid ${INK}`, background: '#171719', padding: 6}}><Pic n="q_embed" style={{width: 988}} /></div>
+    <div style={{position: 'absolute', left: 140, top: 528, width: 1000, opacity: code, transform: `translateY(${(1 - code) * 50}px)`, borderRadius: 10, overflow: 'hidden', border: `3px solid ${INK}`, background: '#171719', padding: 6}}><div style={{font: '500 17px/1.55 monospace', color: '#e8e8ee', padding: '8px 14px', whiteSpace: 'pre-wrap', wordBreak: 'break-all'}}>{'<div style="max-width:960px;width:100%">\n<iframe src="https://go.smartvid.app/p/green-oak-roofing?embed=1"\n  title="Green Oak Roofing: a video for you" loading="lazy" allowfullscreen\n  style="border:0;width:100%;aspect-ratio:16 / 9;height:auto"></iframe></div>'}</div></div>
     <Copy title={title} how={how} align="center" x={60} y={24} howY={96} />
     <Sfx at={58} s="paper-staple" v={0.8} /><Sfx at={82} s="paper-staple" v={0.9} /><Sfx at={96} s="paper-slide" />
   </AbsoluteFill>);
