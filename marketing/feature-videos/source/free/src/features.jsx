@@ -6,10 +6,10 @@ const img=(n,style)=><Img src={staticFile(n)} style={style}/>;
 /* 1. type-rhythm-sync B: karaoke-fill-sync, word table from the transcript in the recording */
 const LINES=[[['HELLO',20,38],['THERE,',42,60],['WE',66,81]],[['BRING',90,108],['LOCAL',113,134],['BAKERIES',140,172]]];
 export const Transcribe=()=>{const f=useCurrentFrame(); return <Fade bg={INK}>
-  {img('tframe.png',{position:'absolute',width:1920,height:1080,objectFit:'cover',filter:'brightness(.34)',top:-90})}
-  <div style={{position:'absolute',left:110,top:80,fontFamily:'Caveat',fontSize:58,color:YELLOW}}>the words from the video, written on your device</div>
-  <div style={{position:'absolute',left:110,top:250,fontSize:130,fontWeight:800,letterSpacing:2,lineHeight:1.9,color:PAPER}}>
-  {LINES.map((ws,i)=><div key={i} style={{display:'flex',gap:48}}>{ws.map(([t,a,b])=>{const p=tw(f,a,b);return <span key={t} style={{position:'relative',display:'inline-block'}}>
+  {img('tframe.png',{position:'absolute',left:320,top:100,width:1280,height:720,borderRadius:24,filter:'brightness(.42)'})}
+  <div style={{position:'absolute',left:320,top:18,width:1280,textAlign:'center',fontFamily:'Caveat',fontSize:58,color:YELLOW}}>the words from the video, written on your device</div>
+  <div style={{position:'absolute',left:320,width:1280,top:430,fontSize:88,fontWeight:800,letterSpacing:1,lineHeight:1.7,color:PAPER}}>
+  {LINES.map((ws,i)=><div key={i} style={{display:'flex',gap:34,justifyContent:'center'}}>{ws.map(([t,a,b])=>{const p=tw(f,a,b);return <span key={t} style={{position:'relative',display:'inline-block'}}>
     <span style={{color:'rgba(250,246,238,.34)'}}>{t}</span>
     <span style={{position:'absolute',inset:0,color:YELLOW,clipPath:`inset(0 ${(1-p)*100}% 0 0)`}}>{t}</span>
     {f>=a&&f<b?<span style={{position:'absolute',left:0,bottom:14,width:`${p*100}%`,height:8,background:YELLOW}}/>:null}</span>})}</div>)}
@@ -27,7 +27,7 @@ export const Restyle=()=>{const f=useCurrentFrame(),t=f/T; return <Fade>
     const o=tw(t,s,s+0.018),sc=tw(t,s,s+0.03,0.8,1,Easing.out(Easing.quad));
     const flag=[1,6,16,23,35,38].includes(i);const at=0.42+rand(i+1600)*0.3;const k=flag?tw(t,at,at+0.036,0,1,Easing.out(Easing.quad)):0;
     return <div key={i} style={{position:'absolute',left:44+c*232,top:36+r*168,width:212,height:146,opacity:o,transform:`scale(${sc*(1+.06*k)})`,borderRadius:18,overflow:'hidden',boxSizing:'border-box',border:`${2+6*k}px solid ${k>0.5?YELLOW:INK}`,boxShadow:`${8*k}px ${8*k}px 0 ${INK}`,background:INK}}>
-      {img(`look${n%12}.png`,{width:'100%',height:'100%',objectFit:'cover'})}</div>})}
+      {img(`look${n}.png`,{position:'absolute',width:335,left:-63,top:-39,maxWidth:'none'})}</div>})}
   <div style={{position:'absolute',left:508,width:904,top:214,height:280,textAlign:'center',color:INK,opacity:tw(t,0.02,0.1),transform:`scale(${tw(t,0.02,0.1,0.98,1)})`}}>
     <div style={{fontSize:124,fontWeight:800,letterSpacing:-4,lineHeight:1.2}}>32 looks</div>
     <div style={{fontFamily:'Caveat',fontSize:58,color:RED,opacity:tw(t,0.26,0.36)}}>pick one and the captions change</div>
@@ -38,7 +38,7 @@ export const Restyle=()=>{const f=useCurrentFrame(),t=f/T; return <Fade>
 
 /* 3. before-after-slider-scrub */
 const pos=(f)=>f<26?tw(f,14,26,8,76,Easing.out(Easing.cubic)):f<38?tw(f,26,38,76,70,Easing.inOut(Easing.cubic)):f<56?70:f<104?tw(f,56,104,70,40,Easing.inOut(Easing.quad)):f<122?40:tw(f,122,146,40,84,Easing.inOut(Easing.cubic));
-export const Burn=()=>{const f=useCurrentFrame();const W=1474,H=826,X=223,Y=34;const p=pos(f),x=p/100*W;const sq=1+Math.min(Math.abs(p-pos(f-1))/8,1)*0.18;
+export const Burn=()=>{const f=useCurrentFrame();const W=1280,H=720,X=320,Y=80;const p=pos(f),x=p/100*W;const sq=1+Math.min(Math.abs(p-pos(f-1))/8,1)*0.18;
   const tag=(l,bg,c,side)=><div style={{position:'absolute',top:22,[side]:22,background:bg,color:c,fontSize:40,fontWeight:800,padding:'6px 24px',borderRadius:12}}>{l}</div>;
   return <Fade>
   <div style={{position:'absolute',left:X,top:Y,width:W,height:H,borderRadius:20,overflow:'hidden',boxShadow:`14px 14px 0 ${YELLOW}`,background:INK}}>
@@ -65,7 +65,7 @@ const Cell=({target,i,f,start})=>{const seq=[garble(i,0),garble(i,1),garble(i,2)
 const Row=({text,start,f,y})=>{let n=0;return <div style={{position:'absolute',top:y,width:1920,display:'flex',gap:12,justifyContent:'center'}}>{text.split('').map((c,j)=>{if(c===' ')return <div key={j} style={{width:52}}/>;const i=n++;return <Cell key={j} target={c} i={i+start} f={f} start={start+i*4}/>})}</div>};
 const ROWS=[['MP4 OR GIF',22],['1080P 720P',66]];
 export const Formats=()=>{const f=useCurrentFrame(); return <Fade bg="#111318">
-  {img('formats.png',{position:'absolute',width:1920,top:-120,opacity:0.3,filter:'saturate(.8)'})}
+  {img('formats.png',{position:'absolute',width:1920,top:0,opacity:0.34,filter:'saturate(.8)'})}
   <Row text="MP4 OR GIF" start={22} f={f} y={230}/><Row text="1080P 720P" start={66} f={f} y={470}/>
   <Footer title="Render MP4 or GIF" how="Choose the size and format, then render the branded video."/>
   {ROWS.flatMap(([t,s])=>t.replace(/ /g,'').split('').map((_,i)=><Sfx key={s+'-'+i} at={s+i*4+15} src="switch-click-quick" v={0.35}/>))}
@@ -86,7 +86,7 @@ export const Business=()=>{const f=useCurrentFrame();const typed=Math.floor(tw(f
   <div style={{...panel,left:1120,width:730,padding:30}}>
     <div style={{fontSize:24,letterSpacing:6,color:'#7b86ad',marginBottom:30}}>YOUR VIDEO</div>
     <div style={{opacity:k,transform:`translateY(${(1-k)*32}px)`}}>
-      {img('bizvid.png',{width:662,borderRadius:16})}
+      <div style={{position:'relative',width:662,height:372,overflow:'hidden',borderRadius:16}}>{img('bizvid.png',{position:'absolute',width:1060,left:-199,top:-112,maxWidth:'none'})}</div>
       <div style={{display:'flex',gap:24,marginTop:44}}>{['Export MP4','Export GIF for email'].map(b=><div key={b} style={{border:'3px solid #22d3ee',color:'#22d3ee',borderRadius:14,padding:'14px 30px',fontSize:34,fontWeight:800}}>{b}</div>)}</div>
     </div>
   </div>
@@ -143,23 +143,23 @@ export const Shrink=()=>{const f=useCurrentFrame();const c=f>=60&&f<68?RED:INK;c
 
 /* 8. ui-strip-away-outro: editor evaporates layer by layer, the clicked button survives, then the lock-up */
 const CLICK=34,DUR=14;
-const K0=1.4,OX=288,OY=14;
+const K0=0.86,OX=225,OY=18; /* 1710x1000 crop of the 2x editor capture, drawn below its own size */
 export const Cutout=()=>{const f=useCurrentFrame();const {fps}=useVideoConfig();
-  const layer=(x,y,w,h,start,dx,dy)=>{const p=tw(f,start,start+DUR,0,1,Easing.in(Easing.quad));return <div style={{position:'absolute',left:OX+x*K0,top:OY+y*K0,width:w*K0,height:h*K0,overflow:'hidden',opacity:1-p,transform:`translate(${dx*p}px,${dy*p}px)`}}>{img(f<CLICK+2?'cutbefore.png':'cutafter.png',{position:'absolute',left:-x*K0,top:-y*K0,width:960*K0,height:620*K0})}</div>};
+  const layer=(x,y,w,h,start,dx,dy)=>{const p=tw(f,start,start+DUR,0,1,Easing.in(Easing.quad));return <div style={{position:'absolute',left:OX+x*K0,top:OY+y*K0,width:w*K0,height:h*K0,overflow:'hidden',opacity:1-p,transform:`translate(${dx*p}px,${dy*p}px)`}}>{img(f<CLICK+2?'cutbefore.png':'cutafter.png',{position:'absolute',left:-x*K0,top:-y*K0,width:1710*K0,height:1000*K0})}</div>};
   const bc=tw(f,CLICK+24,CLICK+42,0,1,Easing.inOut(Easing.cubic));const press=spring({frame:f-CLICK,fps,config:{damping:12,stiffness:220}});
   const ps=f<CLICK?1:1-0.12*Math.sin(Math.min(1,press)*Math.PI);const bop=tw(f,CLICK+52,CLICK+64,1,0);
-  const bx=OX+767*K0,by=OY+461*K0;const x=bx+(960-bx)*bc,y=by+(460-by)*bc,s=1+0.5*bc;
+  const bx=OX+1357*K0,by=OY+804*K0;const x=bx+(960-bx)*bc,y=by+(460-by)*bc,s=1+0.5*bc;
   const logo=spring({frame:f-(CLICK+62),fps,config:{damping:14,stiffness:90}});
   const cur=(a,b)=>tw(f,4,CLICK-2,a,b,Easing.inOut(Easing.quad));
   return <Fade bg="#111110">
-  {layer(575,0,385,130,CLICK+4,140,0)}
-  {layer(575,130,385,270,CLICK+8,120,20)}
-  {layer(0,323,575,297,CLICK+12,-90,60)}
-  {layer(0,0,575,323,CLICK+16,-140,0)}
-  {layer(575,400,385,220,CLICK+20,70,60)}
-  <div style={{position:'absolute',left:x-249,top:y-27,width:498,height:54,borderRadius:14,opacity:bop,transform:`scale(${s*ps})`,background:'#15170d',border:'3px solid #d9f238',color:'#d9f238',display:'flex',alignItems:'center',justifyContent:'center',fontSize:27,fontWeight:800,boxShadow:`0 0 ${30+40*bc}px rgba(217,242,56,${0.2+0.35*bc})`,zIndex:30}}>✂ Cut out a person</div>
+  {layer(1018,0,692,225,CLICK+4,140,0)}
+  {layer(1018,225,692,400,CLICK+8,120,20)}
+  {layer(0,575,1018,425,CLICK+12,-90,60)}
+  {layer(0,0,1018,575,CLICK+16,-140,0)}
+  {layer(1018,625,692,375,CLICK+20,70,60)}
+  <div style={{position:'absolute',left:x-270,top:y-29,width:540,height:58,borderRadius:14,opacity:bop,transform:`scale(${s*ps})`,background:'#15170d',border:'3px solid #d9f238',color:'#d9f238',display:'flex',alignItems:'center',justifyContent:'center',fontSize:27,fontWeight:800,boxShadow:`0 0 ${30+40*bc}px rgba(217,242,56,${0.2+0.35*bc})`,zIndex:30}}>✂ Cut out a person</div>
   {f>=CLICK+62?<AbsoluteFill style={{alignItems:'center'}}>
-    <div style={{opacity:logo,transform:`scale(${0.86+0.14*logo})`,marginTop:20}}>{img('person.png',{height:700})}</div>
+    <div style={{opacity:logo,transform:`scale(${0.86+0.14*logo})`,marginTop:20}}>{img('person.png',{height:692})}</div>
     <div style={{opacity:logo,color:PAPER,fontFamily:'Caveat',fontSize:72,marginTop:20}}>background gone</div></AbsoluteFill>:null}
   <svg width={50} height={55} viewBox="0 0 20 22" style={{position:'absolute',left:cur(500,bx+60),top:cur(300,by+8),opacity:tw(f,CLICK+6,CLICK+16,1,0),zIndex:40}}><path d="M2 1L2 17L6.5 13.2L9.4 20L12.4 18.7L9.5 12L15 11.6Z" fill="#fff" stroke={INK} strokeWidth="1.4"/></svg>
   <Footer title="Free background removal" how="Upload a picture and press Cut out a person in the free picture tools."/>

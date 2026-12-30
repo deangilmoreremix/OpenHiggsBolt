@@ -9,7 +9,7 @@ S:'M 62 13 C 51 4, 18 3, 15 15 C 12 26, 29 29, 39 31 C 50 33, 66 37, 63 48 C 60 
 export const OpModal=()=>{const f=useCurrentFrame();const p=tw(f,16,68);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;const glow=p>=1?tw(f,68,76,1,0):p>.7?(p-.7)/.3:0;
   const word=(w,gap)=><div style={{display:'flex',gap,justifyContent:'center'}}>{w.split('').map((c,i)=><svg key={i} width={78} height={64} viewBox="0 0 78 64" style={{overflow:'visible'}}>{p>0?<path d={GL[c]} fill="none" stroke={PAPER} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-e} style={{filter:`drop-shadow(0 0 ${6+glow*10}px rgba(255,210,63,${.35+glow*.35}))`}}/>:null}</svg>)}</div>;
   return <Fade bg={INK}>
-  <Img src={staticFile('tframe.png')} style={{position:'absolute',width:1920,height:1080,objectFit:'cover',filter:'brightness(.28) saturate(.8) blur(3px)'}}/>
+  <Img src={staticFile('modal.png')} style={{position:'absolute',width:1920,height:1080,objectFit:'cover',filter:'brightness(.22) saturate(.8)'}}/>
   <div style={{position:'absolute',top:260,width:1920}}>{word('PERSONALIZATION',34)}</div>
   <div style={{position:'absolute',top:420,width:1920}}>{word('MODAL',60)}</div>
   <div style={{position:'absolute',top:640,width:1920,textAlign:'center',color:PAPER,fontSize:44,lineHeight:1.6,opacity:tw(f,82,100)}}>Find local businesses · Suggested wording · Five ready layouts<br/>Import and style captions · Render and download free</div>
@@ -67,7 +67,7 @@ const TRIG=[0,1,2,3].map(i=>{for(let f=20;f<=120;f++)if(camAt(f).visTop<=rowTop(
 export const OpPages=()=>{const f=useCurrentFrame();const {s,tx,ty}=camAt(f);return <Fade>
   <div style={{position:'absolute',width:1920,height:1080,transformOrigin:'0 0',transform:`translate(${tx}px,${ty}px) scale(${s})`}}>
     {TITLES.map((n,i)=>{const r=Math.floor(i/4),c=i%4;return <div key={n} style={{position:'absolute',left:30+c*470,top:rowTop(r),width:450,height:ROW_H,borderRadius:14,overflow:'hidden',background:INK,border:`3px solid ${INK}`,boxSizing:'border-box'}}>
-      <Img src={staticFile(`page${i}.jpg`)} style={{width:'100%',height:150,objectFit:'cover',objectPosition:'top'}}/>
+      <Img src={staticFile(`page${i}.png`)} style={{width:'100%',height:150,objectFit:'cover',objectPosition:'top'}}/>
       <div style={{height:44,background:'#fff',color:INK,fontSize:27,fontWeight:800,textAlign:'center',lineHeight:'44px'}}>{n}</div></div>})}
     {TRIG.map((t,i)=>{const o=interpolate(f,[t,t+4,t+22],[0,.22,0],CL);return o>.001?<div key={i} style={{position:'absolute',left:30,top:rowTop(i),width:1860,height:ROW_H,borderRadius:14,background:INK,opacity:o}}/>:null})}
   </div>
