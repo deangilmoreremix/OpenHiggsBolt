@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@clerk/nextjs'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
+import UpgradeModal from '@/access/UpgradeModal'
 import { SocialPreview, SOCIAL_LOCKED_ERRORS } from '@/components/social/SocialPreview'
 import { SMARTSOCIAL_HOST } from '@/smartsocial/renderSmartSocial.js'
 import { SocialBridge } from '@/shared/personalization/SocialBridge'
@@ -67,6 +68,8 @@ export default function SocialPage() {
       ) : (
         <p data-social-status="" style={{ margin: 0, padding: 24, color: '#a1a1aa', fontSize: 14 }}>{message}</p>
       )}
+      {/* openUpgradeModal only sets state; this route is not inside StandaloneShell (the only other mount), so it renders the dialog itself. */}
+      <UpgradeModal />
     </main>
   )
 }

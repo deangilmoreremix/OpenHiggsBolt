@@ -2926,7 +2926,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
     loadProject({ sourceId: source.id })
       .then((result) => {
-        if (cancelled || !freshStartRef.current) return
+        // A caller that asked to resume (`resume: true`) wants the saved project whatever ran meanwhile; every other open only
+        // offers it while the form is still the untouched fresh start.
+        if (cancelled || (!freshStartRef.current && !resumeOnOpenRef.current)) return
         if (!result.ok || !result.data) {
           // No saved row, but this browser kept the visitor's preview.
           if (readPreviewStorage(source.id, previewUserScope)) setResumableProject({ label: 'your last project' })
@@ -6488,7 +6490,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [markSessionStarted])
 
   const chooseMode = useCallback((next: VideoPersonalizationMode | ImagePersonalizationMode | null) => {
-    markSessionStarted()
+    // Clearing the mode is a reset, not the person starting work: the modal does it on mount (a lazy modal mounts AFTER the restore
+    // effect below set the fresh start), and counting it would end the fresh start before the saved project is found, so a "resume"
+    // open (Bulk Create "Open project") or the "Continue with" offer was skipped and the editor stayed on an empty step 1.
+    if (next !== null) markSessionStarted()
     setMode(next)
   }, [markSessionStarted])
 
