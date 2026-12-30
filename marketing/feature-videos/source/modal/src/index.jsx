@@ -28,7 +28,7 @@ const Page = ({clip}) => {
   const out = Easing.bezier(0.16, 1, 0.3, 1);
   return (
     <AbsoluteFill style={{background: PAPER}}>
-      <div style={{position: 'absolute', width: 1920, height: 1080, transform: 'scale(0.6666667)', transformOrigin: '0 0'}}>
+      <div style={{position: 'absolute', width: 1920, height: 1080}}>
         <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 890, overflow: 'hidden'}}><Scene /></div>
         <div style={{position: 'absolute', left: 0, top: 890, width: 1920, height: 190, background: PAPER, borderTop: `7px solid ${INK}`, boxSizing: 'border-box', padding: '14px 60px 0', color: INK, fontFamily: 'Gabarito'}}>
           <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between'}}>
@@ -42,4 +42,4 @@ const Page = ({clip}) => {
     </AbsoluteFill>
   );
 };
-registerRoot(() => <>{Object.entries(SCENES).map(([clip, [, d]]) => <Composition key={clip} id={clip} component={Page} width={1280} height={720} fps={30} durationInFrames={d} defaultProps={{clip}} />)}</>);
+registerRoot(() => <>{Object.entries(SCENES).map(([clip, [, d]]) => <Composition key={clip} id={clip} component={Page} width={1920} height={1080} fps={30} durationInFrames={d} defaultProps={{clip}} />)}</>);

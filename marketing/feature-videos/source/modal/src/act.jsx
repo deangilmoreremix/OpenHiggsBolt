@@ -20,32 +20,32 @@ export const BusinessSearch = () => {
   const caret = f >= TS - 2 && f < 140 && (f <= TS + 24 || Math.floor((f - TS - 24) / 8) % 2 === 0);
   const push = ip(f, [134, 150], [0, 1], Easing.bezier(0.33, 0, 0.15, 1));
   // page space = recording px * 2
-  const zoom = lerp(push, 0.98, 1.75), cx = lerp(push, 960, 1400), cy = lerp(push, 560, 505);
-  const rows = [[208, 264], [268, 326], [330, 387], [392, 449], [453, 510]];
+  const zoom = lerp(push, 1.04, 1.45), cx = lerp(push, 960, 1258), cy = lerp(push, 560, 505);
+  const rows = [[296, 366], [369, 434], [438, 495]], OFF = 88;
   const TARGET = 1;
   const slide = ip(f, [FS, FS + 10], [0, 1], Easing.bezier(0.35, 0, 0.2, 1));
   const fl = Math.sin(slide * Math.PI);
-  const landY = lerp(slide, rows[TARGET][0] * 2, rows[0][0] * 2);
+  const landY = lerp(slide, (rows[TARGET][0] - OFF) * 2, (rows[0][0] - OFF) * 2);
   const h = (i) => (rows[i][1] - rows[i][0]) * 2;
-  const CL = {x: 1786, y: rows[0][0] * 2 + h(TARGET) / 2};
+  const CL = {x: 1786, y: (rows[0][0] - OFF) * 2 + h(TARGET) / 2};
   return (
     <Fill bg="#0b0e15">
       <div style={{position: 'absolute', width: 1920, height: 1052, transformOrigin: '0 0', transform: `translate(${960 - cx * zoom}px, ${445 - cy * zoom}px) scale(${zoom})`}}>
-        <C s="business-search-2" y={68} h={124} width={1920} style={{position: 'absolute', top: 136}} />
+        <C s="business-search-3" y={172} h={116} width={1920} style={{position: 'absolute', top: 136}} />
         {/* paper patch over the location field, then the typed text */}
         <div style={at(972, 229, {width: 870, height: 47, background: '#0c1017'})} />
         <div style={at(984, 228, {height: 48, display: 'flex', alignItems: 'center', fontFamily: 'sans-serif', fontSize: 26, color: '#eef2f8'})}>
           {Q.slice(0, n)}{caret && <span style={{width: 3, height: 32, marginLeft: 3, background: CY}} />}
         </div>
-        {f >= 60 && f < 72 && <div style={at(1722, 340, {width: 134, height: 66, borderRadius: 14, border: `5px solid #fff`, opacity: 1 - (f - 60) / 12})} />}
+        {f >= 60 && f < 72 && <div style={at(1718, 286, {width: 134, height: 66, borderRadius: 14, border: `5px solid #fff`, opacity: 1 - (f - 60) / 12})} />}
         {rows.map((r, i) => {
           const inT = ip(f, [64 + i * 3, 74 + i * 3], [0, 1], Easing.out(Easing.cubic));
           if (i === TARGET) return null;
           const rank = i < TARGET ? i : i - 1;
           const out = ip(f, [FS + rank * 0.4, FS + rank * 0.4 + 5], [0, 1], Easing.inOut(Easing.quad));
-          return <C key={i} s="business-search-2" y={r[0]} h={r[1] - r[0]} width={1920} style={{position: 'absolute', top: r[0] * 2, opacity: inT * (1 - out), transform: `translateY(${8 * out + (1 - inT) * 30}px)`}} />;
+          return <C key={i} s="business-search-3" y={r[0]} h={r[1] - r[0]} width={1920} style={{position: 'absolute', top: (r[0] - OFF) * 2, opacity: inT * (1 - out), transform: `translateY(${8 * out + (1 - inT) * 30}px)`}} />;
         })}
-        <C s="business-search-2" y={rows[TARGET][0]} h={rows[TARGET][1] - rows[TARGET][0]} width={1920} style={{position: 'absolute', top: landY, zIndex: 2, opacity: ip(f, [67, 77], [0, 1]), transform: `scale(${1 + 0.02 * fl})`, boxShadow: `0 ${2 + 14 * fl}px ${6 + 26 * fl}px rgba(0,0,0,${0.2 + 0.3 * fl})`}} />
+        <C s="business-search-3" y={rows[TARGET][0]} h={rows[TARGET][1] - rows[TARGET][0]} width={1920} style={{position: 'absolute', top: landY, zIndex: 2, opacity: ip(f, [67, 77], [0, 1]), transform: `scale(${1 + 0.02 * fl})`, boxShadow: `0 ${2 + 14 * fl}px ${6 + 26 * fl}px rgba(0,0,0,${0.2 + 0.3 * fl})`}} />
         {[0, 1].map((r) => {
           const st = 118 + r * 3;
           if (f < st || f > st + 10) return null;
@@ -53,7 +53,7 @@ export const BusinessSearch = () => {
           const rad = lerp(t, 28, r ? 156 : 108);
           return <div key={r} style={at(CL.x - rad, CL.y - rad, {width: rad * 2, height: rad * 2, borderRadius: '50%', border: `4px solid ${CY}`, opacity: 1 - t, zIndex: 5})} />;
         })}
-        {f >= 120 && <div style={at(20, rows[0][0] * 2 - 4, {width: 1868, height: h(TARGET) + 8, borderRadius: 18, border: `6px solid ${CY}`, boxShadow: `0 0 60px rgba(41,211,242,.5)`, opacity: ip(f, [120, 123], [0.5, 1]), zIndex: 4})} />}
+        {f >= 120 && <div style={at(20, (rows[0][0] - OFF) * 2 - 4, {width: 1868, height: h(TARGET) + 8, borderRadius: 18, border: `6px solid ${CY}`, boxShadow: `0 0 60px rgba(41,211,242,.5)`, opacity: ip(f, [120, 123], [0.5, 1]), zIndex: 4})} />}
         <Arrow x={CL.x - 6} y={lerp(ip(f, [102, 117], [0, 1], Easing.out(Easing.cubic)), 900, CL.y)} style={{zIndex: 6, opacity: ip(f, [100, 104], [0, 1])}} />
       </div>
       <S at={TS} n="text/keyboard" v={0.45} d={24} />
@@ -98,7 +98,7 @@ export const SaveBusiness = () => {
         <div style={at(TX + 290, TY + CH / 2 - 13, {width: 26, height: 26, borderRadius: 13, background: '#fff', border: '1px solid #E6E6EA', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: bp, transform: `scale(${lerp(bp, 0.8, 1)})`, fontSize: 14})}>★</div>
         <div style={at(TX + 322, TY + CH / 2 - 7, {font: '700 11px/1.25 sans-serif', color: '#111', opacity: seg(tt, 0.6, 0.66)})}>Saved profile</div>
         <div style={at(40, 142, {opacity: seg(tt, 0.64, 0.74), transform: `translateY(${(1 - seg(tt, 0.64, 0.74, E.outCubic)) * 14}px)`})}>
-          <C s="save-business-2" x={20} y={284} w={920} h={90} width={400} style={{borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,.25)'}} />
+          <C s="save-business-2" x={20} y={283} w={400} h={90} width={290} style={{borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,.25)'}} />
         </div>
         <Arrow x={lerp(seg(t, 0.06, 0.22, E.outCubic), 300, 90)} y={lerp(seg(t, 0.06, 0.22, E.outCubic), 210, TY + 15)} s={0.34} style={{opacity: 1 - seg(t, 0.32, 0.38)}} />
       </div>
@@ -122,7 +122,7 @@ export const SuggestWording = () => {
   return (
     <Fill bg="#07090a" style={{fontFamily: 'sans-serif'}}>
       <AbsoluteFill style={{transform: `scale(${camera})`}}>
-        <C s="suggest-wording-2" width={1920} style={{filter: 'brightness(.5) blur(2px)', opacity: 0.7}} />
+        <C s="suggest-wording-2" width={1920} style={{filter: 'brightness(.45)', opacity: 0.6}} />
       </AbsoluteFill>
       <div style={at(290, 24, {width: 1340, height: 842, borderRadius: 29, overflow: 'hidden', background: 'linear-gradient(145deg,rgba(25,29,32,.985),rgba(12,15,17,.99))', border: `2px solid rgba(41,211,242,${pulse})`, boxShadow: '0 46px 100px rgba(0,0,0,.6)', opacity: panelIn, transform: `translateY(${12 * (1 - panelIn)}px) scale(${0.985 + 0.015 * panelIn})`})}>
         <div style={{padding: '30px 40px 0'}}>
@@ -158,7 +158,7 @@ export const BrandColors = () => {
   const p = ip(f, [30, 68], [-20, W + SL + 40], Easing.out(Easing.poly(3)));
   const settle = ip(f, [68, 69, 80], [1, 0.995, 1], Easing.out(Easing.cubic));
   const line = ip(f, [30, 34, 64, 70], [0, 1, 1, 0]);
-  const view = (s) => <Fill bg="#0b0e15"><div style={{marginLeft: 0, marginTop: 0}}><C s={s} x={14} y={186} w={620} h={288} width={1920} /></div></Fill>;
+  const view = (s) => <Fill bg="#0b0e15"><div style={{marginLeft: 0, marginTop: 0}}><C s={s} x={14} y={205} w={660} h={306} width={1920} /></div></Fill>;
   return (
     <Fill>
       {view('brand-colors-2')}
@@ -198,7 +198,7 @@ export const Captions = () => {
         else op = inP * lerp(seg(t, FS + 0.008, FS + 0.075, E.outQuad), 1, 0.18) * (1 - seg(t, FS + 0.20, FS + 0.25));
         return (
           <div key={name} style={at(left, top, {width: cw, height: chh, borderRadius: 30, background: mix(bk, '#ffffff', INK), border: `2px solid ${mix(bk, '#E6E6EA', INK)}`, boxSizing: 'border-box', opacity: op, transform: tr, overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, zIndex: sel ? 2 : 1})}>
-            <C s="captions-2" x={x + 7} y={y + 5} w={90} h={52} width={300} style={{borderRadius: 14}} />
+            <C s="captions-2" x={x + 7} y={y + 5} w={90} h={52} width={260} style={{borderRadius: 14}} />
             <div style={{fontFamily: G, fontWeight: 800, fontSize: 34, color: mix(bk, '#111111', '#ffffff')}}>{name}</div>
             <div style={{position: 'absolute', inset: 0, background: 'rgba(120,120,120,.5)', opacity: flash}} />
           </div>
@@ -229,7 +229,7 @@ export const FreeVoice = () => {
   const done = ip(f, [146, 160], [0, 1], Easing.out(Easing.cubic));
   return (
     <Fill bg="#08080a">
-      <div style={at(360, 40, {opacity: inOp})}><C s="free-voice-2" x={36} y={272} w={270} h={48} width={1200} style={{borderRadius: 12, border: '2px solid #2a3344'}} /></div>
+      <div style={at(570, 56, {opacity: inOp})}><C s="free-voice-2" x={36} y={290} w={270} h={48} width={780} style={{borderRadius: 12, border: '2px solid #2a3344'}} /></div>
       <div style={at(300, 235, {width: 1320, height: 300, borderRadius: 150, opacity: inOp, transform: `scale(${inS * cs})`, background: 'linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 40%,rgba(0,0,0,.3))', padding: 2.5, boxSizing: 'border-box'})}>
         <div style={{width: '100%', height: '100%', borderRadius: 148, background: 'rgba(24,25,29,.92)', display: 'flex', alignItems: 'center', gap: 36, padding: '0 44px', boxSizing: 'border-box'}}>
           <div style={{width: 96, height: 96, borderRadius: 48, flex: 'none', background: `rgba(255,255,255,${0.08 + glow * 0.14})`, border: '2.5px solid rgba(255,255,255,.28)', boxShadow: `0 0 ${28 * glow}px rgba(235,235,245,${glow * 0.5})`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box'}}>
@@ -245,7 +245,7 @@ export const FreeVoice = () => {
           <div style={{width: 96, height: 96, borderRadius: 48, flex: 'none', background: '#fff', transform: `scale(${press})`, boxShadow: f >= SUB ? '0 0 60px rgba(255,255,255,.55)' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#111', fontSize: 56, fontWeight: 800}}>↑</div>
         </div>
       </div>
-      <div style={at(530, 610, {opacity: done, transform: `translateY(${(1 - done) * 30}px)`})}><C s="free-voice-3" x={14} y={473} w={270} h={30} width={860} style={{borderRadius: 14}} /></div>
+      <div style={at(570, 610, {opacity: done, transform: `translateY(${(1 - done) * 30}px)`})}><C s="free-voice-3" x={14} y={473} w={270} h={30} width={780} style={{borderRadius: 14}} /></div>
       <div style={at(0, 735, {width: W, textAlign: 'center', color: '#b8f36a', fontFamily: G, fontSize: 40, opacity: ip(f, [164, 176], [0, 1])})}>Free · runs in your browser</div>
       <S at={SUB} n="ui/pop" v={0.6} />
       <S at={SUB + 2} n="transition/transition-snap" v={0.3} />
@@ -277,8 +277,8 @@ export const TranslateText = () => {
   return (
     <Fill bg="#000">
       <div style={at(200, 90, {width: 1520})}><Pill t={t1} text="Fresh bread baked every morning." width={1520} accent="41,180,220" /></div>
-      <div style={at(560, 320, {opacity: ip(f, [92, 102], [0, 1])})}>
-        <C s="translate-text-2" x={15} y={290} w={250} h={28} width={800} style={{borderRadius: 14, transform: `scale(${ip(f, [118, 121, 127], [1, 0.95, 1])})`}} />
+      <div style={at(600, 320, {opacity: ip(f, [92, 102], [0, 1])})}>
+        <C s="translate-text-1" x={15} y={290} w={250} h={28} width={720} style={{borderRadius: 14, transform: `scale(${ip(f, [118, 121, 127], [1, 0.95, 1])})`}} />
       </div>
       {f >= 130 && <div style={at(200, 520, {width: 1520})}><Pill t={t2} text="Pan fresco horneado todas las mañanas." width={1520} accent="255,180,40" /></div>}
       <div style={at(0, 720, {width: W, textAlign: 'center', color: '#8ee6a8', fontFamily: G, fontSize: 40, opacity: ip(f, [195, 208], [0, 1])})}>English → Spanish · free, in your browser</div>
@@ -364,7 +364,7 @@ export const FilmLook = () => {
     <Fill bg="#ececea">
       <div style={at(440, 20, {width: 1040, height: 582, borderRadius: 20, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,.25)'})}>
         <C s="film-look-0" x={34} y={140} w={587} h={328} width={1040} style={{position: 'absolute'}} />
-        {f >= SL && <C s="film-look-1" x={34} y={140} w={587} h={328} width={1040} style={{position: 'absolute', opacity: th}} />}
+        {f >= SL && <C s="film-look-2" x={34} y={140} w={587} h={328} width={1040} style={{position: 'absolute', opacity: th}} />}
       </div>
       <div style={at(420, 640, {width: CW, height: CH, borderRadius: CH / 2, background: '#e4e4e2', border: '3px solid #d8d8d6', boxShadow: `0 ${24 - fl * 12}px ${70 - fl * 20}px rgba(0,0,0,.22)`, transform: `translateY(${(1 - fl) * 200}px)`, opacity: Math.min(1, fl * 1.5), display: 'flex', alignItems: 'center', padding: PAD, boxSizing: 'border-box'})}>
         <div style={at(PAD + th * SEG - 3, PAD - 3, {width: SEG, height: CH - PAD * 2, borderRadius: 999, background: '#fff', boxShadow: '0 6px 20px rgba(0,0,0,.18)', zIndex: 1})} />
@@ -374,7 +374,7 @@ export const FilmLook = () => {
       </div>
       <Arrow x={lerp(cur, 1780, 1250)} y={lerp(cur, 900, 740)} s={2.2} style={{transform: `scale(${1 - press * 0.14})`, opacity: f < 150 ? 1 : 0}} />
       {/* the other looks, after the hero move has landed */}
-      {[['film-look-2', 'Black and white', 40], ['film-look-3', 'Teal and orange', 1520]].map(([s, l, x], i) => (
+      {[['film-look-3', 'Black and white', 40], ['film-look-teal', 'Teal and orange', 1520]].map(([s, l, x], i) => (
         <div key={s} style={at(x, 200, {opacity: ip(f, [100 + i * 14, 112 + i * 14], [0, 1]), textAlign: 'center', fontFamily: G, fontWeight: 800, fontSize: 32, color: '#2f2f2f'})}>
           <C s={s} x={34} y={140} w={587} h={328} width={360} style={{borderRadius: 14, marginBottom: 12}} />{l}
         </div>
@@ -401,7 +401,7 @@ export const SoundEffect = () => {
     const k = f >= 118;
     return (
       <Fill bg="#0b0e15">
-        <div style={at(120, 40, {})}><C s="sound-effect-2" x={632} y={222} w={296} h={250} width={950} style={framed} /></div>
+        <div style={at(120, 40, {})}><C s="sound-effect-3" x={632} y={222} w={296} h={250} width={860} style={framed} /></div>
         <div style={at(1180, 250, {})}><Keycap size={220} thick={8} bright={1} label="+" /></div>
         <div style={at(1100, 530, {width: 700, fontFamily: G, fontWeight: 800, fontSize: 52, color: '#fff', lineHeight: 1.2})}>Clean Ding added<br /><span style={{color: '#ffd23f'}}>1 of 39 sound effects</span></div>
         <S at={58} n="ui/chime-crystal" v={0.6} />
@@ -423,10 +423,10 @@ export const SoundEffect = () => {
         for (let k = 0; k < 2; k++) { const s = 28 + i * 3 + k * 16, e = s + (k ? 11 : 15); if (f >= s && f < e) { act = [s, e]; break; } }
         if (!act) return null;
         const p = ip(f, act, [0, 1], Easing.in(Easing.quad));
-        const w = row < 0 ? 560 : 640;
+        const w = row < 0 ? 440 : 420;
         return (
-          <div key={i} style={at(960 - w / 2, 420, {transform: `translate(${lerp(p, from[0], to[0])}px, ${lerp(p, from[1], to[1])}px) rotate(${lerp(p, rot[0], rot[1])}deg) scale(${1.5 + 1.5 * p})`, filter: `blur(${1 + 4 * p}px)`, boxShadow: '0 12px 40px rgba(0,0,0,.35)'})}>
-            {row < 0 ? <C s="sound-effect-0" x={632} y={222} w={296} h={170} width={w} /> : <C s="sound-effect-0" x={636} y={rowY[row] - 3} w={286} h={25} width={w} />}
+          <div key={i} style={at(960 - w / 2, 420, {transform: `translate(${lerp(p, from[0], to[0])}px, ${lerp(p, from[1], to[1])}px) rotate(${lerp(p, rot[0], rot[1])}deg) scale(${1.2 + 0.7 * p})`, filter: `blur(${1.5 * p}px)`, boxShadow: '0 12px 40px rgba(0,0,0,.35)'})}>
+            {row < 0 ? <C s="sound-effect-2" x={632} y={222} w={296} h={170} width={w} /> : <C s="sound-effect-2" x={636} y={rowY[row] - 3} w={286} h={25} width={w} />}
           </div>
         );
       })}

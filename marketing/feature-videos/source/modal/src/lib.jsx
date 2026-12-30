@@ -5,7 +5,7 @@ export const INK = '#0a0d16', PAPER = '#faf6ee', RED = '#d4351c', YELLOW = '#ffd
 export const W = 1920, H = 890;
 export const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
 export const ip = (f, a, b, easing) => interpolate(f, a, b, {...cl, easing});
-export const LEN = {'advanced-editing': 5.88, 'ai-demos': 7.88, 'animation-library': 10, 'brand-colors': 7.4, 'business-search': 10, captions: 10, 'designs-gallery': 7.92, 'end-card': 7.36, 'export-shapes': 10, 'film-look': 10, 'free-voice': 10, 'gif-export': 10, layouts: 10, 'lower-third': 10, 'move-resize': 10, 'render-video': 10, 'save-business': 7.4, 'sound-effect': 6.44, 'suggest-wording': 7.28, 'translate-text': 10, 'upload-video': 6.64};
+export const LEN = {'advanced-editing': 6.4, 'ai-demos': 8.46, 'animation-library': 10, 'brand-colors': 10, 'business-search': 9.33, captions: 10, 'designs-gallery': 10, 'end-card': 8.4, 'export-shapes': 10, 'film-look': 10, 'free-voice': 10, 'gif-export': 10, layouts: 10, 'lower-third': 10, 'move-resize': 10, 'render-video': 10, 'save-business': 7.66, 'sound-effect': 8.43, 'suggest-wording': 8.26, 'translate-text': 10, 'upload-video': 7.2};
 
 // crop of a real frame; x/y/w/h are in the recording's 960x526 pixel space, width is the on-screen width
 export const C = ({s, x = 0, y = 0, w = 960, h = 526, width, style}) => {

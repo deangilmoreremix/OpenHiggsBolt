@@ -31,8 +31,8 @@ export const ExportShapes = () => {
   const over = seg(t, FLY_AT[2], FLY_AT[2] + FLY);
   const shape = (i, w, h) => i === 0
     ? <V clip="move-resize" from={0.2} x={34} y={140} w={587} h={328} width={w} />
-    : i === 1 ? <C s="sh-916" x={33} y={77} w={260} h={449} width={w} />
-    : <C s="sh-11" x={33} y={177} w={260} h={260} width={w} />;
+    : i === 1 ? <C s="sh-916" x={32} y={78} w={228} h={392} width={w} />
+    : <C s="sh-11" x={32} y={168} w={228} h={230} width={w} />;
   return (
     <Fill bg="radial-gradient(ellipse at 50% 40%,#141828 0%,#0a0b10 70%)">
       <div style={{position: 'absolute', inset: 0, perspective: 4000, overflow: 'hidden'}}>
@@ -42,10 +42,10 @@ export const ExportShapes = () => {
             const focus = Math.max(1 - Math.min(1, Math.abs(af - i)), over);
             const sc = p.s / (last ? 2.2 : 1);
             return (
-              <div key={i} style={{position: 'absolute', left: -p.w * 2, top: -p.h * 2, width: p.w * 4, height: p.h * 4, transform: `translate3d(${p.x * 4}px,${p.y * 4}px,${p.z * 4}px) rotateY(${p.ry}deg) rotateZ(${p.rz}deg) scale(${sc})`, opacity: 0.28 + focus * 0.72, filter: `blur(${(1 - focus) * 14}px)`, borderRadius: 32, border: `4px solid ${last ? '#ffd23f' : CY}`, background: '#10151f', overflow: 'hidden', boxShadow: '0 72px 200px rgba(0,0,0,.55)', boxSizing: 'content-box', color: '#eef1f8', fontFamily: 'Gabarito'}}>
+              <div key={i} style={{position: 'absolute', left: -p.w * 2, top: -p.h * 2, width: p.w * 4, height: p.h * 4, transform: `translate3d(${p.x * 4}px,${p.y * 4}px,${p.z * 4}px) rotateY(${p.ry}deg) rotateZ(${p.rz}deg) scale(${sc})`, opacity: 0.28 + focus * 0.72, filter: `blur(${(1 - focus) * 4}px)`, borderRadius: 32, border: `4px solid ${last ? '#ffd23f' : CY}`, background: '#10151f', overflow: 'hidden', boxShadow: '0 72px 200px rgba(0,0,0,.55)', boxSizing: 'content-box', color: '#eef1f8', fontFamily: 'Gabarito'}}>
                 {last ? (
                   <div style={{display: 'flex', gap: 56, alignItems: 'flex-end', justifyContent: 'center', height: '100%', paddingBottom: 80, boxSizing: 'border-box'}}>
-                    {[['sh-916', 33, 77, 260, 449, 264, '9:16'], ['sh-11', 33, 177, 260, 260, 400, '1:1'], ['sh-45', 33, 147, 260, 318, 392, '4:5']].map(([s, x, y, w, h, ww, l]) => (
+                    {[['sh-916', 32, 78, 228, 392, 264, '9:16'], ['sh-11', 32, 168, 228, 230, 400, '1:1'], ['sh-45', 31, 140, 230, 287, 392, '4:5']].map(([s, x, y, w, h, ww, l]) => (
                       <div key={l} style={{textAlign: 'center', fontSize: 60, fontWeight: 800}}><C s={s} x={x} y={y} w={w} h={h} width={ww} style={{borderRadius: 20, marginBottom: 20}} />{l}</div>
                     ))}
                   </div>
@@ -65,12 +65,12 @@ export const ExportShapes = () => {
 const CZ = () => {
   const f = useCurrentFrame();
   const zoom = ip(f, [40, 46, 51], [1, 2.6, 2.45], Easing.bezier(0.55, 0, 0.7, 1));
-  const cx = ip(f, [40, 46], [960, 480], Easing.in(Easing.quad));
+  const cx = ip(f, [40, 46], [960, 440], Easing.in(Easing.quad));
   const cy = ip(f, [40, 46], [526, 740], Easing.in(Easing.quad));
   return (
     <Fill>
       <div style={{position: 'absolute', width: 1920, height: 1052, transformOrigin: '0 0', transform: `translate(${960 - cx * zoom}px, ${445 - cy * zoom}px) scale(${zoom})`}}>
-        <Freeze frame={Math.min(f, 5)}><V clip="lower-third" from={5.45} width={1920} /></Freeze>
+        <C s="lower-third-hi" width={1920} />
       </div>
     </Fill>
   );
@@ -111,14 +111,14 @@ export const DesignsGallery = () => {
     <Fill bg="#080910">
       <div style={{position: 'absolute', inset: 0, transformOrigin: '0 0', transform: `translate(${50 - v.tx * v.s}%,${50 - v.ty * v.s}%) scale(${v.s})`, opacity: fade, filter: `blur(${(1 - fade) * 5}px)`}}>
         <Q x={17} y={8} w={41} h={44}><L>Recommended designs</L>
-          {[[33, 223], [222.5, 412]].map(([x]) => <C key={x} s="designs-gallery-0" x={x === 33 ? 31 : 287} y={306} w={x === 33 ? 256 : 256} h={68} width={740} style={{marginBottom: 10}} />)}
-          <C s="designs-gallery-0" x={542} y={306} w={256} h={68} width={740} />
+          {[31, 287].map((x) => <C key={x} s="designs-gallery-0" x={x} y={273} w={256} h={65} width={700} style={{marginBottom: 10}} />)}
+          <C s="designs-gallery-0" x={542} y={273} w={256} h={65} width={700} />
         </Q>
-        <Q x={60} y={8} w={38} h={44}><V clip="designs-gallery" from={3} x={33} y={140} w={587} h={328} width={700} /></Q>
-        <Q x={60} y={54} w={38} h={42}><L>Bounce Card on your video</L><V clip="designs-gallery" from={5.2} x={110} y={250} w={420} h={185} width={690} /></Q>
+        <Q x={60} y={8} w={38} h={44}><V clip="designs-gallery" from={6} x={33} y={140} w={587} h={328} width={700} /></Q>
+        <Q x={60} y={54} w={38} h={42}><L>Bounce Card on your video</L><V clip="designs-gallery" from={7.5} x={110} y={250} w={420} h={185} width={690} /></Q>
         <Q x={17} y={54} w={41} h={42}><L>Browse by category</L>
-          <C s="designs-gallery-0" x={31} y={378} w={420} h={76} width={750} style={{marginBottom: 6}} />
-          <C s="designs-gallery-0" x={31} y={464} w={420} h={62} width={750} />
+          <C s="designs-gallery-0" x={31} y={370} w={420} h={70} width={700} style={{marginBottom: 6}} />
+          <C s="designs-gallery-0" x={31} y={433} w={420} h={62} width={700} />
         </Q>
         <div style={{position: 'absolute', left: `${v.cx}%`, top: `${v.cy}%`, width: 52, height: 52, borderRadius: '50%', border: '4px solid #8fa7ff', opacity: hold ? (1 - click) * 0.85 : 0, transform: `translate(-50%,-50%) scale(${(0.3 + click * 1.6) / v.s})`}} />
         <Arrow x={`${v.cx}%`} y={`${v.cy}%`} style={{transformOrigin: '0 0', transform: `scale(${1 / v.s})`}} />
@@ -133,10 +133,10 @@ export const EndCard = () => {
   const f = useCurrentFrame();
   const t = ip(f, [15, 110], [0, 1], Easing.bezier(0.4, 0, 0.3, 1));
   const pos = [[30, 20], [1540, 40], [40, 600], [1520, 620], [770, -90], [800, 730], [-60, 310], [1620, 330]];
-  const bits = [['end-card-0', 34, 140], ['end-card-1', 34, 140], ['export-shapes-3', 33, 142], ['move-resize-0', 34, 140], ['upload-video-3', 33, 140], ['lower-third-2', 34, 140], ['film-look-2', 34, 140], ['designs-gallery-1', 33, 140]];
+  const bits = [['end-card-0', 34, 140], ['end-card-1', 34, 140], ['ai-demos-0', 33, 160], ['move-resize-0', 34, 140], ['upload-video-3', 33, 140], ['lower-third-hi', 34, 150], ['film-look-3', 34, 140], ['designs-gallery-3', 33, 140]];
   return (
     <Fill>
-      <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + t * 1.25})`, transformOrigin: '960px 445px', filter: `blur(${t * 3.5}px) saturate(0.9)`}}>
+      <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + t * 0.45})`, transformOrigin: '960px 445px', filter: `blur(${t * 1.2}px) saturate(0.9)`}}>
         <C s="end-card-1" width={1920} style={{position: 'absolute', top: -100, opacity: 0.55}} />
         {bits.map(([s, x, y], k) => <C key={k} s={s} x={x} y={y} w={587} h={328} width={360} style={{position: 'absolute', left: pos[k][0], top: pos[k][1], borderRadius: 12, opacity: 0.9, boxShadow: '0 6px 20px rgba(0,0,0,.5)'}} />)}
       </div>
@@ -153,25 +153,25 @@ export const EndCard = () => {
 // overhead-camera-moves / tabletop drop: pan 0-55 translateX only, drop 55-85 rotateX 62->0 + scale + x together.
 export const AiDemos = () => {
   const f = useCurrentFrame();
-  const CW = 996, CH = 560, PITCH = 1136;
+  const CW = 1614, CH = 907, PITCH = 1840;
   const panX = ip(f, [0, 55], [700, -650], Easing.inOut(Easing.cubic));
   const drop = ip(f, [55, 85], [0, 1], Easing.out(Easing.cubic));
   const rotX = ip(f, [55, 85, 89, 93], [62, -1.8, 0.6, 0], Easing.out(Easing.cubic));
-  const scale = ip(f, [55, 85, 92], [1, 1.62, 1.59], Easing.out(Easing.cubic));
+  const scale = ip(f, [55, 85, 92], [0.62, 1, 0.98], Easing.out(Easing.cubic));
   const tx = f <= 55 ? panX : ip(drop, [0, 1], [panX, 0]);
   const Card = ({x, children}) => (
     <div style={{position: 'absolute', left: x - CW / 2, top: -CH / 2, width: CW, height: CH, borderRadius: 14, overflow: 'hidden', border: '2px solid #2a3344', background: '#0c0f16', boxShadow: '0 24px 48px rgba(0,0,0,.45)', backfaceVisibility: 'hidden', transform: 'translateZ(4px)', display: 'flex', alignItems: 'center'}}>{children}</div>
   );
   return (
     <Fill bg="#141925">
-      <div style={{position: 'absolute', inset: 0, perspective: 1600, perspectiveOrigin: '50% 42%'}}>
-        <div style={{position: 'absolute', left: '50%', top: '50%', width: 0, height: 0, transformStyle: 'preserve-3d', transform: `translateX(${tx}px) rotateX(${rotX}deg) scale(${scale})`}}>
-          <div style={{position: 'absolute', left: -2800, top: -760, width: 5600, height: 1520, background: '#171d2b', backgroundImage: 'repeating-linear-gradient(90deg,#2a3346 0,#2a3346 2px,transparent 2px,transparent 160px),repeating-linear-gradient(0deg,#2a3346 0,#2a3346 2px,transparent 2px,transparent 160px)'}} />
-          <Card x={-PITCH}><C s="ai-demos-0" width={CW} /></Card>
+      <div style={{position: 'absolute', inset: 0, perspective: 2600, perspectiveOrigin: '50% 42%'}}>
+        <div style={{position: 'absolute', left: '50%', top: '50%', width: 0, height: 0, transformStyle: 'preserve-3d', transform: `translateX(${tx * 1.62}px) rotateX(${rotX}deg) scale(${scale})`}}>
+          <div style={{position: 'absolute', left: -4500, top: -1230, width: 9000, height: 2460, background: '#171d2b', backgroundImage: 'repeating-linear-gradient(90deg,#2a3346 0,#2a3346 2px,transparent 2px,transparent 160px),repeating-linear-gradient(0deg,#2a3346 0,#2a3346 2px,transparent 2px,transparent 160px)'}} />
+          <Card x={-PITCH}><C s="ai-demos-0" x={14} y={150} w={660} h={371} width={CW} /></Card>
           <Card x={0}>
             <Sequence from={0} layout="none"><Vid /></Sequence>
           </Card>
-          <Card x={PITCH}><C s="ai-demos-3" width={CW} /></Card>
+          <Card x={PITCH}><C s="ai-demos-3" x={14} y={180} w={620} h={346} width={CW} /></Card>
         </div>
       </div>
       <div style={at(40, 30, {fontFamily: 'Gabarito', fontWeight: 800, fontSize: 40, color: INK, background: '#ffd23f', borderRadius: 40, padding: '8px 28px', opacity: ip(f, [96, 108], [0, 1])})}>582 AI demos to brand</div>
@@ -184,24 +184,17 @@ export const AiDemos = () => {
 };
 const Vid = () => {
   const f = useCurrentFrame();
-  const k = ip(f, [110, 150], [0, 1], Easing.inOut(Easing.cubic));
-  return (
-    <div style={{width: 996, height: 546, overflow: 'hidden'}}>
-      <div style={{transformOrigin: '22% 82%', transform: `scale(${1 + 0.15 * k})`}}>
-        {f < 86 ? <C s="ai-demos-1" width={996} /> : <Sequence from={86} layout="none"><V clip="ai-demos" from={2.6} width={996} /></Sequence>}
-      </div>
-    </div>
-  );
+  return <C s={f < 140 ? 'ai-demos-1' : 'ai-demos-3'} x={14} y={190} w={600} h={336} width={1614} />;
 };
 
 // space-camera-moves / drone dive landing: hold 20, dive 25f ease-in cubic (82%), cushion 20f poly(5); one p drives all.
 const Dive = () => {
   const f = useCurrentFrame();
-  const HERO = {cx: 470, cy: 652};
+  const HERO = {cx: 960, cy: 520};
   const pD = ip(f, [20, 45], [0, 0.82], Easing.in(Easing.cubic));
   const pL = ip(f, [45, 65], [0, 0.18], Easing.out(Easing.poly(5)));
   const p = f < 45 ? pD : 0.82 + pL;
-  const rotX = ip(p, [0, 1], [72, 0]), scale = ip(p, [0, 1], [0.42, 1.55]);
+  const rotX = ip(p, [0, 1], [72, 0]), scale = ip(p, [0, 1], [0.34, 1]);
   const tx = ip(p, [0, 1], [0, 960 - HERO.cx]), ty = ip(p, [0, 1], [-60, 445 - HERO.cy]);
   const sw = 1300 * (0.6 + scale * 0.4);
   return (
@@ -209,7 +202,7 @@ const Dive = () => {
       <div style={{position: 'absolute', left: 960 - sw / 2, top: 560, width: sw, height: 320, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 68%)', opacity: ip(p, [0, 0.8], [0.8, 0]), filter: 'blur(18px)'}} />
       <AbsoluteFill style={{perspective: 1400}}>
         <div style={{position: 'absolute', width: 1920, height: 1052, transformOrigin: `${HERO.cx}px ${HERO.cy}px`, transform: `translate(${tx}px, ${ty}px) rotateX(${rotX}deg) scale(${scale})`, borderRadius: 6, overflow: 'hidden', boxShadow: `0 ${6 + (1 - p) * 30}px ${20 + (1 - p) * 60}px rgba(0,0,0,${0.3 + (1 - p) * 0.3})`}}>
-          <C s="upload-video-2" width={1920} />
+          <C s="upload-video-2" x={14} y={150} w={670} h={376} width={1920} />
         </div>
       </AbsoluteFill>
     </Fill>
@@ -250,7 +243,7 @@ export const GifExport = () => {
         </div>
       </div>
       <div style={at(1620, 60, {opacity: badge, background: '#fff', color: INK, fontFamily: 'Gabarito', fontWeight: 800, fontSize: 34, letterSpacing: 4, padding: '12px 26px', borderRadius: 10})}>FREEZE</div>
-      <div style={at(0, 36, {width: W, display: 'flex', justifyContent: 'center', opacity: lab})}><C s="gif-export-2" x={30} y={292} w={310} h={28} width={1150} style={{borderRadius: 12}} /></div>
+      <div style={at(0, 36, {width: W, display: 'flex', justifyContent: 'center', opacity: lab})}><C s="gif-export-2" x={30} y={292} w={310} h={28} width={880} style={{borderRadius: 12}} /></div>
       <div style={at(1500, 760, {opacity: lab, background: '#ffd23f', color: INK, fontFamily: 'Gabarito', fontWeight: 800, fontSize: 64, padding: '4px 36px', borderRadius: 16, transform: 'rotate(-4deg)'})}>.GIF</div>
       <S at={45} n="film/tape-rewind-fast" v={0.3} d={30} />
       <S at={45} n="impact/bass-hit-short" v={0.45} />
@@ -266,8 +259,8 @@ export const RenderVideo = () => {
   const t = Math.min(1, f / 239);
   const K = 4;
   const DATA = [
-    {pose: {x: -300, y: -6, z: -110, ry: 24}, title: '1 · approve', cmd: '> Approve this preview', out: ['APPROVED ✓', 'Size 720p · 1280 × 720', '30 fps'], shot: ['render-video-1', 14, 440, 340, 90]},
-    {pose: {x: 96, y: 10, z: 90, ry: -16}, title: '2 · render', cmd: '> Render branded video', out: ['RENDERING... 10%', 'Overlays burned in your browser', 'No AI credits used'], shot: ['render-video-3', 105, 392, 240, 52]},
+    {pose: {x: -300, y: -6, z: -110, ry: 24}, title: '1 · approve', cmd: '> Approve this preview', out: ['APPROVED ✓', 'Size 720p · 1280 × 720', '30 fps'], shot: ['render-video-3', 20, 396, 262, 90]},
+    {pose: {x: 96, y: 10, z: 90, ry: -16}, title: '2 · render', cmd: '> Render branded video', out: ['Overlays burned in your browser', 'No AI credits used'], shot: ['render-video-3', 116, 397, 170, 46]},
     {pose: {x: 402, y: -16, z: -60, ry: -32}, title: '3 · download', cmd: '> Download the file', out: ['Logo, text and call to action', 'WebM or MP4', 'Ready to share'], shot: ['end-card-3', 34, 140, 587, 250]},
   ];
   const STEP = [[0, 0.02], [0.30, 0.44], [0.64, 0.78]], TYPE = [0.05, 0.47, 0.81];
@@ -290,7 +283,7 @@ export const RenderVideo = () => {
                 <div style={{position: 'absolute', left: 12 * K, top: 31 * K, font: `700 ${13 * K}px/1 monospace`, color: '#9dffcf', whiteSpace: 'pre'}}>{d.cmd.slice(0, n)}<span style={{opacity: caret}}>▌</span></div>
                 {d.out.map((o, k) => { const u = seg(t, TYPE[i] + 0.10 + k * 0.022, TYPE[i] + 0.145 + k * 0.022, E.outCubic); return <div key={k} style={{position: 'absolute', left: 12 * K, top: (54 + k * 17) * K, font: `500 ${11 * K}px/1 monospace`, color: k === 0 ? '#e4ecff' : '#98a4c2', opacity: u, transform: `translateX(${lerp(u, -7, 0) * K}px)`, whiteSpace: 'pre'}}>{o}</div>; })}
                 <div style={{position: 'absolute', left: 0, right: 0, bottom: 9 * K, display: 'flex', justifyContent: 'center', opacity: show}}>
-                  <C s={s} x={x} y={y} w={w} h={h} width={Math.min(276, 66 * w / h) * K} style={{borderRadius: 4 * K}} />
+                  <C s={s} x={x} y={y} w={w} h={h} width={Math.min(Math.min(276, 66 * w / h) * K, 2.6 * w)} style={{borderRadius: 4 * K}} />
                 </div>
               </div>
             );
@@ -339,13 +332,13 @@ const Tour = () => {
           <AbsoluteFill key={i} style={{opacity: op, perspective: 1050, perspectiveOrigin: '50% 46%'}}>
             <div style={{position: 'absolute', left: '50%', top: '50%', width: 0, height: 0, transformStyle: 'preserve-3d', transform: `scale(${c.scale}) rotateX(${c.rx}deg) rotateY(${c.ry}deg) rotateZ(${c.rz}deg)`}}>
               <div style={{position: 'absolute', transform: `translate3d(${x}px, ${y}px, 0)`}}>
-                <div style={{position: 'relative', transform: 'translate(-50%, -50%)', width: 2900, background: '#111622', borderRadius: 40, padding: 70, boxSizing: 'border-box'}}>
+                <div style={{position: 'relative', transform: 'translate(-50%, -50%)', width: 2620, background: '#111622', borderRadius: 40, padding: 70, boxSizing: 'border-box'}}>
                   <div style={{position: 'absolute', left: -10, top: -10, width: c.edge === 'left' ? 8 : '100%', height: c.edge === 'left' ? '100%' : 8, background: 'linear-gradient(180deg,#ffd23f,#29d3f2)', boxShadow: '0 0 60px 20px rgba(41,211,242,.6)'}} />
                   <div style={{fontFamily: 'Gabarito', fontWeight: 800, fontSize: 110, color: '#fff', marginBottom: 40}}>{c.cap}</div>
                   <div style={{display: 'flex', flexWrap: 'wrap', gap: 24}}>
                     {WALLS[i].map((w, k) => (
                       <Float key={k} h={liftOf(t, 0.22 + ((k % 8) / 8) * 0.55 + (k >= 8 ? 0.12 : 0), 140)}>
-                        <C {...w} width={320} style={{borderRadius: 14}} />
+                        <C {...w} width={285} style={{borderRadius: 14}} />
                       </Float>
                     ))}
                   </div>
@@ -367,10 +360,10 @@ export const AnimationLibrary = () => {
   return (
     <Fill bg="#060608">
       <Tour />
-      <AbsoluteFill style={{filter: 'blur(14px) brightness(.92)', WebkitMaskImage: mask, maskImage: mask}}><Tour /></AbsoluteFill>
+      
       <AbsoluteFill style={{background: 'radial-gradient(ellipse 90% 80% at 50% 45%, transparent 45%, rgba(2,2,6,.55) 80%, rgba(1,1,4,.9) 100%)'}} />
       <AbsoluteFill style={{opacity: end, background: BG, alignItems: 'center', justifyContent: 'center'}}>
-        <Sequence from={186} layout="none"><V clip="animation-library" from={6.6} x={33} y={140} w={587} h={328} width={1420} style={{borderRadius: 18}} /></Sequence>
+        <Sequence from={186} layout="none"><V clip="animation-library" from={7.5} x={33} y={140} w={587} h={328} width={1420} style={{borderRadius: 18}} /></Sequence>
       </AbsoluteFill>
       {[0, 62, 124].map((a) => <S key={a} at={a} n="transition/swoosh-slow" v={0.35} />)}
       <S at={190} n="light/sparkle" v={0.35} />
