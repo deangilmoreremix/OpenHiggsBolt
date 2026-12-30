@@ -36,7 +36,7 @@
  "pages-ab-test": "Try a second headline. Set up an A B test and both versions are shown to visitors.",
  "pages-version-history": "Save and restore. Save sections and templates, and go back to an earlier version.",
  "thumb-templates-use": "Thirty ready made layouts. Click a layout and it appears on your thumbnail.",
- "thumb-contact-use": "Their name on it. Type the contact\u2019s name and business, then pick a layout.",
+ "thumb-contact-use": "Their name on it. Type the contact’s name and business, then pick a layout.",
  "thumb-photos-use": "Drop in your pictures. Upload a website screenshot and a presenter photo, then apply a layout.",
  "thumb-colours-use": "Brand colours from a logo. Upload a logo and click Extract colours.",
  "thumb-font-use": "Use your brand font. Upload a font you may use and apply a layout.",
@@ -79,5 +79,15 @@
  "outreach-review-approve": "Review and approve what each prospect will get, before you generate.",
  "outreach-generate": "Press generate campaign, and each prospect gets their own video entry and thumbnail.",
  "outreach-email-thumbnails": "Download an animated thumbnail and an Outlook still image for every prospect.",
- "outreach-reuse-video": "New prospects? Start another campaign with the same video, without recording again."
+ "outreach-reuse-video": "New prospects? Start another campaign with the same video, without recording again.",
+ "outreach-ai-intro": "Add an A I greeting that says their name. The free local voice runs on your own computer, so it uses no credits.",
+ "outreach-personal-page": "Every prospect gets their own page, with their name, their company, your video and your booking button.",
+ "outreach-share-dialog": "Share each one as a link, a Q R code, an animated GIF, or embed code.",
+ "outreach-email-handoff": "Copy the finished email, or open it ready to send in your own mail. Nothing goes out until you press send.",
+ "outreach-exports": "Download every link, a mail merge file, and a share pack with a Q R code for each person.",
+ "outreach-sent-status": "Each row shows where that prospect is: generated, sent, or watched.",
+ "outreach-engagement": "See who opened the page, played the video, finished it, and clicked your button.",
+ "outreach-follow-up": "And see who to follow up first, ranked by what each person actually did.",
+ "outreach-research": "It reads each prospect's own website, and shows you the pages and pictures it found.",
+ "outreach-draft-pages": "Then it makes a draft page from the facts you approve. You review it before anything is published."
 }
