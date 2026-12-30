@@ -33,6 +33,8 @@ export interface VisualAssetToolsProps {
 export function VisualAssetTools({ accent = '#22d3ee', businessName, logoUrl, fonts, brand, onBrandColors, loadKonva, gifDeps, loadMediaInfo, mediaInfoLocateFile }: VisualAssetToolsProps) {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('brand')
   const [slots, setSlots] = useState<BrandSlots>(brand ?? { ...NEUTRAL_BRAND, name: businessName ?? '', logoUrl })
+  // The business name can be typed after this panel opens, so fill it in while the kit has none of its own.
+  const kit = { ...slots, name: slots.name || businessName || '' }
   return (
     <div style={{ display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -40,8 +42,8 @@ export function VisualAssetTools({ accent = '#22d3ee', businessName, logoUrl, fo
       </div>
       {tab === 'brand' && <BrandPalettePanel accent={accent} businessName={businessName} fonts={fonts} onBrand={(b, f) => { setSlots({ ...b, logoUrl: logoUrl ?? b.logoUrl }); onBrandColors?.(f) }} />}
       {tab === 'images' && <ImageOptimizerPanel accent={accent} />}
-      {tab === 'graphics' && <GraphicTemplatesPanel accent={accent} brand={slots} loadKonva={loadKonva} />}
-      {tab === 'video' && <BizVideoPanel accent={accent} brand={slots} gifDeps={gifDeps} />}
+      {tab === 'graphics' && <GraphicTemplatesPanel accent={accent} brand={kit} loadKonva={loadKonva} />}
+      {tab === 'video' && <BizVideoPanel accent={accent} brand={kit} gifDeps={gifDeps} />}
       {tab === 'report' && <VideoReportPanel load={loadMediaInfo} locateFile={mediaInfoLocateFile} />}
     </div>
   )
