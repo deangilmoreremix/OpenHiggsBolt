@@ -40,6 +40,12 @@ def add_industries(page, source, slug):
     return page.replace('</head>', ''.join(t for t in head if t not in page) + '</head>', 1)
 
 
+def keep_live(source, target):
+    """Copies only what the site does not have: a newer live file is never replaced."""
+    if not pathlib.Path(target).exists():
+        shutil.copy2(source, target)
+
+
 def main(root):
     root = pathlib.Path(root)
     paths = [root / 'index.html'] + [root / 'upgrades' / s / 'index.html' for s in SLUGS]
@@ -61,7 +67,7 @@ def main(root):
         print(path.relative_to(root), total, 'demos')
     built = HERE / 'dist' / 'upgrades'
     for folder in ('gallery', 'howto', 'thumbs'):
-        shutil.copytree(built / folder, root / 'upgrades' / folder, dirs_exist_ok=True)
+        shutil.copytree(built / folder, root / 'upgrades' / folder, dirs_exist_ok=True, copy_function=keep_live)
     for _, number, _ in OUTREACH:
         shutil.copy(built / 'video-outreach' / 'img' / f'{number}.jpg', root / 'upgrades' / 'video-outreach' / 'img')
     prompts = {f"/demo/{d['slug']}": {'m': d['model'], 'd': d['duration'], 'a': d['aspect'], 'p': d['prompt']}
