@@ -7,6 +7,7 @@ import { C, badgeStyle, hintStyle, panelStyle, secondaryButtonStyle } from './to
 import type { LayoutQualityState, ManualDesignMove } from './useLayoutQuality'
 import { describeMove } from '../preview/placement/designCollisionFix'
 import { issueHelp, scoreBand, type QualityIssue, type QualityStatus } from '../preview/placement'
+import { describeLayerChanges } from './layoutChangeReview'
 import type { PreviewLayer } from '../preview/types'
 
 const STATUS: Record<QualityStatus, { label: string; tone: 'green' | 'cyan' | 'muted'; color: string; text: string }> = {
@@ -40,11 +41,11 @@ const LABEL: Partial<Record<PreviewLayer['kind'], string>> = {
  * could not be verified. Only a confirmed critical rendering failure blocks export.
  */
 export function LayoutQualityPanel({ quality, layers, compact = false }: { quality: LayoutQualityState; layers: PreviewLayer[]; compact?: boolean }): React.JSX.Element {
-  const confirm = useMoveConfirm(quality)
+  const confirm = useMoveConfirm(quality, layers)
   return (
     <>
       {compact ? <LayoutQualityBar quality={quality} layers={layers} confirm={confirm} /> : <FullPanel quality={quality} layers={layers} confirm={confirm} />}
-      <MoveConfirm ctl={confirm} quality={quality} />
+      <MoveConfirm ctl={confirm} quality={quality} layers={layers} />
     </>
   )
 }
@@ -54,6 +55,9 @@ export function LayoutQualityPanel({ quality, layers, compact = false }: { quali
 interface MoveConfirmCtl {
   pending: ManualDesignMove[] | null
   done: { text: string } | null
+  /** The layers as they were just before the last automatic correction (null when none was made): the review compares against them. */
+  before: PreviewLayer[] | null
+  dismissReview: () => void
   /** "Apply all safe corrections": applies what is safe, then offers the moves of hand-placed layers with a preview. */
   applyAll: () => void
   /** The Apply correction button of one issue: a hand-placed layer gets the preview, any other layer is moved at once. */
@@ -63,26 +67,32 @@ interface MoveConfirmCtl {
   dismissDone: () => void
 }
 
-function useMoveConfirm(quality: LayoutQualityState): MoveConfirmCtl {
+function useMoveConfirm(quality: LayoutQualityState, layers: PreviewLayer[]): MoveConfirmCtl {
   const [pending, setPending] = useState<ManualDesignMove[] | null>(null)
+  const [before, setBefore] = useState<PreviewLayer[] | null>(null)
   const [done, setDone] = useState<{ text: string } | null>(null)
   return {
     pending,
     done,
+    before,
+    dismissReview: () => setBefore(null),
     applyAll: () => {
       setDone(null)
+      setBefore(layers)
       quality.applyAllSafe?.()
       const manual = quality.manualMoves ?? []
       setPending(manual.length ? manual : null)
     },
     fixIssue: (issue) => {
       setDone(null)
+      setBefore(layers)
       const manual = (quality.manualMoves ?? []).find((m) => m.layerId === issue.layerId)
       if (issue.code === 'design-collision' && manual) { setPending([manual]); return }
       quality.applyIssueFix?.(issue)
     },
     confirm: () => {
       const moves = pending ?? []
+      setBefore(layers)
       const n = quality.applyManualMoves(moves.map((m) => m.layerId))
       setPending(null)
       if (n > 0) setDone({ text: moves.map((m) => `${m.label} moved ${describeMove(m.move)}`).join('; ') })
@@ -102,12 +112,32 @@ function MoveThumb({ m }: { m: ManualDesignMove }): React.JSX.Element {
     <svg data-testid="design-move-thumb" width={W} height={Math.round(height * k)} viewBox={`0 0 ${width} ${height}`} style={{ borderRadius: 6, border: `1px solid ${C.border}`, background: '#0b0f14', flexShrink: 0 }} aria-label="Preview of the move">
       {m.move.obstacleRects.map((r, i) => <rect key={`o${i}`} x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="#94a3b8" fillOpacity={0.55} />)}
       {m.move.ownRects.map((r, i) => <rect key={`b${i}`} x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="none" stroke="#f87171" strokeWidth={Math.max(2, width / 400)} strokeDasharray={`${width / 80} ${width / 120}`} />)}
-      {m.move.ownRects.map((r, i) => <rect key={`a${i}`} data-testid="design-move-thumb-after" x={r.left + dx} y={r.top + dy} width={r.right - r.left} height={r.bottom - r.top} fill="#4ade80" fillOpacity={0.45} stroke="#4ade80" strokeWidth={Math.max(2, width / 400)} />)}
+      {(m.move.afterRects ?? m.move.ownRects.map((r) => ({ left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy }))).map((r, i) => <rect key={`a${i}`} data-testid="design-move-thumb-after" x={r.left} y={r.top} width={r.right - r.left} height={r.bottom - r.top} fill="#4ade80" fillOpacity={0.45} stroke="#4ade80" strokeWidth={Math.max(2, width / 400)} />)}
     </svg>
   )
 }
 
-function MoveConfirm({ ctl, quality }: { ctl: MoveConfirmCtl; quality: LayoutQualityState }): React.JSX.Element | null {
+/** What the last automatic correction changed, layer by layer, with one Undo that takes all of it back. */
+function ChangeReview({ ctl, quality, layers }: { ctl: MoveConfirmCtl; quality: LayoutQualityState; layers: PreviewLayer[] }): React.JSX.Element | null {
+  if (!ctl.before) return null
+  const changes = describeLayerChanges(ctl.before, layers)
+  if (!changes.length) return null
+  return (
+    <div data-testid="layout-change-review" role="status" style={{ ...panelStyle, marginTop: 8, padding: '8px 12px' }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 4 }}>Review of the automatic changes ({changes.length} layer{changes.length === 1 ? '' : 's'})</div>
+      <ul style={{ margin: 0, paddingLeft: 16, fontSize: 11, color: C.muted }}>
+        {changes.map((c) => <li key={c.id} data-testid="layout-change-item" data-layer={c.id}><strong style={{ color: C.text }}>{c.label}</strong>: {c.changes.join(', ')}</li>)}
+      </ul>
+      <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+        <button type="button" data-testid="layout-change-undo" disabled={!quality.canUndo} onClick={() => { quality.undo(); ctl.dismissReview() }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Undo these changes</button>
+        <button type="button" data-testid="layout-change-keep" onClick={ctl.dismissReview} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Keep them</button>
+      </div>
+    </div>
+  )
+}
+
+function MoveConfirm({ ctl, quality, layers }: { ctl: MoveConfirmCtl; quality: LayoutQualityState; layers: PreviewLayer[] }): React.JSX.Element | null {
+  const review = <ChangeReview ctl={ctl} quality={quality} layers={layers} />
   if (ctl.pending) {
     return (
       <div data-testid="design-move-preview" role="group" aria-label="Preview of the correction" style={{ ...panelStyle, border: `1px solid ${C.cyan}`, marginTop: 8 }}>
@@ -117,7 +147,7 @@ function MoveConfirm({ ctl, quality }: { ctl: MoveConfirmCtl; quality: LayoutQua
           <div key={m.layerId} data-testid="design-move-item" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 8 }}>
             <MoveThumb m={m} />
             <div style={{ flex: '1 1 180px', fontSize: 12, color: C.text, lineHeight: 1.45 }}>
-              <strong>{m.label}</strong> would move <span data-testid="design-move-text">{describeMove(m.move)}</span>, by the smallest amount that clears the design. Size and text stay the same.
+              <strong>{m.label}</strong> would move <span data-testid="design-move-text">{describeMove(m.move)}</span>, by the smallest amount that clears the design{m.move.scaleBy !== undefined && m.move.scaleBy < 1 ? ', and a little smaller so it fits' : '. Size stays the same'}. The text stays the same.
               <span style={{ display: 'block', color: C.muted, fontSize: 11, marginTop: 3 }}>{m.message}</span>
             </div>
           </div>
@@ -131,14 +161,17 @@ function MoveConfirm({ ctl, quality }: { ctl: MoveConfirmCtl; quality: LayoutQua
   }
   if (ctl.done) {
     return (
+      <>
       <div data-testid="design-move-done" role="status" style={{ ...panelStyle, marginTop: 8, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '8px 12px' }}>
         <span style={{ flex: 1, fontSize: 12, color: C.text }}>{ctl.done.text}.</span>
         <button type="button" data-testid="design-move-undo" disabled={!quality.canUndo} onClick={() => { quality.undo(); ctl.dismissDone() }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Undo</button>
         <button type="button" onClick={ctl.dismissDone} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>OK</button>
       </div>
+      {review}
+      </>
     )
   }
-  return null
+  return review
 }
 
 /**
@@ -177,7 +210,7 @@ function LayoutQualityBar({ quality, layers, confirm }: { quality: LayoutQuality
           {open ? 'Hide details' : 'Review'}
         </button>
         </Tip>
-        {quality.applyAllSafe && report.issues.some((i) => i.layerId && quality.canFixIssue?.(i)) && (
+        {quality.applyAllSafe && report.issues.some((i) => (i.layerId || i.endCardFix) && quality.canFixIssue?.(i)) && (
           <button type="button" data-testid="layout-quality-bar-apply-safe" onClick={confirm.applyAll}
             style={{ ...secondaryButtonStyle, minHeight: 30, padding: '0 12px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <Wand2 size={12} /> Apply all safe corrections
@@ -245,7 +278,7 @@ function FullPanel({ quality, layers, confirm }: { quality: LayoutQualityState; 
                   <Eye size={11} /> Show
                 </button>
               )}
-              {!i.fixable && i.layerId && quality.canFixIssue?.(i) && (
+              {!i.fixable && (i.layerId || i.endCardFix) && quality.canFixIssue?.(i) && (
                 <button type="button" data-testid="layout-quality-fix-issue" onClick={() => confirm.fixIssue(i)} style={{ ...secondaryButtonStyle, minHeight: 28, padding: '0 10px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   <Wand2 size={11} /> Apply correction
                 </button>
