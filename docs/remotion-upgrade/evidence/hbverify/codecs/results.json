@@ -1,0 +1,187 @@
+{
+  "auto-default": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "auto",
+      "quality": "default"
+    },
+    "options": {},
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 5672,
+    "bytes": 158481,
+    "probe": null
+  },
+  "mp4-h264": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mp4",
+      "quality": "default"
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mp4"
+    },
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 5475,
+    "bytes": 160166,
+    "probe": null
+  },
+  "mkv-av1": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mkv",
+      "quality": "default",
+      "codec": "av1"
+    },
+    "options": {
+      "videoCodec": "av1",
+      "container": "mkv"
+    },
+    "ext": "mkv",
+    "mime": "video/x-matroska",
+    "warning": null,
+    "ms": 5604,
+    "bytes": 51287,
+    "probe": null
+  },
+  "webm-transparent": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "webm",
+      "quality": "default",
+      "transparent": true
+    },
+    "options": {
+      "videoCodec": "vp9",
+      "container": "webm",
+      "transparent": true
+    },
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 8696,
+    "bytes": 147301,
+    "probe": null
+  },
+  "mkv-transparent": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mkv",
+      "quality": "default",
+      "transparent": true
+    },
+    "options": {
+      "videoCodec": "vp9",
+      "container": "mkv",
+      "transparent": true
+    },
+    "ext": "mkv",
+    "mime": "video/x-matroska",
+    "warning": null,
+    "ms": 7115,
+    "bytes": 147305,
+    "probe": null
+  },
+  "mov-h264": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mov",
+      "quality": "default"
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mov"
+    },
+    "ext": "mov",
+    "mime": "video/quicktime",
+    "warning": null,
+    "ms": 6582,
+    "bytes": 159294,
+    "probe": null
+  },
+  "mp4-h264-2500k-720p": {
+    "ok": true,
+    "prefs": {
+      "resolution": "720p",
+      "format": "mp4",
+      "quality": "default",
+      "bitrateKbps": 2500
+    },
+    "options": {
+      "scale": 0.6666666666666666,
+      "videoCodec": "h264",
+      "container": "mp4",
+      "videoBitrate": 2500000
+    },
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 5378,
+    "bytes": 113448,
+    "probe": null
+  },
+  "auto-hevc": {
+    "ok": false,
+    "prefs": {
+      "resolution": "source",
+      "format": "auto",
+      "quality": "default",
+      "codec": "h265"
+    },
+    "options": {
+      "videoCodec": "h265",
+      "container": "mp4"
+    },
+    "error": "This browser cannot encode HEVC (H.265). Most desktop browsers have no HEVC encoder (Chrome only offers one with hardware support, Firefox none); Safari on a recent Mac can. Supported alternative: MP4 (H.264) — we can produce that instead.",
+    "reason": "unsupported-codec",
+    "ms": 1
+  },
+  "mp4-transparent": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mp4",
+      "quality": "default",
+      "transparent": true
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mp4"
+    },
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 6517,
+    "bytes": 160246,
+    "probe": null
+  },
+  "webm-h264-stored": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "auto",
+      "quality": "default",
+      "codec": "h264"
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mp4"
+    },
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 5554,
+    "bytes": 160079,
+    "probe": null
+  }
+}

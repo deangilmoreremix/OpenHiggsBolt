@@ -30,6 +30,7 @@ import type { DesignCollisionMove } from '../preview/placement/designCollisionFi
 import { effectiveLayerFont } from '../templates/brandFont'
 import { fontStackById } from '../preview/presets'
 import { splitSideFor } from '../preview/imagePresets'
+import { fitLayerIntoSafeArea } from './overlayGeometry'
 import { checkAccessibility, fixForIssue, withAccessibility } from '../preview/placement/a11y'
 import { useDesignCollisions } from './useDesignCollisions'
 import {
@@ -255,14 +256,25 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     return result.proposals.length
   }, [input, applyPreviewPlacements])
 
+  // A layer that breaches the safe margin (headline-fit check): moved, or shrunk when its block is taller than the room, until its measured box
+  // is inside. This also covers a hand-placed layer: it is a bounds correction (placement stays "manual"), never a locked one.
+  const safeAreaPatch = useCallback((issue: QualityIssue) => {
+    if (issue.code !== 'off-frame' || !issue.layerId) return null
+    const pl = input.layers.find((x) => x.layer.id === issue.layerId)
+    if (!pl || pl.layer.locked) return null
+    return fitLayerIntoSafeArea(pl.layer, input.width, input.height, pl.text || undefined, input.brandFonts)
+  }, [input])
   const canFixIssue = useCallback((issue: QualityIssue) => {
+    if (safeAreaPatch(issue)) return true
     // The end card's logo can be held back until what ghosts through it has faded out (no layer or design is touched).
     if (issue.endCardFix && !issue.move) return (settings.endCardLogoDelay ?? 0) < issue.endCardFix.logoDelay
     // A planned move clears a design collision; it may also move a layer the customer placed by hand (with a preview, see `manualMoves`), never a locked one.
     if (issue.code === 'design-collision') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(issue.move && l && !l.locked) }
     return correctionFor(issue, input) !== null || fixForIssue(issue, settings, brand) !== null
-  }, [input, settings, brand])
+  }, [input, settings, brand, safeAreaPatch])
   const applyIssueFix = useCallback((issue: QualityIssue) => {
+    const bounds = safeAreaPatch(issue)
+    if (bounds && issue.layerId) { updatePreviewLayer(issue.layerId, bounds); return true }
     if (issue.endCardFix && !issue.move) {
       if ((settings.endCardLogoDelay ?? 0) >= issue.endCardFix.logoDelay) return false
       updatePreviewComposition({ endCardLogoDelay: issue.endCardFix.logoDelay })
@@ -278,11 +290,21 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     if (!fix) return false
     updatePreviewLayer(fix.layerId, fix.patch)
     return true
-  }, [input, settings, brand, updatePreviewLayer, updatePreviewComposition])
+  }, [input, settings, brand, updatePreviewLayer, updatePreviewComposition, safeAreaPatch])
 
   // One click for every safe correction: never a locked or hand-placed layer, one correction per layer.
   const applyAllSafe = useCallback(() => {
     const touched = new Set<string>()
+    // Layers past the safe margin, hand-placed ones included: pulled back inside (and shrunk only when the block is taller than the room).
+    for (const issue of report.issues) {
+      const id = issue.layerId
+      if (!id || touched.has(id)) continue
+      const bounds = safeAreaPatch(issue)
+      if (!bounds) continue
+      updatePreviewLayer(id, bounds)
+      touched.add(id)
+    }
+    // Other corrections on a layer just brought inside are offered again on the next check.
     for (const issue of report.issues) {
       const id = issue.layerId
       if (!id || touched.has(id) || issue.fixable) continue
@@ -300,7 +322,7 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     const hold = report.issues.reduce((m, i) => (i.endCardFix && !i.move ? Math.max(m, i.endCardFix.logoDelay) : m), 0)
     if (hold > (settings.endCardLogoDelay ?? 0)) { updatePreviewComposition({ endCardLogoDelay: hold }); touched.add('end-card') }
     return touched.size
-  }, [report.issues, settings, brand, input, updatePreviewLayer, updatePreviewComposition, applyPreviewPlacements])
+  }, [report.issues, settings, brand, input, updatePreviewLayer, updatePreviewComposition, applyPreviewPlacements, safeAreaPatch])
 
   const manualMoves = useMemo<ManualDesignMove[]>(() => {
     const out: ManualDesignMove[] = []
