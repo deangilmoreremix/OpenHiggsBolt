@@ -7,15 +7,16 @@
 //   withPreviewThumb(url, link)      a plain /watch/ link plus the prospect's own thumbnail address (`thumb`), so the social preview of THEIR link shows their picture
 import { cleanProspectPage } from './prospectPage.js';
 import { shareImageFor } from './thumb/link.js';
+import { isPlayerParam } from './landingPage.js';
 
 // The campaign-player parameters of a prospect's own /watch/ link that their published /p/ page re-adds so its embedded player (outreachPlayerSrc) still plays THEIR greeting and
-// website background: name and company tokens, the website, and the image tokens (website screenshot, its focus/luminance). `email` and every other field is never copied. The
-// player's contact id `c` travels as `pc`, because on a /p/ page `c` is the page's own contact (the page variant), not the outreach contact the player needs.
-const PLAYER_PARAMS = /^(firstName|lastName|fullName|company|website|jobTitle|websiteShotUrl|[A-Za-z]+Url(Focus|Lum)?)$/;
+// website background: name and company tokens, the website, job title, and the image tokens with their crop focus / brightness. Only the EXPLICIT names in isPlayerParam
+// (landingPage.js) are copied; `email` and every other field (returnUrl, nextUrl, ...) never is. The player's contact id `c` travels as `pc`, because on a /p/ page `c` is the
+// page's own contact (the page variant), not the outreach contact the player needs.
 const PLAYER_ID = /^[A-Za-z0-9_-]{1,80}$/;
 
 /** The page address plus the player parameters of the prospect's original link (`link.link`). Anything not recognised is left out; the page's own parameters are never replaced. */
-function withPlayerParams(pageUrl, link) {
+export function withPlayerParams(pageUrl, link) {
   let from;
   try { from = new URL(String(link?.link || '')).searchParams; } catch { return pageUrl; }
   let url;
@@ -23,7 +24,7 @@ function withPlayerParams(pageUrl, link) {
   for (const [k, v] of from) {
     if (!v) continue;
     if (k === 'c') { if (PLAYER_ID.test(v) && !url.searchParams.has('pc')) url.searchParams.set('pc', v); continue; }
-    if (PLAYER_PARAMS.test(k) && !url.searchParams.has(k)) url.searchParams.set(k, v.slice(0, 2048));
+    if (isPlayerParam(k) && !url.searchParams.has(k)) url.searchParams.set(k, v.slice(0, 2048));
   }
   return url.toString();
 }

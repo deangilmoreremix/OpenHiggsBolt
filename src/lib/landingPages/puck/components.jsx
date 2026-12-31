@@ -76,7 +76,7 @@ const slotVideoSource = (filledSlotVideo, pageVideoUrl) => {
 
 /**
  * The video slot of a published page. A Video Outreach campaign's video is its personal player (/watch/<id>, an HTML page: each prospect's greeting and website background), which a
- * native <video src> cannot play, so a slot whose video (the section's own video, else the page's) is a campaign address embeds the player in an iframe instead (the same helper the studio's own page renderer uses; `pc` in
+ * native <video src> cannot play, so a slot whose video (the active playlist / branching clip, else the section's own video, else the page's) is a campaign address embeds the player in an iframe instead (the same helper the studio's own page renderer uses; `pc` in
  * the page link is handed to the player as its contact id). Every other video (a file, HLS, an approved YouTube/Vimeo/Wistia link) goes to the player below, unchanged.
  * The address is only trusted when it is on this site; the iframe is set after the page is shown in the browser, so the server HTML and the first browser render agree.
  */
@@ -84,7 +84,10 @@ export function VideoPlayer(props) {
   const { page, preview } = usePage();
   const viewer = useViewer();
   const fillSlot = useTokens();
-  const effectiveUrl = slotVideoSource(fillSlot(props.slotVideo), page?.video_url);   // the section's own video wins over the page's before we decide
+  // Same precedence as the native player: the active playlist / branching clip first, then the section's own video, then the page's. useClips is called here, once, and the result is handed
+  // to the native player, so the clip this check looked at is the clip it plays (and a hook is never behind an early return).
+  const clips = useClips(viewer);
+  const effectiveUrl = clips.clip?.url || slotVideoSource(fillSlot(props.slotVideo), page?.video_url);
   const campaign = !preview && viewer?.type !== 'still' && !!outreachCampaignId(effectiveUrl, '');   // "still only" never plays a video, the personal player included
   const [frame, setFrame] = useState({ ready: false, src: '' });
   const videoUrl = effectiveUrl;
@@ -101,10 +104,10 @@ export function VideoPlayer(props) {
       </div>
     );
   }
-  return <NativeVideoPlayer {...props} />;
+  return <NativeVideoPlayer {...props} clips={clips} />;
 }
 
-function NativeVideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '' }) {
+function NativeVideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '', clips }) {
   const { page, handlers, preview } = usePage();
   const viewer = useViewer();
   const fired = useRef(new Set());
@@ -128,7 +131,6 @@ function NativeVideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedP
   }, [subtitlesLink]);
   const [ctaShown, setCtaShown] = useState(false);
   // Interactive layer (timed cues, chapters, end screen, speed, branching, playlists). All of it is off unless configured.
-  const clips = useClips(viewer);
   const userCues = useMemo(() => sanitizeCues(parseJson(viewer.cues, [])), [viewer.cues]);
   const layer = userCues.length > 0 || clips.active;
   // Transcript (VP-062): WebVTT pasted or uploaded in the editor, else the subtitles file when the owner asked for it. Off for pages that never set it.

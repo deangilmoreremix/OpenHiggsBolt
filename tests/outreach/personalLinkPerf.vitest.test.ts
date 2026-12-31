@@ -35,7 +35,7 @@ function oldUrl(draft: any, link: any) {
   if (!id) return ''
   const row = pageReviewRows(draft).find((r: any) => r.id === id)
   if (!row || !row.approved || row.pageStatus !== 'published' || !row.pageUrl) return ''
-  return /^https:\/\//i.test(row.pageUrl) ? `${row.pageUrl}&pc=${id}` : ''
+  return /^https:\/\//i.test(row.pageUrl) ? row.pageUrl : ''
 }
 
 beforeEach(() => { (cleanProspectPage as any).mockClear() })

@@ -115,6 +115,44 @@ describe('a section\u2019s own video (slotVideo) is resolved before the campaign
   })
 })
 
+describe('a playlist or branching clip is resolved before the campaign player is chosen (active clip, then the section video, then the page video)', () => {
+  const CLIP1 = 'https://proj.example/storage/v1/object/public/videos/clip1.mp4'
+  const CLIP2 = 'https://proj.example/storage/v1/object/public/videos/clip2.mp4'
+  const playlist = (...urls: string[]) => ({ playlist: JSON.stringify(urls.map((url, i) => ({ id: `c${i + 1}`, url, title: `Clip ${i + 1}` }))) })
+  const branching = (...urls: string[]) => ({ branching: JSON.stringify({ start: 'a', nodes: urls.map((url, i) => ({ id: i ? 'b' : 'a', url, title: `Node ${i + 1}`, choices: i ? [] : [{ label: 'More', to: 'b' }] })) }) })
+  it('a playlist whose first clip is an mp4 plays that clip natively, whether the page or the section holds a campaign address', async () => {
+    const a = await mount(WATCH, '?pc=ann12345', {}, playlist(CLIP1, CLIP2))
+    expect(a.host.querySelector('iframe')).toBeNull(); expect(a.host.querySelector('video')?.getAttribute('src')).toBe(CLIP1)
+    await a.unmount()
+    const b = await mount(MP4, '?pc=ann12345', {}, playlist(CLIP1, CLIP2), { slotVideo: WATCH })
+    expect(b.host.querySelector('iframe')).toBeNull(); expect(b.host.querySelector('video')?.getAttribute('src')).toBe(CLIP1)
+    await b.unmount()
+  })
+  it('a branching graph whose start clip is an mp4 plays it natively, with the choices still offered', async () => {
+    const m = await mount(WATCH, '?pc=ann12345', {}, branching(CLIP1, CLIP2))
+    expect(m.host.querySelector('iframe')).toBeNull(); expect(m.host.querySelector('video')?.getAttribute('src')).toBe(CLIP1)
+    await m.unmount()
+  })
+  it('clips are file addresses only (a /watch/ address is dropped by the playlist rules, so no clip is active) and the campaign page or section video decides', async () => {
+    const a = await mount(WATCH, '?pc=ann12345&firstName=Ann', {}, playlist(WATCH))
+    expect(a.host.querySelector('video')).toBeNull()
+    const src = new URL(a.host.querySelector('iframe')!.getAttribute('src')!)
+    expect(src.origin + src.pathname).toBe(`${ORIGIN}/watch/vid12345`); expect(src.searchParams.get('c')).toBe('ann12345'); expect(src.searchParams.get('firstName')).toBe('Ann')
+    await a.unmount()
+    const b = await mount(MP4, '?pc=ann12345', {}, branching(WATCH), { slotVideo: WATCH })
+    expect(b.host.querySelector('iframe')).not.toBeNull(); expect(b.host.querySelector('video')).toBeNull()
+    await b.unmount()
+  })
+  it('with no clips (an empty or invalid playlist) the section video, then the page video, decide as before', async () => {
+    const a = await mount(WATCH, '?pc=ann12345', {}, { playlist: '[]', branching: '{"nodes":[]}' }, { slotVideo: MP4 })
+    expect(a.host.querySelector('iframe')).toBeNull(); expect(a.host.querySelector('video')?.getAttribute('src')).toBe(MP4)
+    await a.unmount()
+    const b = await mount(WATCH, '?pc=ann12345', {}, { playlist: 'not json' })
+    expect(b.host.querySelector('iframe')).not.toBeNull()
+    await b.unmount()
+  })
+})
+
 describe('end to end: the link the owner copies plays the campaign video on the host page', () => {
   const STILL = 'https://proj.example/storage/v1/object/public/uploads/ann-still.jpg'
   it('createPersonalPage (host) -> publishedPageUrl (studio) -> the page the prospect opens makes the campaign player iframe for THEIR contact', async () => {
