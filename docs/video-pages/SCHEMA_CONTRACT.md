@@ -45,6 +45,7 @@ Compatibility verdict: **events are compatible, leads are not.**
 | Rate limiting | in-memory per server instance (`limited`) | database `rate_limit_check` (1200/min/page, 120/min/address) | no: OHB is weaker on serverless; see prerequisites |
 | Leads | `landing_page_leads` (+ `lead` interaction row, `submission_id` dedupe, `attribution`) | `video_leads` through the `lead-capture` edge function, no `lead` interaction row, no `landing_page_leads` row | **no**: a dashboard reading `lead` interactions or `landing_page_leads` shows nothing for remix pages |
 | Video replies | leads + bucket `page-responses` | table `landing_page_video_responses` | no (different tables) |
+| Which prospect replied | the reply is a `landing_page_leads` row with `contact_id` (`?c=` kept only if it is a contact of that page, `knownContactId`) | `landing_page_video_responses.contact_id` and `attribution.contactId` (same rule, set by the `video-response` edge function from the verified contact only; a visitor-sent `contactId`/`leadId` is dropped) | same meaning, different tables. `lead_id` on a remix reply stays NULL: it references `landing_page_leads`, which remix never writes |
 | Drafts / versions / form settings / heat / reply review | OHB routes and tables | not ported | OHB only |
 
 ## 3. Production schema versus what the code needs
