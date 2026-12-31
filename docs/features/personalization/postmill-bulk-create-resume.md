@@ -13,6 +13,8 @@ code:
   - src/shared/personalization/BulkBatchPanel.tsx
   - src/shared/personalization/bulkBatchStore.ts
   - src/shared/personalization/postmillBatchBridge.ts
+  - src/shared/personalization/postmillMasters.ts
+  - src/shared/personalization/preview/textColumn.ts
   - tools/postmill-render-harness/pm17-run.mjs
 tests:
   - src/shared/personalization/__tests__/postmillHostEngine.test.ts
@@ -20,6 +22,8 @@ tests:
   - src/shared/personalization/__tests__/PostmillBulkBridgeHost.test.tsx
   - src/shared/personalization/__tests__/SocialBridge.test.tsx
   - src/shared/personalization/__tests__/BulkBatchPanel.test.tsx
+  - src/shared/personalization/__tests__/postmillMasters.test.ts
+  - src/shared/personalization/preview/__tests__/textColumn.test.ts
 ---
 
 ## What it does
@@ -40,3 +44,6 @@ Unit tests above. Real-browser run and evidence (local rig, not live): `docs/pos
 
 ## Editable projects per row (2026-12-30)
 In video mode each row is also saved as its own SmartVideo project before any video renders (`bulkProjects.ts`, through the existing saved-project route; no new table). The dialog says "N projects created" apart from "M videos rendered", lets you render all, the first few, or none now, and links "Open project" (opens the project in the editor on `/social`). The strip under the SmartSocial title shows the batch history from this browser's store. Run in a real browser on a local rig in this repository too (`docs/postmill/evidence/bulk-fix-ohb/README.md`). The strip's batch history now has working Open project, Open video, Retry, Render and Cancel buttons, also after a reload.
+
+## Big batches and long text (2026-12-31)
+A batch of more than 50 rows now resumes after a reload: the saved video it was made from is looked up by its id instead of being searched for among the 50 newest projects (`postmillMasters.ts`, `postmillHostEngine.ts`). If that saved video has been deleted, the strip says so in plain words and shows "N cannot continue" instead of "N rendering or waiting". In the personalized video, a long headline, offer or call to action that sits beside a product picture now wraps inside its own column and shrinks (never below 0.55 of its size) rather than running over the picture (`preview/textColumn.ts`, `preview/presets.ts`); layouts without a picture beside the text are unchanged. Evidence: `docs/postmill/evidence/fix-bigbatch-layout/README.md`.
