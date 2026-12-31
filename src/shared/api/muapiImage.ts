@@ -35,6 +35,35 @@ const IMAGE_ENDPOINT_ALIASES: Record<string, string> = {
 export const DEFAULT_IMAGE_MODEL = 'flux-dev'
 
 /**
+ * Image-to-image (Edit Image) endpoints, verified against GET /api/v1/models.
+ *
+ * MuAPI's edit endpoints take the source picture(s) as `images_list` (array of URLs), not
+ * `image_url` + `strength`, and the text-to-image slugs (flux-dev-image, gpt-image-2, ...) do not
+ * accept an image at all, so sending image_url/strength there returns HTTP 422.
+ * `field` is the catalog's image input field for that endpoint; `ratios` is its aspect_ratio enum
+ * (omitted when the endpoint documents none, so we never send an out-of-range value).
+ */
+const EDIT_ENDPOINTS: Record<string, { endpoint: string; field: 'images_list' | 'image_url'; ratios?: string[] }> = {
+  'gpt-image-2': { endpoint: 'gpt-image-2-image-to-image', field: 'images_list', ratios: ['auto', '1:1', '16:9', '9:16', '4:3', '3:4'] },
+  'gpt-image-1.5': { endpoint: 'gpt-image-1.5-edit', field: 'images_list', ratios: ['1:1', '2:3', '3:2'] },
+  'flux-kontext-pro-i2i': { endpoint: 'flux-kontext-pro-i2i', field: 'images_list', ratios: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9', '16:21'] },
+  'bytedance-seededit-v3': { endpoint: 'bytedance-seededit-v3', field: 'image_url' },
+}
+// Studio models with no edit endpoint of their own edit through these.
+const EDIT_MODEL_FALLBACKS: Record<string, string> = {
+  'gpt-image-1': 'gpt-image-1.5',
+  'gpt-image-2.5-flare': 'gpt-image-2',
+  'gpt-image-2.5-sunburst': 'gpt-image-2',
+}
+const DEFAULT_EDIT_MODEL = 'gpt-image-2'
+
+/** Resolve the edit endpoint + image field for a studio model. */
+export function resolveEditEndpoint(model: string) {
+  const key = EDIT_ENDPOINTS[model] ? model : EDIT_MODEL_FALLBACKS[model] || DEFAULT_EDIT_MODEL
+  return EDIT_ENDPOINTS[key]
+}
+
+/**
  * Quality handling is intentionally model-gated to avoid 422s from fields the
  * target endpoint does not accept.
  *
@@ -425,17 +454,21 @@ export class MuAPIImageClient {
     qualityParams?: Record<string, unknown>
     maskUrl?: string
   }): Promise<string> {
-    const endpoint = IMAGE_ENDPOINT_ALIASES[args.model] || args.model
+    const edit = args.imageUrl ? resolveEditEndpoint(args.model) : undefined
+    const endpoint = edit ? edit.endpoint : IMAGE_ENDPOINT_ALIASES[args.model] || args.model
     const url = `${this.baseUrl}/api/v1/${endpoint}`
 
     const payload: Record<string, unknown> = { prompt: args.prompt }
-    if (args.aspectRatio) payload.aspect_ratio = args.aspectRatio
-    if (args.imageUrl) {
-      payload.image_url = args.imageUrl
-      payload.strength = args.strength ?? 0.6
+    if (args.aspectRatio && (!edit || !edit.ratios || edit.ratios.includes(args.aspectRatio))) {
+      payload.aspect_ratio = args.aspectRatio
     }
-    // Quality (model-gated; empty for unconfirmed models like flux-dev).
-    if (args.qualityParams) {
+    if (edit && args.imageUrl) {
+      // Edit endpoints take the source as `images_list` (or `image_url` for seededit) and no `strength`.
+      payload[edit.field] = edit.field === 'images_list' ? [args.imageUrl] : args.imageUrl
+    }
+    // Quality (model-gated; empty for unconfirmed models like flux-dev). Not sent on edits: the
+    // text-to-image model's quality enum is not the edit endpoint's.
+    if (args.qualityParams && !edit) {
       Object.assign(payload, args.qualityParams)
     }
     // Masked-edit field, only attached for mask-capable, catalog-verified models.
