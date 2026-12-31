@@ -54,6 +54,32 @@ export function mergeAll(localMap = {}, remoteMap = {}, syncedMap = {}) {
 }
 
 /**
+ * The owner changed records WHILE a sync was running. `sent` is what the sync was given, `result` what it came back with (this device merged with the store, so it may hold
+ * another device's changes), `current` what the owner has now (`sent` plus their newer edits). Three-way, item by item: an item the owner did not touch since `sent` takes the
+ * result's version (nothing from the store is lost); an item they did touch keeps their version (a newer click is never overwritten). A record they changed gets a revision above
+ * the store's, so the next sync pushes it; `synced` is then what the store holds for it (the result's revision), never a revision this device has not merged.
+ * @returns {{ records:object, synced:object }}
+ */
+export function rebaseAfterSync(sent = {}, current = {}, result = {}, resultSynced = {}) {
+  const records = {}; const synced = { ...resultSynced };
+  for (const key of new Set([...Object.keys(current), ...Object.keys(result)])) {
+    const cur = current[key]; const was = sent[key]; const res = result[key];
+    if (!cur) { delete synced[key]; continue; } // dropped here meanwhile (the prospect was removed): stays dropped
+    if (!res) { records[key] = cur; delete synced[key]; continue; }
+    if (same(cur, was)) { records[key] = res; continue; } // untouched meanwhile: the sync's copy
+    const items = {};
+    for (const kind of new Set([...Object.keys(cur.items || {}), ...Object.keys(was?.items || {}), ...Object.keys(res.items || {})])) {
+      const mine = same(cur.items?.[kind], was?.items?.[kind]) ? res.items?.[kind] : cur.items?.[kind];
+      if (mine) items[kind] = mine;
+    }
+    const at = [cur.updatedAt, res.updatedAt].sort().pop() || '';
+    records[key] = { contactKey: cur.contactKey || res.contactKey, businessKey: cur.businessKey || res.businessKey || '', rev: Math.max(cur.rev, res.rev) + 1, updatedAt: at, items };
+    synced[key] = res.rev;
+  }
+  return { records, synced };
+}
+
+/**
  * The business registry (one reusable approved profile per business). Same rule, but the loser's facts are kept in `previous` (newest 3)
  * instead of per-item conflicts, and the places a business was seen are unioned.
  */

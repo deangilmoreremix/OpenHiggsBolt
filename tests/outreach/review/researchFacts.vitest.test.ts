@@ -6,7 +6,7 @@ import { AUTO_NOTE, ownerFactsOf, approveFactsFromResearch } from '../../../apps
 
 const NOW = '2026-12-31T10:00:00.000Z'
 const ctx = (over: Record<string, any> = {}) => ({ present: true, revision: 'acme.com@r1', fingerprint: 'f1', ...over })
-const typed = { overrides: { businessName: 'Stone Bakery' }, approved: {}, factsRevision: 'acme.com@r1' }
+const typed = { overrides: { businessName: 'Stone Bakery' }, approved: {}, factsRevision: { businessName: 'acme.com@r1' } }
 
 describe('ownerFactsOf: only what the owner approved or typed counts', () => {
   it('is false for nothing, for an approval stamp alone, and for empty values', () => {
@@ -53,7 +53,7 @@ describe('approveFactsFromResearch', () => {
   it('keeps its own approval up to date when only what the owner typed changed', () => {
     const auto = approveFactsFromResearch({}, 'p1', ctx(), typed, { now: NOW }).reviews
     expect(statusOf(auto.p1.items.facts, ctx({ fingerprint: 'f2' }))).toBe('needs_review')
-    const r = approveFactsFromResearch(auto, 'p1', ctx({ fingerprint: 'f2' }), { overrides: { businessName: 'Stone Bakery', city: 'Leeds' }, factsRevision: 'acme.com@r1' }, { now: NOW })
+    const r = approveFactsFromResearch(auto, 'p1', ctx({ fingerprint: 'f2' }), { overrides: { businessName: 'Stone Bakery', city: 'Leeds' }, factsRevision: { businessName: 'acme.com@r1' } }, { now: NOW })
     expect(r.changed).toBe(true); expect(statusOf(r.reviews.p1.items.facts, ctx({ fingerprint: 'f2' }))).toBe('approved')
     expect(r.reviews.p1.items.facts.history.length).toBe(1)
   })
@@ -100,14 +100,14 @@ describe('which Research decisions count', () => {
   })
   it('presentation settings are not business facts', () => {
     for (const overrides of [{ font: 'Arial' }, { thumbImage: 'https://x.example/a.png' }, { color: '#0a5cff', tone: 'Friendly', slogan: 'Fresh' }]) {
-      expect(ownerFactsOf({ ...REC, overrides, factsRevision: 'acme.com@r1' })).toBe(false)
-      expect(approveFactsFromResearch({}, 'p1', ctx(), { ...REC, overrides, factsRevision: 'acme.com@r1' }, { now: NOW }).changed).toBe(false)
+      expect(ownerFactsOf({ ...REC, overrides, factsRevision: { font: 'acme.com@r1' } })).toBe(false)
+      expect(approveFactsFromResearch({}, 'p1', ctx(), { ...REC, overrides, factsRevision: { font: 'acme.com@r1' } }, { now: NOW }).changed).toBe(false)
     }
   })
   it('every business fact the page maker reads counts', () => {
     for (const k of ['businessName', 'product', 'service', 'offer']) {
-      expect(ownerFactsOf({ ...REC, overrides: { [k]: 'x' }, factsRevision: 'r' }, 'r')).toBe(true)
-      expect(ownerFactsOf({ ...REC, approved: { [k]: 'x' }, factsRevision: 'r' }, 'r')).toBe(true)
+      expect(ownerFactsOf({ ...REC, overrides: { [k]: 'x' }, factsRevision: { [k]: 'r' } }, 'r')).toBe(true)
+      expect(ownerFactsOf({ ...REC, approved: { [k]: 'x' }, factsRevision: { [k]: 'r' } }, 'r')).toBe(true)
     }
   })
 })
@@ -115,15 +115,36 @@ describe('which Research decisions count', () => {
 describe('a refreshed profile with old owner values', () => {
   it('stamps the revision when the owner decides a fact, not for a font', () => {
     const a = setOverride(recs(REC), 'c1', 'businessName', 'Stone Bakery').c1
-    expect(a.factsRevision).toBe('acme.com@r1')
+    expect(a.factsRevision).toEqual({ businessName: 'acme.com@r1' })
     const f = setOverride(recs(REC), 'c1', 'font', 'Arial').c1; expect(f.factsRevision).toBeUndefined()
-    const ap = approveResearch(recs(REC), 'c1', { service: 'Cakes' }).c1; expect(ap.factsRevision).toBe('acme.com@r1')
+    const ap = approveResearch(recs(REC), 'c1', { service: 'Cakes' }).c1; expect(ap.factsRevision).toEqual({ service: 'acme.com@r1' })
   })
   it('does not make the FIRST approval for a profile read after the owner decided', () => {
     const decided = setOverride(recs(REC), 'c1', 'businessName', 'Stone Bakery').c1
     expect(approveFactsFromResearch({}, 'p1', ctx(), decided, { now: NOW }).changed).toBe(true)
     const refreshed = ctx({ revision: 'acme.com@r2', fingerprint: 'f2' })
     expect(approveFactsFromResearch({}, 'p1', refreshed, { ...decided, snapshot: { ref: 'acme.com', at: 'r2' } }, { now: NOW }).changed).toBe(false)
+  })
+  it('clearing one fact after a refresh does not vouch for the facts the owner did not re-confirm', () => {
+    let r = setOverride(recs(REC), 'c1', 'businessName', 'Stone Bakery'); r = { c1: { ...approveResearch(r, 'c1', { service: 'Cakes' }).c1 } }
+    expect(r.c1.factsRevision).toEqual({ businessName: 'acme.com@r1', service: 'acme.com@r1' })
+    const refreshed = { ...r.c1, snapshot: { ref: 'acme.com', at: 'r2' } }
+    const cleared = setOverride({ c1: refreshed }, 'c1', 'businessName', '').c1
+    expect(cleared.factsRevision).toEqual({ service: 'acme.com@r1' })
+    expect(ownerFactsOf(cleared, 'acme.com@r2')).toBe(false)
+    expect(approveFactsFromResearch({}, 'p1', ctx({ revision: 'acme.com@r2', fingerprint: 'f2' }), cleared, { now: NOW }).changed).toBe(false)
+  })
+  it('typing one fact after a refresh approves only because of that fact', () => {
+    const base = { ...REC, overrides: { businessName: 'Stone Bakery' }, approved: { service: 'Cakes' }, factsRevision: { businessName: 'acme.com@r1', service: 'acme.com@r1' }, snapshot: { ref: 'acme.com', at: 'r2' } }
+    expect(ownerFactsOf(base, 'acme.com@r2')).toBe(false)
+    const typedAgain = setOverride({ c1: base }, 'c1', 'businessName', 'Stone Bakery Ltd').c1
+    expect(typedAgain.factsRevision).toEqual({ businessName: 'acme.com@r2', service: 'acme.com@r1' })
+    expect(ownerFactsOf(typedAgain, 'acme.com@r2')).toBe(true)
+    // Only the re-confirmed fact counts: remove it and the old service alone does not.
+    expect(ownerFactsOf({ ...typedAgain, overrides: {} }, 'acme.com@r2')).toBe(false)
+  })
+  it('does not trust an old single-value stamp', () => {
+    expect(ownerFactsOf({ overrides: { businessName: 'Stone Bakery' }, approved: {}, factsRevision: 'acme.com@r1' }, 'acme.com@r1')).toBe(false)
   })
   it('does not trust an old decision that has no revision stamp', () => {
     expect(approveFactsFromResearch({}, 'p1', ctx(), { overrides: { businessName: 'Stone Bakery' }, approved: {} }, { now: NOW }).changed).toBe(false)

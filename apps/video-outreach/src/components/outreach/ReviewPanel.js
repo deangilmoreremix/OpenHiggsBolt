@@ -13,7 +13,7 @@ import { recordBusiness, seedFromBusiness, knownFromRegistry, knownFromLibrary }
 import { savedFor, hostGetters } from '../../lib/outreach/review/savedBusiness.js';
 import { createReviewSync, emptyState, STATUS, statusText } from '../../lib/outreach/review/sync.js';
 import { createUnifiedRemote } from '../../lib/outreach/review/unifiedRemote.js';
-import { mergeAll } from '../../lib/outreach/review/merge.js';
+import { mergeAll, rebaseAfterSync } from '../../lib/outreach/review/merge.js';
 import { approvalTrail } from '../../lib/outreach/review/trail.js';
 import { approveFactsFromResearch } from '../../lib/outreach/review/researchFacts.js';
 
@@ -110,10 +110,16 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     const state = { records: reviews(), synced: st.synced, businesses: biz, bsynced: st.bsynced };
     await store.save(key, state);
     const r = await store.sync(key, state);
-    st.status = r.status; st.conflicts = r.conflicts; st.synced = r.state.synced; st.businesses = r.state.businesses; st.bsynced = r.state.bsynced;
-    // Only take the merged copy when nothing was changed while the sync ran; otherwise the owner's newer click would be overwritten, so go round once more instead.
-    if (d.reviews !== sent) again = true;
-    else if (JSON.stringify(r.state.records) !== JSON.stringify(reviews())) { d.reviews = r.state.records; persist(); }
+    st.status = r.status; st.conflicts = r.conflicts; st.businesses = r.state.businesses; st.bsynced = r.state.bsynced;
+    if (d.reviews !== sent) {
+      // The owner changed something while the sync ran: keep their newer edits AND everything the sync brought in (another device's approvals), and only then adopt the
+      // synced revisions, so the next push is worked out against what has really been merged. The extra round saves and pushes the result.
+      const b = rebaseAfterSync(sent, d.reviews || {}, r.state.records, r.state.synced);
+      d.reviews = b.records; st.synced = b.synced; persist(); again = true;
+    } else {
+      st.synced = r.state.synced;
+      if (JSON.stringify(r.state.records) !== JSON.stringify(reviews())) { d.reviews = r.state.records; persist(); }
+    }
     rerender();
   }
   /** Once per account and campaign: read the device copy, merge it with the draft, then try the account store. */

@@ -107,6 +107,35 @@ describe('persistence is fail-soft', () => {
   })
 })
 
+describe('changes made while a sync runs', () => {
+  it('keeps another device\'s approval and the owner\'s newer one, and the next push carries both', async () => {
+    await flush()
+    const ck = 'e:1@x.example'; const asset = (at: string) => ({ decision: 'approved', profileRevision: 'p', fingerprint: 'fa', at })
+    // Local revision 1, in step with the store.
+    draft.reviews = { [ck]: { contactKey: ck, businessKey: '', rev: 1, updatedAt: 'T1', items: {} } }
+    panel.store.sync = vi.fn(async (_k: string, st: any) => ({ status: 'synced', conflicts: {}, message: '', state: { ...st, synced: { [ck]: 1 } } }))
+    await panel.flush(); await flush()
+    // The next sync pulls revision 2 with an asset approval from another device; during that request the owner approves the script.
+    const remoteRec = { contactKey: ck, businessKey: '', rev: 2, updatedAt: 'T2', items: { assets: asset('T2') } }
+    const pushed: any[] = []
+    let calls = 0
+    panel.store.sync = vi.fn(async (_k: string, st: any) => {
+      pushed.push(st)
+      if (++calls > 1) return { status: 'synced', conflicts: {}, message: '', state: { ...st, synced: { [ck]: st.records[ck].rev } } }
+      draft.reviews = { [ck]: { ...draft.reviews[ck], rev: 2, updatedAt: 'T3', items: { ...draft.reviews[ck].items, script: asset('T3') } } }
+      return { status: 'synced', conflicts: {}, message: '', state: { ...st, records: { [ck]: remoteRec }, synced: { [ck]: 2 } } }
+    })
+    draft.reviews = { [ck]: { ...draft.reviews[ck] } }
+    await panel.flush(); await flush()
+    const now = draft.reviews[ck]
+    expect(Object.keys(now.items).sort()).toEqual(['assets', 'script'])
+    // The follow-up round compared against the store's revision 2 and pushed the record that holds both.
+    const last = pushed[pushed.length - 1]
+    expect(last.synced[ck]).toBe(2); expect(last.records[ck].rev).toBeGreaterThan(2)
+    expect(Object.keys(last.records[ck].items).sort()).toEqual(['assets', 'script'])
+  })
+})
+
 describe('row badges', () => {
   it('shows duplicate and review progress chips', () => {
     const b = panel.rowBadges(draft.contacts[0])
@@ -117,7 +146,7 @@ describe('row badges', () => {
 
 describe('what the owner approved or typed in Research counts for Business facts', () => {
   const REV = 'acme.example@t1'
-  const typedName = () => { draft.research['1'].overrides = { businessName: 'Acme Bakery' }; draft.research['1'].factsRevision = REV }
+  const typedName = () => { draft.research['1'].overrides = { businessName: 'Acme Bakery' }; draft.research['1'].factsRevision = { businessName: REV } }
   const item = () => draft.reviews['e:1@x.example']?.items?.facts
   it('a found profile alone stays "needs review"', async () => {
     await flush(); redraw()
@@ -164,7 +193,7 @@ describe('what the owner approved or typed in Research counts for Business facts
     expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Approved/)
   })
   it('a font choice alone is not an approval of Business facts', async () => {
-    await flush(); draft.research['1'].overrides = { font: 'Arial' }; draft.research['1'].factsRevision = REV; redraw()
+    await flush(); draft.research['1'].overrides = { font: 'Arial' }; draft.research['1'].factsRevision = { font: REV }; redraw()
     expect(item()).toBeUndefined(); expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review')
   })
   it('does nothing until the saved reviews are loaded, then approves once and redraws', async () => {
@@ -187,7 +216,7 @@ describe('what the owner approved or typed in Research counts for Business facts
     expect(most).toBe(1)
   })
   it('asks the store for one save and one sync per drawing, however many prospects have decisions', async () => {
-    await flush(); draft.research['3'] = { contactId: '3', identity: 'other.example', status: 'complete', approved: {}, overrides: { businessName: 'Other' }, factsRevision: 'other.example@t9', snapshot: { ref: 'other.example', at: 't9' } }
+    await flush(); draft.research['3'] = { contactId: '3', identity: 'other.example', status: 'complete', approved: {}, overrides: { businessName: 'Other' }, factsRevision: { businessName: 'other.example@t9' }, snapshot: { ref: 'other.example', at: 't9' } }
     typedName(); const before = saves
     for (const x of draft.contacts) panel.factsStatusOf(x)
     expect(saves).toBe(before + 1); expect(draft.reviews['e:3@x.example'].items.facts.decision).toBe('approved')

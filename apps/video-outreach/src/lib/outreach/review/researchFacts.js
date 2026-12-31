@@ -30,12 +30,13 @@ const hasValue = (v) => {
  * True when the owner approved or typed at least one business fact for this prospect in Research. Counted: the page maker's own facts (business name, product, service,
  * offer, typed or approved) and approved business variables whose CURRENT decision is "approved" (a rejected or revoked one keeps its value on the trail but is not a decision to use it).
  * Never counted: what research only found, and presentation settings kept beside the facts (font, colour, thumbnail picture, tone...).
- * When `revision` is given, only decisions taken against that profile revision count (a refreshed profile needs the owner again); a decision with no revision stamp is not trusted then.
+ * When `revision` is given, only facts the owner decided against that profile revision count, each fact on its own stamp (a refreshed profile needs the owner again); a fact with no stamp is not trusted then.
  */
 export function ownerFactsOf(researchRec, revision) {
   const check = revision !== undefined;
-  const fieldsCurrent = !check || researchRec?.factsRevision === revision;
-  if (fieldsCurrent && FACT_FIELDS.some((k) => hasValue(researchRec?.overrides?.[k]) || hasValue(researchRec?.approved?.[k]))) return true;
+  // Per fact: a fact counts only when it carries the current revision itself (an old single-value stamp is not trusted).
+  const stamps = researchRec?.factsRevision && typeof researchRec.factsRevision === 'object' ? researchRec.factsRevision : {};
+  if (FACT_FIELDS.some((k) => (hasValue(researchRec?.overrides?.[k]) || hasValue(researchRec?.approved?.[k])) && (!check || stamps[k] === revision))) return true;
   const vars = researchRec?.approved?.vars;
   if (vars && typeof vars === 'object') return Object.values(vars).some((e) => e?.decision === 'approved' && hasValue(e.value) && (!check || e.revision === revision));
   return false;
