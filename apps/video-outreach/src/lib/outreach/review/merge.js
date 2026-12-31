@@ -57,11 +57,12 @@ export function mergeAll(localMap = {}, remoteMap = {}, syncedMap = {}) {
  * The owner changed records WHILE a sync was running. `sent` is what the sync was given, `result` what it came back with (this device merged with the store, so it may hold
  * another device's changes), `current` what the owner has now (`sent` plus their newer edits). Three-way, item by item: an item the owner did not touch since `sent` takes the
  * result's version (nothing from the store is lost); an item they did touch keeps their version (a newer click is never overwritten). A record they changed gets a revision above
- * the store's, so the next sync pushes it; `synced` is then what the store holds for it (the result's revision), never a revision this device has not merged.
+ * the store's, so the next sync pushes it. The baseline (`synced`) for a prospect is only ever what the sync result's own `synced` map reports (the store really holds that revision); it is never worked out
+ * from a returned record's revision, because an offline or failed sync returns the records with an unchanged map. With no entry in the result, the baseline from before the sync (`prevSynced`) stays.
  * @returns {{ records:object, synced:object }}
  */
-export function rebaseAfterSync(sent = {}, current = {}, result = {}, resultSynced = {}) {
-  const records = {}; const synced = { ...resultSynced };
+export function rebaseAfterSync(sent = {}, current = {}, result = {}, resultSynced = {}, prevSynced = {}) {
+  const records = {}; const synced = { ...prevSynced, ...resultSynced };
   for (const key of new Set([...Object.keys(current), ...Object.keys(result)])) {
     const cur = current[key]; const was = sent[key]; const res = result[key];
     if (!cur) { delete synced[key]; continue; } // dropped here meanwhile (the prospect was removed): stays dropped
@@ -74,7 +75,6 @@ export function rebaseAfterSync(sent = {}, current = {}, result = {}, resultSync
     }
     const at = [cur.updatedAt, res.updatedAt].sort().pop() || '';
     records[key] = { contactKey: cur.contactKey || res.contactKey, businessKey: cur.businessKey || res.businessKey || '', rev: Math.max(cur.rev, res.rev) + 1, updatedAt: at, items };
-    synced[key] = res.rev;
   }
   return { records, synced };
 }

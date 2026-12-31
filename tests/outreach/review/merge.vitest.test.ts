@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mergeRecord, mergeAll, mergeBusiness } from '../../../apps/video-outreach/src/lib/outreach/review/merge.js'
+import { mergeRecord, mergeAll, mergeBusiness, rebaseAfterSync } from '../../../apps/video-outreach/src/lib/outreach/review/merge.js'
 
 const item = (decision: string | null, at = '2026-12-12T10:00:00.000Z') => ({ decision, profileRevision: 'r1', fingerprint: '', at })
 const rec = (rev: number, items: Record<string, any>, updatedAt = '2026-12-12T10:00:00.000Z') => ({ contactKey: 'e:a@x', businessKey: 'd:acme.com', rev, updatedAt, items })
@@ -64,5 +64,39 @@ describe('mergeBusiness', () => {
   it('fast-forwards and keeps local like records do', () => {
     expect(mergeBusiness(biz(1, {}), biz(2, { x: 1 }), { syncedRev: 1 }).action).toBe('take-remote')
     expect(mergeBusiness(biz(2, { x: 1 }), biz(1, {}), { syncedRev: 1 }).action).toBe('keep-local')
+  })
+})
+
+describe('rebaseAfterSync: the baseline is only what the sync result reports', () => {
+  const k = 'e:a@x'
+  const sent = { [k]: rec(1, { facts: item('approved') }) }
+  const current = { [k]: rec(2, { facts: item('approved'), script: item('approved', '2026-12-12T11:00:00.000Z') }) }
+
+  it('an offline or failed sync (unchanged synced map) leaves no baseline, so a later remote copy is merged, not overwritten', () => {
+    const b = rebaseAfterSync(sent, current, sent, {}, {})
+    expect(b.synced[k]).toBeUndefined()
+    expect(b.records[k].rev).toBe(3)
+    const remote = rec(1, { facts: item('approved'), assets: item('approved', '2026-12-12T12:00:00.000Z') })
+    const m = mergeAll(b.records, { [k]: remote }, b.synced)
+    expect(m.merged[k]).toMatchObject({ rev: 4 })
+    expect(Object.keys(m.merged[k].items).sort()).toEqual(['assets', 'facts', 'script'])
+    expect(m.push).toContain(k)
+  })
+  it('a successful sync advances the baseline to the store revision and keeps both approvals', () => {
+    const remote = rec(2, { facts: item('approved'), assets: item('approved', '2026-12-12T12:00:00.000Z') })
+    const b = rebaseAfterSync(sent, current, { [k]: remote }, { [k]: 2 }, {})
+    expect(b.synced[k]).toBe(2)
+    expect(b.records[k].rev).toBe(3)
+    expect(Object.keys(b.records[k].items).sort()).toEqual(['assets', 'facts', 'script'])
+  })
+  it('an error result keeps the baseline from before the sync', () => {
+    const b = rebaseAfterSync(sent, current, sent, { [k]: 1 }, { [k]: 1 })
+    expect(b.synced[k]).toBe(1)
+    const b2 = rebaseAfterSync(sent, current, sent, {}, { [k]: 1 })
+    expect(b2.synced[k]).toBe(1)
+  })
+  it('a prospect removed meanwhile stays removed, baseline included', () => {
+    const b = rebaseAfterSync(sent, {}, sent, { [k]: 1 }, { [k]: 1 })
+    expect(b.records[k]).toBeUndefined(); expect(b.synced[k]).toBeUndefined()
   })
 })

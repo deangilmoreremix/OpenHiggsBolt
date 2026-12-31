@@ -107,6 +107,7 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     for (const c of d.contacts || []) biz = recordBusiness(biz, c, recOf(c), { campaignKey: key, campaignName: d.name });
     st.businesses = biz;
     const sent = d.reviews; // what this run sends (compared afterwards to see whether anything changed meanwhile)
+    const prevSynced = st.synced;
     const state = { records: reviews(), synced: st.synced, businesses: biz, bsynced: st.bsynced };
     await store.save(key, state);
     const r = await store.sync(key, state);
@@ -114,7 +115,7 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     if (d.reviews !== sent) {
       // The owner changed something while the sync ran: keep their newer edits AND everything the sync brought in (another device's approvals), and only then adopt the
       // synced revisions, so the next push is worked out against what has really been merged. The extra round saves and pushes the result.
-      const b = rebaseAfterSync(sent, d.reviews || {}, r.state.records, r.state.synced);
+      const b = rebaseAfterSync(sent, d.reviews || {}, r.state.records, r.state.synced, prevSynced);
       d.reviews = b.records; st.synced = b.synced; persist(); again = true;
     } else {
       st.synced = r.state.synced;
