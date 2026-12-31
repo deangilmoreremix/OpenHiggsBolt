@@ -1,0 +1,17 @@
+{
+ "goviral-feed": "Stuck on what to type? GO-Viral is a feed of prompts you can read. Each card shows a preview, a category, a like count, and the prompt.",
+ "goviral-search": "Type a word in the search box, like coffee, and the cards change to match.",
+ "goviral-filters": "Narrow the feed by category and by model. Here it is Product Ads, written for Seedance.",
+ "goviral-views": "See it as cards or as a compact list, and put the newest or the oldest first.",
+ "goviral-endless": "Keep scrolling, and the next prompts load by themselves.",
+ "goviral-copy-prompt": "Open a card to read the whole prompt, then copy it with one button.",
+ "goviral-player": "The clip plays right there, with buttons for captions, zoom and picture settings.",
+ "goviral-video-prompts": "There is also a tab for video prompts. Play a clip and read the words that go with it.",
+ "goviral-create-style": "Press Create This Style, choose a studio, and the prompt is already filled in. Nothing is generated until you ask.",
+ "goviral-personalize": "Press Personalize This Demo, add a business such as Juniper Lane Bakery, then set its details and brand colours.",
+ "aiapps-search": "Looking for a particular app? Search by word, or press a category, and the list narrows.",
+ "aiapps-live-demo": "Press Try Live Demo to open the hosted app in a new tab, and look around before you pick it.",
+ "aiapps-deploy-guide": "Deployment Guide takes you to that app's entry in the Deployment Center.",
+ "aiapps-vercel-deploy": "For thirteen of the apps, Deploy on Vercel opens Vercel, where you sign in to start importing that app's code.",
+ "aiapps-deployment-center": "The Deployment Center lays out the steps: one Supabase project of your own, then deploying to your own Vercel account."
+}
