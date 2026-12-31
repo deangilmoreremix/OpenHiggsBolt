@@ -17,6 +17,7 @@ export type TokenSupplierOptions = {
 
 const REFRESH_SKEW_MS = 5 * 60 * 1000
 const FAILURE_BACKOFF_MS = 30 * 1000
+const EXCHANGE_TIMEOUT_MS = 10 * 1000
 const DEFAULT_ENDPOINT = '/.netlify/functions/supabase-token'
 
 function expiryOf(token: string, expiresInSeconds: number, now: number): number {
@@ -53,17 +54,31 @@ export function createTokenSupplier(opts: TokenSupplierOptions): () => Promise<s
 
     const mine = ++slot
     const promise = (async () => {
+      let timer: ReturnType<typeof setTimeout> | undefined
+      let controller: AbortController | undefined
       try {
         const clerkToken = await opts.getClerkToken()
         if (!clerkToken) return null // Clerk not ready yet: not a failure, ask again next time
         const doFetch = opts.fetchImpl ?? (typeof fetch === 'function' ? fetch : null)
         if (!doFetch) return null
-        const res = await doFetch(opts.endpoint ?? DEFAULT_ENDPOINT, { method: 'GET', headers: { Authorization: `Bearer ${clerkToken}` } })
+        // A stalled request must not leave the shared promise pending (it would block the Supabase client's accessToken callback).
+        // The abort signal cancels a real fetch; the race also settles when an implementation ignores the signal.
+        controller = new AbortController()
+        const signal = controller.signal
+        const aborted = new Promise<never>((_, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('token exchange timed out')), { once: true })
+        })
+        aborted.catch(() => {})
+        timer = setTimeout(() => controller?.abort(), EXCHANGE_TIMEOUT_MS)
+        const res = await Promise.race([
+          doFetch(opts.endpoint ?? DEFAULT_ENDPOINT, { method: 'GET', headers: { Authorization: `Bearer ${clerkToken}` }, signal }),
+          aborted,
+        ])
         if (!res || !res.ok) {
           failedAt = { userId, at: now() }
           return null
         }
-        const body = await res.json()
+        const body = await Promise.race([res.json(), aborted])
         const value = typeof body?.token === 'string' ? body.token : ''
         if (!value) {
           failedAt = { userId, at: now() }
@@ -78,6 +93,7 @@ export function createTokenSupplier(opts: TokenSupplierOptions): () => Promise<s
         failedAt = { userId, at: now() }
         return null
       } finally {
+        if (timer !== undefined) clearTimeout(timer)
         if (slot === mine) inFlight = null
       }
     })()

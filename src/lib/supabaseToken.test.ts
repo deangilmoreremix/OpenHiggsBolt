@@ -87,6 +87,78 @@ describe('browser Supabase token supplier', () => {
     const { get } = setup({ fetchImpl })
     expect(await get()).toBeNull()
   })
+
+  describe('stalled exchange', () => {
+    const hang = () => new Promise<never>(() => {})
+
+    it('gives up after 10 seconds, aborts the request and resolves to null', async () => {
+      vi.useFakeTimers()
+      try {
+        const fetchImpl = vi.fn(hang)
+        const { get } = setup({ fetchImpl })
+        let result: string | null | undefined
+        const p = get().then((v) => { result = v })
+        await vi.advanceTimersByTimeAsync(9_999)
+        expect(result).toBeUndefined()
+        await vi.advanceTimersByTimeAsync(1)
+        await p
+        expect(result).toBeNull()
+        const init = (fetchImpl.mock.calls[0] as unknown as [string, { signal: AbortSignal }])[1]
+        expect(init.signal.aborted).toBe(true)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('shares one stalled exchange between concurrent callers and settles them all', async () => {
+      vi.useFakeTimers()
+      try {
+        const fetchImpl = vi.fn(hang)
+        const { get } = setup({ fetchImpl })
+        const all = Promise.all([get(), get(), get()])
+        await vi.advanceTimersByTimeAsync(10_000)
+        expect(await all).toEqual([null, null, null])
+        expect(fetchImpl).toHaveBeenCalledTimes(1)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('applies the 30 second backoff after a timeout, then recovers on a later success', async () => {
+      vi.useFakeTimers()
+      try {
+        let stall = true
+        const fetchImpl = vi.fn(async () => (stall ? hang() : okResponse(jwt(Math.floor(1_000_000 / 1000) + 7200))))
+        const { get, advance } = setup({ fetchImpl })
+        const first = get()
+        await vi.advanceTimersByTimeAsync(10_000)
+        expect(await first).toBeNull()
+        expect(fetchImpl).toHaveBeenCalledTimes(1)
+        advance(10_000) // 10 s since the failure: still inside the backoff
+        stall = false
+        expect(await get()).toBeNull()
+        expect(fetchImpl).toHaveBeenCalledTimes(1)
+        advance(21_000) // past 30 s
+        expect(await get()).toMatch(/^h\./)
+        expect(fetchImpl).toHaveBeenCalledTimes(2)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('times out a response body that never arrives', async () => {
+      vi.useFakeTimers()
+      try {
+        const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: hang }))
+        const { get } = setup({ fetchImpl })
+        const p = get()
+        await vi.advanceTimersByTimeAsync(10_000)
+        expect(await p).toBeNull()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+  })
 })
 
 describe('src/lib/supabase browser client', () => {
