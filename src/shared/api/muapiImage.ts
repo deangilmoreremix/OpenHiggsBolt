@@ -32,6 +32,23 @@ const IMAGE_ENDPOINT_ALIASES: Record<string, string> = {
   'bytedance-seededit-v3': 'bytedance-seededit-image',
 }
 
+/**
+ * Models whose MuAPI slug differs between text-to-image and image-to-image.
+ * MuAPI has no bare `/api/v1/gpt-image-2` route (404); the live catalog serves
+ * `gpt-image-2-text-to-image` and `gpt-image-2-image-to-image`. The image-to-image
+ * route takes `images_list` (array of URLs) and has no `strength` field.
+ */
+const IMAGE_MODEL_EDIT_ENDPOINTS: Record<string, { t2i: string; i2i: string }> = {
+  'gpt-image-2': { t2i: 'gpt-image-2-text-to-image', i2i: 'gpt-image-2-image-to-image' },
+}
+
+/** Resolve the MuAPI endpoint slug for a model id, given whether a source image is supplied. */
+export function resolveImageEndpoint(model: string, hasImage = false): string {
+  const pair = IMAGE_MODEL_EDIT_ENDPOINTS[model]
+  if (pair) return hasImage ? pair.i2i : pair.t2i
+  return IMAGE_ENDPOINT_ALIASES[model] || model
+}
+
 export const DEFAULT_IMAGE_MODEL = 'flux-dev'
 
 /**
@@ -366,7 +383,7 @@ export class MuAPIImageClient {
     // Masked edit: upload once (best-effort, model-gated). Only attach when the
     // resolved endpoint is catalog-verified to accept a mask, otherwise skip to
     // avoid a 422. As of the verified catalog no image model is mask-capable.
-    const endpoint = IMAGE_ENDPOINT_ALIASES[model] || model
+    const endpoint = resolveImageEndpoint(model, !!params.imageUrl)
     let maskUrl: string | undefined
     if ((params.mask || params.maskUrl) && MASK_CAPABLE_ENDPOINTS.has(endpoint)) {
       try {
@@ -425,14 +442,19 @@ export class MuAPIImageClient {
     qualityParams?: Record<string, unknown>
     maskUrl?: string
   }): Promise<string> {
-    const endpoint = IMAGE_ENDPOINT_ALIASES[args.model] || args.model
+    const endpoint = resolveImageEndpoint(args.model, !!args.imageUrl)
     const url = `${this.baseUrl}/api/v1/${endpoint}`
 
     const payload: Record<string, unknown> = { prompt: args.prompt }
     if (args.aspectRatio) payload.aspect_ratio = args.aspectRatio
     if (args.imageUrl) {
-      payload.image_url = args.imageUrl
-      payload.strength = args.strength ?? 0.6
+      if (IMAGE_MODEL_EDIT_ENDPOINTS[args.model]) {
+        // gpt-image-2-image-to-image: array field, no `strength` (sending either wrong shape 422s).
+        payload.images_list = [args.imageUrl]
+      } else {
+        payload.image_url = args.imageUrl
+        payload.strength = args.strength ?? 0.6
+      }
     }
     // Quality (model-gated; empty for unconfirmed models like flux-dev).
     if (args.qualityParams) {
