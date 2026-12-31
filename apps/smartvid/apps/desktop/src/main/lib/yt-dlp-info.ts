@@ -7,6 +7,7 @@
  * cookies/proxy/runtime args stay consistent with the queue executor.
  */
 
+import path from 'node:path'
 import { retryTransientYtDlpNetworkError } from '@smartvid/downloader-core'
 import type { PlaylistInfo, VideoInfo, VideoInfoCommandResult } from '../../shared/types'
 import { settingsManager } from '../settings'
@@ -14,6 +15,9 @@ import { scopedLoggers } from '../utils/logger'
 import { probeConfiguredBrowserCookieAccess } from './browser-cookie-access'
 import { buildPlaylistInfoArgs, buildVideoInfoArgs, formatYtDlpCommand } from './command-utils'
 import { applyExtensionCookieSettings } from './extension-cookies'
+import { ffmpegManager } from './ffmpeg-manager'
+import { needsProbe, normalizeUnknownCodecs, type RemoteProbe } from './video-info-formats'
+import { runKernelCommand } from './ytdlp-kernel-command'
 import { runYtDlpMetadataCommand } from './yt-dlp-metadata-command'
 import { ytdlpManager } from './ytdlp-manager'
 
@@ -67,6 +71,51 @@ const execMetadata = async (url: string, args: string[], signal?: AbortSignal): 
   }
 }
 
+/** [host patch] ffprobe a direct http(s) media URL; returns undefined when it cannot be probed. */
+const probeRemoteMedia = async (
+  mediaUrl: string,
+  signal?: AbortSignal
+): Promise<RemoteProbe | undefined> => {
+  if (!/^https?:\/\//i.test(mediaUrl)) {
+    return undefined
+  }
+  try {
+    const ffmpeg = await ffmpegManager.ensureInitialized()
+    const executable = path.join(
+      path.dirname(ffmpeg),
+      process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe'
+    )
+    const result = await runKernelCommand(
+      executable,
+      [
+        '-v', 'error',
+        '-protocol_whitelist', 'http,https,tcp,tls,crypto',
+        '-show_entries',
+        'format=duration,size:stream=codec_type,codec_name,width,height',
+        '-of', 'json',
+        mediaUrl
+      ],
+      { signal, timeoutMs: 20_000 }
+    )
+    return JSON.parse(result.stdout) as RemoteProbe
+  } catch (error) {
+    logger.warn('ffprobe fallback failed for:', mediaUrl, error)
+    return undefined
+  }
+}
+
+/** [host patch] yt-dlp reports null codecs for bare media links and archive.org; complete them. */
+const completeUnknownFormats = async (info: VideoInfo, signal?: AbortSignal): Promise<VideoInfo> => {
+  if (!needsProbe(info)) {
+    return info
+  }
+  const target = info.formats.find((f) => !f.vcodec && !f.acodec) as
+    | (VideoInfo['formats'][number] & { url?: string })
+    | undefined
+  const probe = target?.url ? await probeRemoteMedia(target.url, signal) : undefined
+  return normalizeUnknownCodecs(info, probe)
+}
+
 /** Run one yt-dlp `-j` probe and parse the resulting video info payload. */
 const execVideoInfo = async (
   url: string,
@@ -75,7 +124,7 @@ const execVideoInfo = async (
 ): Promise<VideoInfo> => {
   const stdout = await execMetadata(url, args, signal)
   try {
-    return inflateEstimatedSizes(parseVideoInfoPayload(stdout))
+    return inflateEstimatedSizes(await completeUnknownFormats(parseVideoInfoPayload(stdout), signal))
   } catch (error) {
     throw new Error(`Failed to parse video info: ${error}`)
   }
