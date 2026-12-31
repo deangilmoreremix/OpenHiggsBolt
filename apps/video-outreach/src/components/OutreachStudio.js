@@ -3944,10 +3944,18 @@ export function OutreachStudio() {
         customers: (draft.contacts || []).slice(0, 200).map((c) => ({ id: c.id, firstName: c.firstName, lastName: c.lastName, company: c.company, email: c.email, website: c.website, jobTitle: c.jobTitle, city: c.city })),
       });
       if (picked) {
-        draft.hostPage = { id: picked.id, url: picked.url, title: picked.title || '', published: !!picked.published };
-        draft.personalPages = { ...(draft.personalPages || {}), masterPageId: picked.id };
-        persist();
-        notice = picked.published ? 'Page saved in Video Pages.' : 'Page saved in Video Pages as a draft. Nothing is published until you choose it.';
+        const previousMaster = draft.personalPages?.masterPageId || draft.hostPage?.id || '';
+        const madePages = (draft.contacts || []).filter((c) => c.page).length;
+        if (previousMaster && previousMaster !== picked.id && madePages) {
+          // Prospect pages are already made from the current master. Switching the campaign's master here would leave them (and their
+          // approvals) pointing at a page that is no longer the one published, so the campaign keeps its master; the new page stays in Video Pages.
+          notice = `Saved "${picked.title || 'the new page'}" in Video Pages. This campaign keeps its current page because ${madePages} prospect page${madePages === 1 ? ' was' : 's were'} made from it. To use the new page, prepare the prospect pages again from it.`;
+        } else {
+          draft.hostPage = { id: picked.id, url: picked.url, title: picked.title || '', published: !!picked.published };
+          draft.personalPages = { ...(draft.personalPages || {}), masterPageId: picked.id };
+          persist();
+          notice = picked.published ? 'Page saved in Video Pages.' : 'Page saved in Video Pages as a draft. Nothing is published until you choose it.';
+        }
       }
     } catch (err) {
       notice = `Video Pages could not open: ${err?.message || err}`;
@@ -4855,7 +4863,18 @@ export function OutreachStudio() {
     fresh.disabled = !!busy;
     fresh.classList.add('rounded-full');
     fresh.addEventListener('click', () => openCreateDynamic());
-    head.append(face, title, fresh);
+    head.append(face, title);
+    // Video Pages straight from the hub: no prospect video is needed. The host window takes an empty video
+    // (a video from the media library, an upload or a link is chosen inside the window).
+    if (hostPages()) {
+      const pagesBtn = button('Video Pages', { small: true });
+      pagesBtn.setAttribute('data-outreach-video-pages', '');
+      pagesBtn.classList.add('rounded-full');
+      pagesBtn.disabled = !!hostPagesBusy;
+      pagesBtn.addEventListener('click', () => openHostVideoPages());
+      head.appendChild(pagesBtn);
+    }
+    head.appendChild(fresh);
     box.appendChild(head);
     let filterRow = null;
     if (lib.length) {

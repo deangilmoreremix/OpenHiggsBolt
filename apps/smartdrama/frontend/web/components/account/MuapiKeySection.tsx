@@ -4,6 +4,7 @@ import { Button,Popconfirm,Spin,message } from 'antd'
 import { useCallback,useEffect,useState } from 'react'
 import { ACCOUNT_SETTINGS_SUBMIT_BLOCK_CLASS } from '~/utils/accountSettingsLayout'
 import { accountApiErrorMessage } from '~/utils/accountSecurity'
+import { syncSiteKey } from '~/utils/clerkAuth'
 import { muapiKeyRemove,muapiKeySave,muapiKeyStatus,type MuapiKeyStatus } from '~/utils/business/muapiKey'
 import { Field,SectionIntro } from './AccountSettingsFields'
 
@@ -16,6 +17,7 @@ export function MuapiKeySection() {
   const load = useCallback(async () => {
     setError('')
     try {
+      await syncSiteKey()
       setStatus(await muapiKeyStatus())
     } catch (err) {
       setError(accountApiErrorMessage(err, 'Failed to load your MuAPI key status'))
@@ -50,6 +52,10 @@ export function MuapiKeySection() {
       ) : (
         <>
           <p>{status.configured ? `A key is saved${status.updatedAt ? ` (updated ${status.updatedAt})` : ''}.` : 'No key saved yet.'}</p>
+          {status.fromSite ? (
+            <p>This is the key from your main app. Change or remove it there, in the API keys window.</p>
+          ) : (
+          <>
           <Field
             label={status.configured ? 'New key' : 'API key'}
             type="password"
@@ -79,6 +85,8 @@ export function MuapiKeySection() {
               <Button danger disabled={busy}>Remove key</Button>
             </Popconfirm>
           ) : null}
+          </>
+          )}
         </>
       )}
     </section>

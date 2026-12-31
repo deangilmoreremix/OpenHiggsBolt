@@ -55,6 +55,13 @@ AID_CLERK_INSTANCES='[{"issuer":"https://clerk.smartvid.app","publishableKey":"p
 | `paidFeature` | no | Default `smartvideo_full_access`. |
 | `secretKey` | no | Needed to honour `legacy_access` buyers. Kept on the server. |
 | `upgradeUrl` | no | Link shown to users without access. |
+| `muapiKeyUrl` | no | Where this site returns the signed-in user's own MuAPI key. Built in for the two issuers above. |
+
+### MuAPI key from the site
+
+At sign-in, on each load and when the window regains focus, the server reads the user's key from `muapiKeyUrl`
+with their Clerk session token. That key replaces any key typed here, and is removed when the site no longer has
+it. A failed lookup keeps the stored copy. The key screen here is only for users whose site has no key.
 
 If the JSON is missing or invalid, nobody can sign in (the server log says why) and the old login endpoints stay closed.
 
