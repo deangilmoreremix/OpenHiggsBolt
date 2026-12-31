@@ -11,8 +11,12 @@
 //
 // So the higher revision wins only when the other side made no change of its own, and a decision is never silently lost.
 import { fingerprint } from './approvals.js';
+import { AUTO_NOTE } from './researchFacts.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const when = (i) => Date.parse(i?.at) || 0;
+const isAutoApproval = (i) => i?.decision === 'approved' && i.note === AUTO_NOTE;
+const isRevocation = (i) => !!i && i.decision == null && !i.conflict;
 const sig = (r) => fingerprint(JSON.stringify([r.items, r.businessKey]));
 
 /** @returns {{ record:object, action:'same'|'take-remote'|'keep-local'|'merged', conflicts:string[] }} */
@@ -70,7 +74,9 @@ export function rebaseAfterSync(sent = {}, current = {}, result = {}, resultSync
     if (same(cur, was)) { records[key] = res; continue; } // untouched meanwhile: the sync's copy
     const items = {};
     for (const kind of new Set([...Object.keys(cur.items || {}), ...Object.keys(was?.items || {}), ...Object.keys(res.items || {})])) {
-      const mine = same(cur.items?.[kind], was?.items?.[kind]) ? res.items?.[kind] : cur.items?.[kind];
+      let mine = same(cur.items?.[kind], was?.items?.[kind]) ? res.items?.[kind] : cur.items?.[kind];
+      // An automatic approval ("Approved in Research") is never the owner's own edit: a newer revocation of Business facts from the account wins over it.
+      if (kind === 'facts' && isAutoApproval(cur.items?.[kind]) && isRevocation(res.items?.[kind]) && when(res.items[kind]) > when(cur.items[kind])) mine = res.items[kind];
       if (mine) items[kind] = mine;
     }
     const at = [cur.updatedAt, res.updatedAt].sort().pop() || '';

@@ -135,12 +135,21 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
       const m = mergeAll(reviews(), local.records, local.synced);
       draft().reviews = m.merged; st.synced = local.synced; st.businesses = local.businesses; st.bsynced = local.bsynced;
       st.library = null; st.status = userId() ? st.status : STATUS.signedOut;
-      // First try the account (save + sync), so the reviews it holds are merged in BEFORE any automatic approval. Fail-soft and bounded: offline, signed out, an error or
-      // no answer within INITIAL_SYNC_MS never blocks the approval pass.
-      let timer; await Promise.race([runFlush().catch(() => {}), new Promise((r) => { timer = setTimeout(r, INITIAL_SYNC_MS); })]); clearTimeout(timer);
+      // First try the account (save + sync), so the reviews it holds are merged in BEFORE any automatic approval. Settled outcomes (success, offline, signed out, an error)
+      // go on to the approval pass at once. INITIAL_SYNC_MS only decides when this load stops holding the card back: a pull still in flight at that point is NOT raced by an
+      // automatic approval (it could return a revocation from another device). The same pull is waited for (no second request) and the approval pass runs once when it settles.
+      // If it never settles there is no automatic approval; the owner can still approve in the Review card.
+      const attempt = runFlush().catch(() => {});
+      let timer; const timedOut = await Promise.race([attempt.then(() => false), new Promise((r) => { timer = setTimeout(() => r(true), INITIAL_SYNC_MS); })]); clearTimeout(timer);
       if (stale()) return;
-      st.ready = true; approveFactsFromResearchFor(draft().contacts || []); // the automatic approvals wait for this point, then the flush below saves, syncs and redraws
-      await runFlush();
+      const approvePass = async () => {
+        if (stale()) return;
+        st.ready = true; approveFactsFromResearchFor(draft().contacts || []); // the automatic approvals wait for this point, then the flush below saves, syncs and redraws
+        await runFlush();
+      };
+      if (!timedOut) { await approvePass(); return; }
+      rerender(); // the card is usable now; the approval pass follows the pending pull
+      attempt.then(approvePass).catch(() => { if (st.loaded === tag) { st.ready = true; st.status = STATUS.error; } rerender(); });
     })().catch(() => { if (st.loaded === tag) { st.ready = true; st.status = STATUS.error; } rerender(); });
     loadP = mine;
   }

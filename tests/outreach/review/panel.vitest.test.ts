@@ -279,14 +279,58 @@ describe('first load: stale reads and the account before automatic approvals', (
     redraw(); await flush(); expect(draft.reviews['e:1@x.example'].rev).toBe(rev)
     expect(store.load).toHaveBeenCalledTimes(1)
   })
-  it('an account that never answers holds the automatic approval back for 5 seconds at most', async () => {
+  const pending = () => { let resolve: (v: any) => void = () => {}; let reject: (e: any) => void = () => {}; const p = new Promise((res, rej) => { resolve = res; reject = rej }); return { p, resolve, reject } }
+  const pushedApproval = (store: any) => store.save.mock.calls.some((a: any[]) => a[1]?.records?.['e:1@x.example']?.items?.facts?.decision === 'approved')
+  it('a pull still in flight at 5 seconds is not raced: the card is usable, but nothing is approved at 5 s or 30 s', async () => {
     vi.useFakeTimers()
     try {
-      make({ sync: vi.fn(() => new Promise(() => {})) })
+      const g = pending(); const store = make({ sync: vi.fn(() => g.p) })
       redraw(); await vi.advanceTimersByTimeAsync(4900)
       expect(item()).toBeUndefined()
       await vi.advanceTimersByTimeAsync(200)
+      expect(item()).toBeUndefined(); expect(panel.state.ready).toBe(false)
+      await vi.advanceTimersByTimeAsync(25000)
+      expect(item()).toBeUndefined(); expect(store.sync).toHaveBeenCalledTimes(1) // no second request
+      // the owner can still act meanwhile (manual approval in the Review card)
+      click($('[data-outreach-review-item="1:facts"]')); expect(item().decision).toBe('approved'); expect(item().note).toBeUndefined()
+    } finally { vi.useRealTimers() }
+  })
+  it('the pending pull later returns a facts revocation: it stays revoked and no approval is pushed back', async () => {
+    vi.useFakeTimers()
+    try {
+      const ck = 'e:1@x.example'; const g = pending(); const store = make({ sync: vi.fn(() => g.p) })
+      redraw(); await vi.advanceTimersByTimeAsync(30000)
+      g.resolve({ status: 'synced', conflicts: {}, message: '', state: { records: { [ck]: { contactKey: ck, businessKey: '', rev: 2, updatedAt: 'T2', items: { facts: { decision: null, profileRevision: '', fingerprint: '', at: '2026-12-12T10:05:00.000Z' } } } }, synced: { [ck]: 2 }, businesses: {}, bsynced: {} } })
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(item().decision).toBeNull(); expect(item().note).toBeUndefined()
+      expect(pushedApproval(store)).toBe(false)
+      expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review')
+    } finally { vi.useRealTimers() }
+  })
+  it('the pending pull later returns without a revocation: the automatic approval happens once, after it settled', async () => {
+    vi.useFakeTimers()
+    try {
+      const g = pending(); const store = make({ sync: vi.fn(() => g.p) })
+      redraw(); await vi.advanceTimersByTimeAsync(30000)
+      expect(item()).toBeUndefined()
+      g.resolve({ status: 'synced', conflicts: {}, message: '', state: { records: {}, synced: {}, businesses: {}, bsynced: {} } })
+      await vi.advanceTimersByTimeAsync(2000)
       expect(item().decision).toBe('approved'); expect(item().note).toBe('Approved in Research')
+      const rev = draft.reviews['e:1@x.example'].rev
+      redraw(); await vi.advanceTimersByTimeAsync(2000); expect(draft.reviews['e:1@x.example'].rev).toBe(rev)
+      expect(store.load).toHaveBeenCalledTimes(1)
+    } finally { vi.useRealTimers() }
+  })
+  it('the pending pull later fails: the automatic approval happens once', async () => {
+    vi.useFakeTimers()
+    try {
+      const g = pending(); make({ sync: vi.fn(() => g.p) })
+      redraw(); await vi.advanceTimersByTimeAsync(30000)
+      expect(item()).toBeUndefined()
+      g.reject(new Error('boom')); await vi.advanceTimersByTimeAsync(2000)
+      expect(item().decision).toBe('approved'); expect(item().note).toBe('Approved in Research')
+      const rev = draft.reviews['e:1@x.example'].rev
+      redraw(); await vi.advanceTimersByTimeAsync(2000); expect(draft.reviews['e:1@x.example'].rev).toBe(rev)
     } finally { vi.useRealTimers() }
   })
 })

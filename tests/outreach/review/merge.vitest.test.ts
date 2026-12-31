@@ -104,6 +104,17 @@ describe('rebaseAfterSync: the baseline is only what the sync result reports', (
     expect(b.records[bKey]).toEqual(recB); expect(b.synced[bKey]).toBe(1)
     expect(Object.keys(b.records[a].items).sort()).toEqual(['facts', 'script'])
   })
+  it('a newer revocation of Business facts from the account wins over an automatic approval made meanwhile', () => {
+    const auto = { decision: 'approved', profileRevision: 'a.example@r1', fingerprint: 'f', at: '2026-12-12T10:00:00.000Z', note: 'Approved in Research' }
+    const revoked = { decision: null, profileRevision: '', fingerprint: '', at: '2026-12-12T09:59:00.000Z' }
+    const cur = { [k]: rec(1, { facts: auto }) }
+    const win = rebaseAfterSync({}, cur, { [k]: rec(2, { facts: { ...revoked, at: '2026-12-12T10:05:00.000Z' } }) }, { [k]: 2 }, {})
+    expect(win.records[k].items.facts.decision).toBeNull(); expect(win.records[k].items.facts.note).toBeUndefined()
+    // an older revocation does not beat the approval; an approval the owner made themselves (no automatic note) is a real edit and is kept
+    expect(rebaseAfterSync({}, cur, { [k]: rec(2, { facts: revoked }) }, { [k]: 2 }, {}).records[k].items.facts.decision).toBe('approved')
+    const manual = { [k]: rec(1, { facts: { ...auto, note: '' } }) }
+    expect(rebaseAfterSync({}, manual, { [k]: rec(2, { facts: { ...revoked, at: '2026-12-12T10:05:00.000Z' } }) }, { [k]: 2 }, {}).records[k].items.facts.decision).toBe('approved')
+  })
   it('a prospect removed meanwhile stays removed, baseline included', () => {
     const b = rebaseAfterSync(sent, {}, sent, { [k]: 1 }, { [k]: 1 })
     expect(b.records[k]).toBeUndefined(); expect(b.synced[k]).toBeUndefined()
