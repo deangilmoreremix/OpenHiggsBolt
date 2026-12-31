@@ -1,22 +1,24 @@
 import { describe, it, expect } from 'vitest'
+import { rejectVar, revokeVar, approveVar } from '../../../apps/video-outreach/src/lib/outreach/research/approvedVars.js'
+import { approve as approveResearch, setOverride } from '../../../apps/video-outreach/src/lib/outreach/research/state.js'
 import { approve, override, revoke, statusOf } from '../../../apps/video-outreach/src/lib/outreach/review/approvals.js'
 import { AUTO_NOTE, ownerFactsOf, approveFactsFromResearch } from '../../../apps/video-outreach/src/lib/outreach/review/researchFacts.js'
 
 const NOW = '2026-12-31T10:00:00.000Z'
 const ctx = (over: Record<string, any> = {}) => ({ present: true, revision: 'acme.com@r1', fingerprint: 'f1', ...over })
-const typed = { overrides: { businessName: 'Stone Bakery' }, approved: {} }
+const typed = { overrides: { businessName: 'Stone Bakery' }, approved: {}, factsRevision: 'acme.com@r1' }
 
 describe('ownerFactsOf: only what the owner approved or typed counts', () => {
   it('is false for nothing, for an approval stamp alone, and for empty values', () => {
     expect(ownerFactsOf(undefined)).toBe(false)
     expect(ownerFactsOf({ approved: {}, overrides: {} })).toBe(false)
     expect(ownerFactsOf({ approved: { approvedAt: NOW }, overrides: {} })).toBe(false)
-    expect(ownerFactsOf({ approved: { vars: { a: '' }, testimonialPermission: false }, overrides: { city: '  ' } })).toBe(false)
+    expect(ownerFactsOf({ approved: { vars: { a: '' }, testimonialPermission: false }, overrides: { businessName: '  ' } })).toBe(false)
   })
   it('is true for a typed value, an approved value and a nested approved value', () => {
     expect(ownerFactsOf(typed)).toBe(true)
     expect(ownerFactsOf({ approved: { service: 'Cakes' } })).toBe(true)
-    expect(ownerFactsOf({ approved: { vars: { discount: '10%' } } })).toBe(true)
+    expect(ownerFactsOf({ approved: { vars: { discount: { decision: 'approved', value: '10%' } } } })).toBe(true)
   })
 })
 
@@ -51,7 +53,7 @@ describe('approveFactsFromResearch', () => {
   it('keeps its own approval up to date when only what the owner typed changed', () => {
     const auto = approveFactsFromResearch({}, 'p1', ctx(), typed, { now: NOW }).reviews
     expect(statusOf(auto.p1.items.facts, ctx({ fingerprint: 'f2' }))).toBe('needs_review')
-    const r = approveFactsFromResearch(auto, 'p1', ctx({ fingerprint: 'f2' }), { overrides: { businessName: 'Stone Bakery', city: 'Leeds' } }, { now: NOW })
+    const r = approveFactsFromResearch(auto, 'p1', ctx({ fingerprint: 'f2' }), { overrides: { businessName: 'Stone Bakery', city: 'Leeds' }, factsRevision: 'acme.com@r1' }, { now: NOW })
     expect(r.changed).toBe(true); expect(statusOf(r.reviews.p1.items.facts, ctx({ fingerprint: 'f2' }))).toBe('approved')
     expect(r.reviews.p1.items.facts.history.length).toBe(1)
   })
@@ -74,5 +76,56 @@ describe('approveFactsFromResearch', () => {
   it('only touches Business facts, and only for that prospect', () => {
     const r = approveFactsFromResearch({}, 'p1', ctx(), typed, { now: NOW }).reviews
     expect(Object.keys(r)).toEqual(['p1']); expect(Object.keys(r.p1.items)).toEqual(['facts'])
+  })
+})
+
+const REC = { id: 'c1', identity: 'acme.com', snapshot: { ref: 'acme.com', at: 'r1' }, approved: {}, overrides: {} }
+const recs = (r: any) => ({ c1: r }) as any
+
+describe('which Research decisions count', () => {
+  it('a rejected or revoked business variable is not an approval', () => {
+    const rej = rejectVar(recs(REC), 'c1', 'price', { value: '$10', typed: true }, { now: NOW })
+    expect(rej.ok).toBe(true); expect(ownerFactsOf(rej.research.c1)).toBe(false)
+    expect(approveFactsFromResearch({}, 'p1', ctx(), rej.research.c1, { now: NOW }).changed).toBe(false)
+    const ok = approveVar(recs(REC), 'c1', 'price', { value: '$10', typed: true }, { now: NOW })
+    expect(ownerFactsOf(ok.research.c1)).toBe(true)
+    const back = revokeVar(ok.research, 'c1', 'price', { now: NOW })
+    expect(back.ok).toBe(true); expect(ownerFactsOf(back.research.c1)).toBe(false)
+    expect(approveFactsFromResearch({}, 'p1', ctx(), back.research.c1, { now: NOW }).changed).toBe(false)
+  })
+  it('an approved variable decided against this profile revision approves; one from an earlier profile does not', () => {
+    const ok = approveVar(recs(REC), 'c1', 'price', { value: '$10', typed: true }, { now: NOW }).research.c1
+    expect(approveFactsFromResearch({}, 'p1', ctx(), ok, { now: NOW }).changed).toBe(true)
+    expect(approveFactsFromResearch({}, 'p1', ctx({ revision: 'acme.com@r2' }), ok, { now: NOW }).changed).toBe(false)
+  })
+  it('presentation settings are not business facts', () => {
+    for (const overrides of [{ font: 'Arial' }, { thumbImage: 'https://x.example/a.png' }, { color: '#0a5cff', tone: 'Friendly', slogan: 'Fresh' }]) {
+      expect(ownerFactsOf({ ...REC, overrides, factsRevision: 'acme.com@r1' })).toBe(false)
+      expect(approveFactsFromResearch({}, 'p1', ctx(), { ...REC, overrides, factsRevision: 'acme.com@r1' }, { now: NOW }).changed).toBe(false)
+    }
+  })
+  it('every business fact the page maker reads counts', () => {
+    for (const k of ['businessName', 'product', 'service', 'offer']) {
+      expect(ownerFactsOf({ ...REC, overrides: { [k]: 'x' }, factsRevision: 'r' }, 'r')).toBe(true)
+      expect(ownerFactsOf({ ...REC, approved: { [k]: 'x' }, factsRevision: 'r' }, 'r')).toBe(true)
+    }
+  })
+})
+
+describe('a refreshed profile with old owner values', () => {
+  it('stamps the revision when the owner decides a fact, not for a font', () => {
+    const a = setOverride(recs(REC), 'c1', 'businessName', 'Stone Bakery').c1
+    expect(a.factsRevision).toBe('acme.com@r1')
+    const f = setOverride(recs(REC), 'c1', 'font', 'Arial').c1; expect(f.factsRevision).toBeUndefined()
+    const ap = approveResearch(recs(REC), 'c1', { service: 'Cakes' }).c1; expect(ap.factsRevision).toBe('acme.com@r1')
+  })
+  it('does not make the FIRST approval for a profile read after the owner decided', () => {
+    const decided = setOverride(recs(REC), 'c1', 'businessName', 'Stone Bakery').c1
+    expect(approveFactsFromResearch({}, 'p1', ctx(), decided, { now: NOW }).changed).toBe(true)
+    const refreshed = ctx({ revision: 'acme.com@r2', fingerprint: 'f2' })
+    expect(approveFactsFromResearch({}, 'p1', refreshed, { ...decided, snapshot: { ref: 'acme.com', at: 'r2' } }, { now: NOW }).changed).toBe(false)
+  })
+  it('does not trust an old decision that has no revision stamp', () => {
+    expect(approveFactsFromResearch({}, 'p1', ctx(), { overrides: { businessName: 'Stone Bakery' }, approved: {} }, { now: NOW }).changed).toBe(false)
   })
 })

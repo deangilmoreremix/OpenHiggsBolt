@@ -23,6 +23,8 @@ describe('studio demo pages (/demos)', () => {
     }
     const caption = getDemoPage('caption-studio');
     expect(caption.deepDive && caption.deepDive.id).toBe('caption');
+    const downloader = getDemoPage('smartdownloader');
+    expect(downloader.deepDive && downloader.deepDive.id).toBe('media');
   });
 
   it('has a page for every studio demo, with the demo video and its recording on disk', () => {

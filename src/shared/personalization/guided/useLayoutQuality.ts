@@ -30,6 +30,7 @@ import type { DesignCollisionMove } from '../preview/placement/designCollisionFi
 import { effectiveLayerFont } from '../templates/brandFont'
 import { fontStackById } from '../preview/presets'
 import { splitSideFor } from '../preview/imagePresets'
+import { checkAccessibility, fixForIssue, withAccessibility } from '../preview/placement/a11y'
 import { useDesignCollisions } from './useDesignCollisions'
 import {
   compositionZones,
@@ -98,7 +99,7 @@ const SUBJECT_ZONES: Record<'left' | 'center' | 'right', Omit<ProtectedZone, 'id
 
 export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualityState {
   const ctx = useDemoPersonalize()
-  const { previewSettings: settings, source, setPreviewProtectedZones, applyPreviewPlacements, updatePreviewLayer, undoPreview, canUndoPreview } = ctx
+  const { previewSettings: settings, source, setPreviewProtectedZones, applyPreviewPlacements, updatePreviewLayer, updatePreviewComposition, undoPreview, canUndoPreview } = ctx
   const brand = inputProps?.brand ?? EMPTY_BRAND
   const videoUrl = inputProps?.videoUrl ?? null
   const isImageSource = Boolean(inputProps?.isImageSource)
@@ -188,7 +189,8 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     () => [...detectLayoutIssues(input, { glyphProbe: canvasGlyphProbe, fontFor: (layer) => fontStackById(effectiveLayerFont(layer, settings.brandFonts)) }), ...designIssues],
     [input, settings.brandFonts, designIssues],
   )
-  const report = useMemo(() => withLayoutQa(evaluateLayoutQuality(input), qaIssues), [input, qaIssues])
+  // Free readability checks (worst-case contrast, reading speed) join the placement report; review-only, never blocking.
+  const report = useMemo(() => withLayoutQa(withAccessibility(evaluateLayoutQuality(input), checkAccessibility(settings, brand)), qaIssues), [input, settings, brand, qaIssues])
 
   // With a VERIFIED subject area (a reviewed clip or one the customer marked), the
   // recommended placement is applied automatically so the default layout does not
@@ -254,22 +256,29 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
   }, [input, applyPreviewPlacements])
 
   const canFixIssue = useCallback((issue: QualityIssue) => {
+    // The end card's logo can be held back until what ghosts through it has faded out (no layer or design is touched).
+    if (issue.endCardFix && !issue.move) return (settings.endCardLogoDelay ?? 0) < issue.endCardFix.logoDelay
     // A planned move clears a design collision; it may also move a layer the customer placed by hand (with a preview, see `manualMoves`), never a locked one.
     if (issue.code === 'design-collision') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(issue.move && l && !l.locked) }
-    return correctionFor(issue, input) !== null
-  }, [input, settings.layers])
+    return correctionFor(issue, input) !== null || fixForIssue(issue, settings, brand) !== null
+  }, [input, settings, brand])
   const applyIssueFix = useCallback((issue: QualityIssue) => {
+    if (issue.endCardFix && !issue.move) {
+      if ((settings.endCardLogoDelay ?? 0) >= issue.endCardFix.logoDelay) return false
+      updatePreviewComposition({ endCardLogoDelay: issue.endCardFix.logoDelay })
+      return true
+    }
     if (issue.code === 'design-collision') {
       const l = settings.layers.find((x) => x.id === issue.layerId)
       if (!issue.move || !l || l.locked || issue.move.layerId !== l.id) return false
       updatePreviewLayer(l.id, movePatch(l, issue.move))
       return true
     }
-    const fix = correctionFor(issue, input)
+    const fix = correctionFor(issue, input) ?? fixForIssue(issue, settings, brand)
     if (!fix) return false
     updatePreviewLayer(fix.layerId, fix.patch)
     return true
-  }, [input, settings.layers, updatePreviewLayer])
+  }, [input, settings, brand, updatePreviewLayer, updatePreviewComposition])
 
   // One click for every safe correction: never a locked or hand-placed layer, one correction per layer.
   const applyAllSafe = useCallback(() => {
@@ -279,7 +288,7 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
       if (!id || touched.has(id) || issue.fixable) continue
       const layer = settings.layers.find((l) => l.id === id)
       if (!layer || layer.locked || layer.placementSource === 'manual') continue
-      const fix = correctionFor(issue, input)
+      const fix = correctionFor(issue, input) ?? fixForIssue(issue, settings, brand)
       if (!fix) continue
       updatePreviewLayer(fix.layerId, fix.patch)
       touched.add(id)
@@ -287,8 +296,11 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     const result = recommendPlacement(input)
     const items = result.proposals.filter((p) => p.moved && !touched.has(p.layerId))
     if (items.length) { applyPreviewPlacements(items); for (const p of items) touched.add(p.layerId) }
+    // A ghost at the end card's fade that no layer move clears (a design's own text, or a layer with no room): the logo enters later.
+    const hold = report.issues.reduce((m, i) => (i.endCardFix && !i.move ? Math.max(m, i.endCardFix.logoDelay) : m), 0)
+    if (hold > (settings.endCardLogoDelay ?? 0)) { updatePreviewComposition({ endCardLogoDelay: hold }); touched.add('end-card') }
     return touched.size
-  }, [report.issues, settings.layers, input, updatePreviewLayer, applyPreviewPlacements])
+  }, [report.issues, settings, brand, input, updatePreviewLayer, updatePreviewComposition, applyPreviewPlacements])
 
   const manualMoves = useMemo<ManualDesignMove[]>(() => {
     const out: ManualDesignMove[] = []

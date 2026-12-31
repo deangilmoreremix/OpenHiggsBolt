@@ -116,44 +116,80 @@ describe('row badges', () => {
 })
 
 describe('what the owner approved or typed in Research counts for Business facts', () => {
-  const typedName = () => { draft.research['1'].overrides = { businessName: 'Acme Bakery' } }
+  const REV = 'acme.example@t1'
+  const typedName = () => { draft.research['1'].overrides = { businessName: 'Acme Bakery' }; draft.research['1'].factsRevision = REV }
   const item = () => draft.reviews['e:1@x.example']?.items?.facts
-  it('a found profile alone stays "needs review"', () => {
-    redraw()
+  it('a found profile alone stays "needs review"', async () => {
+    await flush(); redraw()
     expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review'); expect(item()).toBeUndefined()
   })
-  it('a typed business name approves Business facts when the card is drawn, with a note, saved and without drawing again', () => {
-    typedName(); const before = saves; redraw()
+  it('a typed business name approves Business facts when the card is drawn, with a note, saved and without drawing again', async () => {
+    await flush(); typedName(); const before = saves; redraw()
     expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Approved/)
     expect(item().decision).toBe('approved'); expect(item().note).toBe('Approved in Research')
     expect(saves).toBeGreaterThan(before)
   })
-  it('the page maker\'s status is "approved" at once, even when the card was never drawn', () => {
-    typedName()
+  it('the page maker\'s status is "approved" at once, even when the card was never drawn', async () => {
+    await flush(); typedName()
     expect(panel.factsStatusOf(draft.contacts[0])).toBe('approved')
     expect(item().note).toBe('Approved in Research')
   })
-  it('only the prospect that has Research decisions is approved', () => {
-    typedName(); redraw()
+  it('only the prospect that has Research decisions is approved', async () => {
+    await flush(); typedName(); redraw()
     expect(panel.factsStatusOf(draft.contacts[2])).not.toBe('approved')
     expect(draft.reviews['e:3@x.example']).toBeUndefined()
   })
-  it('taking the approval back sticks: it is not approved again by itself', () => {
-    typedName(); redraw()
+  it('taking the approval back sticks: it is not approved again by itself', async () => {
+    await flush(); typedName(); redraw()
     click($('[data-outreach-review-item="1:facts"]'))
     expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Needs review/)
     redraw(); expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Needs review/)
     expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review')
+    expect(panel.factsHintOf(draft.contacts[0])).toBe('review')
   })
-  it('a refreshed profile asks for a second look and is not approved again by itself', () => {
-    typedName(); redraw()
+  it('a refreshed profile asks for a second look and is not approved again by itself', async () => {
+    await flush(); typedName(); redraw()
     draft.research['1'].snapshot = { ref: 'acme.example', at: 't2' }; redraw()
     expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Needs review/)
     expect($('[data-outreach-review]').textContent).toMatch(/need a second look/)
+    expect(panel.factsHintOf(draft.contacts[0])).toBe('review')
   })
-  it('typing more in Research keeps the automatic approval current', () => {
-    typedName(); redraw()
+  it('an old owner value does not approve a refreshed profile the first time either', async () => {
+    await flush(); typedName(); draft.research['1'].snapshot = { ref: 'acme.example', at: 't2' }; redraw()
+    expect(item()).toBeUndefined(); expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review'); expect(panel.factsHintOf(draft.contacts[0])).toBe('research')
+  })
+  it('typing more in Research keeps the automatic approval current', async () => {
+    await flush(); typedName(); redraw()
     draft.research['1'].overrides = { businessName: 'Acme Bakery', city: 'Leeds' }; redraw()
     expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Approved/)
+  })
+  it('a font choice alone is not an approval of Business facts', async () => {
+    await flush(); draft.research['1'].overrides = { font: 'Arial' }; draft.research['1'].factsRevision = REV; redraw()
+    expect(item()).toBeUndefined(); expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review')
+  })
+  it('does nothing until the saved reviews are loaded, then approves once and redraws', async () => {
+    document.body.replaceChildren(); mount = document.body.appendChild(el('div'))
+    let release: () => void = () => {}; const gate = new Promise<void>((r) => { release = r })
+    const slow = createReviewSync({ userId: () => user, idb: { ...mem(), get: async () => { await gate; return undefined } }, remote })
+    const research = { runner: { profileOf: () => ({ businessName: { value: 'Acme' } }) }, selected: new Set<string>(), approvedLogoFor: () => '' }
+    panel = createReviewPanel({ getDraft: () => draft, persist: () => { saves++ }, rerender: redraw, ui: ui as any, research: research as any,
+      helpers: { siteKey, fillTemplate, contactValues, emailFor, listLibrary: () => [], libraryDraft: () => null }, userId: () => user, getDb: async () => ({}), sync: slow })
+    typedName(); redraw()
+    expect(item()).toBeUndefined(); expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review'); expect(item()).toBeUndefined()
+    expect(remote.pushReviews).not.toHaveBeenCalled()
+    release(); await flush()
+    expect(item().decision).toBe('approved'); expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Approved/)
+  })
+  it('never runs two saves and syncs at once', async () => {
+    await flush(); let active = 0; let most = 0; const orig = panel.store.sync
+    panel.store.sync = async (...a: any[]) => { active++; most = Math.max(most, active); await tick(5); try { return await orig(...a) } finally { active-- } }
+    typedName(); redraw(); const p1 = panel.flush(); const p2 = panel.flush(); await Promise.all([p1, p2]); await flush()
+    expect(most).toBe(1)
+  })
+  it('asks the store for one save and one sync per drawing, however many prospects have decisions', async () => {
+    await flush(); draft.research['3'] = { contactId: '3', identity: 'other.example', status: 'complete', approved: {}, overrides: { businessName: 'Other' }, factsRevision: 'other.example@t9', snapshot: { ref: 'other.example', at: 't9' } }
+    typedName(); const before = saves
+    for (const x of draft.contacts) panel.factsStatusOf(x)
+    expect(saves).toBe(before + 1); expect(draft.reviews['e:3@x.example'].items.facts.decision).toBe('approved')
   })
 })

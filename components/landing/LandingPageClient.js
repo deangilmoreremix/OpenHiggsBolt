@@ -20,6 +20,6 @@ const FullStudio = dynamic(() => import('@/components/StandaloneShell'), {
 const isClerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 const AuthControls = isClerkEnabled ? LandingAuthControls : null;
 
-export default function LandingPageClient() {
-  return <LandingPage FullStudio={FullStudio} AuthControls={AuthControls} />;
+export default function LandingPageClient({ outcomes }) {
+  return <LandingPage FullStudio={FullStudio} AuthControls={AuthControls} outcomes={outcomes} />;
 }

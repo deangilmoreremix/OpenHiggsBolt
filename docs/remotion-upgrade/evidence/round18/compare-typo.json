@@ -1,0 +1,110 @@
+{
+ "italic": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 12831,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "italic-bg": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 153506,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "j-he": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 44363,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "j-ps": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 96277,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "j-ps-bg": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 500673,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "j-ps-outline": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 156945,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "j-ps0": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 96295,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "outline": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 22436,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "outline-italic": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 21480,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "ps-center": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 44398,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "rtl-ar-plain": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 21485,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "rtl-he-plain": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 23348,
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

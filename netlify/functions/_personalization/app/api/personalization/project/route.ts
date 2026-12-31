@@ -333,6 +333,12 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/** The table accepts fewer states than the app has: in-progress ones are saved as "generating", unknown ones as "idle". */
+function savedStatus(status: unknown): string {
+  if (status === 'personalizing-prompt' || status === 'processing') return 'generating'
+  return ['generating', 'complete', 'failed', 'error'].includes(status as string) ? (status as string) : 'idle'
+}
+
 export async function POST(req: NextRequest) {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), 30_000)
@@ -440,7 +446,7 @@ export async function POST(req: NextRequest) {
         p_generation: generation as never,
         p_output_type: typeof project.outputType === 'string' ? project.outputType : 'prompt',
         p_mode: typeof project.mode === 'string' ? project.mode : null,
-        p_status: typeof project.status === 'string' ? project.status : 'idle',
+        p_status: savedStatus(project.status),
         p_error_message: typeof project.errorMessage === 'string' ? project.errorMessage : null,
       })
 

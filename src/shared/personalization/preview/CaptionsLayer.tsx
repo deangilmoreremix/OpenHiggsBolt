@@ -3,16 +3,17 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig, useDelayRender } from 'r
 import { activeCue, captionWords, cueEntrance, type CaptionSettings } from './captions'
 import { TEXT_SHADOW } from './textStyle'
 import { fontStackById } from './presets'
-import { invalidateTextLayoutCache } from './textLayout'
+import { hasUnspacedScript, invalidateTextLayoutCache } from './textLayout'
 import { loadDesignFonts } from '../templates/typography'
 import { hexWithAlpha } from './effects'
 import { ACTIVE_WORD, visibleWordRange } from './capite/activeWord'
 import { scriptFor, withScriptFonts } from '../captions/scripts'
-import { clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captions/captionFit'
+import { captionLineStarts, clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captions/captionFit'
 import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
+import { analyzeRuns, pieceStarts, realRuns } from './OutlineStrokeUnderlay'
 
 /**
  * The caption line on screen at this frame, with the spoken word highlighted. Plain text, a rounded box and a text shadow, which
@@ -33,11 +34,60 @@ export const CaptionsLayer: React.FC<LayerProps> = (props) => {
   )
 }
 
+/**
+ * Captions sit above every overlay layer and its scrim (final52). Text layers stack up to z 6599 (`layerZIndex`) and carry a darkening scrim at their own z, so a
+ * caption at z 900 was darkened by the scrim of a headline above it in the PREVIEW while the export, which paints in document order with the captions after the
+ * layers, drew it white. The end card (z 10000) stays on top.
+ */
+export const CAPTION_Z = 9000
+
+/**
+ * A caption that must FIT (a line limit) is sized from a measurement of its font, so the render waits until the bundled font is loaded and the
+ * measurement cache is cleared, then draws again with the real widths. Without it the first frame (and so an exported frame) could be sized
+ * from a fallback font and wrap differently from the preview. Costs nothing when no line limit is set.
+ */
+function useFitFonts(active: boolean): void {
+  const { delayRender, continueRender } = useDelayRender()
+  const [handle] = useState(() => (active ? delayRender('Loading the caption fit font') : null))
+  const [, redraw] = useState(0)
+  const released = useRef(false)
+  const release = () => { if (handle !== null && !released.current) { released.current = true; continueRender(handle) } }
+  useEffect(() => {
+    if (!active) { release(); return undefined }
+    let live = true
+    const finish = () => {
+      if (!live) return
+      invalidateTextLayoutCache()
+      redraw((n) => n + 1)
+      release()
+    }
+    const ready = typeof document !== 'undefined' && document.fonts?.ready ? document.fonts.ready : Promise.resolve()
+    Promise.all([loadDesignFonts(), ready]).then(finish, finish)
+    return () => { live = false; release() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `release` only reads refs and the handle created once
+  }, [active])
+}
+
+/** A word written as its pieces, with a line break wherever the layout starts a new line inside it. */
+function cutAtBreaks(text: string, offset: number, breaks: ReadonlySet<number>, draw: (piece: string, before: number) => React.ReactNode): React.ReactNode {
+  const chars = [...text]
+  const out: React.ReactNode[] = []
+  let from = 0
+  let at = offset
+  chars.forEach((ch, k) => {
+    if (k > 0 && breaks.has(at)) { out.push(<React.Fragment key={out.length}>{draw(chars.slice(from, k).join(''), from)}<br /></React.Fragment>); from = k }
+    at += ch.length
+  })
+  out.push(<React.Fragment key={out.length}>{draw(chars.slice(from).join(''), from)}</React.Fragment>)
+  return out.length === 1 ? out[0] : out
+}
+
 const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }) => {
+  useFitFonts(Boolean(captions?.enabled && !captions.studio && typeof captions.style.maxLines === 'number'))
   const frame = useCurrentFrame()
   const { fps, width } = useVideoConfig()
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.
-  if (captions?.enabled && captions.studio) return <StudioCaptionLine studio={captions.studio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+  if (captions?.enabled && captions.studio) return <StudioCaptionLine studio={captions.studio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={CAPTION_Z} />
   if (!captions?.enabled || captions.cues.length === 0) return null
   const cue = activeCue(captions.cues, frame, fps)
   if (!cue) return null
@@ -51,6 +101,15 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }
   const words = captionWords(cue, frame, fps, st.highlight)
   const activeIdx = words.findIndex((w) => w.active)
   const [from, to] = st.windowed ? visibleWordRange(words.length, activeIdx) : [0, words.length]
+  // What the exporter draws differently in a right-to-left line (mirrored brackets, letter-spacing on numbers, see `realRuns`), decided once for the whole cue.
+  const runAnalysis = analyzeRuns(words.map((w) => w.text).join(' '), script.rtl)
+  const wordStarts = pieceStarts(words.map((w) => w.text))
+  // A script written without spaces (Japanese, Chinese, Thai, Korean): drawn in the shared layout's lines (explicit breaks), not wrapped by the browser, which breaks between any two
+  // syllables or ideographs; the exporter then drew a word split over two lines as one block (final43).
+  const lineStarts = !script.rtl && hasUnspacedScript(cue.text) && fit.layout.source === 'measured' && fit.layout.lines.length > 1 ? captionLineStarts(words.map((w) => w.text), fit.layout.lines) : null
+  const wordOffsets: number[] = []
+  words.reduce((n, w) => { wordOffsets.push(n); return n + w.text.length + 1 }, 0)
+  const breakSet = lineStarts ? new Set(lineStarts) : null
   const shown = words.map((w, i) => ({ w, i })).slice(from, to)
   const { opacity, rise } = cueEntrance(cue, frame, fps)
   const edge = Math.round(compH * 0.07)
@@ -64,13 +123,14 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }
       ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
-    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
+    <AbsoluteFill style={{ zIndex: CAPTION_Z, pointerEvents: 'none', opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
       <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place }}>
         <div
           data-testid="caption-line"
           style={{
             maxWidth: '100%',
             textAlign: 'center',
+            ...(breakSet ? { whiteSpace: 'nowrap' as const } : {}),
             ...(offsetPx ? { transform: `translateY(${offsetPx}px)` } : {}),
             fontFamily: withScriptFonts(captionFontStack(st.fontFamily, fontStackById(fontFamily)), script),
             ...(script.rtl ? { direction: 'rtl' as const } : {}),
@@ -99,7 +159,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }
             const pct = Math.round((w.progress ?? 0) * 100)
             return (
               <React.Fragment key={i}>
-                {n > 0 ? ' ' : null}
+                {n > 0 ? (breakSet?.has(wordOffsets[i] ?? -1) ? <br /> : ' ') : null}
                 <span
                   data-testid="caption-word"
                   data-active={w.active ? '1' : '0'}
@@ -112,7 +172,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }
                     ...(karaoke ? { background: `linear-gradient(90deg, ${st.highlightColor} ${pct}%, ${st.color} ${pct}%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' } : {}),
                   }}
                 >
-                  {w.text}
+                  {breakSet ? cutAtBreaks(w.text, wordOffsets[i] ?? 0, breakSet, (piece, before) => realRuns(piece, (wordStarts[i] ?? 0) + before, runAnalysis)) : realRuns(w.text, wordStarts[i] ?? 0, runAnalysis)}
                 </span>
               </React.Fragment>
             )

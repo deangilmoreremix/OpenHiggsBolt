@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Clerk sign-in settings, from the environment (see deploy/CLERK_SIGN_IN.md).
@@ -19,6 +20,11 @@ import java.util.List;
 @Slf4j
 @Component
 public class ClerkSettings {
+
+    /** Where the known sites return a user's own MuAPI key; {@code muapiKeyUrl} overrides. */
+    private static final Map<String, String> SITE_KEY_URLS = Map.of(
+            "https://clerk.smartvid.app", "https://smartvid.app/.netlify/functions/user-api-keys",
+            "https://clerk.go.smartvid.app", "https://go.smartvid.app/api/auth/muapi-key");
 
     private final boolean enabled;
     private final List<ClerkInstance> instances;
@@ -54,7 +60,7 @@ public class ClerkSettings {
         return sessionMaxMinutes;
     }
 
-    static List<ClerkInstance> parse(String json) {
+    public static List<ClerkInstance> parse(String json) {
         JSONArray array = JSON.parseArray(json);
         require(array != null && !array.isEmpty(), "expected a non-empty JSON array");
         List<ClerkInstance> result = new ArrayList<>();
@@ -72,15 +78,18 @@ public class ClerkSettings {
             String key = text(o, "publishableKey", "");
             require(key.startsWith("pk_"), "publishableKey must start with pk_");
             String upgradeUrl = text(o, "upgradeUrl", "");
+            String issuer = webUrl(trimSlash(text(o, "issuer", "")), "issuer");
+            String muapiKeyUrl = text(o, "muapiKeyUrl", SITE_KEY_URLS.getOrDefault(issuer, ""));
             result.add(new ClerkInstance(
-                    webUrl(trimSlash(text(o, "issuer", "")), "issuer"),
+                    issuer,
                     key,
                     webUrl(text(o, "signInUrl", ""), "signInUrl"),
                     upgradeUrl.isEmpty() ? "" : webUrl(upgradeUrl, "upgradeUrl"),
                     List.copyOf(origins),
                     rule.equals("feature"),
                     text(o, "paidFeature", "smartvideo_full_access"),
-                    text(o, "secretKey", "")));
+                    text(o, "secretKey", ""),
+                    muapiKeyUrl.isEmpty() ? "" : webUrl(muapiKeyUrl, "muapiKeyUrl")));
         }
         require(result.stream().map(ClerkInstance::issuer).distinct().count() == result.size(),
                 "issuers must be unique");

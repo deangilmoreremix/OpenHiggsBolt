@@ -17,6 +17,15 @@ describe('host bridge', () => {
   })
 })
 
+describe('personal pages card hint', () => {
+  const contacts = [{ id: 'a', firstName: 'Ann' }]
+  const hint = (kind: any) => txt(renderPersonalPagesCard({ contacts, available: true, busy: new Set<string>(), messages: {}, factsStatusOf: () => 'needs_review', factsHintOf: () => kind, create: vi.fn() }) as any)
+  it('sends the owner to Research when facts were never decided, and to the Review card after a withdrawal or refresh', () => {
+    expect(hint('research')).toMatch(/approve or type the business name in Research/)
+    const r = hint('review'); expect(r).toMatch(/approve Business facts in the Review card/); expect(r).not.toMatch(/business name in Research/)
+  })
+})
+
 describe('personal pages card', () => {
   const contacts = [{ id: 'a', firstName: 'Ann', company: 'Ann Co' }, { id: 'b', firstName: 'Bo', page: { pageId: 'abcdefgh12', contactId: 'ct1234', url: 'https://x.example/p/abcdefgh12?c=ct1234', status: 'draft' } }]
   const base = { contacts, available: true, busy: new Set<string>(), messages: {}, factsStatusOf: (c: any) => (c.id === 'a' ? 'needs_review' : 'approved') }

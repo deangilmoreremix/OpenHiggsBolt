@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Task 07, host side: the SmartReports tab listens for a handoff from its frame. It believes a message only from THAT frame, at THAT origin, and only a well-formed
-// one; it answers a hello with the actions it offers; and each action only opens a studio with the business filled in (SmartSales keeps its own purchase check).
+// Host side: the SmartReports tab draws the native studio (no iframe) for a buyer, offers it the direct actions, and checks what an audit says before any studio opens. Each
+// action only opens a studio with the business filled in (SmartSales keeps its own purchase check).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { ENTITLEMENTS } from '@/access/entitlements';
@@ -11,12 +11,15 @@ let access: Record<string, unknown>;
 vi.mock('@/access/SmartVideoAccessProvider', () => ({ useSmartVideoAccess: () => access }));
 const openPersonalize = vi.fn();
 vi.mock('@/src/shared/personalization/DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ({ openPersonalize }) }));
-import SmartReports from '../../src/apps/smartreports/SmartReports';
+const studio = vi.hoisted(() => ({ cfg: null as null | Record<string, any>, mounts: 0, destroyed: 0 }));
+vi.mock('../../apps/smartreports-brand/studio/index.js', () => ({
+  mountSmartReports: (_root: unknown, cfg: Record<string, unknown>) => { studio.cfg = cfg; studio.mounts += 1; return { destroy: () => { studio.destroyed += 1; } }; },
+}));
+vi.mock('../../apps/smartreports-brand/studio/studio.css', () => ({}));
+import SmartReports, { SMARTREPORTS_API, leadParams } from '../../src/apps/smartreports/SmartReports';
 
-const ORIGIN = 'https://smartreports.example.com';
 const requireEntitlement = vi.fn((_e: unknown, run: () => void) => run());
 const buyer = () => ({ isLoading: false, isPaid: true, isSuperUser: false, isSignedIn: true, userId: 'user_a', openUpgradeModal: () => {}, requireEntitlement });
-const answer = () => new Response(JSON.stringify({ url: `${ORIGIN}/_gate/exchange?token=T` }), { status: 200, headers: { 'content-type': 'application/json' } });
 const body = (over: Record<string, unknown> = {}) => ({
   business: { name: 'Acme Plumbing', website: 'https://acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber' },
   facts: [{ text: 'Describes itself as: Plumber', provenance: 'discovered', from: 'website', source: 'https://acme.example/', collectedAt: '2026-06-01T12:00:00.000Z' }],
@@ -25,38 +28,43 @@ const body = (over: Record<string, unknown> = {}) => ({
 const handoff = (action: string, payload: unknown = body()) => ({ type: 'smartreports:handoff', v: 1, action, payload });
 
 async function mount() {
-  vi.stubGlobal('fetch', vi.fn(async () => answer()));
+  studio.cfg = null; studio.mounts = 0; studio.destroyed = 0;
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('ok', { status: 200 })));
   const r = render(<SmartReports />);
-  await waitFor(() => expect(r.container.querySelector('iframe')).not.toBeNull());
-  const frame = r.container.querySelector('iframe') as HTMLIFrameElement;
-  const post = vi.spyOn(frame.contentWindow as Window, 'postMessage');
-  const send = (data: unknown, { origin = ORIGIN, source = frame.contentWindow }: { origin?: string; source?: Window | null } = {}) =>
-    act(() => { window.dispatchEvent(new MessageEvent('message', { data, origin, source })); });
-  return { ...r, frame, post, send };
+  await waitFor(() => expect(studio.cfg).not.toBeNull());
+  // What the studio does when a person presses a direct action: it calls cfg.onAction and shows what comes back.
+  const send = (data: unknown): string => {
+    const d = data as { action?: string; payload?: unknown } | null;
+    let said = '';
+    act(() => { said = studio.cfg?.onAction({ action: d?.action, payload: d?.payload }); });
+    return said;
+  };
+  return { ...r, send };
 }
 
-describe('SmartReports tab: messages from its frame', () => {
+describe('SmartReports tab: the native studio and its direct actions', () => {
   beforeEach(() => { access = buyer(); localStorage.clear(); sessionStorage.clear(); requireEntitlement.mockClear(); openPersonalize.mockClear(); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-  it('answers a hello with the offered actions, to the frame origin only', async () => {
-    const { send, post } = await mount();
-    send({ type: 'smartreports:hello', v: 1 });
-    expect(post).toHaveBeenCalledTimes(1);
-    expect(post.mock.calls[0]).toEqual([{ type: 'smartreports:host', v: 1, actions: ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'] }, ORIGIN]);
+  it('draws the studio for a buyer: this site\'s own API, the offered actions, no iframe, and no key in the page', async () => {
+    const { container } = await mount();
+    expect(container.querySelector('iframe')).toBeNull();
+    expect(studio.mounts).toBe(1);
+    expect(studio.cfg).toMatchObject({ api: SMARTREPORTS_API, view: 'audit', actions: ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'], ai: false });
+    expect(studio.cfg?.openaiKey()).toBe('');   // the route reads the saved key on the server
+    expect(container.querySelector('a[href*="github.com/deangilmoreremix/openhiggsbolt"]')).not.toBeNull();   // the AGPL source link stays
+    expect(vi.mocked(fetch).mock.calls.map((c) => String(c[0]))).toEqual([`${SMARTREPORTS_API}/health`]);   // wakes the on-demand service, nothing else
   });
 
-  it('ignores a message from another origin, another window, or of another shape', async () => {
-    const { send, post } = await mount();
+  it('ignores an action this site does not offer, a business without a name, or a payload of another shape', async () => {
+    const { send } = await mount();
     const events: string[] = []; const track = (e: Event) => events.push(e.type);
     window.addEventListener('storyboard:send-to', track); window.addEventListener('video-pages:open', track);
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    send({ type: 'smartreports:hello', v: 1 }, { origin: 'https://evil.example' });
-    send(handoff('thumbnail'), { origin: 'https://evil.example' });
-    send(handoff('thumbnail'), { source: window });
-    send(handoff('thumbnail'), { source: null });
-    send({ ...handoff('thumbnail'), v: 9 }); send(handoff('delete-everything')); send(handoff('thumbnail', { business: { name: '' } })); send('thumbnail'); send(null);
-    expect(post).not.toHaveBeenCalled(); expect(events).toEqual([]); expect(open).not.toHaveBeenCalled();
+    for (const bad of [handoff('delete-everything'), handoff('thumbnail', { business: { name: '' } }), handoff('thumbnail', 'not an object'), null, 'thumbnail']) {
+      expect(send(bad)).toMatch(/could not be opened/);
+    }
+    expect(events).toEqual([]); expect(open).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(HANDOFF_SLOT)).toBeNull(); expect(localStorage.getItem(BRIEFING_KEY)).toBeNull();
     window.removeEventListener('storyboard:send-to', track); window.removeEventListener('video-pages:open', track);
   });
@@ -192,21 +200,31 @@ describe('SmartReports tab: messages from its frame', () => {
     set.mockRestore();
   });
 
-  it('accepts at most ten handoffs a minute', async () => {
-    const { send } = await mount();
-    let n = 0; const on = () => { n++; }; window.addEventListener('storyboard:send-to', on);
-    for (let i = 0; i < 15; i++) send(handoff('thumbnail'));
-    expect(n).toBe(10);
-    window.removeEventListener('storyboard:send-to', on);
+  it('reads a business from Lead Finder as the free audit\'s prefill, only when it is a web address', async () => {
+    window.history.pushState(null, '', '/studio/smartreports?website=https%3A%2F%2Facme.example%2F&name=Acme%20Co&place=Austin');
+    const { container } = await mount();
+    expect(container.querySelector('iframe')).toBeNull();
+    const p = studio.cfg?.params as URLSearchParams;
+    expect([p.get('audit'), p.get('name'), p.get('place')]).toEqual(['https://acme.example/', 'Acme Co', 'Austin']);
+    expect(leadParams(`?website=${encodeURIComponent('javascript:alert(1)')}`).get('audit')).toBeNull();
+    window.history.pushState(null, '', '/');
   });
 
-  it('starts the frame on the free audit with a business from Lead Finder in the address', async () => {
-    window.history.pushState(null, '', '/studio/smartreports?website=https%3A%2F%2Facme.example%2F&name=Acme%20Co&place=Austin');
-    vi.stubGlobal('fetch', vi.fn(async () => answer()));
+  it('shows Unlock and draws nothing for someone without paid access', async () => {
+    access = { ...buyer(), isPaid: false };
+    studio.cfg = null; studio.mounts = 0;
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('ok')));
     const { container } = render(<SmartReports />);
-    await waitFor(() => expect(container.querySelector('iframe')).not.toBeNull());
-    const u = new URL((container.querySelector('iframe') as HTMLIFrameElement).src);
-    expect([u.searchParams.get('token'), u.searchParams.get('audit'), u.searchParams.get('name'), u.searchParams.get('place')]).toEqual(['T', 'https://acme.example/', 'Acme Co', 'Austin']);
-    window.history.pushState(null, '', '/');
+    expect(container.textContent).toMatch(/Unlock SmartReports/);
+    expect(container.querySelector('button')?.textContent).toBe('Unlock');
+    await Promise.resolve();
+    expect(studio.mounts).toBe(0); expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('goes back to Unlock when the service says the person is signed out, and takes the studio away', async () => {
+    const { container } = await mount();
+    act(() => { studio.cfg?.signIn(); });
+    await waitFor(() => expect(container.textContent).toMatch(/Unlock SmartReports/));
+    expect(studio.destroyed).toBe(1);
   });
 });

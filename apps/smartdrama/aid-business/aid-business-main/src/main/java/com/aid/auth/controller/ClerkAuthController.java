@@ -6,6 +6,7 @@ import com.aid.auth.service.AuthService;
 import com.aid.auth.strategy.impl.ClerkLoginStrategy;
 import com.aid.common.annotation.Anonymous;
 import com.aid.common.core.domain.AjaxResult;
+import com.aid.muapi.MuapiSiteKey;
 import jakarta.annotation.Resource;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +29,8 @@ public class ClerkAuthController {
     private ClerkSettings settings;
     @Resource
     private AuthService authService;
+    @Resource
+    private MuapiSiteKey siteKey;
 
     /** Public settings for the web app. Secret keys are never included. */
     @Anonymous
@@ -51,11 +54,15 @@ public class ClerkAuthController {
         LoginRequest request = new LoginRequest();
         request.setLoginType(ClerkLoginStrategy.TYPE);
         request.setAccessToken(clerkToken);
+        Object session;
         try {
-            return AjaxResult.success(authService.login(request));
+            session = authService.login(request);
         } catch (DuplicateKeyException firstSignInRace) {
-            return AjaxResult.success(authService.login(request));
+            session = authService.login(request);
         }
+        // Never fails the sign-in: see MuapiSiteKey.
+        siteKey.sync(clerkToken, null);
+        return AjaxResult.success(session);
     }
 
     /** Deletes the signed-in account. The current Clerk session token confirms it is the same person. */

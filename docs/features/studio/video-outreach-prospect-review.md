@@ -16,6 +16,9 @@ code:
   - apps/video-outreach/src/lib/outreach/review/researchFacts.js
   - apps/video-outreach/src/lib/outreach/review/savedBusiness.js
   - apps/video-outreach/src/lib/outreach/review/sync.js
+  - apps/video-outreach/src/lib/outreach/review/unifiedRemote.js
+  - apps/video-outreach/src/lib/outreach/review/approvalContract.js
+  - supabase/migrations/20261229090000_unify_outreach_approval_stores.sql
   - apps/video-outreach/src/lib/outreach/research/siteObservations.js
   - apps/video-outreach/src/lib/outreach/research/siteOpportunities.js
   - src/lib/outreach/profileContext.ts
@@ -27,17 +30,17 @@ code:
 ## What it does
 Four things on the Prospects step. (1) A prospect whose website matches a business already saved in Video Pages shows a "saved profile" chip (fresh, stale or device-local), and a Quick research on it is answered without a new site read (VO-P13). (2) When two prospects look like the same business, a duplicate notice offers merge, skip or keep both; nothing is merged automatically (VO-P14). (3) The Review card lists each prospect's facts, pictures, script, thumbnail, message and page; the user approves or takes back each item, an item that is missing must say why, and "approve all" is available (VO-P15). (4) Research > Website insights shows observations from the site and video ideas drawn from them, as drafts the user can copy; nothing is sent (VO-P17, VO-O15).
 
-Business facts follow Research: a business name, product, service or offer the owner approved or typed in Research also approves that prospect's "Business facts" in the Review card, so the personal page maker, which needs both, no longer stops a prospect whose Research is done. The approval is stamped "Approved in Research" in the approval history. It never approves what research only found, never undoes an item the owner approved, overrode or took back, and a refreshed research profile still asks for a second look (`review/researchFacts.js`).
+Business facts follow Research: a business name, product, service or offer the owner approved or typed in Research (or an approved business variable such as a price) also approves that prospect's "Business facts" in the Review card, so the personal page maker, which needs both, no longer stops a prospect whose Research is done. The approval is stamped "Approved in Research" in the approval history. It counts only those business facts: a font, colour, thumbnail picture, tone or slogan is presentation and never approves anything, and a variable that was rejected or taken back does not count. It never approves what research only found, never undoes an item the owner approved, overrode or took back, and a refreshed research profile still asks for a second look. A value the owner decided against an earlier profile (Research stamps `factsRevision` when a fact is typed or approved; variables carry their own revision) does not approve a newer profile, not even as the first approval, and an old decision with no stamp is not trusted: the owner confirms it in Research or in the Review card. Nothing is approved automatically until the saved reviews (this device and the account) have loaded and merged; the approval then runs once and the card redraws, and the save/sync runs one at a time. Rows in the Personal pages card are checked together, with one save and one sync. When facts are not approved, the Personal pages hint says to approve Business facts in the Review card if they were taken back or the profile was refreshed, and otherwise to approve or type the business name in Research (`review/researchFacts.js`, `ReviewPanel.js`).
 
 ## Where in the app
 Video Outreach > Prospects step. Needs the `video_outreach` purchase to create anything; others see a read-only sample.
 
 ## Depends on
-The shared discovery service (`/api/personalization/discover-assets`), saved business profiles from the Video Pages host (`profileContext.ts`, read through `__ovSavedBusinesses` in the harness), and, for account sync of approvals, migration `20261211090000_outreach_reviews.sql` (not applied).
+The shared discovery service (`/api/personalization/discover-assets`), saved business profiles from the Video Pages host (`profileContext.ts`, read through `__ovSavedBusinesses` in the harness), and, for account sync of approvals, the one shared approval store (`outreach_research_approvals`, created by `20261211100000_outreach_research_sync.sql`, shared with remix-new-editor). The Review card reads and writes only that store through `review/unifiedRemote.js`; the older pair (`outreach_prospect_reviews`, `outreach_business_profiles` from `20261211090000_outreach_reviews.sql`) is read as a fallback only and is never written. `20261229090000_unify_outreach_approval_stores.sql` copies existing rows across once (not applied).
 
 ## Verification status (from docs/video-outreach/FEATURE_MATRIX.md)
 - VO-P13, VO-P14, VO-P15, VO-P17: `runtime-verified-standin`. Drawn and run in real Chromium by `scripts/e2e-outreach/prospects.cjs` and `insights.cjs` at 1440x900 and 390x844, against a stand-in host page, stand-in Supabase and a fixed research profile. Results in `docs/outreach/browser-results/prospects.json` and `insights.json`. This is not a real business and not production.
-- VO-P16 (approvals synced to the account): `deployment-blocked` until the migration is applied; the Review card says "Not synced yet" until the tables exist.
+- VO-P16 (approvals synced to the account): `deployment-blocked` until the research-sync migration (`20261211100000_outreach_research_sync.sql`) is applied on the account's database; the Review card says "Not synced yet" until the tables exist.
 - VO-P18 (worker business profile mapping, shared with Video Pages): implemented, not runtime-verified (checked against fixtures shaped like the worker's output).
 - Insight rows from the worker's structured facts for real estate, restaurant menu, recruitment, FAQ and credibility opportunities (VO-O06, VO-O07, VO-O11..O13) are `deployment-blocked`: the worker must be redeployed with the structured-fact extractor.
 - Production-verified items: none.

@@ -27,14 +27,38 @@ public class MuapiKeyService {
         this.baseUrl = baseUrl;
     }
 
+    /** Marks a stored key that was copied from the user's site, so it follows changes made there. */
+    private static final String SITE = "site:";
+
     public void save(long userId, String apiKey) {
+        store(userId, apiKey, "");
+    }
+
+    /** Stores the key the user saved on their site. It replaces any key already held. */
+    public void saveFromSite(long userId, String apiKey) {
+        String value = apiKey == null ? "" : apiKey.trim();
+        if (fromSite(userId) && value.equals(find(userId))) return;
+        store(userId, value, SITE);
+    }
+
+    /** The site no longer has a key: drop the copy. A key typed into this app stays. */
+    public void removeFromSite(long userId) {
+        if (fromSite(userId)) remove(userId);
+    }
+
+    public boolean fromSite(long userId) {
+        AidUserMuapiKey row = mapper.selectById(userId);
+        return row != null && row.getKeyCipher() != null && row.getKeyCipher().startsWith(SITE);
+    }
+
+    private void store(long userId, String apiKey, String source) {
         String value = apiKey == null ? "" : apiKey.trim();
         if (!KEY.matcher(value).matches()) {
             throw new ServiceException("这不像是有效的 MuAPI API Key");
         }
         AidUserMuapiKey row = new AidUserMuapiKey();
         row.setUserId(userId);
-        row.setKeyCipher(cipher.encrypt(userId, value));
+        row.setKeyCipher(source + cipher.encrypt(userId, value));
         row.setUpdateTime(new Date());
         if (mapper.updateById(row) == 0) {
             row.setCreateTime(row.getUpdateTime());
@@ -71,7 +95,9 @@ public class MuapiKeyService {
         AidUserMuapiKey row = mapper.selectById(userId);
         if (row == null) return null;
         try {
-            return cipher.decrypt(userId, row.getKeyCipher());
+            String stored = row.getKeyCipher();
+            if (stored != null && stored.startsWith(SITE)) stored = stored.substring(SITE.length());
+            return cipher.decrypt(userId, stored);
         } catch (ServiceException unreadable) {
             log.warn("stored MuAPI key cannot be decrypted, userId={}", userId);
             return null;

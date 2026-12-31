@@ -1,0 +1,56 @@
+{
+ "lottie-sample-dots": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 45265,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "lottie-sample-dots-recolor": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 45291,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "lottie-sample-pulse": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 26157,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "lottie-sample-pulse-recolor": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 26180,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "lottie-sample-spinner": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 77034,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "lottie-sample-spinner-recolor": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 77255,
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

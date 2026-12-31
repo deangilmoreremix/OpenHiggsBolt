@@ -12,7 +12,7 @@ import { businessKey, contactKey, labelOf } from '../../lib/outreach/review/busi
 import { recordBusiness, seedFromBusiness, knownFromRegistry, knownFromLibrary } from '../../lib/outreach/review/registry.js';
 import { savedFor, hostGetters } from '../../lib/outreach/review/savedBusiness.js';
 import { createReviewSync, emptyState, STATUS, statusText } from '../../lib/outreach/review/sync.js';
-import { createSupabaseRemote } from '../../lib/outreach/review/remote.js';
+import { createUnifiedRemote } from '../../lib/outreach/review/unifiedRemote.js';
 import { mergeAll } from '../../lib/outreach/review/merge.js';
 import { approvalTrail } from '../../lib/outreach/review/trail.js';
 import { approveFactsFromResearch } from '../../lib/outreach/review/researchFacts.js';
@@ -29,20 +29,32 @@ const SYNC_DELAY_MS = 1500;
 export function createReviewPanel({ getDraft, persist, rerender, ui, research, helpers, userId, getDb, sync = null }) {
   const { el, button, card } = ui;
   const draft = () => getDraft();
-  const store = sync || createReviewSync({ userId, remote: createSupabaseRemote(getDb, userId) });
-  const st = { loaded: '', businesses: {}, bsynced: {}, synced: {}, status: STATUS.local, conflicts: {}, library: null, timer: null, busy: false, showAll: false };
+  const store = sync || createReviewSync({ userId, remote: createUnifiedRemote(getDb, userId) });
+  const st = { loaded: '', businesses: {}, bsynced: {}, synced: {}, status: STATUS.local, conflicts: {}, library: null, timer: null, busy: false, showAll: false, ready: false };
+  let loadP = null; let inflight = null; let again = false; let factsTurn = false;
   const reviews = () => draft().reviews || {};
   const setReviews = (next) => { draft().reviews = next; changed(); };
 
   const campaignKey = () => { const d = draft(); if (d.campaign?.id) return String(d.campaign.id); if (!d.reviewKey) { d.reviewKey = `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; } return d.reviewKey; };
   const recOf = (c) => draft().research?.[String(c.id)];
-  const ctxOf = (c) => {
+  const ctxOfNow = (c) => {
     const d = draft(); const rec = recOf(c); const profile = rec ? research.runner.profileOf(rec) : null; const link = (d.campaign?.links || []).find((l) => String(l.contactId) === String(c.id));
     const key = helpers.siteKey(c.website); const logo = research.approvedLogoFor?.(c) || (key && d.siteLogos?.[key]) || profile?.brand?.logos?.[0]?.value || '';
     const bg = c.backgroundImage || rec?.selectedBackground || (key && d.siteShots?.[key]) || '';
     return contextFor({ researchRec: rec, profile, hasLogo: !!logo, hasBackground: !!bg, assetUrls: [logo, typeof bg === 'string' ? bg : JSON.stringify(bg || '')],
       scriptText: helpers.fillTemplate(d.greeting, helpers.contactValues(c), d.fallbacks), messageText: helpers.emailFor({ email: d.email, fallbacks: d.fallbacks, contact: c, link: link?.link || '' }).text,
       thumbnailUrl: link?.thumbnailUrl || '', pageUrl: link?.pageLink || '' });
+  };
+  // One studio render reads every prospect's context twice (the chip on the prospect row, then the Review card), and each read builds the script and the
+  // email text, so a render did the same work twice per prospect (VO-10 gap fix, the slow approval step). The studio calls beginRender() at the start of a
+  // render; the result is shared only until this card has been drawn (or the turn ends). Without beginRender (any other caller) nothing is remembered.
+  let turn = null;
+  const beginRender = () => { turn = new Map(); queueMicrotask(() => { turn = null; }); };
+  const ctxOf = (c) => {
+    if (!turn) return ctxOfNow(c);
+    const k = String(c.id);
+    if (!turn.has(k)) turn.set(k, ctxOfNow(c));
+    return turn.get(k);
   };
   const rowsOf = () => (draft().contacts || []).map((c) => ({ c, ck: contactKey(c), bk: businessKey(c), ctx: ctxOf(c) }));
 
@@ -61,6 +73,8 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
    * page maker asks, so it never redraws by itself: it only saves and syncs what it changed. Cheap for the usual prospect: no Research decisions, nothing to look at.
    */
   function approveFactsFromResearchFor(contacts) {
+    // Not before the saved reviews (this device and the account) have been merged in: an approval made on a stale copy would clash with the one from another device.
+    if (!st.ready) return false;
     let next = reviews(); let any = false;
     for (const c of contacts) {
       const rec = recOf(c); if (!rec) continue;
@@ -71,29 +85,51 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     if (any) { draft().reviews = next; persist(); scheduleSync(); }
     return any;
   }
+  /** All prospects once per turn (one save and one sync, however many rows ask: the Personal pages card asks once per row). */
+  function approveFactsOnce({ force = false } = {}) {
+    if (factsTurn && !force) return false;
+    factsTurn = true; queueMicrotask(() => { factsTurn = false; });
+    return approveFactsFromResearchFor(draft().contacts || []);
+  }
+  /** Waits for the first load, then runs one save + sync at a time; a request made meanwhile runs once more afterwards (never two at once). */
   async function flush() {
+    if (loadP) await loadP;
+    return runFlush();
+  }
+  function runFlush() {
+    if (inflight) { again = true; return inflight; }
+    inflight = (async () => { try { do { again = false; await flushOnce(); } while (again); } finally { inflight = null; } })();
+    return inflight;
+  }
+  async function flushOnce() {
     const key = campaignKey(); const d = draft();
     let biz = st.businesses;
     for (const c of d.contacts || []) biz = recordBusiness(biz, c, recOf(c), { campaignKey: key, campaignName: d.name });
     st.businesses = biz;
+    const sent = d.reviews; // what this run sends (compared afterwards to see whether anything changed meanwhile)
     const state = { records: reviews(), synced: st.synced, businesses: biz, bsynced: st.bsynced };
     await store.save(key, state);
     const r = await store.sync(key, state);
     st.status = r.status; st.conflicts = r.conflicts; st.synced = r.state.synced; st.businesses = r.state.businesses; st.bsynced = r.state.bsynced;
-    if (JSON.stringify(r.state.records) !== JSON.stringify(reviews())) { d.reviews = r.state.records; persist(); }
+    // Only take the merged copy when nothing was changed while the sync ran; otherwise the owner's newer click would be overwritten, so go round once more instead.
+    if (d.reviews !== sent) again = true;
+    else if (JSON.stringify(r.state.records) !== JSON.stringify(reviews())) { d.reviews = r.state.records; persist(); }
     rerender();
   }
   /** Once per account and campaign: read the device copy, merge it with the draft, then try the account store. */
   function ensureLoaded() {
     const tag = `${userId() || ''}|${campaignKey()}`;
-    if (st.loaded === tag) return; st.loaded = tag;
-    (async () => {
+    if (st.loaded === tag) return; st.loaded = tag; st.ready = false;
+    const mine = (async () => {
       const local = await store.load(campaignKey());
       const m = mergeAll(reviews(), local.records, local.synced);
       draft().reviews = m.merged; st.synced = local.synced; st.businesses = local.businesses; st.bsynced = local.bsynced;
       st.library = null; st.status = userId() ? st.status : STATUS.signedOut;
-      await flush();
-    })().catch(() => { st.status = STATUS.error; rerender(); });
+      if (st.loaded !== tag) return;
+      st.ready = true; approveFactsFromResearchFor(draft().contacts || []); // the automatic approvals wait for this point, then the flush below saves, syncs and redraws
+      await runFlush();
+    })().catch(() => { if (st.loaded === tag) { st.ready = true; st.status = STATUS.error; } rerender(); });
+    loadP = mine;
   }
   const library = () => {
     if (!st.library) { try { st.library = knownFromLibrary(helpers.listLibrary().map((e) => ({ id: e.id, name: e.name, contacts: helpers.libraryDraft(e.id)?.contacts || [] })), { exceptCampaignId: draft().campaign?.id || '' }); } catch { st.library = []; } }
@@ -179,8 +215,11 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     return box;
   }
   function render() {
+    try { return renderCard(); } finally { turn = null; }
+  }
+  function renderCard() {
     ensureLoaded();
-    approveFactsFromResearchFor(draft().contacts || []);
+    approveFactsOnce({ force: true }); // the card always looks again; the per-row status lookups after it in this turn do not
     const d = draft(); const root = card('Review and approve', 'Check what each prospect will get before you generate. Click an item to approve it, click again to take it back. Missing items ask you why before you go ahead.');
     root.setAttribute('data-outreach-review', '');
     const rows = rowsOf(); if (!rows.length) return root;
@@ -214,6 +253,8 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     return root;
   }
   /** The review state of one prospect's business facts: needs_review | approved | exception | overridden (the personal page uses only approved ones). */
-  const factsStatusOf = (c) => { approveFactsFromResearchFor([c]); return statuses(reviews(), contactKey(c), ctxOf(c)).facts; };
-  return { render, duplicateNotice, rowBadges, flush, state: st, store, factsStatusOf };
+  const factsStatusOf = (c) => { ensureLoaded(); approveFactsOnce(); return statuses(reviews(), contactKey(c), ctxOf(c)).facts; };
+  /** Where an owner fixes unapproved facts: 'review' when Business facts were already decided once (withdrawn, or the profile was refreshed since), where typing in Research would not bring the approval back; otherwise 'research'. */
+  const factsHintOf = (c) => (reviews()[contactKey(c)]?.items?.facts ? 'review' : 'research');
+  return { render, beginRender, duplicateNotice, rowBadges, flush, state: st, store, factsStatusOf, factsHintOf };
 }

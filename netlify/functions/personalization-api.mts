@@ -192,6 +192,7 @@ export const config: Config = {
     '/api/v1/upload_file',
     '/api/media/shotcraft/*',
     '/api/media/remote',
-    '/api/outreach/*',
+    // Only this one: /api/outreach/campaigns* are Next.js routes, and a wildcard here answered them with 404.
+    '/api/outreach/site-shot',
   ],
 }
