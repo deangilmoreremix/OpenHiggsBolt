@@ -3,7 +3,7 @@ name: Personalize window showcase (films and feature recordings)
 area: landing
 status: live
 added: 2026-12-30
-pr: deangilmoreremix/OpenHiggsBolt#0
+pr: deangilmoreremix/OpenHiggsBolt#589
 route: Landing page > "Any video, made for one business" (below the personalized video stats)
 code:
   - components/landing/PersonalizationShowcaseSection.tsx
