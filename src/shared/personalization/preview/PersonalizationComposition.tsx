@@ -595,7 +595,6 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 />
               </Sequence>
             ))}
-            {envOn && segments.map((s, i) => <React.Fragment key={`snd${i}`}>{videoSound({ startFrame: s.from, endFrame: s.from + s.length, trimFrames: s.trimBefore, mediaRate: s.rate })}</React.Fragment>)}
           </>
         )
       }

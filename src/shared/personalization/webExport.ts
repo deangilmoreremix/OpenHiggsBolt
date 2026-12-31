@@ -21,6 +21,7 @@
 import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
 import { withTextShadowAlphaFix } from './templates/designs/webExportCompat/textShadowAlpha'
+import { withExportRenderScale } from './templates/designs/webExportCompat/exportRenderScale'
 import type {
   CanRenderMediaOnWebOptions,
   CanRenderMediaOnWebResult,
@@ -710,7 +711,7 @@ async function exportPersonalizedVideoPrepared(
     // for every later transparent render: revoking it (what the cleanup does) made the 3rd transparent export of a session fail with
     // "Color/alpha splitter worker error". That URL exists once per page, not per render, and a transparent render has no AAC worker to clean up.
     const cleanup: typeof withWorkerBlobCleanup = transparent ? (run) => run() : withWorkerBlobCleanup
-    const result = await stall.guard(cleanup(() => withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
+    const result = await stall.guard(cleanup(() => withExportRenderScale(scale, () => withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
@@ -739,7 +740,7 @@ async function exportPersonalizedVideoPrepared(
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
         onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
-    }))))
+    })))))
     const blob = await stall.guard(result.getBlob())
     if (withLibrary) {
       // The animations run in the studio's sandboxed export page: render them over the finished video (and around it, for intros and outros).
