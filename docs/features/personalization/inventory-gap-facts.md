@@ -24,4 +24,6 @@ Everything here comes from what the website itself states. Nothing is calculated
 | Demo videos on a product or service | `video` tags and YouTube/Vimeo embeds on a page about exactly one item | Services & offers tab, "demo video on its page" |
 | Identity check | The picked business record compared with the site's name, phone, address and city | A line above the found-content tabs |
 
+The check compares the search result the person picked, and remembers it when they then search that result's website. When only a website was typed there is nothing to compare, so no check is shown.
+
 Limits: the worker fields need worker build 2026.12.14 or later, which is built but not deployed. Until it is, these rows simply do not appear. The identity check works today because it uses data the app already has.
