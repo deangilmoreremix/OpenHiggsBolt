@@ -11,7 +11,7 @@ import { sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
 let latest: any = null
 function Host() {
   const [pub, setPub] = useState<any>({})
-  return <PublishPanel page={{ title: 'T' }} publish={pub} onChange={(n: any) => { latest = n; setPub(n) }} />
+  return <PublishPanel origin="https://example.test" page={{ title: 'T' }} publish={pub} onChange={(n: any) => { latest = n; setPub(n) }} />
 }
 
 // Simulates typing one character at a time through React's value setter, as a browser does.

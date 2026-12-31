@@ -59,7 +59,7 @@ export function answersByRuleKey(rules: Rules | undefined, answers: Record<strin
     // fall back to a case- and punctuation-insensitive match (equal, else the key as a whole word of the stored label).
     const nk = normKey(key)
     const stored = Object.keys(answers || {})
-    const alias = stored.find((k) => normKey(k) === nk) || stored.find((k) => wordsOf(k).includes(key.toLowerCase()))
+    const alias = stored.find((k) => normKey(k) === nk) || (() => { const w = stored.filter((k) => wordsOf(k).includes(key.toLowerCase())); return w.length === 1 ? w[0] : undefined })()
     if (alias !== undefined) out[key] = answers[alias]
   })
   return out

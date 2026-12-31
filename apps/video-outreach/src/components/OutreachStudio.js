@@ -3944,10 +3944,14 @@ export function OutreachStudio() {
         customers: (draft.contacts || []).slice(0, 200).map((c) => ({ id: c.id, firstName: c.firstName, lastName: c.lastName, company: c.company, email: c.email, website: c.website, jobTitle: c.jobTitle, city: c.city })),
       });
       if (picked) {
+        const previousMaster = draft.personalPages?.masterPageId || draft.hostPage?.id || '';
+        const madePages = (draft.contacts || []).filter((c) => c.page).length;
         draft.hostPage = { id: picked.id, url: picked.url, title: picked.title || '', published: !!picked.published };
         draft.personalPages = { ...(draft.personalPages || {}), masterPageId: picked.id };
         persist();
         notice = picked.published ? 'Page saved in Video Pages.' : 'Page saved in Video Pages as a draft. Nothing is published until you choose it.';
+        // A different master leaves prospect pages made from the old one as they were: say so instead of letting them look current.
+        if (previousMaster && previousMaster !== picked.id && madePages) notice += ` ${madePages} prospect page${madePages === 1 ? ' was' : 's were'} made from the previous page and still use it. Prepare them again to use this one.`;
       }
     } catch (err) {
       notice = `Video Pages could not open: ${err?.message || err}`;
@@ -4857,7 +4861,7 @@ export function OutreachStudio() {
     fresh.addEventListener('click', () => openCreateDynamic());
     head.append(face, title);
     // Video Pages straight from the hub: no prospect video is needed. The host window takes an empty video
-    // (the page keeps an editable video placeholder; a video from the media library or a link is chosen inside it).
+    // (a video from the media library, an upload or a link is chosen inside the window).
     if (hostPages()) {
       const pagesBtn = button('Video Pages', { small: true });
       pagesBtn.setAttribute('data-outreach-video-pages', '');

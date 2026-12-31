@@ -11,7 +11,7 @@ code:
 ---
 
 ## What it does
-The Videos hub of Video Outreach now has a "Video Pages" button next to "Create Dynamic Video". It opens the same Video Pages window (all templates, the Puck editor, saved pages) without a prospect video, so a customer does not have to record or generate anything first. The video is chosen inside the window (media library, uploaded video or a link), or left as an editable placeholder.
+The Videos hub of Video Outreach now has a "Video Pages" button next to "Create Dynamic Video". It opens the same Video Pages window (all templates, the Puck editor, saved pages) without a prospect video, so a customer does not have to record or generate anything first. The video is chosen inside the window (media library, uploaded video or a link). A page needs a video or picture before it can be created.
 
 ## Where in the app
 Studios > Video Outreach > Videos (the hub header).

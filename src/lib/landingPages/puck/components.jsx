@@ -1065,7 +1065,7 @@ export function PageImage({ src: rawSrc, alt, rounded = 'yes', fit, focusX, focu
   const look = imageLook({ fit, focusX, focusY, ratio, imgWidth, imgHeight });
   const attrs = index >= 0 ? imageAttrs({ index, ...look.size }) : { loading: 'lazy', ...look.size };
   const resp = optimise === 'yes' || optimise === true ? responsiveImage(url) : null;
-  return <img className={`pk-image${rounded === 'yes' ? ' pk-image--round' : ''}${look.className}`} src={resp?.src || url} {...(resp?.srcSet ? { srcSet: resp.srcSet, sizes: resp.sizes } : {})} alt={alt || ''} style={look.style} {...attrs} />;
+  return <img className={`pk-image${rounded === 'yes' ? ' pk-image--round' : ''}${look.className}`} src={resp?.src || url} {...(resp?.srcSet ? { srcSet: resp.srcSet, sizes: resp.sizes } : {})} alt={alt || ''} style={look.style} {...attrs} {...(resp?.srcSet ? { onError: (e) => { const el = e.currentTarget; if (el.getAttribute('src') !== url) { el.removeAttribute('srcset'); el.src = url; } } } : {})} />;
 }
 
 /** Text with a tick list and a button next to a picture (e.g. "See it in action" with a laptop mock-up), or a banner with a photo behind it. */
