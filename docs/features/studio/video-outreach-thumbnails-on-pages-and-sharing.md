@@ -18,6 +18,8 @@ code:
   - src/lib/outreach/personalPagePublish.ts
   - src/lib/landingPages/enhance/variants.js
   - src/lib/landingPages/enhance/publishing.js
+  - src/lib/landingPages/puck/components.jsx
+  - tests/outreach/personalLinkHostPlayer.vitest.test.tsx
   - app/p/[slug]/page.tsx
   - tests/outreach/bulk/pageShare.vitest.test.ts
   - tests/outreach/personalLink.vitest.test.ts
@@ -45,6 +47,7 @@ Each prospect's own thumbnail now goes to their own video page. It is the pictur
 ## Which link the owner copies
 - Until a prospect's personal page is published, their link is the video page (`/watch/<id>?c=...`), exactly as before.
 - Once their page is ticked AND published (status "Approved, published" in the table), the "Open landing page" button, Copy link, the share modal, the links CSV, the "Page link" column of the campaign export, email text and the share pack all use that page (`/p/<page id>?c=<contact id>`: forms and the video-reply block). `publishedPageUrl` in `personalLink.js` decides; it reads the review rows and never changes an approval.
+- **The published `/p/` page plays the campaign video.** A page made through the app host stores the campaign's `/watch/<id>` address as its video. `VideoPlayer` in `src/lib/landingPages/puck/components.jsx` recognises that address (on this site, not in the editor preview, not "still only") and shows the campaign player in an iframe built by `outreachPlayerSrc` (the studio's own renderer uses the same helper): `/watch/<id>?embed=1` plus the prospect's greeting and website-background parameters, and their outreach contact id handed over as `pc` -> `c` (on a `/p/` page `c` is the page's own contact). Any other video (a file, HLS, YouTube/Vimeo/Wistia) stays a native player. The iframe is set in the browser after the page is shown, so the server HTML and first render agree. Not checked in a real browser or on production: `/watch/` is served by the Smart Video site, and the iframe depends on that site allowing the page to frame it.
 - A draft, an approved-but-not-published, an unticked or an out-of-date page (new thumbnail since) is never used; that prospect keeps the `/watch/` link.
 - A plain `/watch/` link also carries `thumb=<the prospect's own https still>`. The page host reads it for the link preview picture (og:image / twitter:image) and accepts it only from its own storage; any other value is ignored and today's picture is shown. This app does not serve `/watch/` itself, so the host (the Remix editor site's `netlify/edge-functions/watch-embed.js`) must carry the matching change.
 

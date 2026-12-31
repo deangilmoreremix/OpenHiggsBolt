@@ -26,6 +26,7 @@ import { thankYouText } from '../enhance/sales.js';
 import { BookingEmbed, ButtonBookingEmbeds } from './bookingEmbed.jsx';
 import { newProgress, resetProgress, stepProgress, completionCredited } from '../enhance/watchProgress.js';
 import { createPlayGate } from '../enhance/playGate.js';
+import { outreachCampaignId, outreachPlayerSrc } from '../../../../apps/video-outreach/src/lib/outreach/landingPage.js';
 
 
 export function useTokens() {
@@ -63,7 +64,35 @@ export const isPlayableVideo = (u) => !!httpsMedia(u) && !IMAGE_PATH.test(pathOf
  * The user's own picture (slotImage, then the page poster) beats the design's picture. `bakedPlay` says the design's
  * picture already draws a play button, so the overlay is only added over the user's own pictures.
  */
-export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '' }) {
+/**
+ * The video slot of a published page. A Video Outreach campaign's video is its personal player (/watch/<id>, an HTML page: each prospect's greeting and website background), which a
+ * native <video src> cannot play, so a page whose video is a campaign address embeds the player in an iframe instead (the same helper the studio's own page renderer uses; `pc` in
+ * the page link is handed to the player as its contact id). Every other video (a file, HLS, an approved YouTube/Vimeo/Wistia link) goes to the player below, unchanged.
+ * The address is only trusted when it is on this site; the iframe is set after the page is shown in the browser, so the server HTML and the first browser render agree.
+ */
+export function VideoPlayer(props) {
+  const { page, preview } = usePage();
+  const viewer = useViewer();
+  const campaign = !preview && viewer?.type !== 'still' && !!outreachCampaignId(page?.video_url, '');   // "still only" never plays a video, the personal player included
+  const [frame, setFrame] = useState({ ready: false, src: '' });
+  const videoUrl = page?.video_url;
+  useEffect(() => {
+    if (!campaign) return;
+    setFrame({ ready: true, src: outreachPlayerSrc(videoUrl, window.location.search, window.location.origin) || '' });
+  }, [campaign, videoUrl]);
+  if (campaign && (!frame.ready || frame.src)) {
+    return (
+      <div className="pk-video pk-video--embed" data-video-kind="campaign">
+        <div className="pk-embed"><div className="pk-embed-stage">
+          {frame.src ? <iframe src={frame.src} title={page?.title || 'Video'} allow="autoplay; fullscreen; clipboard-write" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : null}
+        </div></div>
+      </div>
+    );
+  }
+  return <NativeVideoPlayer {...props} />;
+}
+
+function NativeVideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '' }) {
   const { page, handlers, preview } = usePage();
   const viewer = useViewer();
   const fired = useRef(new Set());
