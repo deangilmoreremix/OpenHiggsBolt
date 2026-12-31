@@ -19,7 +19,7 @@ Two fixes. (1) The Leads tab "Match score" is now the same as the "Try it with s
 Video Pages > My pages > the page > Leads; Video Pages editor > Interactive moments, then Save or Publish.
 
 ## Depends on
-No migration and no new setting. The quality check message now names the field it found the problem in ("has a broken {{token}} in its "cues" text").
+No migration and no new setting. The quality check no longer reads the closing braces of a cue stored as JSON text as a broken {{token}}, so a page with interactive-video cues can be saved.
 
 ## How to test
 `npx vitest run src/lib/landingPages/__tests__/enhanceQuality.test.js src/apps/video-pages/__tests__/QualificationLeads.test.tsx`
