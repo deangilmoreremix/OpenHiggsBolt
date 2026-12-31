@@ -17,6 +17,7 @@ import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
 import PersonalizedReelsGallery from './PersonalizedReelsGallery';
 import PersonalizedStatsSection from './PersonalizedStatsSection';
+import PersonalizationShowcaseSection from './PersonalizationShowcaseSection';
 import FreeStylesShowcase from './FreeStylesShowcase';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
@@ -229,6 +230,9 @@ export default function LandingPage({ FullStudio, AuthControls, outcomes }) {
 
       {/* ── Sourced personalized video stats, one clip per figure ── */}
       <PersonalizedStatsSection />
+
+      {/* ── The Personalize window: hero film, group films and one clip per feature ── */}
+      <PersonalizationShowcaseSection />
 
       {/* ── Before/after: landing demos personalized for sample businesses ── */}
       <PersonalizedReelsGallery />

@@ -34,6 +34,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Landing workflow story | landing | live | /#workflow | 2026-12-02 | [page](landing/workflow-story.md) |
 | Made free in your browser (counts, captions, scenes, transitions, designs, looks, photo styles, layouts, shapes, sound effects) | landing | beta | Landing page > "Made free in your browser" (directly under "Personalized for every business") | 2026-12-02 | [page](landing/free-styles-showcase.md) |
 | Main overview video (landing page) | landing | live | Landing page > Hero, directly under the headline copy (above the looping animation), deep link /#vsl | 2026-12-03 | [page](landing/vsl-video.md) |
+| Personalize window showcase (films and feature recordings) | landing | live | Landing page > "Any video, made for one business" (below the personalized video stats) | 2026-12-30 | [page](landing/personalization-showcase.md) |
 | Personalized for every business (before/after reels) | landing | live | Landing page > "Personalized for every business" (below the trust strip) | 2026-11-30 | [page](landing/personalized-reels-gallery.md) |
 | Practice studio edits carry into the full editor | landing | beta | / (demo cards) > Personalize > Practice studio > Make > Open the full editor with my details | 2026-12-27 | [page](landing/practice-studio-full-editor-handoff.md) |
 | Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
