@@ -33,7 +33,8 @@ if (STRIPE_SECRET_KEY) {
 const IDEMPOTENCY_TABLE = 'stripe_webhook_events';
 
 // Entitlement keys that may be granted from checkout session metadata.
-const METADATA_ENTITLEMENT_KEYS = new Set<string>(Object.values(ENTITLEMENTS));
+// apps_studio_training (AI Apps) is sold by checkout link but is not in ENTITLEMENTS.
+const METADATA_ENTITLEMENT_KEYS = new Set<string>([...Object.values(ENTITLEMENTS), 'apps_studio_training']);
 
 // Events whose side effects are applied to Supabase. Everything else (including
 // payment_intent.succeeded) is acknowledged without mutation.
