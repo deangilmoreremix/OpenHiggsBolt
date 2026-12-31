@@ -61,6 +61,7 @@ STYLE = '''<style>
 .oc-card h3 b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #0b0d17;background:#ff5a3c;color:#fff;font-size:.95rem}
 .oc-card small{display:block;margin:0 0 6px;opacity:.65}.oc-card ul{margin:0;padding-left:18px;font-size:.92rem}
 #offer .price-card{max-width:720px;margin:0 auto;text-align:center}
+#offer .price-card .btn{max-width:100%;box-sizing:border-box;white-space:normal}
 .oc-good{text-align:left;font-size:.85rem;opacity:.8;padding-left:18px}
 .oc-all{margin:34px auto 0;max-width:900px}.oc-all summary{cursor:pointer;text-align:center;font-weight:800}
 @media(max-width:1000px){.oc-card{width:calc(50% - 22px)}.oc-card::after{display:none}}
