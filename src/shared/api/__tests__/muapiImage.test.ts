@@ -203,7 +203,7 @@ describe('MuAPIImageClient.generate — submit + poll happy path', () => {
     expect(body.quality).toBe('high')
   })
 
-  it('sends image_url + strength for image-to-image generation', async () => {
+  it('edits through the image-to-image endpoint with images_list and no strength', async () => {
     const fetchMock = makeFetch()
     global.fetch = fetchMock as unknown as typeof fetch
 
@@ -222,15 +222,29 @@ describe('MuAPIImageClient.generate — submit + poll happy path', () => {
     const client = new MuAPIImageClient({ apiKey: 'k', pollIntervalMs: 1, maxPollAttempts: 3 })
     await client.generate({
       prompt: 'variation',
-      model: 'flux-dev',
+      model: 'gpt-image-2',
+      aspectRatio: '16:9',
+      quality: 'high',
       imageUrl: 'https://src.example.com/in.png',
       strength: 0.4,
     })
 
-    const calls = recordedCalls(fetchMock)
-    const body = JSON.parse(calls.find((c) => c.method === 'POST')?.body ?? '{}')
-    expect(body.image_url).toBe('https://src.example.com/in.png')
-    expect(body.strength).toBe(0.4)
+    const submit = recordedCalls(fetchMock).find((c) => c.method === 'POST')
+    expect(submit?.url).toBe(`${BASE}/api/v1/gpt-image-2-image-to-image`)
+    const body = JSON.parse(submit?.body ?? '{}')
+    expect(body).toEqual({ prompt: 'variation', aspect_ratio: '16:9', images_list: ['https://src.example.com/in.png'] })
+  })
+
+  it('omits an aspect ratio the edit endpoint does not list and maps gpt-image-1 to its edit model', async () => {
+    const fetchMock = makeFetch()
+    global.fetch = fetchMock as unknown as typeof fetch
+    fetchMock.mockImplementationOnce(async () => ({ ok: true, status: 200, async json() { return { request_id: 'r3' } }, async text() { return '' } }))
+    fetchMock.mockImplementationOnce(async () => completedResponse('https://x/z.png'))
+    const client = new MuAPIImageClient({ apiKey: 'k', pollIntervalMs: 1, maxPollAttempts: 3 })
+    await client.generate({ prompt: 'p', model: 'gpt-image-1', aspectRatio: '16:9', imageUrl: 'https://src.example.com/in.png' })
+    const submit = recordedCalls(fetchMock).find((c) => c.method === 'POST')
+    expect(submit?.url).toBe(`${BASE}/api/v1/gpt-image-1.5-edit`)
+    expect(JSON.parse(submit?.body ?? '{}')).toEqual({ prompt: 'p', images_list: ['https://src.example.com/in.png'] })
   })
 })
 
