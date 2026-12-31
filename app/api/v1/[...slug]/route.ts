@@ -7,7 +7,7 @@ import { safeApiJson } from '@/lib/safeApiResponse'
 export const dynamic = "force-dynamic";
 
 const GENERATION_GET_PATTERNS = [
-  /\/gpt-image-2$/,
+  /\/gpt-image-2(-text-to-image|-image-to-image)?$/,
   /\/text-to-video$/,
   /\/image-generation$/,
   /\/video-generation$/,

@@ -3,6 +3,7 @@ import {
   MuAPIImageClient,
   getImageClient,
   DEFAULT_IMAGE_MODEL,
+  resolveImageEndpoint,
   type MuAPIImageStatusResponse,
 } from '../muapiImage'
 
@@ -230,6 +231,44 @@ describe('MuAPIImageClient.generate — submit + poll happy path', () => {
     const body = JSON.parse(calls.find((c) => c.method === 'POST')?.body ?? '{}')
     expect(body.image_url).toBe('https://src.example.com/in.png')
     expect(body.strength).toBe(0.4)
+  })
+})
+
+describe('gpt-image-2 endpoint slugs', () => {
+  it('maps gpt-image-2 to the catalog t2i/i2i slugs, never the bare 404 route', () => {
+    expect(resolveImageEndpoint('gpt-image-2')).toBe('gpt-image-2-text-to-image')
+    expect(resolveImageEndpoint('gpt-image-2', true)).toBe('gpt-image-2-image-to-image')
+    expect(resolveImageEndpoint('flux-dev')).toBe('flux-dev-image')
+  })
+
+  it('POSTs text-to-image and image-to-image (images_list, no strength) to the right routes', async () => {
+    const originalFetch = global.fetch
+    try {
+      for (const imageUrl of [undefined, 'https://src.example.com/in.png']) {
+        const fetchMock = makeFetch()
+        global.fetch = fetchMock as unknown as typeof fetch
+        fetchMock.mockImplementationOnce(async () => ({
+          ok: true, status: 200,
+          async json() { return { request_id: 'r' } as MuAPIImageStatusResponse },
+          async text() { return '' },
+        }))
+        fetchMock.mockImplementationOnce(async () => completedResponse('https://x/z.png'))
+        const client = new MuAPIImageClient({ apiKey: 'k', pollIntervalMs: 1, maxPollAttempts: 3 })
+        await client.generate({ prompt: 'p', model: 'gpt-image-2', imageUrl })
+        const post = recordedCalls(fetchMock).find((c) => c.method === 'POST')
+        const body = JSON.parse(post?.body ?? '{}')
+        if (imageUrl) {
+          expect(post?.url).toBe(`${BASE}/api/v1/gpt-image-2-image-to-image`)
+          expect(body.images_list).toEqual([imageUrl])
+          expect(body.strength).toBeUndefined()
+          expect(body.image_url).toBeUndefined()
+        } else {
+          expect(post?.url).toBe(`${BASE}/api/v1/gpt-image-2-text-to-image`)
+        }
+      }
+    } finally {
+      global.fetch = originalFetch
+    }
   })
 })
 

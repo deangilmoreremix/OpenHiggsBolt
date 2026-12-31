@@ -17,8 +17,13 @@ function getKey(req: NextRequest): string {
   return req.headers.get('x-api-key') || ''
 }
 
+// MuAPI has no bare /gpt-image-2 route (404); use the catalog slugs.
+const GPT_IMAGE_2_T2I = 'gpt-image-2-text-to-image'
+const GPT_IMAGE_2_I2I = 'gpt-image-2-image-to-image'
+
 async function submitImage(payload: any, key: string): Promise<string> {
-  const submit = await fetch(`${MUAPI}/gpt-image-2`, {
+  const slug = payload.images_list ? GPT_IMAGE_2_I2I : GPT_IMAGE_2_T2I
+  const submit = await fetch(`${MUAPI}/${slug}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': key },
     body: JSON.stringify(payload),
@@ -173,8 +178,8 @@ export async function POST(req: NextRequest) {
     'clean commercial studio lighting, high-resolution, e-commerce shot',
   ].filter(Boolean).join(', ')
 
-  const payload: any = { prompt, aspect_ratio: '1:1', n: 1 }
-  if (product_url) payload.image_url = product_url
+  const payload: any = { prompt, aspect_ratio: '1:1' }
+  if (product_url) payload.images_list = [product_url]
 
   try {
     const requestId = await submitImage(payload, key)
