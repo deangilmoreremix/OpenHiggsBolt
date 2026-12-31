@@ -15,6 +15,7 @@ import { createReviewSync, emptyState, STATUS, statusText } from '../../lib/outr
 import { createSupabaseRemote } from '../../lib/outreach/review/remote.js';
 import { mergeAll } from '../../lib/outreach/review/merge.js';
 import { approvalTrail } from '../../lib/outreach/review/trail.js';
+import { approveFactsFromResearch } from '../../lib/outreach/review/researchFacts.js';
 
 const TONE = { needs_review: 'border-amber-300/40 text-amber-200', approved: 'border-emerald-400/50 text-emerald-300', exception: 'border-red-400/50 text-red-300', overridden: 'border-sky-400/50 text-sky-300' };
 const ROWS = 100;
@@ -46,11 +47,29 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
   const rowsOf = () => (draft().contacts || []).map((c) => ({ c, ck: contactKey(c), bk: businessKey(c), ctx: ctxOf(c) }));
 
   // ---- keep the registry, the device copy and the account store in step -------------------------------------------------------------------
-  function changed() {
-    persist();
+  function scheduleSync() {
     clearTimeout(st.timer);
     st.timer = setTimeout(() => { flush().catch(() => {}); }, SYNC_DELAY_MS);
+  }
+  function changed() {
+    persist();
+    scheduleSync();
     rerender();
+  }
+  /**
+   * What the owner approved or typed in Research counts as their approval of the prospect's Business facts (see review/researchFacts.js). Runs while drawing and when the
+   * page maker asks, so it never redraws by itself: it only saves and syncs what it changed. Cheap for the usual prospect: no Research decisions, nothing to look at.
+   */
+  function approveFactsFromResearchFor(contacts) {
+    let next = reviews(); let any = false;
+    for (const c of contacts) {
+      const rec = recOf(c); if (!rec) continue;
+      const profile = research.runner.profileOf(rec);
+      const r = approveFactsFromResearch(next, contactKey(c), contextFor({ researchRec: rec, profile }).facts, rec, { businessKey: businessKey(c) });
+      if (r.changed) { next = r.reviews; any = true; }
+    }
+    if (any) { draft().reviews = next; persist(); scheduleSync(); }
+    return any;
   }
   async function flush() {
     const key = campaignKey(); const d = draft();
@@ -161,6 +180,7 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
   }
   function render() {
     ensureLoaded();
+    approveFactsFromResearchFor(draft().contacts || []);
     const d = draft(); const root = card('Review and approve', 'Check what each prospect will get before you generate. Click an item to approve it, click again to take it back. Missing items ask you why before you go ahead.');
     root.setAttribute('data-outreach-review', '');
     const rows = rowsOf(); if (!rows.length) return root;
@@ -194,6 +214,6 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     return root;
   }
   /** The review state of one prospect's business facts: needs_review | approved | exception | overridden (the personal page uses only approved ones). */
-  const factsStatusOf = (c) => statuses(reviews(), contactKey(c), ctxOf(c)).facts;
+  const factsStatusOf = (c) => { approveFactsFromResearchFor([c]); return statuses(reviews(), contactKey(c), ctxOf(c)).facts; };
   return { render, duplicateNotice, rowBadges, flush, state: st, store, factsStatusOf };
 }

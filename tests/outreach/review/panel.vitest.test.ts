@@ -114,3 +114,46 @@ describe('row badges', () => {
     expect(panel.rowBadges(draft.contacts[2])).toBeNull()
   })
 })
+
+describe('what the owner approved or typed in Research counts for Business facts', () => {
+  const typedName = () => { draft.research['1'].overrides = { businessName: 'Acme Bakery' } }
+  const item = () => draft.reviews['e:1@x.example']?.items?.facts
+  it('a found profile alone stays "needs review"', () => {
+    redraw()
+    expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review'); expect(item()).toBeUndefined()
+  })
+  it('a typed business name approves Business facts when the card is drawn, with a note, saved and without drawing again', () => {
+    typedName(); const before = saves; redraw()
+    expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Approved/)
+    expect(item().decision).toBe('approved'); expect(item().note).toBe('Approved in Research')
+    expect(saves).toBeGreaterThan(before)
+  })
+  it('the page maker\'s status is "approved" at once, even when the card was never drawn', () => {
+    typedName()
+    expect(panel.factsStatusOf(draft.contacts[0])).toBe('approved')
+    expect(item().note).toBe('Approved in Research')
+  })
+  it('only the prospect that has Research decisions is approved', () => {
+    typedName(); redraw()
+    expect(panel.factsStatusOf(draft.contacts[2])).not.toBe('approved')
+    expect(draft.reviews['e:3@x.example']).toBeUndefined()
+  })
+  it('taking the approval back sticks: it is not approved again by itself', () => {
+    typedName(); redraw()
+    click($('[data-outreach-review-item="1:facts"]'))
+    expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Needs review/)
+    redraw(); expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Needs review/)
+    expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review')
+  })
+  it('a refreshed profile asks for a second look and is not approved again by itself', () => {
+    typedName(); redraw()
+    draft.research['1'].snapshot = { ref: 'acme.example', at: 't2' }; redraw()
+    expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Needs review/)
+    expect($('[data-outreach-review]').textContent).toMatch(/need a second look/)
+  })
+  it('typing more in Research keeps the automatic approval current', () => {
+    typedName(); redraw()
+    draft.research['1'].overrides = { businessName: 'Acme Bakery', city: 'Leeds' }; redraw()
+    expect($('[data-outreach-review-item="1:facts"]').textContent).toMatch(/Approved/)
+  })
+})

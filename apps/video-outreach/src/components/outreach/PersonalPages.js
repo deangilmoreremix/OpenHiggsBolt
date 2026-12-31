@@ -27,9 +27,9 @@ export function renderPersonalPagesCard(o) {
     if (has) { const a = el('a', 'text-primary underline', 'Open'); a.href = c.page.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.appendChild(a); }
     const b = el('button', 'rounded-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-xs font-bold text-white/70 transition-colors hover:border-white/[0.18] hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-40', busy ? 'Making…' : has ? 'Update personal page' : 'Create personal page');
     b.type = 'button'; b.setAttribute('data-create-personal-page', id); b.disabled = busy || !o.available || !approved;
-    b.title = !approved ? 'Approve this prospect’s business facts in the Review card first' : 'Makes a draft page; nothing is published or sent';
+    b.title = !approved ? 'Approve or type this prospect’s business name in Research (or approve Business facts in the Review card) first' : 'Makes a draft page; nothing is published or sent';
     b.addEventListener('click', () => o.create(c)); row.appendChild(b);
-    if (!approved && o.available) row.appendChild(el('span', 'w-full text-[11px] text-amber-200', 'Facts not approved yet (Review card)'));
+    if (!approved && o.available) row.appendChild(el('span', 'w-full text-[11px] text-amber-200', 'Facts not approved yet: approve or type the business name in Research, or approve Business facts in the Review card'));
     const m = o.messages[id]; if (m) { const t = el('span', `w-full text-[11px] ${m.ok ? 'text-emerald-200' : 'text-red-300'}`, m.text); t.setAttribute('data-personal-page-message', id); row.appendChild(t); }
     list.appendChild(row);
   });

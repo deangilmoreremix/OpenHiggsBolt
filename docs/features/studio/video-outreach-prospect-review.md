@@ -13,6 +13,7 @@ code:
   - apps/video-outreach/src/lib/outreach/review/approvals.js
   - apps/video-outreach/src/lib/outreach/review/dedupe.js
   - apps/video-outreach/src/lib/outreach/review/merge.js
+  - apps/video-outreach/src/lib/outreach/review/researchFacts.js
   - apps/video-outreach/src/lib/outreach/review/savedBusiness.js
   - apps/video-outreach/src/lib/outreach/review/sync.js
   - apps/video-outreach/src/lib/outreach/research/siteObservations.js
@@ -25,6 +26,8 @@ code:
 
 ## What it does
 Four things on the Prospects step. (1) A prospect whose website matches a business already saved in Video Pages shows a "saved profile" chip (fresh, stale or device-local), and a Quick research on it is answered without a new site read (VO-P13). (2) When two prospects look like the same business, a duplicate notice offers merge, skip or keep both; nothing is merged automatically (VO-P14). (3) The Review card lists each prospect's facts, pictures, script, thumbnail, message and page; the user approves or takes back each item, an item that is missing must say why, and "approve all" is available (VO-P15). (4) Research > Website insights shows observations from the site and video ideas drawn from them, as drafts the user can copy; nothing is sent (VO-P17, VO-O15).
+
+Business facts follow Research: a business name, product, service or offer the owner approved or typed in Research also approves that prospect's "Business facts" in the Review card, so the personal page maker, which needs both, no longer stops a prospect whose Research is done. The approval is stamped "Approved in Research" in the approval history. It never approves what research only found, never undoes an item the owner approved, overrode or took back, and a refreshed research profile still asks for a second look (`review/researchFacts.js`).
 
 ## Where in the app
 Video Outreach > Prospects step. Needs the `video_outreach` purchase to create anything; others see a read-only sample.
