@@ -60,7 +60,8 @@ describe('reviewVideoReply (server)', () => {
     expect(db.calls.updates[0]).toEqual({ patch: { reply_review: 'approved' }, filter: [['id', '1'], ['page_id', PAGE]] });
     expect((await reviewVideoReply(db, 'userA', PAGE, { leadId: 1, review: 'rejected' })).review).toBe('rejected');
     expect(await reviewVideoReply(db, 'userA', PAGE, { leadId: '1', review: 'pending' })).toEqual({ leadId: 1, review: 'pending' });
-    expect(db.calls.updates[2].patch).toEqual({ reply_review: null });
+    // each decision also mirrors onto the shared reply row, so the lead's own updates are every other call
+    expect(db.calls.updates.filter((u) => 'reply_review' in u.patch).map((u) => u.patch.reply_review)).toEqual(['approved', 'rejected', null]);
   });
   it('answers 404 for another owner, another page\'s lead, a lead without a reply, a reply path of another page, and an unknown lead', async () => {
     const db = setup();
