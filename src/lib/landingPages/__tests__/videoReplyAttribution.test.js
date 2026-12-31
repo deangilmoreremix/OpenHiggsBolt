@@ -14,19 +14,21 @@ import { replyHeaders, parseReplyHeaders } from '../videoReply.js';
 
 const WEBM = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x8b, 0x42, 0x82, 0x84, 0x77, 0x65, 0x62, 0x6d, 0x18, 0x53, 0x80, 0x67, 0x81, 0, 0, 0, 0]);
 const PAGE = 'page123456';
-const storageDb = () => ({ storage: { from: () => ({ upload: async () => ({ error: null }), remove: async () => ({ error: null }) }) }, from: () => { const q = { select: () => q, eq: () => q, gte: () => q, limit: async () => ({ data: [], error: null }) }; return q; } });
+// The visitor ticked the consent box: the form sends the wording, the server refuses a reply without it (same shape as videoReply.test.js).
+const CONSENT = { consentText: 'I agree', durationS: 12 };
+const storageDb = () => ({ rpc: async () => ({ data: null, error: null }), storage: { from: () => ({ upload: async () => ({ error: null }), remove: async () => ({ error: null }) }) }, from: () => { const q = { select: () => q, eq: () => q, gte: () => q, contains: () => q, insert: () => q, update: () => q, delete: () => q, single: async () => ({ data: { id: 'reply1' }, error: null }), maybeSingle: async () => ({ data: { clerk_user_id: 'user_1' }, error: null }), limit: async () => ({ data: [], error: null }) }; return q; } });
 
 describe('OpenHiggsBolt video reply: contact attribution', () => {
   beforeEach(() => { vi.clearAllMocks(); getPublishedPage.mockResolvedValue({ id: PAGE }); submitLead.mockResolvedValue({ status: 'stored', contactId: null, data: {}, kind: 'lead-form' }); });
 
   it('passes the personal-link contact and the campaign attribution through to the saved reply row', async () => {
-    await saveVideoReply(storageDb(), PAGE, { bytes: WEBM, mime: 'video/webm', contactId: 'cSunshine1', email: 'ann@prospect.example', submissionId: 'sub12345', attribution: { source: 'mail', medium: 'email' } });
+    await saveVideoReply(storageDb(), PAGE, { bytes: WEBM, mime: 'video/webm', ...CONSENT, contactId: 'cSunshine1', email: 'ann@prospect.example', submissionId: 'sub12345', attribution: { source: 'mail', medium: 'email' } });
     const [, pageId, contactId, , , extra] = submitLead.mock.calls[0];
     expect(pageId).toBe(PAGE); expect(contactId).toBe('cSunshine1');
     expect(extra).toMatchObject({ submissionId: 'sub12345', attribution: { source: 'mail', medium: 'email' } });
   });
   it('without a ?c= the reply is stored with no contact (unchanged behaviour)', async () => {
-    await saveVideoReply(storageDb(), PAGE, { bytes: WEBM, mime: 'video/webm' });
+    await saveVideoReply(storageDb(), PAGE, { bytes: WEBM, mime: 'video/webm', ...CONSENT });
     expect(submitLead.mock.calls[0][2]).toBeNull();
   });
   it('the headers a browser sends carry the contact end to end (browser -> server fields)', () => {
