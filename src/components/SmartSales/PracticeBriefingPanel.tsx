@@ -143,7 +143,11 @@ export function PracticeBriefingPanel({ briefing, onPracticeObjection, onDismiss
         {sent && (
           <p role="status" data-testid="handoff-status" className="mt-2 text-xs text-ss-ink2">
             {sent.text}{' '}
-            <a data-testid="handoff-open" href={HANDOFF_TARGETS[sent.kind].route} className="text-ss-brandtext underline">Open {HANDOFF_TARGETS[sent.kind].label}</a>
+            {sent.kind === 'page-copy' ? (
+              <button type="button" data-testid="handoff-open" className="text-ss-brandtext underline" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT))}>Open Video Pages</button>
+            ) : (
+              <a data-testid="handoff-open" href={HANDOFF_TARGETS[sent.kind].route} className="text-ss-brandtext underline">Open {HANDOFF_TARGETS[sent.kind].label}</a>
+            )}
           </p>
         )}
       </div>

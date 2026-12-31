@@ -24,7 +24,7 @@ const slotKey = (kind: HandoffKind) => `smartsales.handoff.${kind}.v1`;
 /** The studios that receive each hand-off. These are real routes (checked against the studio routes in the tests). */
 export const HANDOFF_TARGETS = {
   'video-script': { studioId: 'video', route: '/studio/video', label: 'Video Studio: Personalize, Spoken personalization' },
-  'page-copy': { studioId: 'video-pages', route: '/studio/video-pages', label: 'Video Pages' },
+  'page-copy': { studioId: 'video-pages', route: '/studio/image', label: 'Video Pages (the Video page button)' },
   'image-text': { studioId: 'image', route: '/studio/image', label: 'Image Studio: Personalize, Suggest wording' },
   thumbnail: { studioId: 'thumbnail-studio', route: '/studio/thumbnail-studio', label: 'Thumbnail Studio' },
 } as const;

@@ -118,10 +118,10 @@ export default function FreeDemoDetails() {
         </ol>
         <p className="mt-6">
           <Link
-            href="/studio/video-pages"
+            href="/studio/image"
             className="inline-flex min-h-[44px] items-center font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-2"
           >
-            Open the Video Pages studio
+            Open the studio and press Video page
           </Link>{' '}
           <span className="text-sm text-white/60">(sign-in required) or see the </span>
           <Link
