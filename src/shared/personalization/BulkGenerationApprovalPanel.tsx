@@ -33,7 +33,7 @@ function ApprovedLimits({ approved }: { approved: ApprovedBulkGeneration }) {
     return (
       <>
         <span data-testid="bulk-generation-granted">Approved by SmartVideo: up to {granted.maxJobs} jobs and {usd(granted.maxSpendUsd)}.</span>
-        {lowered && <span data-testid="bulk-generation-lowered">You asked for up to {askedText}; SmartVideo's own limits for one batch applied instead.</span>}
+        {lowered && <span data-testid="bulk-generation-lowered">You asked for up to {askedText}; SmartVideo&apos;s own limits for one batch applied instead.</span>}
       </>
     )
   }

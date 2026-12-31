@@ -328,7 +328,7 @@ describe('AG-01: channels.request through the durable host engine (stub MuAPI re
     const engine = createPostmillHostEngine({
       verifier: { apps: { smartvid: { origins: [POSTMILL], key: keys.verify } } },
       issueToken: async () => { throw new Error('channels.request is tokenless') },
-      masters: [], resolveMaster: async () => null, store: createMemoryBatchStore(), ownerId: 'owner-ag01', heartbeatMs: 0,
+      masters: [], resolveMaster: async () => null, store: createMemoryBatchStore(), ownerId: 'owner-ag01', heartbeatMs: 0, upload: async () => { throw new Error('channels.request does not upload') },
       postTo: (_to, message) => { posted.push(message) }, discoverChannels: discover,
     })
     const req = (id: string) => buildEnvelope('channels.request', 'smartvid', id, { reason: 'load' })
