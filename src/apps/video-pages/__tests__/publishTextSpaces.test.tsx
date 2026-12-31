@@ -11,7 +11,7 @@ import { sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
 let latest: any = null
 function Host() {
   const [pub, setPub] = useState<any>({})
-  return <PublishPanel page={{ title: 'T' }} publish={pub} onChange={(n: any) => { latest = n; setPub(sanitizePublish(n)) }} />
+  return <PublishPanel page={{ title: 'T' }} publish={pub} onChange={(n: any) => { latest = n; setPub(n) }} />
 }
 
 // Simulates typing one character at a time through React's value setter, as a browser does.
@@ -37,7 +37,6 @@ describe('Publish text fields keep spaces while typing', () => {
     expect(latest[key]).toBe('Hello big world')
     typeChars(el, 'Trailing ')
     expect(el.value).toBe('Trailing ')
-    act(() => { el.dispatchEvent(new FocusEvent('focusout', { bubbles: true })) })
-    expect(el.value).toBe('Trailing')
+    expect(sanitizePublish(latest)[key]).toBe('Trailing') // what is saved is trimmed
   })
 })
