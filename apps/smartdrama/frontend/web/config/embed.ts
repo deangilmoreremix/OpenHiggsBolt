@@ -32,3 +32,8 @@ export async function retryColdStart<T>(task: () => Promise<T>, onWait: () => vo
     }
   }
 }
+
+/** Inside the main apps people generate on their own MuAPI key (never charged in AID credits), so the balance and top-up entries are hidden. */
+export function showsCredits(): boolean {
+  return !isEmbedded()
+}

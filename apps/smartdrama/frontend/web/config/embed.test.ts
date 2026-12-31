@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { apiBase, isEmbedded, retryColdStart, stripBasePath, TOKEN_KEY, USER_KEY } from './embed'
+import { apiBase, isEmbedded, retryColdStart, showsCredits, stripBasePath, TOKEN_KEY, USER_KEY } from './embed'
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
 
@@ -21,6 +21,7 @@ describe('studio inside the SmartVideo apps', () => {
     expect(isEmbedded()).toBe(false)
     vi.stubGlobal('window', { self, top: {} })
     expect(isEmbedded()).toBe(true)
+    expect(showsCredits()).toBe(false) // MuAPI keys: no AID balance or top-up in the main apps
   })
 
   it('reads app paths without the mount prefix', () => {

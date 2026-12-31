@@ -1,6 +1,6 @@
 'use client'
 
-import { isEmbedded } from '@/config/embed'
+import { isEmbedded, showsCredits } from '@/config/embed'
 /* eslint-disable @next/next/no-img-element -- 用户头像来自运行时账户资料。 */
 
 import {
@@ -111,11 +111,13 @@ export function StudioUserMenu({
           <strong>{user?.memberLevelName?.trim() || 'Free user'}</strong>
           <em>{expiryText(user?.memberExpireTime)}</em>
         </span>
-        <span>
-          <small>Credit balance</small>
-          <strong>{Number(user?.balance ?? 0).toLocaleString('en-US')}</strong>
-          <button type="button" onClick={() => closeThen(() => window.dispatchEvent(new Event('open-recharge-modal')))}>Top up</button>
-        </span>
+        {showsCredits() ? (
+          <span>
+            <small>Credit balance</small>
+            <strong>{Number(user?.balance ?? 0).toLocaleString('en-US')}</strong>
+            <button type="button" onClick={() => closeThen(() => window.dispatchEvent(new Event('open-recharge-modal')))}>Top up</button>
+          </span>
+        ) : null}
       </div>
 
       <nav className="studio-user-menu__list" aria-label="Account features">
@@ -148,9 +150,11 @@ export function StudioUserMenu({
         <button type="button" onClick={() => closeThen(() => openAccountSettings('sessions'))}>
           <span className="studio-user-menu__item-icon" aria-hidden><SafetyCertificateOutlined /></span><span className="studio-user-menu__item-copy"><strong>Devices</strong><small>Manage sessions</small></span>
         </button>
-        <button type="button" onClick={() => closeThen(() => window.dispatchEvent(new Event('open-recharge-modal')))}>
-          <span className="studio-user-menu__item-icon" aria-hidden><WalletOutlined /></span><span className="studio-user-menu__item-copy"><strong>Buy credits</strong><small>Top up credits</small></span>
-        </button>
+        {showsCredits() ? (
+          <button type="button" onClick={() => closeThen(() => window.dispatchEvent(new Event('open-recharge-modal')))}>
+            <span className="studio-user-menu__item-icon" aria-hidden><WalletOutlined /></span><span className="studio-user-menu__item-copy"><strong>Buy credits</strong><small>Top up credits</small></span>
+          </button>
+        ) : null}
         {isEmbedded() ? null : (
         <button type="button" className="studio-user-menu__logout" onClick={logout}>
           <span className="studio-user-menu__item-icon" aria-hidden><LogoutOutlined /></span><span className="studio-user-menu__item-copy"><strong>Sign out</strong></span>
