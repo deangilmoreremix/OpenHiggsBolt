@@ -43,6 +43,8 @@ export function leadSource(answers: Record<string, string>, attribution?: Attrib
  * The public form saves answers under each box's label token (NAME, WHEN DO YOU WANT TO START?), while scoring rules are
  * written against the box key (name, timeframe). Add the key as an alias of its token so a rule sees what the lead said.
  */
+const normKey = (s: string) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+const wordsOf = (s: string) => String(s ?? '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join(' ').split(' ')
 export function answersByRuleKey(rules: Rules | undefined, answers: Record<string, string>, fields: { key?: string; label?: string }[] = []): Record<string, string> {
   const out: Record<string, string> = { ...(answers || {}) }
   const known = [...fields, ...Object.values(QUALIFICATION_PRESETS as Record<string, { key: string; label: string }>)]
@@ -52,7 +54,13 @@ export function answersByRuleKey(rules: Rules | undefined, answers: Record<strin
     const def = known.find((f) => f && f.key === key)
     const token = def?.label ? (leadFieldTokens([{ label: def.label }]) as string[])[0] : ''
     const hit = [token, storableKey(token), key.toUpperCase()].find((k) => k && (answers || {})[k] !== undefined)
-    if (hit) out[key] = answers[hit]
+    if (hit) { out[key] = answers[hit]; return }
+    // Stored keys are upper-cased labels ("YOUR NAME", "YOUR EMAIL") while rules use lower-case keys ("name", "email"):
+    // fall back to a case- and punctuation-insensitive match (equal, else the key as a whole word of the stored label).
+    const nk = normKey(key)
+    const stored = Object.keys(answers || {})
+    const alias = stored.find((k) => normKey(k) === nk) || (() => { const w = stored.filter((k) => wordsOf(k).includes(key.toLowerCase())); return w.length === 1 ? w[0] : undefined })()
+    if (alias !== undefined) out[key] = answers[alias]
   })
   return out
 }

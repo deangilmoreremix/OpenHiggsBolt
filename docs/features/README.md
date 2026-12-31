@@ -48,6 +48,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Pages - choose which product or service details appear | landing | beta | Video Pages > page editor > a Product, service, team or event cards section | 2026-12-28 | [page](landing/video-pages-card-detail-switches.md) |
 | Video Pages - every design fits a phone and a desktop screen | landing | beta | Video Pages > any of the 77 page designs, published page at /p/<slug> | 2026-12-28 | [page](landing/video-pages-design-layout-audit.md) |
 | Video Pages - featured product or service and featured video | landing | beta | Video Pages > New page > Create from website, and the page editor > Business profile > Featured item | 2026-12-23 | [page](landing/video-pages-featured-item.md) |
+| Video Pages - lead score matches Try it, and pages with interactive cues can be saved | landing | live | Video Pages > the page > Leads (Match score); Video Pages editor > Interactive moments > Save / Publish | 2026-12-30 | [page](landing/video-pages-lead-score-and-cue-save-fixes.md) |
 | Video Pages - offer clock in the browser, lead CSV download, submission id readiness | landing | beta | Video Pages > Leads tab (Download CSV); public page /p/<slug> (offers) | 2026-12-28 | [page](landing/video-pages-offer-clock-lead-export.md) |
 | Video Pages - optional inline booking embed | landing | beta | Video Pages > page editor > Hero / Text and buttons card > Buttons > "Show the booking calendar", and Lead form options > "Also show the booking calendar under the thank-you button" | 2026-12-28 | [page](landing/video-pages-booking-embed.md) |
 | Video Pages - personalised headline, description and button text for a prospect | landing | beta | Video Pages > My pages > a page > Personal links > Campaign preparation > Personalise the words | 2026-12-28 | [page](landing/video-pages-personalised-messaging.md) |
@@ -144,6 +145,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director stock B-roll | studio | live | go.smartvid.app > Motion Director > storyboard (Stock B-roll panel, B-roll rows) | 2026-12-13 | [page](studio/motion-director-broll.md) |
 | Motion Director storyboard styleframes | studio | live | Studio > Motion Director > storyboard (before "Make the film") | 2026-12-11 | [page](studio/motion-director-storyboard-styleframes.md) |
 | Motion Studio and Vibe Motion removed | studio | live | /studio (side menu) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
+| Notifications use the signed-in database token | studio | live | Bell icon (notifications) on every signed-in page of go.smartvid.app | 2026-12-31 | [page](studio/notifications-signed-in-token.md) |
 | Outcomes page (/outcomes) | studio | beta | /outcomes; public, no sign-in | 2026-12-27 | [page](studio/outcomes-page.md) |
 | Personalize button in every studio | studio | live | Studio > (AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, AI Micro Drama, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
@@ -175,7 +177,9 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Outreach opens the main app's Video Pages, Personalized Images and all 30 thumbnail styles | studio | beta | Video Outreach > Page step (Choose landing page / Edit page), Record step toolbar (Images, Thumbnail) | 2026-12-16 | [page](studio/video-outreach-host-windows.md) |
 | Video Outreach prospect research | studio | beta | Video Outreach > Prospects > Research | 2026-12-09 | [page](studio/video-outreach-research.md) |
 | Video Outreach video upload limit and progress | studio | live | Video Outreach > Record step (record, upload, or edit a video) | 2026-12-16 | [page](studio/video-outreach-video-upload.md) |
+| Video Outreach welcome answers save for every step | studio | live | Studio > Video Outreach (first visit welcome) | 2026-12-31 | [page](studio/video-outreach-welcome-save.md) |
 | Video Pages | studio | live | any studio's result > Add to Video Page; Video Pages window > My pages | 2026-11-25 | [page](studio/video-pages.md) |
 | Video Pages - Create from website | studio | beta | Video Pages > Choose a landing page > Create from website | 2026-12-11 | [page](studio/video-pages-create-from-website.md) |
+| Video Pages button on the Video Outreach hub | studio | live | /studio/video-outreach > Videos | 2026-12-29 | [page](studio/outreach-hub-video-pages.md) |
 | Video Pages visual cue editor | studio | beta | Video Pages > My pages > open a page > select a section with a video > Interactive moments | 2026-12-16 | [page](studio/video-page-cue-editor.md) |
 | Zack D Studio | studio | live | Studio > Zack D Studio | 2026-11-11 | [page](studio/zack-d-studio.md) |

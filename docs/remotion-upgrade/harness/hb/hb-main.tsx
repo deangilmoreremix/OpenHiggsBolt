@@ -140,4 +140,32 @@ w.__batch = async (o: { n: number; aspect?: string; seconds?: number; prefs?: Re
   const leaked = created.filter((u) => !revoked.includes(u))
   return { n: o.n, counts: q.counts(), wallMs: Math.round(wall), prefs: getExportPrefs(), bytes: res.map((r: any) => r.bytes), fileNames: res.map((r: any) => r.fileName ?? r.videoKey), errors: jobs.filter((j) => j.status === 'failed').map((j) => ({ id: j.recordId, error: j.error })), opened, created: before.created, revoked: before.revoked, leaked: leaked.length, outputW: dims.width, sample }
 }
+
+// hbverify: capability matrix, support probe and exports driven by saved export prefs (the customer's path: normalize -> resolveExportOptions -> exportPersonalizedVideo)
+w.__capMatrix = async () => {
+  const r = await import('@remotion/web-renderer')
+  const out: Record<string, unknown> = {}
+  for (const c of ['mp4', 'webm', 'mkv', 'mov'] as const) out[c] = { video: await r.getEncodableVideoCodecs(c), audio: await r.getEncodableAudioCodecs(c), supportedVideo: r.getSupportedVideoCodecsForContainer(c) }
+  const raw: Record<string, unknown> = {}
+  const VE = (window as any).VideoEncoder
+  for (const [n, codec] of Object.entries({ h264: 'avc1.640028', h265: 'hvc1.1.6.L93.B0', hevc2: 'hev1.1.6.L93.B0', vp8: 'vp8', vp9: 'vp09.00.10.08', av1: 'av01.0.04M.08' })) {
+    raw[n] = {} as Record<string, unknown>
+    for (const alpha of ['discard', 'keep']) for (const hwa of ['no-preference', 'prefer-software', 'prefer-hardware']) {
+      try { (raw[n] as any)[`${alpha}/${hwa}`] = !!(await VE?.isConfigSupported({ codec, width: 1280, height: 720, bitrate: 2_000_000, framerate: 30, alpha, hardwareAcceleration: hwa }))?.supported } catch (e) { (raw[n] as any)[`${alpha}/${hwa}`] = String(e) }
+    }
+  }
+  return { renderer: out, rawVideoEncoder: raw, ua: navigator.userAgent }
+}
+w.__probeSupport = async () => (await import('../../../../src/shared/personalization/webExport')).probeWebExportSupport()
+w.__exportPrefs = async (c: Case, prefs: Record<string, unknown>) => {
+  const { normalizeExportPrefs, resolveExportOptions } = await import('../../../../src/shared/personalization/exportPrefs')
+  const props = build(c)
+  const p = normalizeExportPrefs(prefs)
+  const options = resolveExportOptions(p, props.settings)
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, ...options } as never)
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, prefs: p, options, error: r.error, reason: r.reason, ms }
+  return { ok: true, prefs: p, options, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: r.blob.size, probe: (r as any).probe ?? null, b64: b64(new Uint8Array(await r.blob.arrayBuffer())) }
+}
 w.__ready = true
