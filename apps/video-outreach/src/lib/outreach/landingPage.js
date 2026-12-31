@@ -28,7 +28,11 @@ export function outreachPlayerSrc(videoUrl, search = globalThis.location?.search
   if (!id) return null;
   const out = new URL(`/watch/${id}`, origin || 'https://invalid.local');
   out.searchParams.set('embed', '1');
-  for (const [k, v] of new URLSearchParams(search)) if (PASS.test(k) && v) out.searchParams.set(k, v.slice(0, 2048));
+  const params = new URLSearchParams(search);
+  for (const [k, v] of params) if (PASS.test(k) && v) out.searchParams.set(k, v.slice(0, 2048));
+  // A personal /p/ page link carries the outreach contact the player needs as `pc` (its own `c` is the page's contact, not the player's).
+  const pc = params.get('pc');
+  if (pc && /^[A-Za-z0-9_-]{1,80}$/.test(pc)) out.searchParams.set('c', pc);
   return origin ? out.toString() : `${out.pathname}${out.search}`;
 }
 

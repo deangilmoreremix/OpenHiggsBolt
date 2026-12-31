@@ -16,6 +16,8 @@ const PAGE = 'abcdefgh12'
 const STILL = 'https://proj.example/storage/v1/object/public/uploads/s.jpg'
 const cid = (i: number) => `c${String(i).padStart(7, '0')}`
 const pageUrl = (i: number) => `https://site.example/p/${PAGE}?c=${cid(i)}`
+// What a prospect is sent: the stored page address plus the player's contact id (`pc`) from their /watch/ link.
+const sent = (i: number) => `${pageUrl(i)}&pc=${cid(i)}`
 const page = (i: number, status = 'draft', over: any = {}) => ({ pageId: PAGE, contactId: cid(i), url: pageUrl(i), status, updatedAt: '2026-12-01T00:00:00Z', ...over })
 const rev = (extra: any = {}) => ({ at: '2026-12-01T00:00:00Z', included: ['name'], omitted: [], thumbnailUrl: STILL, approvedAt: '2026-12-01T01:00:00Z', ...extra })
 
@@ -33,7 +35,7 @@ function oldUrl(draft: any, link: any) {
   if (!id) return ''
   const row = pageReviewRows(draft).find((r: any) => r.id === id)
   if (!row || !row.approved || row.pageStatus !== 'published' || !row.pageUrl) return ''
-  return /^https:\/\//i.test(row.pageUrl) ? row.pageUrl : ''
+  return /^https:\/\//i.test(row.pageUrl) ? `${row.pageUrl}&pc=${id}` : ''
 }
 
 beforeEach(() => { (cleanProspectPage as any).mockClear() })
@@ -46,8 +48,8 @@ describe('one lookup per batch', () => {
     ;(cleanProspectPage as any).mockClear()
     const rows = buildReview(d, { now: 1 }).rows
     expect(rows).toHaveLength(n)
-    expect(rows[0].pageLink).toBe(pageUrl(0))
-    expect(rows[n - 1].pageLink).toBe(pageUrl(n - 1))
+    expect(rows[0].pageLink).toBe(sent(0))
+    expect(rows[n - 1].pageLink).toBe(sent(n - 1))
     const calls = (cleanProspectPage as any).mock.calls.length
     expect(calls).toBeGreaterThan(0) // the spy really sees the page cleaner
     // each contact's page is cleaned a fixed small number of times (not once per prospect per link lookup)
@@ -78,13 +80,13 @@ describe('one lookup per batch', () => {
     const lookup = publishedLinkLookup(d)
     expect(lookup.size).toBe(n)
     ;(cleanProspectPage as any).mockClear()
-    for (const l of d.campaign.links) expect(linkOfProspect(d, l, lookup)).toBe(pageUrl(Number(l.contactId.slice(1))))
+    for (const l of d.campaign.links) expect(linkOfProspect(d, l, lookup)).toBe(sent(Number(l.contactId.slice(1))))
     expect(cleanProspectPage).not.toHaveBeenCalled()
   })
 
   it('the lookup is never kept between calls: unpublishing is seen at once', () => {
     const d = campaign(3, { 1: page(1, 'published') }, { 1: rev() })
-    expect(publishedPageUrl(d, d.campaign.links[1])).toBe(pageUrl(1))
+    expect(publishedPageUrl(d, d.campaign.links[1])).toBe(sent(1))
     d.contacts[1].page.status = 'approved'
     expect(publishedPageUrl(d, d.campaign.links[1])).toBe('')
   })
@@ -103,7 +105,7 @@ describe('same answers as the old per-call logic', () => {
     const lookup = publishedLinkLookup(d)
     const expected: any = {}
     for (const l of d.campaign.links) expected[l.contactId] = oldUrl(d, l)
-    expect(expected[cid(0)]).toBe(pageUrl(0))
+    expect(expected[cid(0)]).toBe(sent(0))
     expect(Object.values(expected).filter(Boolean)).toHaveLength(1)
     for (const l of d.campaign.links) {
       expect(publishedPageUrl(d, l, lookup)).toBe(expected[l.contactId])
@@ -116,7 +118,7 @@ describe('same answers as the old per-call logic', () => {
     const a = setApproval(d, [cid(0)], true); d = { ...d, contacts: a.contacts, pageReview: a.pageReview }
     d = { ...d, contacts: markPublished(d).contacts }
     for (const l of d.campaign.links) expect(publishedPageUrl(d, l)).toBe(oldUrl(d, l))
-    expect(publishedPageUrl(d, d.campaign.links[0])).toBe(pageUrl(0))
+    expect(publishedPageUrl(d, d.campaign.links[0])).toBe(sent(0))
     expect(publishedPageUrl(d, d.campaign.links[1])).toBe('')
   })
 

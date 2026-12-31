@@ -2,12 +2,15 @@
 // Which address a prospect is sent: the /watch/ video page until their personal landing page is approved AND published, then that /p/ page; never a draft, unticked or out-of-date one.
 import { describe, it, expect } from 'vitest'
 import { publishedPageUrl, withPreviewThumb } from '../../apps/video-outreach/src/lib/outreach/personalLink.js'
+import { outreachPlayerSrc } from '../../apps/video-outreach/src/lib/outreach/landingPage.js'
 import { setApproval, markPublished } from '../../apps/video-outreach/src/lib/outreach/pageShare.js'
 import { linkOfProspect, exportTable, exportCsv } from '../../apps/video-outreach/src/lib/outreach/campaignReview.js'
 
 const STILL = 'https://proj.example/storage/v1/object/public/uploads/ann-still.jpg'
 const WATCH = 'https://site.example/watch/vid12345?c=ann12345&firstName=Ann&company=Acme'
 const PAGE_URL = 'https://site.example/p/abcdefgh12?c=ann12345'
+// What Ann is sent: her page plus the player parameters of her /watch/ link (her contact id travels as `pc`; the page's own `c` is its contact). Never her email.
+const SENT = `${PAGE_URL}&pc=ann12345&firstName=Ann&company=Acme`
 
 const mk = (page: any = { pageId: 'abcdefgh12', contactId: 'ann12345', url: PAGE_URL, status: 'draft' }): any => ({
   name: 'Campaign',
@@ -39,8 +42,8 @@ describe('the personal link follows what the owner published', () => {
   it('after the owner ticks and publishes it, the link is that contact\u2019s /p/ page; others are unchanged', () => {
     const d = publish(approve(mk()))
     expect(d.contacts[0].page.status).toBe('published')
-    expect(publishedPageUrl(d, ann(d))).toBe(PAGE_URL)
-    expect(linkOfProspect(d, ann(d))).toBe(PAGE_URL)
+    expect(publishedPageUrl(d, ann(d))).toBe(SENT)
+    expect(linkOfProspect(d, ann(d))).toBe(SENT)
     expect(publishedPageUrl(d, d.campaign.links[1])).toBe('')
     expect(linkOfProspect(d, d.campaign.links[1])).toBe('https://site.example/watch/vid12345?c=bob12345')
   })
@@ -62,9 +65,42 @@ describe('the personal link follows what the owner published', () => {
     const rev = (d: any) => ({ rows: [{ id: 'ann12345', status: 'approved', link: WATCH, pageLink: linkOfProspect(d, ann(d)), thumbnailUrl: '', stillUrl: STILL, waivedKeys: [], decision: { at: '' } }] })
     const draft = mk(); const live = publish(approve(mk()))
     expect(exportTable(draft, rev(draft))[1][6]).toBe('')
-    expect(exportTable(live, rev(live))[1][6]).toBe(PAGE_URL)
-    expect(exportCsv(live, rev(live))).toContain(PAGE_URL)
+    expect(exportTable(live, rev(live))[1][6]).toBe(SENT)
+    expect(exportCsv(live, rev(live))).toContain(SENT)
     expect(exportCsv(draft, rev(draft))).not.toContain('/p/')
+  })
+})
+
+describe('the published page keeps the prospect\u2019s campaign-player parameters', () => {
+  it('forwards only the known player parameters (greeting name, website background), never email, and never replaces the page\u2019s own c', () => {
+    const d: any = publish(approve(mk()))
+    d.campaign.links[0] = { ...ann(d), link: 'https://site.example/watch/vid12345?c=ann12345&firstName=Ann&company=Acme&email=ann%40acme.example&websiteShotUrl=https%3A%2F%2Fcdn.example%2Fshot.jpg&websiteShotUrlFocus=50%2C20&websiteShotUrlLum=0.4&utm_source=x&junk=1' }
+    const u = new URL(publishedPageUrl(d, ann(d)))
+    expect(u.origin + u.pathname).toBe('https://site.example/p/abcdefgh12')
+    expect(u.searchParams.get('c')).toBe('ann12345')
+    expect(u.searchParams.get('pc')).toBe('ann12345')
+    expect(u.searchParams.get('firstName')).toBe('Ann')
+    expect(u.searchParams.get('websiteShotUrl')).toBe('https://cdn.example/shot.jpg')
+    expect(u.searchParams.get('websiteShotUrlFocus')).toBe('50,20')
+    expect(u.searchParams.get('websiteShotUrlLum')).toBe('0.4')
+    for (const k of ['email', 'utm_source', 'junk']) expect(u.searchParams.has(k)).toBe(false)
+    expect(publishedPageUrl(d, ann(d)).toLowerCase()).not.toContain('acme.example')
+  })
+  it('the page hands those parameters to its embedded player, with the contact id as c', () => {
+    const d: any = publish(approve(mk()))
+    const search = new URL(publishedPageUrl(d, ann(d))).search
+    const src = new URL(outreachPlayerSrc('https://site.example/watch/vid12345', search, 'https://site.example') as string)
+    expect(src.pathname).toBe('/watch/vid12345')
+    expect(src.searchParams.get('embed')).toBe('1')
+    expect(src.searchParams.get('c')).toBe('ann12345')
+    expect(src.searchParams.get('firstName')).toBe('Ann')
+    expect(src.searchParams.get('company')).toBe('Acme')
+    expect(src.searchParams.has('pc')).toBe(false)
+  })
+  it('a page link whose c is the page\u2019s own contact still plays that contact\u2019s greeting: pc wins over c', () => {
+    const src = new URL(outreachPlayerSrc('https://site.example/watch/vid12345', '?c=pagecontact1&pc=ann12345', 'https://site.example') as string)
+    expect(src.searchParams.get('c')).toBe('ann12345')
+    expect(new URL(outreachPlayerSrc('https://site.example/watch/vid12345', '?c=ann12345', 'https://site.example') as string).searchParams.get('c')).toBe('ann12345')
   })
 })
 

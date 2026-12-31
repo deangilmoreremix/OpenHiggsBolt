@@ -3,10 +3,30 @@
 // Which address a prospect is sent. Pure; it only READS the personal-page review state (pageShare.js) and never changes an approval or a status.
 //
 //   publishedLinkLookup(draft)       Map(contact id -> published page address), built ONCE per batch (a review, a render, an export)
-//   publishedPageUrl(draft, link)    the prospect's own landing page (/p/<page id>?c=<contact id>) once it is approved AND published, else ''
+//   publishedPageUrl(draft, link)    the prospect's own landing page (/p/<page id>?c=<contact id>, plus the player parameters of their /watch/ link) once it is approved AND published, else ''
 //   withPreviewThumb(url, link)      a plain /watch/ link plus the prospect's own thumbnail address (`thumb`), so the social preview of THEIR link shows their picture
 import { cleanProspectPage } from './prospectPage.js';
 import { shareImageFor } from './thumb/link.js';
+
+// The campaign-player parameters of a prospect's own /watch/ link that their published /p/ page re-adds so its embedded player (outreachPlayerSrc) still plays THEIR greeting and
+// website background: name and company tokens, the website, and the image tokens (website screenshot, its focus/luminance). `email` and every other field is never copied. The
+// player's contact id `c` travels as `pc`, because on a /p/ page `c` is the page's own contact (the page variant), not the outreach contact the player needs.
+const PLAYER_PARAMS = /^(firstName|lastName|fullName|company|website|jobTitle|websiteShotUrl|[A-Za-z]+Url(Focus|Lum)?)$/;
+const PLAYER_ID = /^[A-Za-z0-9_-]{1,80}$/;
+
+/** The page address plus the player parameters of the prospect's original link (`link.link`). Anything not recognised is left out; the page's own parameters are never replaced. */
+function withPlayerParams(pageUrl, link) {
+  let from;
+  try { from = new URL(String(link?.link || '')).searchParams; } catch { return pageUrl; }
+  let url;
+  try { url = new URL(pageUrl); } catch { return pageUrl; }
+  for (const [k, v] of from) {
+    if (!v) continue;
+    if (k === 'c') { if (PLAYER_ID.test(v) && !url.searchParams.has('pc')) url.searchParams.set('pc', v); continue; }
+    if (PLAYER_PARAMS.test(k) && !url.searchParams.has(k)) url.searchParams.set(k, v.slice(0, 2048));
+  }
+  return url.toString();
+}
 
 /** True when at least one contact's stored page is marked published. Reads raw fields only, so a campaign with no published page exits before any contact is cleaned. */
 const anyPublished = (draft) => {
@@ -38,7 +58,7 @@ export function publishedLinkLookup(draft) {
     if (!page || page.status !== 'published' || !page.url) continue;
     const rev = draft?.pageReview?.[id] || null;
     if (!rev?.approvedAt || String(rev.thumbnailUrl || '') !== shareImageFor(links.get(id) || null)) continue;   // not ticked, or out of date
-    if (/^https:\/\//i.test(page.url)) out.set(id, page.url);
+    if (/^https:\/\//i.test(page.url)) out.set(id, withPlayerParams(page.url, links.get(id)));
   }
   return out;
 }
