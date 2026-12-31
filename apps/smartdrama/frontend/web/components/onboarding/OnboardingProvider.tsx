@@ -1,5 +1,6 @@
 'use client'
 
+import { stripBasePath } from '@/config/embed'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -45,7 +46,7 @@ export default function OnboardingProvider() {
     if (process.env.NODE_ENV === 'development') {
       ;(window as Window & { __resetOnboarding?: () => void }).__resetOnboarding = () => {
         useOnboardingStore.getState().devClearAll()
-        engine.evaluateRoute(window.location.pathname)
+        engine.evaluateRoute(stripBasePath(window.location.pathname))
       }
     }
 

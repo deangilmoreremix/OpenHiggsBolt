@@ -7,14 +7,12 @@ One container with MySQL 5.7, Redis, the Java backend, the web app, the admin co
 
 - **Deploying replaces the server the current studio uses.** The deployment name, and so the gateway URL
   (`https://smartvideo-microdrama-<id>-latest-8000.app.beam.cloud`), now answers with SmartDrama. SmartDrama has
-  none of the old `/jobs` or `/projects` routes, so the built-in Micro Drama studio in both apps stops working
-  until the menus point at SmartDrama (below). Old projects stay on the volume `smartvideo-microdrama-data`,
-  which this app never mounts, but users cannot see them while SmartDrama is the live version.
-- **A custom domain is required.** Clerk production sessions only reach the Clerk instance's own domain and
-  subdomains, so users cannot sign in on the `*.app.beam.cloud` address ([CLERK_SIGN_IN.md](../CLERK_SIGN_IN.md)).
-  Put `smartdrama.smartvid.app` / `microdrama.go.smartvid.app` in front with your own reverse proxy (option B in
-  [BEAM_VM.md](../BEAM_VM.md); Beam's Pod docs describe no custom domains). The proxy must send Beam's host name as
-  `Host` and `X-Forwarded-Proto: https`, and pass WebSockets. Point it at the `-latest-` URL.
+  none of the old `/jobs` or `/projects` routes, so the previous Micro Drama gateway stops working. Old projects stay on
+  the volume `smartvideo-microdrama-data`, which this app never mounts, but users cannot see them while SmartDrama is
+  the live version.
+- **Deploy before merging the app pull requests.** Both apps frame the web app under `/smartdrama-app` and it calls
+  this Pod's `*.app.beam.cloud` address, so no custom domain is needed ([CLERK_SIGN_IN.md](../CLERK_SIGN_IN.md)).
+  `AID_CLERK_INSTANCES` must list `https://smartvid.app` and `https://go.smartvid.app` in `origins`.
 - One writable disk means one container, and each new deployment has a short outage.
 - Cold start: the app needs its database and Java backend first, so the first visit after sleeping waits
   (about a minute or more; not measured on Beam).
@@ -31,14 +29,13 @@ Keep a copy off Beam. Changing the key-encryption secret makes users re-enter th
 
 ## Deploy (from the repository root)
 
-    AID_PUBLIC_URL=https://smartdrama.smartvid.app \
-      beam deploy apps/smartdrama/deploy/beam-pod/beam_app.py:pod --rollout replace
+    beam deploy apps/smartdrama/deploy/beam-pod/beam_app.py:pod --rollout replace
 
-Read on the deploying computer, all optional except one of the first two:
+Read on the deploying computer, all optional:
 
 | Variable | Meaning |
 | --- | --- |
-| `AID_PUBLIC_URL` | Public address. Fills the admin's "Resource access URL" on first start only. |
+| `AID_PUBLIC_URL` | Public address, default the Pod's `-latest-` URL. Fills the admin's "Resource access URL" only while it is empty; change a previously stored address in the admin console. |
 | `AID_KEEPWARM_URL` | Address the container requests while jobs run; default `AID_PUBLIC_URL`. |
 | `AID_ADMIN_HOST` | Host name that serves the admin console. Unset: no console, no admin sign-in. |
 | `AID_KEEPWARM_MAX_HOURS` | Default 6. |
@@ -48,15 +45,12 @@ Read on the deploying computer, all optional except one of the first two:
 Size: 2 CPUs, 6 GiB, 50 GiB disk (**the disk size cannot be changed later**).
 Check: `https://<beam address>/health` returns 200 with JSON once the backend is up.
 
-## Point the menus at it (only after sign-in works)
+## The menus
 
-Set these build-time variables to the custom-domain https address, then rebuild each site:
-
-- OpenHiggsBolt: `NEXT_PUBLIC_SMARTDRAMA_URL=https://microdrama.go.smartvid.app/`
-- remix-new-editor (smartvid.app): `VITE_SMARTDRAMA_URL=https://smartdrama.smartvid.app/`
-
-Then remove `MICRODRAMA_GATEWAY_URL` from both sites (the old studio's proxy then answers "not set up"
-instead of calling SmartDrama).
+The AI Micro Drama entry of both apps already frames the studio; nothing needs setting. To build against another
+backend address, set `SMARTDRAMA_API_ORIGIN` on the go.smartvid.app site (and update its CSP and `/profile` rules
+in `netlify.toml`). To roll back, revert the app pull requests (the old gateway code and `MICRODRAMA_GATEWAY_URL` are
+untouched).
 
 ## Admin console
 
@@ -104,5 +98,5 @@ Then deploy again (or stop the container) so the app restarts.
 
 Then check that the `-latest-` URL answers with the old gateway (`/health`). If it still does not, use the
 `-v1-` URL in `MICRODRAMA_GATEWAY_URL`, or redeploy the untouched old code as a new version:
-`beam deploy apps/microdrama/beam_app.py:pod --name smartvideo-microdrama`. Restore
-`MICRODRAMA_GATEWAY_URL` and unset the two `..._SMARTDRAMA_URL` variables. SmartDrama's disk and dumps remain.
+`beam deploy apps/microdrama/beam_app.py:pod --name smartvideo-microdrama`. Revert the
+two app pull requests. SmartDrama's disk and dumps remain.

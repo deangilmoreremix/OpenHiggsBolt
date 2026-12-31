@@ -6,7 +6,15 @@ sent to that app's sign-in page with a `redirect_url` back. Until `AID_CLERK_INS
 shows "Sign-in is not set up" and nobody can sign in. There is no password fallback.
 The admin console login (`/login` on the admin port) is separate.
 
-## Domain requirement
+## Inside the SmartVideo apps (current set-up)
+
+Both apps show the studio in their AI Micro Drama page: the web app is exported under `/smartdrama-app`
+(`scripts/build-smartdrama-app.mjs`), framed from the app's own address, and calls the Beam Pod directly. The `origins`
+in `AID_CLERK_INSTANCES` are therefore the apps' own, `https://smartvid.app` and `https://go.smartvid.app`; no
+studio subdomain or Clerk subdomain allowlist is needed. Keep a previous subdomain origin listed too while the
+standalone address should still work. Signing out and account deletion are hidden when framed.
+
+## Domain requirement (standalone address only)
 
 A Clerk production session is shared only across the instance's own domain and its subdomains. The studio's
 **web address** must therefore be one of them. A `*.app.beam.cloud` (or any other foreign) address will never

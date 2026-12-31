@@ -1,12 +1,13 @@
 'use client'
 
+import { withAppBasePath } from '@/utils/appBasePath'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { loadPublicConfig,useAuthPublicConfig } from '~/composables/useAuthPublicConfig'
 import { setBaseSeo } from '~/utils/seoHead'
 const DEFAULT_TITLE = 'SmartDrama'
 const DEFAULT_DESCRIPTION = 'A comic and anime video creation platform with a full script-to-film workflow'
-const DEFAULT_FAVICON = '/favicon.svg'
+const DEFAULT_FAVICON = withAppBasePath('/favicon.svg')
 
 /** 按 name / property 查找或创建 meta 标签并写入 content（对应原 useHead meta 数组的 upsert 语义） */
 /**

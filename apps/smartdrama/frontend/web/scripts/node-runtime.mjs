@@ -6,6 +6,8 @@ const project = JSON.parse(readFileSync(new URL('../package.json', import.meta.u
 
 /** The same toolchain applies to install, dev, build and nested Node workers. */
 export function assertNodeVersion() {
+  // The SmartVideo app builds (Netlify) run whatever Node 22 they have; scripts/build-smartdrama-app.mjs sets this.
+  if (process.env.AID_SKIP_NODE_CHECK === '1') return
   const expectedNode = project.engines.node
   const expectedNpm = project.engines.npm
   const nvmVersion = readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim()

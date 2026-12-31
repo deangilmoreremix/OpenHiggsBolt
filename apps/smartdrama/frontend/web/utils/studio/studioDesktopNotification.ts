@@ -1,3 +1,4 @@
+import { withAppBasePath } from '@/utils/appBasePath'
 import type { UserGenerationKind } from '@/types/generation-api'
 
 export type StudioDesktopNotificationPermission = NotificationPermission | 'unsupported'
@@ -17,7 +18,7 @@ export type StudioGenerationNoticeTask = {
   operation?: 'generate' | 'upscale'
 }
 
-export const STUDIO_DESKTOP_NOTIFICATION_ICON_PATH = '/media/studio/notification-icon.png'
+export const STUDIO_DESKTOP_NOTIFICATION_ICON_PATH = withAppBasePath('/media/studio/notification-icon.png')
 
 export function shouldShowStudioDesktopNotification(state: StudioDesktopNotificationPageState): boolean {
   return state.permission === 'granted' && (!state.visible || !state.focused)

@@ -1,5 +1,6 @@
 'use client'
 
+import { withAppBasePath } from '@/utils/appBasePath'
 import { useMemo, useState } from 'react'
 import { Button, Collapse, Input, Modal, Tooltip, message } from 'antd'
 import {
@@ -256,7 +257,7 @@ function SkillPanel() {
 
 function SkillCard({ skill, onRun, onDelete }: { skill: StudioSkill; onRun: () => void; onDelete?: () => void }) {
   const share = async () => {
-    const link = `${window.location.origin}/create/studio?skill=${encodeURIComponent(skill.id)}`
+    const link = `${window.location.origin}${withAppBasePath('/create/studio')}?skill=${encodeURIComponent(skill.id)}`
     await navigator.clipboard?.writeText(link)
     message.success('Share link copied; recipients get an independent copy')
   }

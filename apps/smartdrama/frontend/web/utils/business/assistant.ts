@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import { assistantReasoningPage, validateReasoningRead, type AssistantReasoningRead } from '~/utils/assistant/assistantReasoningHistory'
 import { createAssistantSourceImportApi } from '~/utils/assistant/assistantSourceImports'
 import { createAssistantSeriesApi } from '~/utils/assistant/assistantSeriesApi'
@@ -41,7 +42,7 @@ let mainAuthGeneration = 0
 export const mainAssistantTransport: AssistantTransport = {
   kind: 'MAIN',
   identityKey: () => {
-    const token = typeof window === 'undefined' ? '' : localStorage.getItem('token') || ''
+    const token = typeof window === 'undefined' ? '' : localStorage.getItem(TOKEN_KEY) || ''
     if (token !== lastMainToken) { lastMainToken = token; mainAuthGeneration += 1 }
     return `main:${mainAuthGeneration}`
   },

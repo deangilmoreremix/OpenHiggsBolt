@@ -1,5 +1,6 @@
 'use client'
 
+import { isEmbedded } from '@/config/embed'
 /* eslint-disable @next/next/no-img-element -- 公开作品封面及品牌 SVG 使用业务地址 */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -205,7 +206,7 @@ export default function MobileHomePage() {
               </button>
               {accountOpen ? (
                 <div className={styles.accountMenu} role="menu" aria-label="Account menu">
-                  <button
+                  {isEmbedded() ? null : <button
                     type="button"
                     role="menuitem"
                     onClick={() => {
@@ -214,7 +215,7 @@ export default function MobileHomePage() {
                     }}
                   >
                     Sign out
-                  </button>
+                  </button>}
                 </div>
               ) : null}
             </div>

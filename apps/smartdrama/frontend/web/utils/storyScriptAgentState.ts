@@ -1,3 +1,4 @@
+import { USER_KEY } from '@/config/embed'
 import type { GlobalSettingData } from '~/types'
 import type {
   UserSkillDefinition,
@@ -49,7 +50,7 @@ function storageKey(prefix: string, projectId: number, episodeId: number) {
 function currentOwnerId(): string {
   if (typeof window === 'undefined') return ''
   try {
-    const raw = localStorage.getItem('user-info')
+    const raw = localStorage.getItem(USER_KEY)
     if (!raw) return ''
     const user = JSON.parse(raw) as { id?: string | number }
     return String(user.id ?? '').trim()

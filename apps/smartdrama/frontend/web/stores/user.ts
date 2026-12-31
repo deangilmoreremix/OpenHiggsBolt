@@ -1,3 +1,4 @@
+import { TOKEN_KEY, USER_KEY } from '@/config/embed'
 import { create } from 'zustand'
 import type { User } from '~/types'
 import type { UserBalanceFromApi } from '~/types/business-api'
@@ -28,8 +29,8 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
 
   hydrateFromStorage() {
     if (!isClient()) return
-    const token = localStorage.getItem('token') || ''
-    const rawUser = localStorage.getItem('user-info')
+    const token = localStorage.getItem(TOKEN_KEY) || ''
+    const rawUser = localStorage.getItem(USER_KEY)
     let user: User | null = null
     if (rawUser) {
       try {
@@ -44,14 +45,14 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
   setUser(user) {
     set({ user })
     if (isClient()) {
-      localStorage.setItem('user-info', JSON.stringify(user))
+      localStorage.setItem(USER_KEY, JSON.stringify(user))
     }
   },
 
   setToken(token) {
     set({ token })
     if (isClient()) {
-      localStorage.setItem('token', token)
+      localStorage.setItem(TOKEN_KEY, token)
     }
   },
 
@@ -64,8 +65,8 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
     set({ user: null, token: '', profileLoading: false })
     clearAuthLoginChannel()
     if (isClient()) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user-info')
+      localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(USER_KEY)
       localStorage.removeItem('aid-canvas-gateway-auth')
     }
   },

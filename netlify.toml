@@ -12,7 +12,7 @@
   # folder from earlier builds, and its secret scan then finds a real key in
   # packages/Vibe-Workflow/server/.env.example. Delete it before anything else;
   # this is a no-op on a clean checkout.
-  command = "rm -rf packages/Vibe-Workflow && pwd && ls -la && rm -rf node_modules/electron/dist && set -x && pnpm run build:metadata && pnpm run build:packages && pnpm run build && node scripts/report-server-trace.mjs"
+  command = "rm -rf packages/Vibe-Workflow && pwd && ls -la && rm -rf node_modules/electron/dist && set -x && pnpm run build:metadata && pnpm run build:packages && pnpm run build:smartdrama && pnpm run build && node scripts/report-server-trace.mjs"
   publish = ".next"
   exclude = ["electron/dist/**", "playwright/**", "src/**", "index.html", "vite.svg", "public/vite.svg", "electron/**", "*.md", "!public/**", ".next/cache/**"]
 
@@ -59,7 +59,7 @@
     # CSP blocks Clerk's JS/CSS/API and leaves /sign-in, /sign-up and the password-reset
     # pages blank. frame-src lets the SmartSales AI studio embed its hosted workspace: only the pod's stable `latest` address
     # (Beam keeps it pointing at the newest version), never a wildcard. Without it default-src 'self' blocks the iframe.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com; frame-src 'self' https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net https://clerk.smartvid.app; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com https://clerk.smartvid.app; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com https://clerk.smartvid.app https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud wss://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com https://clerk.smartvid.app; frame-src 'self' https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud;"
 
 # SmartSales AI, Local AI: the ONNX Runtime files (.mjs loader + .wasm engine, about 32 MB) are copied at build time by
 # scripts/copy-smartsales-ort.mjs into /smartsales-ort/<onnxruntime-web version>/ and loaded from there by the model workers instead of
@@ -116,6 +116,243 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+
+# SmartDrama web app (scripts/build-smartdrama-app.mjs writes public/smartdrama-app, shown by the AI Micro Drama tab). Netlify serves the
+# folder itself, so each page is served its index.html directly (the same trap as /email-warmup below). A test keeps the list complete.
+[[redirects]]
+  from = "/smartdrama-app"
+  to = "/smartdrama-app/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/about"
+  to = "/smartdrama-app/about/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/assets"
+  to = "/smartdrama-app/assets/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/billing"
+  to = "/smartdrama-app/billing/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/canvas"
+  to = "/smartdrama-app/canvas/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/canvas/invite"
+  to = "/smartdrama-app/canvas/invite/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/canvas/share"
+  to = "/smartdrama-app/canvas/share/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/canvas/work"
+  to = "/smartdrama-app/canvas/work/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/case"
+  to = "/smartdrama-app/case/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create"
+  to = "/smartdrama-app/create/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/dubbing"
+  to = "/smartdrama-app/create/dubbing/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/global-setting"
+  to = "/smartdrama-app/create/global-setting/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/preview"
+  to = "/smartdrama-app/create/preview/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/scene-character"
+  to = "/smartdrama-app/create/scene-character/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/series-episode-list"
+  to = "/smartdrama-app/create/series-episode-list/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/series-script-upload"
+  to = "/smartdrama-app/create/series-script-upload/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/story-script"
+  to = "/smartdrama-app/create/story-script/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/storyboard-script"
+  to = "/smartdrama-app/create/storyboard-script/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/storyboard-video"
+  to = "/smartdrama-app/create/storyboard-video/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/create/studio"
+  to = "/smartdrama-app/create/studio/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/discovery"
+  to = "/smartdrama-app/discovery/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/faq"
+  to = "/smartdrama-app/faq/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/forgot-password"
+  to = "/smartdrama-app/forgot-password/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/index-legacy"
+  to = "/smartdrama-app/index-legacy/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/invite"
+  to = "/smartdrama-app/invite/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/login"
+  to = "/smartdrama-app/login/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/mobile"
+  to = "/smartdrama-app/mobile/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/mobile/desktop"
+  to = "/smartdrama-app/mobile/desktop/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/register"
+  to = "/smartdrama-app/register/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/studio/virtual-camera"
+  to = "/smartdrama-app/studio/virtual-camera/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/user"
+  to = "/smartdrama-app/user/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/works"
+  to = "/smartdrama-app/works/index.html"
+  status = 200
+  force = true
+
+# Pages addressed by id use the query form of the static shell.
+[[redirects]]
+  from = "/smartdrama-app/case/:id"
+  to = "/smartdrama-app/case/?id=:id"
+  status = 302
+
+[[redirects]]
+  from = "/smartdrama-app/discovery/:id"
+  to = "/smartdrama-app/discovery/?id=:id"
+  status = 302
+
+[[redirects]]
+  from = "/smartdrama-app/user/:id"
+  to = "/smartdrama-app/user/?id=:id"
+  status = 302
+
+# Addresses the SmartDrama backend hands out relative to the page: its uploaded files, and the icons shipped with its web app.
+[[redirects]]
+  from = "/profile/*"
+  to = "https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud/profile/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/aid/storyboard/img/*"
+  to = "https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud/profile/aid/storyboard/img/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/aid/style/sample/*"
+  to = "https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud/profile/aid/style/sample/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/brand-icons/*"
+  to = "/smartdrama-app/brand-icons/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/default-avatars/*"
+  to = "/smartdrama-app/default-avatars/:splat"
+  status = 200
 
 
 # SmartWarmupAI studio: Netlify serves these static folders itself, so Next's rewrites (next.config.mjs) never see them.

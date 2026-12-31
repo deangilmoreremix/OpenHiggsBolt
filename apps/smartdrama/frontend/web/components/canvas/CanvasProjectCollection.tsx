@@ -1,5 +1,6 @@
 'use client'
 
+import { withAppBasePath } from '@/utils/appBasePath'
 /* eslint-disable @next/next/no-img-element -- 画布封面来自业务 CDN，需保留原图加载行为。 */
 
 import { ArrowRightOutlined, DeleteOutlined, EditOutlined, EllipsisOutlined, ImportOutlined, LoadingOutlined, PictureOutlined } from '@ant-design/icons'
@@ -30,7 +31,7 @@ function publicationCaption(project: CanvasProjectSummary, badge = false) {
   const state = project.publicationState
   const label = canvasPublicationStateLabel(state)
   const publicLink = state?.isPublic && state.publishedId ? (
-    <a href={`/canvas/work?publicationId=${encodeURIComponent(state.publishedId)}`} target="_blank" rel="noopener noreferrer"
+    <a href={withAppBasePath(`/canvas/work?publicationId=${encodeURIComponent(state.publishedId)}`)} target="_blank" rel="noopener noreferrer"
       onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>Public work</a>
   ) : null
   if (badge) return (

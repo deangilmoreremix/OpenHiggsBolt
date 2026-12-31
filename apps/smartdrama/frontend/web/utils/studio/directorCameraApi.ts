@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import { createRandomUuid } from '@/utils/clientId'
 import { maybeDecryptApiPayload } from '@/utils/apiCrypto'
 import { canvasApiBaseUrl, prepareCanvasApiPayload, resolveCanvasApiUrl } from '@/utils/canvas/canvasApiClient'
@@ -54,7 +55,7 @@ export class DirectorCameraError extends Error {
 const flights = new Map<string, Promise<unknown>>()
 /** Isolated encrypted transport: guest never inherits the user's bearer token or login redirects. */
 export function directorCameraPost<T>(path: string, body: unknown, guestGrant?: string | null, keepalive = false): Promise<T> {
-  const identity = guestGrant === undefined ? localStorage.getItem('token') : guestGrant
+  const identity = guestGrant === undefined ? localStorage.getItem(TOKEN_KEY) : guestGrant
   const key = JSON.stringify([canvasApiBaseUrl(), path, body, identity])
   const active = flights.get(key)
   if (active) return active as Promise<T>
@@ -64,7 +65,7 @@ export function directorCameraPost<T>(path: string, body: unknown, guestGrant?: 
     if (guestGrant !== undefined) {
       if (guestGrant) headers['X-Virtual-Camera-Grant'] = guestGrant
     } else {
-      const token = localStorage.getItem('token')
+      const token = localStorage.getItem(TOKEN_KEY)
       if (!token) throw new DirectorCameraError('Sign in before connecting a phone', 'AUTH_REQUIRED', 401)
       if (token !== identity) throw new DirectorCameraError('Sign-in changed, retry', 'AUTH_CHANGED', 401)
       headers.Authorization = `Bearer ${token}`
@@ -86,7 +87,7 @@ export function directorCameraPost<T>(path: string, body: unknown, guestGrant?: 
         msg?: string
         data: T & { errorCode?: string }
       }>(parseCanvasApiJson(await response.text()), enc.aesKey, parseCanvasApiJson)
-      if (guestGrant === undefined && localStorage.getItem('token') !== identity)
+      if (guestGrant === undefined && localStorage.getItem(TOKEN_KEY) !== identity)
         throw new DirectorCameraError('Sign-in changed, retry', 'AUTH_CHANGED', 401)
       if (!response.ok || data.code !== 200)
         throw new DirectorCameraError(data.msg || 'Virtual camera request failed', data.data?.errorCode, response.status)

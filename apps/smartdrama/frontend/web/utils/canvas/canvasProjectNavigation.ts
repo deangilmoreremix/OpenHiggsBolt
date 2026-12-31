@@ -1,3 +1,4 @@
+import { withAppBasePath } from '@/utils/appBasePath'
 import { writeCanvasHomeAssistantDraft, writeCanvasHomeAssistantLaunch, type CanvasHomeAssistantLaunch } from './canvasHomeAssistantDraft'
 
 export const CANVAS_PROJECT_PAGE_TARGET = '_blank'
@@ -5,7 +6,7 @@ export const CANVAS_PROJECT_PAGE_REL = 'noopener noreferrer'
 
 export function canvasProjectHref(projectId: string): string {
   const query = new URLSearchParams({ studioMode: 'free', projectId: String(projectId) })
-  return `/create/studio/?${query.toString()}`
+  return withAppBasePath(`/create/studio/?${query.toString()}`)
 }
 
 export function canvasProjectPageUrl(projectId: string, origin?: string): string {
@@ -30,7 +31,7 @@ export function reserveCanvasProjectPage(): {
   if (typeof window === 'undefined') {
     return { assign() {}, cancel() {} }
   }
-  const tab = window.open('/canvas-opening.html', CANVAS_PROJECT_PAGE_TARGET)
+  const tab = window.open(withAppBasePath('/canvas-opening.html'), CANVAS_PROJECT_PAGE_TARGET)
   if (tab) {
     try { tab.opener = null } catch { /* ignore locked opener */ }
   }

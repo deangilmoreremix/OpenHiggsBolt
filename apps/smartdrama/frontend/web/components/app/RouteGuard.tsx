@@ -1,5 +1,6 @@
 'use client'
 
+import { TOKEN_KEY } from '@/config/embed'
 import { useUserStore } from '@/stores/user'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
@@ -49,7 +50,7 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
     if (!store.token) {
       store.hydrateFromStorage()
     }
-    const nextToken = useUserStore.getState().token || localStorage.getItem('token') || ''
+    const nextToken = useUserStore.getState().token || localStorage.getItem(TOKEN_KEY) || ''
     if (!nextToken) {
       router.replace('/')
     }

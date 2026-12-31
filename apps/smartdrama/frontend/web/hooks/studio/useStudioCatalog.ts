@@ -1,5 +1,6 @@
 'use client'
 
+import { TOKEN_KEY } from '@/config/embed'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { AgentInfoVO, UserModelListItem } from '@/types/business-api'
 import type { StudioMediaKind } from '@/types/studio'
@@ -27,7 +28,7 @@ let agentCache: AgentInfoVO[] | null = null
 let agentInflight: Promise<AgentInfoVO[]> | null = null
 
 function modelCatalogKey(mediaKind: StudioMediaKind, generateMode?: string, canvas = false): string {
-  const token = typeof window === 'undefined' ? null : window.localStorage.getItem('token')
+  const token = typeof window === 'undefined' ? null : window.localStorage.getItem(TOKEN_KEY)
   const canvasIdentity = canvas ? canvasQuoteIdentity() : undefined
   if (token !== modelSessionToken || canvas && canvasIdentity !== modelCanvasIdentity) {
     modelSessionToken = token

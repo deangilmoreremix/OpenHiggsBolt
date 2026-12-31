@@ -78,6 +78,10 @@ const SMARTCHAT_FRAME = (() => {
   }
 })();
 
+// SmartDrama (the AI Micro Drama tab): its framed web app, /smartdrama-app, is static (netlify.toml sets its policy); the Beam address
+// is also listed here for a locally served build.
+const SMARTDRAMA_API = 'https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud';
+
 const CSP = [
   "default-src 'self'",
   // cdn.jsdelivr.net: Transformers.js loads its ONNX Runtime WASM loader from there
@@ -86,7 +90,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com https://video.twimg.com" + SMARTSALES_FRAME + IMPECCABLE_LIVE_DEV,
+  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com https://video.twimg.com " + SMARTDRAMA_API + " " + SMARTDRAMA_API.replace('https:', 'wss:') + SMARTSALES_FRAME + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
   "frame-src 'self' https://smartvid.app https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + SMARTREPORTS_FRAME + POSTMILL_FRAME + SMARTSALES_FRAME + SMARTCHAT_FRAME,
@@ -213,7 +217,8 @@ export const config = {
     '/api/app/:path*',
     '/api/vfx/:path*',
     '/api/v1/:path*',
-    '/((?!_next|.*\\..*).*)',
+    // smartdrama-app is the static SmartDrama web app (public/), which signs in with the host session itself.
+    '/((?!_next|smartdrama-app|.*\\..*).*)',
     // Smartvid Downloader: export downloads (/vidbee/exports/<id>/<file>.srt) and protocol URLs (/vidbee/protocol/…/<file>.jpg) carry file
     // extensions, which the pattern above skips. app/vidbee gates them and needs Clerk's auth context, or signed-in users get a 401.
     '/vidbee/exports/:path*',

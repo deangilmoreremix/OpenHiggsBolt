@@ -1,5 +1,6 @@
 'use client'
 
+import { isEmbedded } from '@/config/embed'
 /* eslint-disable @next/next/no-img-element -- 用户头像来自运行时账户资料。 */
 
 import {
@@ -150,9 +151,11 @@ export function StudioUserMenu({
         <button type="button" onClick={() => closeThen(() => window.dispatchEvent(new Event('open-recharge-modal')))}>
           <span className="studio-user-menu__item-icon" aria-hidden><WalletOutlined /></span><span className="studio-user-menu__item-copy"><strong>Buy credits</strong><small>Top up credits</small></span>
         </button>
+        {isEmbedded() ? null : (
         <button type="button" className="studio-user-menu__logout" onClick={logout}>
           <span className="studio-user-menu__item-icon" aria-hidden><LogoutOutlined /></span><span className="studio-user-menu__item-copy"><strong>Sign out</strong></span>
         </button>
+        )}
       </nav>
     </section>
   )
