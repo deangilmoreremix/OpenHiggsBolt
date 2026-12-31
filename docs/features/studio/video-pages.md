@@ -103,3 +103,6 @@ Nothing in the matrix is production-verified end to end. Do not describe a `part
 ## Stand-in demo videos
 
 Short recordings of Create from website, the quality check, an interactive video and the lead form, recorded in a real browser against stand-in data (not production), are listed in `docs/marketing/demos/README.md` (recorded by `scripts/e2e-demos/`).
+
+### Responsive pictures through the Netlify Image CDN (VP-128)
+"Optimise this picture" on a Puck Image now also resizes stock-photo pictures (Wikimedia, Flickr, Pixabay) through the site's image service on the deployed site; other hosts keep the plain picture. Code: `src/lib/landingPages/enhance/performance.js` (`NETLIFY_IMAGE_HOSTS`, `responsiveImage`), `netlify.toml` `[images] remote_images`.
