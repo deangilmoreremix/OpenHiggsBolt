@@ -10,6 +10,7 @@
 //   - Only SELECTED, eligible contacts are queued; a plan says how many are cached vs new, and what was skipped and why.
 import { siteIdentity, eligibility, groupContacts } from './identity.js';
 import { DEPTHS, cacheSatisfies } from './profile.js';
+import { profileRevisionOf } from '../review/approvals.js';
 
 export const STATUSES = Object.freeze(['idle', 'queued', 'running', 'partial', 'complete', 'blocked', 'failed', 'cancelled', 'resumable']);
 export const TERMINAL = Object.freeze(new Set(['complete', 'failed', 'cancelled', 'blocked']));
@@ -39,7 +40,7 @@ export function begin(research, contact, { jobId, depth = 'quick', now = new Dat
   const same = prev && prev.identity === el.identity;
   // The chosen content kinds and the refresh intent travel with the record, so a resume after a reload or a lost connection reads the result the same way.
   const rec = { ...blank(id, el.identity, depth, jobId, now), ...(scope?.length ? { scope: scope.map(String).slice(0, 20) } : {}), ...(refresh ? { refresh: true } : {}), ...(prev ? { attempts: (prev.attempts || 0) + 1 } : {}),
-    ...(same ? { approved: prev.approved, overrides: prev.overrides, rejectedAssets: prev.rejectedAssets, selectedBackground: prev.selectedBackground, snapshot: prev.snapshot, ...(prev.review ? { review: prev.review } : {}) } : {}) };
+    ...(same ? { approved: prev.approved, overrides: prev.overrides, rejectedAssets: prev.rejectedAssets, selectedBackground: prev.selectedBackground, snapshot: prev.snapshot, ...(prev.review ? { review: prev.review } : {}), ...(prev.factsRevision && typeof prev.factsRevision === 'object' ? { factsRevision: prev.factsRevision } : {}) } : {}) };
   return { research: put(research, id, rec), started: true, reason: '', jobId };
 }
 
@@ -87,14 +88,34 @@ export const retryTargets = (research, contactIds = null) =>
 
 // --- what the user decides is stored beside the result and survives every refresh -------------------------------------------------
 
+/**
+ * The business facts the personal page maker reads from Research (business name, product, service, offer). Only a decision on one of these can count as the
+ * owner's approval of the prospect's Business facts (review/researchFacts.js); fonts, colours, thumbnails and the like are presentation, not facts.
+ */
+export const FACT_FIELDS = Object.freeze(['businessName', 'product', 'service', 'offer']);
+const hasFactValue = (v) => (typeof v === 'string' ? v.trim() !== '' : v != null && v !== false);
+/**
+ * `factsRevision`: per fact field, the profile revision that was current when the owner TYPED or APPROVED that fact here (e.g. `{ businessName: 'acme.com@r2' }`).
+ * A later refresh makes it differ, so an old value never approves a new profile, and re-confirming one fact never vouches for the others. Clearing or resetting a fact
+ * only removes its own stamp; it never refreshes anyone else's. An older single-value stamp (a string) cannot say which facts it covered, so it is not trusted.
+ */
+const stampFacts = (rec, changes) => {
+  const keys = Object.keys(changes || {}).filter((k) => FACT_FIELDS.includes(k)); if (!keys.length) return {};
+  const prev = rec.factsRevision && typeof rec.factsRevision === 'object' ? rec.factsRevision : {}; const next = { ...prev }; const rev = profileRevisionOf(rec);
+  for (const k of keys) { if (hasFactValue(changes[k])) next[k] = rev; else delete next[k]; }
+  return { factsRevision: next };
+};
+
 export const approve = (research, contactId, fields, { now = new Date().toISOString() } = {}) => {
   const rec = research?.[String(contactId)]; if (!rec) return research;
-  return put(research, contactId, { ...rec, approved: { ...rec.approved, ...fields, approvedAt: now } });
+  // A typed value (override) wins over an approved one, so approving a value an override hides must not refresh that fact's stamp (the stamp follows the effective value).
+  const visible = Object.fromEntries(Object.entries(fields || {}).filter(([k]) => !hasFactValue(rec.overrides?.[k])));
+  return put(research, contactId, { ...rec, approved: { ...rec.approved, ...fields, approvedAt: now }, ...stampFacts(rec, visible) });
 };
 export const setOverride = (research, contactId, key, value) => {
   const rec = research?.[String(contactId)]; if (!rec) return research;
   const overrides = { ...rec.overrides }; if (value === '' || value == null) delete overrides[key]; else overrides[key] = value;
-  return put(research, contactId, { ...rec, overrides });
+  return put(research, contactId, { ...rec, overrides, ...stampFacts(rec, { [key]: value }) });
 };
 export const rejectAsset = (research, contactId, url) => {
   const rec = research?.[String(contactId)]; if (!rec || rec.rejectedAssets.includes(url)) return research;

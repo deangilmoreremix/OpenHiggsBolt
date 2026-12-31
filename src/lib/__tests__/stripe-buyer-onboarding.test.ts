@@ -27,6 +27,18 @@ describe('Stripe product -> access', () => {
     expect(entitlementsForProduct(undefined)).toEqual([]);
   });
 
+  it('December sale grants SmartVideo GO only, never SmartVideo AI', () => {
+    expect(entitlementsForProduct('prod_VtqDoJVdlN65XI')).toEqual(['smartvideo_go']);
+    expect(entitlementsForProduct('prod_VtqCLELfgM742U')).toEqual([
+      'smartvideo_go',
+      'go_viral_ai',
+      'video_outreach',
+      'smart_warmup',
+      'smart_agent_sdr',
+      'apps_studio_training',
+    ]);
+  });
+
   it('env overrides and extends the defaults, dropping unknown keys', () => {
     vi.stubEnv('STRIPE_PRODUCT_ENTITLEMENTS', JSON.stringify({ prod_NEW: ['smartvideo_go', 'bogus'] }));
     expect(entitlementsForProduct('prod_NEW')).toEqual(['smartvideo_go']);

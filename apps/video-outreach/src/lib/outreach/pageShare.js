@@ -14,6 +14,7 @@
 import { cleanProspectPage } from './prospectPage.js';
 import { shareImageFor } from './thumb/link.js';
 import { emailFor, csvCell } from './email.js';
+import { withPlayerParams } from './personalLink.js';
 
 const clip = (v, n = 160) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -39,13 +40,14 @@ export function pageReviewRows(draft) {
     const id = String(c.id);
     const page = cleanProspectPage(c.page);
     const rev = draft?.pageReview?.[id] || null;
-    const thumbnailUrl = shareImageFor(linkOf(draft, id));
+    const link = linkOf(draft, id);
+    const thumbnailUrl = shareImageFor(link);
     const needsUpdate = !!page && (!rev || String(rev.thumbnailUrl || '') !== thumbnailUrl);
     const approved = !!page && !!rev?.approvedAt && !needsUpdate;
     const pageStatus = page ? page.status : 'none';
     const status = !page ? 'No page yet' : needsUpdate ? (rev ? 'Update needed (new thumbnail)' : 'Update needed (review it)') : approved ? (pageStatus === 'published' ? 'Approved, published' : 'Approved, not published') : 'Draft, needs your review';
     return {
-      id, contactId: page?.contactId || '', pageId: page?.pageId || '', name: nameOf(c), company: clip(c.company, 80), pageUrl: page?.url || '', pageStatus, status,
+      id, contactId: page?.contactId || '', pageId: page?.pageId || '', name: nameOf(c), company: clip(c.company, 80), pageUrl: page?.url ? withPlayerParams(page.url, link) : '', pageStatus, status,
       thumbnailUrl, thumbnailPresent: !!thumbnailUrl, thumbnailOnPage: !!page && !!thumbnailUrl && rev?.thumbnailUrl === thumbnailUrl,
       needsUpdate, reviewed: !!rev, facts: list(rev?.included), omitted: list(rev?.omitted), approved, shareable: approved, madeAt: rev?.at || page?.updatedAt || '',
     };
