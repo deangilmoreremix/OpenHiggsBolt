@@ -6,6 +6,7 @@ added: 2026-12-13
 pr: deangilmoreremix/OpenHiggsBolt#373
 route: Personalization window > Simple mode > Find your business
 code:
+The check compares the search result the person picked, and remembers it when they then search that result's website. When only a website was typed there is nothing to compare, so no check is shown.
   - services/scrapling-worker/business_extractor.py
   - services/scrapling-worker/brand_style.py
   - src/shared/personalization/businessIdentity.ts
