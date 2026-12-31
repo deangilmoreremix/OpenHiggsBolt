@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 124,
+    "implemented": 125,
     "existing": 8,
-    "partial": 2,
+    "partial": 1,
     "depends": 0,
     "not_built": 0
   },
@@ -1411,12 +1411,12 @@
       "id": "VP-128",
       "title": "Responsive Images",
       "area": "Performance",
-      "status": "partial",
-      "source": "enhance/performance.js (responsiveImage)",
+      "status": "implemented",
+      "source": "enhance/performance.js (responsiveImage, NETLIFY_IMAGE_HOSTS), netlify.toml [images]",
       "tests": "enhanceCampaign.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "Opt-in per image; only for hosts that really resize. Blocked on: an image host or CDN that resizes (for example the Netlify image service, which exists only on a deployed site); nothing is left to build in this repo.",
-      "advertisable": false
+      "limitation": "Opt-in per image (\"Optimise this picture\"). Resized variants come from Pexels, Supabase storage and, on the deployed site, the Netlify Image CDN for the stock-photo hosts listed in netlify.toml remote_images (exact hosts, never a wildcard). Other hosts get the plain picture. The CDN route exists only on a deployed site, so it is unit tested here and needs one look after the next deploy.",
+      "advertisable": true
     },
     {
       "id": "VP-129",

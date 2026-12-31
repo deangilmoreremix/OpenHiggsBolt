@@ -9,6 +9,8 @@
 //   menu(l): [{ label, attr, href? , onClick? }]
 //   remove(l): delete this prospect (a Delete button on their row); leave out for no button
 
+import { NOT_MEASURED, ownGet } from '../../lib/outreach/campaignStats.js';
+
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
 const LOOK = {
   plain: 'border border-white/[0.08] bg-transparent text-white/70 hover:text-white hover:bg-white/[0.06] hover:border-white/[0.18]',
@@ -43,7 +45,7 @@ export const watchedPct = (st) => Math.max(st?.progress || 0, st?.completes ? 10
 export function filterCounts(links, stats) {
   const n = { all: links.length, generated: 0, sent: 0, watched: 0 };
   links.forEach((l) => {
-    const s = prospectStatus(l, stats?.[l.contactId]);
+    const s = prospectStatus(l, ownGet(stats, l.contactId));
     if (s !== 'generating') n.generated += 1;
     if (s === 'sent' || s === 'watched') n.sent += 1;
     if (s === 'watched') n.watched += 1;
@@ -54,7 +56,7 @@ export function filterCounts(links, stats) {
 export function filterLinks(links, stats, filter) {
   if (filter === 'all') return links;
   return links.filter((l) => {
-    const s = prospectStatus(l, stats?.[l.contactId]);
+    const s = prospectStatus(l, ownGet(stats, l.contactId));
     if (filter === 'watched') return s === 'watched';
     if (filter === 'sent') return s === 'sent' || s === 'watched';
     return s !== 'generating';
@@ -77,7 +79,7 @@ export function renderProspectTable({ links = [], contacts = [], stats = null, f
   const tabs = el('div', 'mr-auto flex flex-wrap gap-2');
   tabs.setAttribute('role', 'tablist');
   FILTERS.forEach(([k, label]) => {
-    const t = btn(`${label} ${counts[k]}`, { selected: filter === k });
+    const t = btn(k === 'watched' && !stats ? `${label} (${NOT_MEASURED})` : `${label} ${counts[k]}`, { selected: filter === k }); // no stats loaded: the Watched count is not a 0
     t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(filter === k)); t.setAttribute('data-prospect-filter', k);
     t.addEventListener('click', () => setFilter(k));
     tabs.appendChild(t);
@@ -98,7 +100,7 @@ export function renderProspectTable({ links = [], contacts = [], stats = null, f
   if (!rows.length) table.appendChild(el('p', 'px-4 py-6 text-sm text-white/45', filter === 'all' ? 'No prospects yet.' : 'No prospects here yet.'));
   rows.forEach((l) => {
     const c = contacts.find((x) => x.id === l.contactId) || {};
-    const st = stats?.[l.contactId] || null;
+    const st = ownGet(stats, l.contactId) || null;
     const status = prospectStatus(l, st);
     const row = el('div', `grid grid-cols-[96px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-b border-white/5 px-4 py-3 last:border-b-0 ${COLS}`);
     row.setAttribute('data-outreach-link-row', l.contactId || '');
@@ -129,8 +131,9 @@ export function renderProspectTable({ links = [], contacts = [], stats = null, f
     stEl.setAttribute('data-outreach-status', status);
     stEl.append(el('span', `h-2 w-2 rounded-full ${dot}`), el('span', '', label));
     const pct = watchedPct(st);
-    const watch = el('div', 'text-sm font-bold tabular-nums', st ? `${pct}%` : '–');
-    watch.setAttribute('data-outreach-watch', String(pct));
+    // stats === null: the numbers did not load (yet), so "Not measured". Loaded stats with no row for this prospect: nobody opened their page, a measured 0%.
+    const watch = el('div', stats ? 'text-sm font-bold tabular-nums' : 'text-xs text-white/50', stats ? `${pct}%` : NOT_MEASURED);
+    watch.setAttribute('data-outreach-watch', stats ? String(pct) : 'not-measured');
     if (st?.ctaClicks) watch.title = 'Clicked your button';
     const acts = el('div', 'relative flex items-center gap-2 lg:justify-end');
     const sh = btn('Share', { primary: true });

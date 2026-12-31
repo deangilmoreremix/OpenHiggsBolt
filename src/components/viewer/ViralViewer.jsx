@@ -20,6 +20,7 @@ import { createImageStage } from './imageStage.js';
 import { attachImageEdits } from './imageEdits.js';
 import FirstFrame from './FirstFrame';
 import { holdReferrer } from './videoReferrer';
+import { probeVideo } from './probeVideo';
 
 const ACTION = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-xs font-bold text-white/80 hover:text-white hover:bg-white/10';
 const PRIMARY = `${ACTION} !border-[#22d3ee]/50 !text-[#22d3ee]`;
@@ -34,25 +35,6 @@ const asVideo = (item, url) => ({
 
 // Every address an item has, once each.
 const addresses = (item) => [...new Set([item.url, ...(item.fallbacks || [])].filter(Boolean))];
-
-// Tries each address as a video, in turn, and reports the first that is one. Returns the way to give up.
-function probeVideo(addressList, found) {
-  let stopped = false;
-  let stopCurrent = () => {};
-  const attempt = ([address, ...rest]) => {
-    if (stopped || !address) return;
-    const video = document.createElement('video');
-    video.muted = true;
-    video.preload = 'metadata';
-    const release = holdReferrer(address);
-    stopCurrent = () => { release(); video.removeAttribute('src'); };
-    video.addEventListener('loadedmetadata', () => { release(); if (!stopped) found(address); }, { once: true });
-    video.addEventListener('error', () => { release(); attempt(rest); }, { once: true });
-    video.src = address;
-  };
-  attempt(addressList);
-  return () => { stopped = true; stopCurrent(); };
-}
 
 export default function ViralViewer(props) {
   const [found, setFound] = useState({});

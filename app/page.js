@@ -1,4 +1,5 @@
 import LandingPageClient from '../components/landing/LandingPageClient';
+import LandingOutcomes from '../components/landing/LandingOutcomes';
 
 export const metadata = {
   title: 'SmartVideo GO — Premium AI Video Studio',
@@ -6,5 +7,6 @@ export const metadata = {
 };
 
 export default function Home() {
-  return <LandingPageClient />;
+  // Rendered on the server and handed to the client page, so the outcomes text adds nothing to its JavaScript bundle.
+  return <LandingPageClient outcomes={<LandingOutcomes />} />;
 }

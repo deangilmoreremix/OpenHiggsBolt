@@ -47,7 +47,7 @@ const REC = process.env.REC === '1';
       await r.shot('extend_ready');
     }],
     7: ['mashup_two_tracks', async () => {
-      await pickModel('Suno Geneate Mashup'); await r.shot('mashup_selected');
+      await pickModel('Suno Generate Mashup'); await r.shot('mashup_selected');
       const au = audioInputs(); console.log('mashup inputs', await au.count());
       await r.upload(au.first(), abs(MEDIA.audio[2]), 2200); if (await au.count()) await r.upload(au.first(), abs(MEDIA.audio[3]), 2200); await r.shot('mashup_ready');
     }],

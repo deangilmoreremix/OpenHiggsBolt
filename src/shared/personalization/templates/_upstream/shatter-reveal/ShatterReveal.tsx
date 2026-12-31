@@ -19,9 +19,17 @@ import {
   useVideoConfig,
 } from "remotion";
 import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
+import { useWebExportCompat } from "../../designs/webExportCompat/compat";
+import { ShatterCanvasExport, parseTileFill } from "../../designs/webExportCompat/ShatterCanvasExport";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 120;
+
+// ADDED (export only): CSS text-shadow blur radius 30px is a Gaussian of sigma 15px.
+const SHADOW_SIGMA = 15;
+
+// ADDED (export only): once converged the canvas draws the tile as ONE window (no seams, no per-fragment clip).
+const SETTLED_FRAGMENT = [{ col: 0, row: 0, offsetX: 0, offsetY: 0, rotation: 0 }];
 
 const FONT = '-apple-system, "Segoe UI", Roboto, sans-serif';
 
@@ -76,6 +84,7 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
   accentColor,
 }) => {
   const frame = useCurrentFrame();
+  const exporting = useWebExportCompat();
   const { width, height } = useVideoConfig();
   const scale = Math.min(width, height);
 
@@ -128,8 +137,28 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
 
   // The tile reassembles a single picture: each fragment is a window onto the
   // full tile, repositioned/rotated by its scatter offset.
+  // ADDED (export only): the web renderer draws a glyph TWICE when the element has a text-shadow (once with the shadow, once plainly), so the
+  // anti-aliased glyph edges come out heavier than in the browser (an edge pixel of 216 became 238; 0.49 % of the frame differed on a settled
+  // frame, 0.02 % without the shadow). Once the fragments have converged, while exporting, the shadow is drawn by a separate blurred copy of the title BEHIND it (absolutely
+  // positioned inside the same flex box, so it is laid out at the same place) and the title itself has no shadow.
+  // Only once the fragments have converged (progress 1): while they move and rotate the plain text-shadow measured the same or better (1.09 % vs 1.11 %).
+  // ADDED (export only): while exporting, the fragments are drawn on one canvas (ShatterCanvasExport) and the DOM fragment is only a hidden, unrotated
+  // measuring copy of the tile. Falls back to the DOM fragments when the tile background is not a plain gradient or colour.
+  const measureRef = React.useRef<HTMLDivElement>(null);
+  const canvasMode = exporting && parseTileFill(tileBackground) !== null;
+  const separateShadow = exporting && progress >= 1 && !canvasMode;
+  const titleStyle: React.CSSProperties = {
+    fontFamily: FONT,
+    fontSize: scale * 0.26,
+    fontWeight: 900,
+    color: textColor,
+    letterSpacing: scale * 0.013,
+    lineHeight: 1,
+    textShadow: separateShadow ? "none" : "0 6px 30px rgba(0,0,0,0.3)",
+  };
   const tileContent = (
     <div
+      ref={canvasMode ? measureRef : undefined}
       style={{
         position: "absolute",
         inset: 0,
@@ -139,19 +168,22 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
         justifyContent: "center",
       }}
     >
-      <div
-        style={{
-          fontFamily: FONT,
-          fontSize: scale * 0.26,
-          fontWeight: 900,
-          color: textColor,
-          letterSpacing: scale * 0.013,
-          lineHeight: 1,
-          textShadow: "0 6px 30px rgba(0,0,0,0.3)",
-        }}
-      >
-        {title}
-      </div>
+      {separateShadow ? (
+        <div
+          aria-hidden
+          data-export-text-shadow
+          style={{
+            ...titleStyle,
+            position: "absolute",
+            color: "rgba(0,0,0,0.3)",
+            filter: `blur(${SHADOW_SIGMA}px)`,
+            transform: "translateY(6px)",
+          }}
+        >
+          {title}
+        </div>
+      ) : null}
+      <div data-shatter-title style={titleStyle}>{title}</div>
     </div>
   );
 
@@ -167,7 +199,7 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
         }}
       >
         <div style={{ position: "relative", width: "100%", height: "100%" }}>
-          {fragments.map((frag) => (
+          {(canvasMode ? fragments.slice(0, 1) : fragments).map((frag) => (
             <div
               key={frag.key}
               style={{
@@ -177,12 +209,12 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
                 width: `${pieceWidth}%`,
                 height: `${pieceHeight}%`,
                 overflow: "hidden",
-                opacity: progress,
-                transform: `translate(${frag.offsetX}px, ${frag.offsetY}px) rotate(${frag.rotation}deg)`,
+                opacity: canvasMode ? 0 : progress,
+                transform: canvasMode ? "none" : `translate(${frag.offsetX}px, ${frag.offsetY}px) rotate(${frag.rotation}deg)`,
               }}
             >
               {/* ADDED (export only): composite the faded fragment as a group (see ExportGroupMarker). */}
-              <ExportGroupMarker />
+              {progress < 1 && !canvasMode ? <ExportGroupMarker /> : null}
               <div
                 style={{
                   position: "absolute",
@@ -198,6 +230,23 @@ export const ShatterReveal: React.FC<ShatterRevealProps> = ({
           ))}
         </div>
       </div>
+
+      {canvasMode ? (
+        <ShatterCanvasExport
+          width={width}
+          height={height}
+          originX={inset}
+          originY={inset}
+          boxWidth={width - inset * 2}
+          boxHeight={height - inset * 2}
+          cols={progress >= 1 ? 1 : cols}
+          rows={progress >= 1 ? 1 : rows}
+          fragments={progress >= 1 ? SETTLED_FRAGMENT : fragments}
+          opacity={progress}
+          tileBackground={tileBackground}
+          measureRef={measureRef}
+        />
+      ) : null}
 
       <AbsoluteFill
         style={{

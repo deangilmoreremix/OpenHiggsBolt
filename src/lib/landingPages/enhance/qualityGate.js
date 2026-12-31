@@ -76,6 +76,19 @@ export function unapprovedQuotesOnPage(puck, profile) {
   return out;
 }
 
+/**
+ * Some props (interactive moments, forms, playlists) hold JSON as text, where "}}" is ordinary syntax. For the token checks,
+ * read the texts inside it instead. Text that is not a JSON object or list is checked as it is.
+ */
+function* textValues(props) {
+  for (const [key, text] of strings(props)) {
+    let data = null;
+    if (/^\s*[[{]/.test(text)) { try { data = JSON.parse(text); } catch { /* not JSON */ } }
+    if (data && typeof data === 'object') { for (const [, inner] of strings(data)) yield [key, inner]; }
+    else yield [key, text];
+  }
+}
+
 const titleOf = (c) => String(c.props?.title || c.props?.headline || c.props?.heading || c.type).replace(/\[\[|\]\]/g, '').slice(0, 50);
 
 /**
@@ -95,7 +108,7 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [], prof
 
   // ---- text: tokens, placeholders
   comps.forEach((c) => {
-    for (const [key, text] of strings(c.props)) {
+    for (const [key, text] of textValues(c.props)) {
       const stripped = text.replace(/\{\{\s*[a-zA-Z0-9_]{1,40}\s*(?:\|[^}]{0,80})?\}\}/g, '');
       if (/\{\{|\}\}/.test(stripped)) issues.push(issue(SEVERITY.critical, 'broken-token', `“${titleOf(c)}” has a broken {{token}}; visitors would see the raw braces.`, { componentId: c.props.id, prop: key }));
       for (const m of text.matchAll(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(\|[^}]{0,80})?\}\}/g)) {

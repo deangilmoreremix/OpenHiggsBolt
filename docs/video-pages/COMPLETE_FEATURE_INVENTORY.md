@@ -165,7 +165,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-125 Automatic Image Optimization** (implemented; On request for a picked picture; never automatic.)
 - **VP-126 Lazy Image Loading** (implemented)
 - **VP-127 Lazy Video Loading** (implemented; The first player on a page loads its metadata at once; every later one uses preload none until it is within 300 px of the screen or played. The poster is only what the page provides. Measured on the network in Chromium: Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.)
-- **VP-128 Responsive Images** (partial; Opt-in per image; only for hosts that really resize. Blocked on: an image host or CDN that resizes (for example the Netlify image service, which exists only on a deployed site); nothing is left to build in this repo.)
+- **VP-128 Responsive Images** (implemented; Opt-in per image ("Optimise this picture"). Resized variants come from Pexels, Supabase storage and, on the deployed site, the Netlify Image CDN for the stock-photo hosts listed in netlify.toml remote_images (exact hosts, never a wildcard). Other hosts get the plain picture. The CDN route exists only on a deployed site, so it is unit tested here and needs one look after the next deploy.)
 - **VP-129 Adaptive Page Layouts** (existing)
 - **VP-130 Page Speed Diagnostics** (implemented; Measures the editor page in your browser; not a lab benchmark. Safari reports no LCP or INP. Verified with a mocked PerformanceObserver, not in a real browser.)
 - **VP-131 Automatic Draft Recovery** (implemented)

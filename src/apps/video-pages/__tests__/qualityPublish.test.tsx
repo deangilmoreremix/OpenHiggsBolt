@@ -209,3 +209,19 @@ describe('PublishPanel: claimed link names and server refusals', () => {
     expect(onClearError).toHaveBeenCalledWith('expiredUrl')
   })
 })
+
+describe('PublishPanel text boxes', () => {
+  beforeEach(() => { document.body.innerHTML = '' })
+  it('keeps spaces while they are typed', async () => {
+    const Host = () => { const [p, setP] = React.useState<any>({}); return <PublishPanel page={{ id: 'p1', config: {} }} publish={p} onChange={setP} origin="https://app.test" /> }
+    const { host } = mount(<Host />)
+    await flush()
+    for (const id of ['pp-seo', 'pp-desc', 'pp-ogt', 'pp-ogd', 'pp-exm']) {
+      const el = host.querySelector(`#${id}`) as HTMLInputElement
+      const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value')!.set!
+      for (const ch of 'Two words here ') act(() => { set.call(el, el.value + ch); el.dispatchEvent(new Event('input', { bubbles: true })) })
+      expect(el.value).toBe('Two words here ')
+    }
+    expect((host.querySelector('#pp-seo') as HTMLInputElement).value).toBe('Two words here ')
+  })
+})

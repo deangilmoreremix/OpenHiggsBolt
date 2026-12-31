@@ -1,0 +1,74 @@
+{
+ "cap-ar": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 25422,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "cap-ar-916": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 76193,
+  "size": [
+   1080,
+   1920
+  ]
+ },
+ "cap-he": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 31396,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "cap-ja": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 20109,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "cap-ja-916": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 58425,
+  "size": [
+   1080,
+   1920
+  ]
+ },
+ "cap-ko": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 17252,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "capst-he": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 86266,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "capst-ko": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 111422,
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

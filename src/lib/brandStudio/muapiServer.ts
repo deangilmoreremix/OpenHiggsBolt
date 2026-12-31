@@ -5,6 +5,9 @@ import { isUsableImageRef } from './imageRefs'
 
 const BASE = 'https://api.muapi.ai/api/v1'
 
+/** MuAPI's current general text + vision model. The previous default, gpt-5-nano, was deprecated upstream and now fails every call. */
+export const TEXT_MODEL = 'gpt-5-4'
+
 export class MuapiError extends Error {
   constructor(message: string, public status = 502, public terminal = false) { super(message) }
 }
@@ -76,8 +79,8 @@ export function createMuapi({ key, fetchImpl = fetch, pollMs = 2500, maxPolls = 
     run,
     submit,
     pollOnce,
-    async text(prompt: string, model = 'gpt-5-nano') { return extractText(await run(model, { prompt })) },
-    async vision(prompt: string, imageUrl: string, model = 'gpt-5-nano') { return extractText(await run(model, { prompt, image_url: imageUrl })) },
+    async text(prompt: string, model = TEXT_MODEL) { return extractText(await run(model, { prompt })) },
+    async vision(prompt: string, imageUrl: string, model = TEXT_MODEL) { return extractText(await run(model, { prompt, image_url: imageUrl })) },
     async image(prompt: string, aspect = '1:1') {
       const url = extractImageUrl(await run('nano-banana', { prompt, aspect_ratio: aspect }))
       if (!url) throw new MuapiError('No image URL in response', 502, true)

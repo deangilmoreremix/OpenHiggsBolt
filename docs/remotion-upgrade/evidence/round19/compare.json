@@ -1,0 +1,38 @@
+{
+ "capfit-l1-16x9": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 27514,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "capfit-l1-9x16": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 84432,
+  "size": [
+   1080,
+   1920
+  ]
+ },
+ "capfit-l2-16x9": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 60673,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "capfit-l2-9x16": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 84432,
+  "size": [
+   1080,
+   1920
+  ]
+ }
+}

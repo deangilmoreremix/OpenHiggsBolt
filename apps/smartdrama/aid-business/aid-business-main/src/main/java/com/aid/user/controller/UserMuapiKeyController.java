@@ -7,6 +7,7 @@ import com.aid.aid.domain.AidUserSocial;
 import com.aid.aid.mapper.AidUserSocialMapper;
 import com.aid.auth.strategy.impl.ClerkLoginStrategy;
 import com.aid.muapi.MuapiKeyService;
+import com.aid.muapi.MuapiSiteKey;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
@@ -15,6 +16,7 @@ import lombok.ToString;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,8 +34,11 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class UserMuapiKeyController extends BaseController {
 
+    private static final String SITE_MANAGED = "请在主站的 API Key 窗口中修改此密钥";
+
     private final MuapiKeyService keys;
     private final AidUserSocialMapper socials;
+    private final MuapiSiteKey siteKey;
 
     @Data
     public static class SaveRequest {
@@ -46,6 +51,14 @@ public class UserMuapiKeyController extends BaseController {
         return view(SecurityUtils.getUserId());
     }
 
+    /** Re-reads the key saved on the user's site, using their current Clerk session token. */
+    @PostMapping("/sync")
+    public AjaxResult sync(@RequestHeader("X-Clerk-Token") String clerkToken) {
+        Long userId = SecurityUtils.getUserId();
+        siteKey.sync(clerkToken, userId);
+        return view(userId);
+    }
+
     @PostMapping("/save")
     public AjaxResult save(@RequestBody SaveRequest request) {
         Long userId = SecurityUtils.getUserId();
@@ -55,6 +68,9 @@ public class UserMuapiKeyController extends BaseController {
                 .eq(AidUserSocial::getPlatformSource, ClerkLoginStrategy.TYPE)) == 0) {
             return AjaxResult.error("请使用主站账号登录后再保存 MuAPI 密钥");
         }
+        if (keys.fromSite(userId)) {
+            return AjaxResult.error(SITE_MANAGED);
+        }
         keys.save(userId, request.getApiKey());
         return view(userId);
     }
@@ -62,6 +78,9 @@ public class UserMuapiKeyController extends BaseController {
     @PostMapping("/remove")
     public AjaxResult remove() {
         Long userId = SecurityUtils.getUserId();
+        if (keys.fromSite(userId)) {
+            return AjaxResult.error(SITE_MANAGED);
+        }
         keys.remove(userId);
         return view(userId);
     }
@@ -71,6 +90,7 @@ public class UserMuapiKeyController extends BaseController {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("configured", savedAt != null);
         data.put("updatedAt", savedAt);
+        data.put("fromSite", keys.fromSite(userId));
         return AjaxResult.success(data);
     }
 }

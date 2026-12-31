@@ -52,7 +52,7 @@ describe('discoverWebsitePictures', () => {
     expect(out).toEqual([{ url: 'https://a.com/l.png', kind: 'logo' }])
     expect(calls[0]).toMatchObject({ url: '/api/personalization/discover-assets', method: 'POST' })
     expect(JSON.parse(calls[0].body!)).toMatchObject({ websiteUrl: 'https://a.com/', depth: 'quick' })
-    expect(calls[1].url).toBe('/api/personalization/discover-assets?jobId=job%201')
+    expect(calls[1].url).toBe('/api/personalization/discover-assets/status?jobId=job%201')
   })
 
   it('uses an answer that is already complete without polling', async () => {

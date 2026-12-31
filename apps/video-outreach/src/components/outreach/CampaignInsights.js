@@ -5,6 +5,7 @@
 //   renderBulkCard(...)        readiness of every prospect, the staged limit, and a links + readiness CSV (lib/outreach/bulkCampaign.js)
 
 import { buildEngagement, rankEngagement, engagementCsv, summarizeEngagement } from '../../lib/outreach/engagement.js';
+import { NOT_MEASURED, isMeasured } from '../../lib/outreach/campaignStats.js';
 import { STAGES, planStage, readinessFor, readinessInputsFromDraft, summarizeReadiness, readinessCsv, READINESS_FIELDS } from '../../lib/outreach/bulkCampaign.js';
 
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
@@ -17,8 +18,8 @@ const shell = (title, sub, attr) => {
   card.append(el('h3', 'text-lg font-semibold text-white', title), el('p', 'rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white/60 -mt-2', sub));
   return card;
 };
-// A null value is "not measured" and shows as a dash; a real 0 shows as 0. `sub` carries the denominator ("of 12 prospects").
-const stat = (label, value, sub) => { const d = el('div', 'rounded-xl border border-white/10 px-3 py-2'); d.append(el('div', 'text-lg font-extrabold tabular-nums', value === null || value === undefined ? '—' : String(value)), el('div', 'text-[11px] text-white/50', label)); if (sub) d.appendChild(el('div', 'text-[10px] text-white/40', value === null || value === undefined ? 'not measured' : sub)); return d; };
+// A null value is "Not measured" (the shared text); a real 0 shows as 0. `sub` carries the denominator ("of 12 prospects").
+const stat = (label, value, sub, unit = '') => { const d = el('div', 'rounded-xl border border-white/10 px-3 py-2'); const ok = isMeasured(value); d.append(el('div', ok ? 'text-lg font-extrabold tabular-nums' : 'text-sm font-bold text-white/60', ok ? `${value}${unit}` : NOT_MEASURED), el('div', 'text-[11px] text-white/50', label)); if (sub && ok) d.appendChild(el('div', 'text-[10px] text-white/40', sub)); return d; };
 const BAND_TONE = { none: 'text-white/40', low: 'text-white/70', medium: 'text-amber-300', high: 'text-emerald-300' };
 
 /**
@@ -27,11 +28,11 @@ const BAND_TONE = { none: 'text-white/40', low: 'text-white/70', medium: 'text-a
  */
 export function renderEngagementCard(o) {
   const card = shell('Engagement', 'Counts of what each prospect did on their video and page. Visitors who opted out or send Do Not Track are not counted, and form contents are never shown.', 'data-outreach-engagement');
-  if (!o.byContact) { card.appendChild(el('p', 'text-sm text-white/55', o.loading ? 'Loading activity…' : 'Activity appears here once prospects open their links.')); return card; }
+  if (!o.byContact) { card.appendChild(el('p', 'text-sm text-white/55', o.loading ? 'Loading activity…' : `${NOT_MEASURED}: this campaign's activity has not loaded, which is not the same as nobody opening their link.`)); return card; }
   const contacts = o.contacts || [];
   const pageContactToProspect = Object.fromEntries(contacts.filter((c) => c.page?.contactId).map((c) => [c.page.contactId, String(c.id)]));
   const pageIds = [...new Set(contacts.map((c) => c.page?.pageId).filter(Boolean))];
-  const pageByContact = {};
+  const pageByContact = Object.create(null); // keyed by a contact id from the data
   (o.pageRows || []).forEach((r) => { if (r?.contactId) pageByContact[r.contactId] = r; });
   const ix = o.interactions || null;
   // Product and service clicks cannot be told apart yet (the page's components are not read), so componentKinds stays empty.
@@ -54,9 +55,9 @@ export function renderEngagementCard(o) {
   });
   card.appendChild(list);
   if (ranked.length > 50) card.appendChild(el('p', 'text-xs text-white/45', `Showing 50 of ${ranked.length}. Download the CSV for everyone.`));
-  card.appendChild(el('p', 'text-[11px] text-white/45', `${sum.note} A dash means not measured (for example the page visit events were not read yet); 0 means measured and nothing happened.`));
+  card.appendChild(el('p', 'text-[11px] text-white/45', `${sum.note} "${NOT_MEASURED}" means no data was read for that number (for example the page visit events were not read yet); 0 means measured and nothing happened. In the CSV, a blank cell is ${NOT_MEASURED} and 0 is a measured zero.`));
   const row = el('div', 'flex flex-wrap gap-2');
-  row.appendChild(btn('Download engagement (CSV)', () => o.downloadText(`engagement-${new Date().toISOString().slice(0, 10)}.csv`, engagementCsv(ranked))));
+  row.appendChild(btn('Download engagement (CSV)', () => o.downloadText(`engagement-${new Date().toISOString().slice(0, 10)}.csv`, engagementCsv(ranked, { eventsMeasured: ix?.status === 'ready', kindsMeasured: false }))));
   if (pageIds.length && o.loadPageStats && !o.pageRows) {
     const more = btn('Add personal page activity', async () => { more.disabled = true; try { o.setPageRows((await Promise.all(pageIds.map((id) => o.loadPageStats(id).catch(() => [])))).flat()); } finally { o.rerender(); } });
     row.appendChild(more);
@@ -138,7 +139,7 @@ export function renderBulkCard(o) {
   head.append(sel, el('span', '', plan.deferred.length ? `${plan.deferred.length} more wait for the next stage (${plan.nextStage}).` : 'Everyone fits in this stage.'));
   card.appendChild(head);
   const grid = el('div', 'grid grid-cols-2 gap-2 sm:grid-cols-4');
-  [['Ready', sum.ready], ['Missing something', sum.partial], ['Blocked', sum.blocked], ['Average', `${sum.averageScore}%`]].forEach(([l, v]) => grid.appendChild(stat(l, v)));
+  [['Ready', sum.ready], ['Missing something', sum.partial], ['Blocked', sum.blocked], ['Average', sum.averageScore, '', '%']].forEach(([l, v, sub, unit]) => grid.appendChild(stat(l, v, sub, unit)));
   card.appendChild(grid);
   const bars = el('div', 'flex flex-wrap gap-1.5 text-[11px]');
   READINESS_FIELDS.forEach((f) => bars.appendChild(el('span', `rounded-full border px-2 py-0.5 ${sum.byField[f] === sum.total && sum.total ? 'border-emerald-400/30 text-emerald-200' : 'border-white/15 text-white/60'}`, `${f}: ${sum.byField[f]}/${sum.total}`)));

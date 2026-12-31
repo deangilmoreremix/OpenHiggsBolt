@@ -10,6 +10,8 @@ code:
   - src/lib/landingPages/puck/videoReply.jsx
   - src/lib/landingPages/puck/config.jsx
   - src/lib/landingPages/server/videoReply.js
+  - src/lib/landingPages/server/knownContact.js
+  - src/lib/landingPages/__tests__/videoReplyAttribution.test.js
   - src/lib/landingPages/server/replyStorage.js
   - src/lib/landingPages/server/pages.js
   - src/lib/landingPages/server/http.ts
@@ -41,6 +43,9 @@ Replies of a deleted page are deleted with it: deleting a page first removes its
 
 Server: `PATCH /api/landing-pages/<id>/leads` with `{ leadId, review: "approved" | "rejected" | "pending" }` (owner only: 401 signed out; 404 for a page, lead or reply that is not yours; 400 for anything else; other body keys are ignored). Stored in the nullable column `landing_page_leads.reply_review` (NULL = pending) by migration `20261216100000_landing_page_leads_reply_review.sql`, which is reversible and **not applied by this change**. Until it is applied the Leads tab lists everything as Pending and the PATCH answers 503 with "Reply review is not available yet".
 
+## Which prospect replied
+A reply sent from a personal link (`?c=<contact id>`) is saved with that contact, so the Leads tab shows which prospect answered. The contact is kept only when it belongs to that page (`knownContactId`); a made-up or another page's id is ignored and the reply is saved unattributed. The same rule applies to replies stored by the remix app's `video-response` edge function (`landing_page_video_responses.attribution.contactId`); that function lives only in remix-new-editor and is not part of this repository. Test: `src/lib/landingPages/__tests__/videoReplyAttribution.test.js`.
+
 ## Where in the app
 Editor: Add section > Sections > Video reply (heading, instructions, button text, ask for name / email, longest reply). Leads tab: the reply column has "Play video reply"; the link it loads lasts ten minutes and is only given to the page's owner.
 
@@ -49,3 +54,12 @@ Native browser APIs only (getUserMedia, MediaRecorder, Blob, XMLHttpRequest for 
 
 ## How to test
 `npx vitest run src/lib/landingPages/__tests__/videoReply.test.js src/lib/landingPages/__tests__/videoReplyBlock.test.jsx src/lib/landingPages/__tests__/videoReplyReview.test.js src/lib/landingPages/__tests__/videoReplyReviewRoute.test.ts src/apps/video-pages/__tests__/ReplyReview.test.tsx src/lib/landingPages/__tests__/videoReplyRoute.test.ts src/lib/landingPages/__tests__/clientIp.test.ts src/lib/landingPages/__tests__/serverPages.test.js` and `bash scripts/e2e-video-pages/run.sh` (the `video-reply` spec uses Chromium's fake camera against the real route and a stand-in Supabase; the `reply-review` spec drives Approve / Reject / Undo in the real Leads tab, desktop and phone, with the owner routes answered by the real server functions because the e2e has no Clerk session). Not yet run against real Supabase Storage or on a deployed page.
+
+
+## One store for video replies (unified with remix-new-editor)
+
+New replies are written to the private bucket `page-video-responses` (50 MiB bucket limit; this route still accepts at most 25 MB, which is stricter) and to the shared table `landing_page_video_responses` (page, owner, consent wording and time, duration, size, retry key, attribution, personal link, lead id, review). The lead row with the `VIDEO REPLY` answer is still written so the Leads tab, CSV, alerts and webhooks work as before. The visitor must tick the consent box; the wording and the take length travel in `X-Reply-Consent` and `X-Reply-Duration`. Replies stored earlier in the old bucket `page-responses` stay playable for the owner (the signing route picks the bucket from the file name: a dashed uuid means the old bucket); nothing new is written there. Deleting a page empties both buckets. Migration: `supabase/migrations/20261229120000_unify_video_replies.sql` (identical in remix-new-editor; apply once).
+
+The table `landing_page_video_responses` is created by remix-new-editor's migration `20261216120000_page_video_responses.sql`; apply that first. The unify migration skips its column changes with a notice when the table is missing, and can be run again afterwards. A retry of a send whose first attempt is still running (or failed) gets HTTP 409 `IN_PROGRESS`, and the visitor simply sends again; only a finished earlier send is acknowledged as a duplicate.
+
+The migration also adds `owns_landing_page(p_page text)` (SECURITY INVOKER, pinned search_path). remix-new-editor's `video-response` function (which runs with verify_jwt off) uses it, called on the caller's own token, to decide who may sign a legacy reply; this app does not call it and its owner routes keep using the server-side Clerk session.

@@ -959,7 +959,8 @@ async function verifyClerkSessionToken(token) {
   try {
     // eslint-disable-next-line global-require
     verifyClerkToken = require('./_shared/clerkAuth.js').verifyClerkToken
-  } catch {
+  } catch (err) {
+    console.error('[personalization-browser-discovery] sign-in check failed to load:', err?.code, err?.message)
     return { error: 'Authentication service unavailable', status: 500 }
   }
   if (typeof verifyClerkToken !== 'function') {
@@ -1638,6 +1639,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
     // 1. Server-verified authentication. No session, no discovery.
     const auth = await deps.verifySessionToken(extractSessionToken(event))
     if (auth.error) {
+      if (auth.status >= 500) console.error('[personalization-browser-discovery] session check failed:', auth.error)
       return jsonResponse(auth.status || 401, { error: auth.error })
     }
 
@@ -2005,6 +2007,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
     } catch (err) {
       const errorCode = err?.code || 'BACKGROUND_FUNCTION_ERROR'
       const errorMessage = err instanceof Error ? err.message : String(err)
+      console.error('[personalization-browser-discovery] run failed:', errorCode, errorMessage)
 
       // An unexpected failure does not discard the free-layer assets. Static,
       // sitemap and Crawlee results are valid on their own, so they are saved

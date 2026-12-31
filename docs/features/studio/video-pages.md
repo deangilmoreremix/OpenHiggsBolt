@@ -95,6 +95,14 @@ The 134 items VP-001..VP-134 fall into groups. Status words below come from `doc
 
 Nothing in the matrix is production-verified end to end. Do not describe a `partial` item as finished.
 
+## Publish text fields and lead source (notes)
+
+- The Publish panel text boxes (search title, search description, social card title and description, "message after it ends") keep exactly what is typed, spaces included; the value is trimmed and single-spaced when the page is saved.
+- A lead's source comes from the campaign tags (`utm_*`) and referring site of the visit that submitted it. Nothing on the server treats the signed-in owner differently. A lead the owner submits from a link with no campaign tags and no referrer (for example opened from the editor) therefore shows "Direct or unknown". That is expected, not a bug. Every form, plain or multi-step, now sends the visit source with the lead.
+
 ## Stand-in demo videos
 
 Short recordings of Create from website, the quality check, an interactive video and the lead form, recorded in a real browser against stand-in data (not production), are listed in `docs/marketing/demos/README.md` (recorded by `scripts/e2e-demos/`).
+
+### Responsive pictures through the Netlify Image CDN (VP-128)
+"Optimise this picture" on a Puck Image now also resizes stock-photo pictures (Wikimedia, Flickr, Pixabay) through the site's image service on the deployed site; other hosts keep the plain picture. Code: `src/lib/landingPages/enhance/performance.js` (`NETLIFY_IMAGE_HOSTS`, `responsiveImage`), `netlify.toml` `[images] remote_images`.

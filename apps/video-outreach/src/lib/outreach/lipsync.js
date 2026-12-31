@@ -108,6 +108,14 @@ export function paidJobCount(draft, variants, cache = {}) {
   return lipsyncJobs(variants).filter((j) => !cache[clipKey(draft.video?.url, seconds, j.audioUrl)]).length;
 }
 
+/**
+ * Upper bound on the paid lip-sync requests of a full regeneration. `newLines` = greetings still to be voiced: their length is not known yet and one longer
+ * than the saved ones widens the shared window, which makes every saved clip stale. So with any new greeting the saved clips are counted as remade too.
+ */
+export function everyoneLipsyncUpperBound(draft, known, cache = {}, newLines = 0) {
+  return newLines > 0 ? lipsyncJobs(known).length + newLines : paidJobCount(draft, known, cache);
+}
+
 /** Is this contact's lip-sync clip already saved (so asking for it again costs nothing)? `variants` = every contact's voiced greeting. */
 export function isLipsyncCached(draft, variants, contactId, cache = {}) {
   const v = variants?.[String(contactId)];

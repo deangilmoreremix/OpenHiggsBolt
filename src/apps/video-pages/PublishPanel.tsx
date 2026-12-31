@@ -34,6 +34,8 @@ function utcToLocal(iso: string, zone: string) {
 export default function PublishPanel({ page, publish, onChange, origin, serverErrors = {}, onClearError, dirty = false }: Props) {
   const pub = useMemo(() => sanitizePublish(publish), [publish])
   const zone = pub.timeZone || browserZone()
+  // The text boxes show what was typed: sanitizePublish trims, which would remove each space as it is typed. Saving still trims.
+  const typed = (k: 'seoTitle' | 'metaDescription' | 'ogTitle' | 'ogDescription' | 'expiredMessage'): string => (typeof publish?.[k] === 'string' ? publish[k] : pub[k])
   const [slugDraft, setSlugDraft] = useState(pub.slug)
   const [originDraft, setOriginDraft] = useState('')
   const [qr, setQr] = useState<{ svg?: string; error?: string }>({})
@@ -45,7 +47,8 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
   const slugCheck = slugDraft ? validateSlug(slugDraft) : { ok: true as const, slug: '' }
   const update = (patch: any) => {
     if ('timeZone' in patch || 'publishAt' in patch || 'expiresAt' in patch) onClearError?.('schedule')
-    onChange({ ...pub, ...patch })
+    const texts = Object.fromEntries((['seoTitle', 'metaDescription', 'ogTitle', 'ogDescription', 'expiredMessage'] as const).map((k) => [k, typed(k)]))
+    onChange({ ...pub, ...texts, ...patch })
   }
 
   const commitSlug = (v: string) => {
@@ -140,10 +143,10 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
       {field('pp-vis', 'Who can see it', <select id="pp-vis" className={ui.input} value={pub.visibility} onChange={(e) => update({ visibility: e.target.value })}>{VISIBILITY.map((v: string) => <option key={v} value={v}>{VIS_LABEL[v]}</option>)}</select>)}
 
       <fieldset className="space-y-3"><legend className={ui.label}>Search and sharing</legend>
-        {field('pp-seo', `Search title (${pub.seoTitle.length}/70)`, <input id="pp-seo" className={ui.input} value={pub.seoTitle} maxLength={70} onChange={(e) => update({ seoTitle: e.target.value })} />)}
-        {field('pp-desc', `Search description (${pub.metaDescription.length}/160)`, <textarea id="pp-desc" className={ui.input} rows={2} value={pub.metaDescription} maxLength={160} onChange={(e) => update({ metaDescription: e.target.value })} />)}
-        {field('pp-ogt', 'Social card title', <input id="pp-ogt" className={ui.input} value={pub.ogTitle} maxLength={70} onChange={(e) => update({ ogTitle: e.target.value })} />)}
-        {field('pp-ogd', 'Social card description', <textarea id="pp-ogd" className={ui.input} rows={2} value={pub.ogDescription} maxLength={200} onChange={(e) => update({ ogDescription: e.target.value })} />)}
+        {field('pp-seo', `Search title (${typed('seoTitle').length}/70)`, <input id="pp-seo" className={ui.input} value={typed('seoTitle')} maxLength={70} onChange={(e) => update({ seoTitle: e.target.value })} />)}
+        {field('pp-desc', `Search description (${typed('metaDescription').length}/160)`, <textarea id="pp-desc" className={ui.input} rows={2} value={typed('metaDescription')} maxLength={160} onChange={(e) => update({ metaDescription: e.target.value })} />)}
+        {field('pp-ogt', 'Social card title', <input id="pp-ogt" className={ui.input} value={typed('ogTitle')} maxLength={70} onChange={(e) => update({ ogTitle: e.target.value })} />)}
+        {field('pp-ogd', 'Social card description', <textarea id="pp-ogd" className={ui.input} rows={2} value={typed('ogDescription')} maxLength={200} onChange={(e) => update({ ogDescription: e.target.value })} />)}
         {field('pp-ogi', 'Social card picture (https link)', <><input id="pp-ogi" className={ui.input} defaultValue={pub.ogImage} {...linkProps('ogImage')} onChange={() => linkErr.ogImage && setLinkErr((e) => ({ ...e, ogImage: undefined }))} onBlur={(e) => commitLink('ogImage', e.target.value, 'Only https picture links are allowed, so this was not saved.')} />{linkMsg('ogImage')}</>)}
       </fieldset>
 
@@ -166,7 +169,7 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
         {field('pp-start', <>Go live at ({zone}) <VpTip id="scheduleGoLive" /></>, <input id="pp-start" type="datetime-local" className={ui.input} value={whenValue('publishAt')} {...whenProps('publishAt')} onChange={(e) => setWhen('publishAt', e.target.value)} />)}
         {field('pp-end', <>Take down at ({zone}) <VpTip id="scheduleExpiry" /></>, <input id="pp-end" type="datetime-local" className={ui.input} value={whenValue('expiresAt')} {...whenProps('expiresAt')} onChange={(e) => setWhen('expiresAt', e.target.value)} />, 'Must be after the go-live time.')}
         <p id="pp-when-err" role="alert" className="text-xs text-red-400" data-testid="when-error">{whenErr?.msg || serverErrors.schedule || ''}</p>
-        {field('pp-exm', 'Message after it ends', <input id="pp-exm" className={ui.input} value={pub.expiredMessage} maxLength={160} onChange={(e) => update({ expiredMessage: e.target.value })} />)}
+        {field('pp-exm', 'Message after it ends', <input id="pp-exm" className={ui.input} value={typed('expiredMessage')} maxLength={160} onChange={(e) => update({ expiredMessage: e.target.value })} />)}
         {field('pp-exu', 'Or send visitors to (https link)', <><input id="pp-exu" className={ui.input} defaultValue={pub.expiredUrl} {...linkProps('expiredUrl')} onChange={() => { onClearError?.('expiredUrl'); if (linkErr.expiredUrl) setLinkErr((e) => ({ ...e, expiredUrl: undefined })) }} onBlur={(e) => commitLink('expiredUrl', e.target.value, 'Only https links are allowed, so this was not saved.')} />{linkMsg('expiredUrl')}</>)}
       </fieldset>
 

@@ -175,11 +175,11 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
         // Interactive video (chapters, hotspots, questions, branches, forms): kind + id only, never an answer or value.
         onInteraction: (kind: string, detail?: Record<string, unknown>) => tr()?.interaction(kind, detail),
         // A visitor's recorded video answer: stored privately and shown in the owner's Leads tab (never played to other visitors).
-        onVideoReply: async (blob: Blob, who: { name?: string; email?: string; submissionId?: string }, hooks?: { onProgress?: (n: number) => void }) => {
+        onVideoReply: async (blob: Blob, who: { name?: string; email?: string; submissionId?: string; consentText?: string; durationS?: number }, hooks?: { onProgress?: (n: number) => void }) => {
           try {
             const t = tr()
             const attribution = t?.enabled ? { ...(leadMeta('lead-form', who.submissionId || '').attribution || {}), ...t.attribution } : undefined
-            await submitVideoReply({ pageId: page.id, blob, contactId, name: who.name, email: who.email, message: 'Video reply', submissionId: who.submissionId, attribution, session: t?.enabled ? t.session : '' }, { onProgress: hooks?.onProgress })
+            await submitVideoReply({ pageId: page.id, blob, contactId, name: who.name, email: who.email, message: 'Video reply', submissionId: who.submissionId, consent: who.consentText, duration: who.durationS, attribution, session: t?.enabled ? t.session : '' }, { onProgress: hooks?.onProgress })
             return { ok: true }
           } catch (err) {
             return { error: err instanceof Error ? err.message : 'Could not send. Please try again.' }

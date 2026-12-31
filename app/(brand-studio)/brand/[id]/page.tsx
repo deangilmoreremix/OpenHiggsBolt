@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { Save, Loader2, Check, Plus, X, Camera, Sparkles } from 'lucide-react';
+import { useParams } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 import { panels, buttons, semantic } from '@/shared/styles/designTokens';
 import Link from 'next/link';
 import { store } from '@/src/lib/brandStudio/client';
+import { rowToBrand, splitCsv } from '@/src/lib/brandStudio/brandRows';
+import { ChipEditor, LinesEditor, SwatchEditor, FieldLabel } from '@/src/components/brandStudio/editors';
 import { goalLabel } from '@/src/lib/brandStudio/goals';
 import { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import { VideoPageButton } from '@/components/VideoPageStep';
@@ -31,114 +33,108 @@ type Brand = {
   screenshot_url: string;
 };
 
+type Form = {
+  brand_name: string; industry: string; tagline: string; value_proposition: string; target_audience: string;
+  tone_of_voice: string[]; brand_personality: string[]; key_messages: string[]; primary_colors: string[]; secondary_colors: string[]; fonts: string[];
+  imagery_style: string; layout_style: string; logo_url: string;
+};
+
+const EMPTY_FORM: Form = {
+  brand_name: '', industry: '', tagline: '', value_proposition: '', target_audience: '',
+  tone_of_voice: [], brand_personality: [], key_messages: [], primary_colors: [], secondary_colors: [], fonts: [],
+  imagery_style: '', layout_style: '', logo_url: '',
+};
+
+const formFromRow = (d: any): Form => ({
+  brand_name: d.brand_name || '', industry: d.industry || '', tagline: d.tagline || '',
+  value_proposition: d.value_proposition || '', target_audience: d.target_audience || '',
+  tone_of_voice: splitCsv(d.tone_of_voice), brand_personality: splitCsv(d.brand_personality), key_messages: splitCsv(d.key_messages),
+  primary_colors: splitCsv(d.primary_colors), secondary_colors: splitCsv(d.secondary_colors), fonts: splitCsv(d.fonts),
+  imagery_style: d.imagery_style || '', layout_style: d.layout_style || '', logo_url: d.logo_url || '',
+});
+
 export default function BrandPage() {
   const params = useParams();
-  const router = useRouter();
+  const id = String(params.id || '');
   const [brand, setBrand] = useState<Brand | null>(null);
+  const [source, setSource] = useState<'store' | 'legacy'>('store');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [campaigns, setCampaigns] = useState<any[]>([]);
-
-  const [form, setForm] = useState({
-    brand_name: '',
-    industry: '',
-    tagline: '',
-    value_proposition: '',
-    target_audience: '',
-    tone_of_voice: [] as string[],
-    brand_personality: [] as string[],
-    key_messages: [] as string[],
-    primary_colors: [] as string[],
-    secondary_colors: [] as string[],
-    fonts: [] as string[],
-    imagery_style: '',
-    layout_style: '',
-    logo_url: '',
-  });
+  const [form, setForm] = useState<Form>(EMPTY_FORM);
 
   useEffect(() => {
-    if (!params.id) return;
+    if (!id) return;
     setLoading(true);
-    fetch(`/api/brand?id=${params.id}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.error) throw new Error(data.error);
-        setBrand(data);
-        setForm({
-          brand_name: data.brand_name || '',
-          industry: data.industry || '',
-          tagline: data.tagline || '',
-          value_proposition: data.value_proposition || '',
-          target_audience: data.target_audience || '',
-          tone_of_voice: (data.tone_of_voice || '').split(',').map((s) => s.trim()).filter(Boolean),
-          brand_personality: (data.brand_personality || '').split(',').map((s) => s.trim()).filter(Boolean),
-          key_messages: (data.key_messages || '').split(',').map((s) => s.trim()).filter(Boolean),
-          primary_colors: (data.primary_colors || '').split(',').map((s) => s.trim()).filter(Boolean),
-          secondary_colors: (data.secondary_colors || '').split(',').map((s) => s.trim()).filter(Boolean),
-          fonts: (data.fonts || '').split(',').map((s) => s.trim()).filter(Boolean),
-          imagery_style: data.imagery_style || '',
-          layout_style: data.layout_style || '',
-          logo_url: data.logo_url || '',
-        });
-        setLoading(false);
-      })
-      .catch((err) => {
+    (async () => {
+      try {
+        // Brands created with a MuAPI key live in the owner-scoped store; older ones in the in-memory /api/brand.
+        let row: any = await store.get('brand', id).catch(() => null);
+        if (row) setSource('store');
+        else {
+          const r = await fetch(`/api/brand?id=${id}`);
+          row = await r.json();
+          if (!r.ok || row.error) throw new Error(row.error?.message || row.error || 'Brand not found');
+          setSource('legacy');
+        }
+        setBrand(row);
+        setForm(formFromRow(row));
+      } catch (err: any) {
         setError(err.message);
+      } finally {
         setLoading(false);
-      });
-  }, [params.id]);
+      }
+    })();
+  }, [id]);
 
   useEffect(() => {
-    if (params.id) store.list('campaign', { brand_id: String(params.id) }).then(setCampaigns).catch(() => {});
-  }, [params.id]);
+    if (id) store.list('campaign', { brand_id: id }).then((rows) => setCampaigns(rows.slice(0, 10))).catch(() => {});
+  }, [id]);
 
-  const update = (field: string, value: any) => setForm((prev) => ({ ...prev, [field]: value }));
+  const update = <K extends keyof Form>(field: K, value: Form[K]) => setForm((prev) => ({ ...prev, [field]: value }));
 
-  // ── Shared Personalization hand-off ──────────────────────────────────────
-  // The provider is mounted ONCE in app/(brand-studio)/layout.tsx, so this
-  // page only builds the hand-off payload and renders the trigger. The brand
-  // screenshot is Brand Studio's own media; the trigger appears only when
-  // there is one (PersonalizeStep renders nothing without `media.url`).
+  // The Personalization provider is mounted once in app/(brand-studio)/layout.tsx; this page only builds the hand-off payload.
   const studioPersonalizeOptions: StudioPersonalizeOptions = {
-        originStudio: 'brand-studio',
-        studioProjectId: `${params.id} : ${brand?.url || form.brand_name || 'brand'} : ${String(brand?.screenshot_url || 'no-screenshot').split('/').pop()}`,
-        title: `${form.brand_name || 'Untitled Brand'} Brand DNA`,
-        category: 'brand-studio',
-        media: {
-          mediaType: 'image',
-          url: brand?.screenshot_url || null,
-          poster: null,
-          aspectRatio: '16:9',
-        },
-        prompt: { text: form.tagline || form.value_proposition || brand?.tagline || '' },
-      };
+    originStudio: 'brand-studio',
+    studioProjectId: `${id} : ${brand?.url || form.brand_name || 'brand'} : ${String(brand?.screenshot_url || 'no-screenshot').split('/').pop()}`,
+    title: `${form.brand_name || 'Untitled Brand'} Brand DNA`,
+    category: 'brand-studio',
+    media: { mediaType: 'image', url: brand?.screenshot_url || null, poster: null, aspectRatio: '16:9' },
+    prompt: { text: form.tagline || form.value_proposition || brand?.tagline || '' },
+  };
 
   const save = async () => {
-    if (!params.id) return;
+    if (!id) return;
     setSaving(true);
     setError(null);
     try {
-      const body = {
-        ...form,
-        tone_of_voice: form.tone_of_voice.join(', '),
-        brand_personality: form.brand_personality.join(', '),
-        key_messages: form.key_messages.join(', '),
-        primary_colors: form.primary_colors.join(', '),
-        secondary_colors: form.secondary_colors.join(', '),
-        fonts: form.fonts.join(', '),
-      };
-      const res = await fetch(`/api/brand?id=${params.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Save failed');
-      setBrand(data);
+      if (source === 'store') {
+        const current = rowToBrand(await store.get('brand', id));
+        const next = await store.update('brand', id, {
+          ...current,
+          brandName: form.brand_name, industry: form.industry, tagline: form.tagline, valueProposition: form.value_proposition,
+          targetAudience: form.target_audience, toneOfVoice: form.tone_of_voice, brandPersonality: form.brand_personality,
+          keyMessages: form.key_messages, primaryColors: form.primary_colors, secondaryColors: form.secondary_colors, fonts: form.fonts,
+          imageryStyle: form.imagery_style, layoutStyle: form.layout_style, logoUrl: form.logo_url,
+        });
+        setBrand(next);
+      } else {
+        const res = await fetch(`/api/brand?id=${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...form,
+            tone_of_voice: form.tone_of_voice.join(', '), brand_personality: form.brand_personality.join(', '), key_messages: form.key_messages.join(', '),
+            primary_colors: form.primary_colors.join(', '), secondary_colors: form.secondary_colors.join(', '), fonts: form.fonts.join(', '),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Save failed');
+        setBrand(data);
+      }
       setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -162,183 +158,105 @@ export default function BrandPage() {
     );
   }
 
+  const status = error ? { text: error, color: semantic.error } : saved ? { text: 'Saved', color: semantic.success } : { text: 'Edit any field, then save.', color: semantic.textMuted };
+  const text = (label: string, field: 'brand_name' | 'industry' | 'tagline' | 'imagery_style' | 'layout_style' | 'logo_url') => (
+    <div>
+      <FieldLabel>{label}</FieldLabel>
+      <input data-field={field} value={form[field]} onChange={(e) => update(field, e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+    </div>
+  );
+  const area = (label: string, field: 'value_proposition' | 'target_audience') => (
+    <div>
+      <FieldLabel>{label}</FieldLabel>
+      <textarea data-field={field} value={form[field]} onChange={(e) => update(field, e.target.value)} rows={2} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+    </div>
+  );
+
   return (
-    <div className="p-6">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="p-6 pb-28">
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            {form.primary_colors[0] && (
-              <div className="w-6 h-6 rounded-full border border-white/10" style={{ background: form.primary_colors[0] }} />
-            )}
+            {form.logo_url && <img src={form.logo_url} alt="logo" className="h-12 w-12 rounded-lg object-contain" style={{ background: '#ffffff' }} />}
             <div>
-              <p className="text-xs uppercase tracking-wider" style={{ color: semantic.textMuted }}>Brand DNA</p>
-              <h1 className="text-2xl font-semibold">{form.brand_name || 'Untitled Brand'}</h1>
+              <h1 className="text-2xl font-semibold">{form.brand_name || brand.url}</h1>
+              <p className="text-sm" style={{ color: semantic.textMuted }}>{brand.url}</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => router.push(`/brand/${params.id}/campaigns/new`)} className="rounded-lg px-4 py-2 text-sm font-medium" style={buttons.ghost}>
-              <Sparkles size={14} className="mr-1.5 inline" />
-              New Campaign
-            </button>
-            <a href={`/photo-studio?brand_id=${params.id}`} className="rounded-lg px-4 py-2 text-sm font-medium" style={buttons.ghost}>
-              <Camera size={14} className="mr-1.5 inline" />
-              Photo Studio
-            </a>
             <PersonalizeToolbarAction options={studioPersonalizeOptions} className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors">
               Personalize
             </PersonalizeToolbarAction>
             <VideoPageButton mediaUrl={brand?.screenshot_url} title={`${form.brand_name || 'Untitled Brand'} Brand DNA`} studio="brand-studio" className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" />
-            <button onClick={save} disabled={saving} className="rounded-lg px-4 py-2 font-semibold flex items-center gap-2 disabled:opacity-50" style={buttons.primary}>
-              {saving ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Save size={16} />}
-              {saved ? 'Saved' : 'Save'}
-            </button>
+            <Link href="/brand-studio" className="text-sm" style={{ color: semantic.textSecondary }}>← New</Link>
           </div>
         </div>
 
-        {error && (
-          <div className="mb-6 p-4 rounded-lg text-sm" style={{ background: semantic.errorBg, border: `1px solid ${semantic.errorBorder}`, color: semantic.error }}>{error}</div>
-        )}
+        <section className="rounded-xl p-6 space-y-4" style={panels.glass}>
+          <h2 className="text-base font-semibold">Identity</h2>
+          {text('Brand name', 'brand_name')}
+          {text('Industry', 'industry')}
+          {text('Tagline', 'tagline')}
+          {area('Value proposition', 'value_proposition')}
+          {area('Target audience', 'target_audience')}
+          {text('Imagery style', 'imagery_style')}
+          {text('Layout style', 'layout_style')}
+          {text('Logo URL', 'logo_url')}
+        </section>
+
+        <section className="rounded-xl p-6 space-y-6" style={panels.glass}>
+          <h2 className="text-base font-semibold">Voice</h2>
+          <ChipEditor label="Tone of voice" values={form.tone_of_voice} onChange={(v) => update('tone_of_voice', v)} />
+          <ChipEditor label="Brand personality" values={form.brand_personality} onChange={(v) => update('brand_personality', v)} />
+        </section>
+
+        <section className="rounded-xl p-6" style={panels.glass}>
+          <h2 className="text-base font-semibold mb-4">Key messages</h2>
+          <LinesEditor label="Key messages" values={form.key_messages} onChange={(v) => update('key_messages', v)} />
+        </section>
+
+        <section className="rounded-xl p-6" style={panels.glass}>
+          <h2 className="text-base font-semibold mb-4">Palette</h2>
+          <SwatchEditor label="Primary" values={form.primary_colors} onChange={(v) => update('primary_colors', v)} />
+          <SwatchEditor label="Secondary" values={form.secondary_colors} onChange={(v) => update('secondary_colors', v)} />
+        </section>
+
+        <section className="rounded-xl p-6" style={panels.glass}>
+          <h2 className="text-base font-semibold mb-4">Fonts</h2>
+          <ChipEditor label="Detected fonts" values={form.fonts} onChange={(v) => update('fonts', v)} />
+        </section>
 
         {brand.screenshot_url && (
-          <div className="mb-8 w-full h-48 rounded-xl overflow-hidden">
-            <img src={brand.screenshot_url} alt="" className="w-full h-full object-cover" />
-          </div>
+          <section className="rounded-xl p-6" style={panels.glass}>
+            <h2 className="text-base font-semibold mb-4">Screenshot</h2>
+            <img src={brand.screenshot_url} alt="site" className="w-full rounded-lg" />
+          </section>
         )}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <section className="rounded-xl p-6" style={panels.glass}>
-              <h2 className="text-base font-semibold mb-4">Core Identity</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Brand Name" value={form.brand_name} onChange={(v) => update('brand_name', v)} />
-                <Field label="Industry" value={form.industry} onChange={(v) => update('industry', v)} />
-                <Field label="Tagline" value={form.tagline} onChange={(v) => update('tagline', v)} />
-              </div>
-              <div className="mt-4">
-                <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Value Proposition</label>
-                <textarea value={form.value_proposition} onChange={(e) => update('value_proposition', e.target.value)} rows={3} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
-              </div>
-              <div className="mt-4">
-                <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Target Audience</label>
-                <textarea value={form.target_audience} onChange={(e) => update('target_audience', e.target.value)} rows={2} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
-              </div>
-            </section>
-
-            <section className="rounded-xl p-6" style={panels.glass}>
-              <h2 className="text-base font-semibold mb-4">Voice & Personality</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <ChipEditor label="Tone of Voice" values={form.tone_of_voice} onChange={(v) => update('tone_of_voice', v)} />
-                <ChipEditor label="Personality" values={form.brand_personality} onChange={(v) => update('brand_personality', v)} />
-                <ChipEditor label="Key Messages" values={form.key_messages} onChange={(v) => update('key_messages', v)} />
-              </div>
-            </section>
-          </div>
-
-          <div className="space-y-8">
-            <section className="rounded-xl p-6" style={panels.glass}>
-              <h2 className="text-base font-semibold mb-4">Colors</h2>
-              <ColorList label="Primary" values={form.primary_colors} onChange={(v) => update('primary_colors', v)} />
-              <ColorList label="Secondary" values={form.secondary_colors} onChange={(v) => update('secondary_colors', v)} />
-            </section>
-
-            <section className="rounded-xl p-6" style={panels.glass}>
-              <ChipEditor label="Fonts" values={form.fonts} onChange={(v) => update('fonts', v)} />
-              <div className="mt-4">
-                <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Imagery Style</label>
-                <input value={form.imagery_style} onChange={(e) => update('imagery_style', e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
-              </div>
-              <div className="mt-4">
-                <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Layout Style</label>
-                <input data-field="layout_style" value={form.layout_style} onChange={(e) => update('layout_style', e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
-              </div>
-              <div className="mt-4">
-                <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Logo URL</label>
-                <input data-field="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} placeholder="https://…/logo.png" className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
-                <p className="mt-1 text-[11px]" style={{ color: semantic.textMuted }}>PNG, JPG or WebP logos are used as a reference when generating creatives; SVG logos are shown but skipped.</p>
-                {form.logo_url && <img src={form.logo_url} alt="logo" className="mt-3 max-h-24 object-contain" />}
-              </div>
-            </section>
-          </div>
-        </div>
 
         {campaigns.length > 0 && (
-          <section className="mt-8 rounded-xl p-6" style={panels.glass}>
-            <h2 className="text-base font-semibold mb-4">Past Campaigns</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <section className="rounded-xl p-6" style={panels.glass}>
+            <h2 className="text-base font-semibold mb-4">Past campaigns</h2>
+            <div className="space-y-2">
               {campaigns.map((c) => (
-                <Link key={c.id} href={`/campaign/${c.id}`} className="rounded-lg p-4 block" style={panels.card}>
-                  <p className="font-medium">{goalLabel(c.goal)}</p>
-                  <p className="text-xs mt-1" style={{ color: semantic.textMuted }}>{(c.concepts || []).length} concepts · {c.created_at ? new Date(c.created_at).toLocaleDateString() : ''}</p>
+                <Link key={c.id} href={`/campaign/${c.id}`} className="flex items-center justify-between gap-4 rounded-lg px-4 py-3 text-sm" style={panels.card}>
+                  <span>{goalLabel(c.goal)}{c.direction ? ` — ${c.direction}` : ''}</span>
+                  <span className="text-xs" style={{ color: semantic.textMuted }}>{c.created_at ? new Date(c.created_at).toLocaleDateString() : ''}</span>
                 </Link>
               ))}
             </div>
           </section>
         )}
       </div>
-    </div>
-  );
-}
 
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <div>
-      <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>{label}</label>
-      <input value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
-    </div>
-  );
-}
-
-function ChipEditor({ label, values, onChange }: { label: string; values: string[]; onChange: (v: string[]) => void }) {
-  const [draft, setDraft] = useState('');
-  const add = () => {
-    const v = draft.trim();
-    if (!v || values.includes(v)) return;
-    onChange([...values, v]);
-    setDraft('');
-  };
-  return (
-    <div>
-      <label className="block text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: semantic.textLabel }}>{label}</label>
-      <div className="flex flex-wrap gap-2 mb-3">
-        {values.map((v, i) => (
-          <span key={`${v}-${i}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs" style={buttons.inactivePill}>
-            {v}
-            <button onClick={() => onChange(values.filter((_, j) => j !== i))} style={{ color: semantic.textMuted }}><X size={12} /></button>
-          </span>
-        ))}
-      </div>
-      <div className="flex gap-2">
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} placeholder="Add..." className="flex-1 rounded-lg px-3 py-1.5 text-sm outline-none" style={panels.card} />
-        <button onClick={add} className="px-3 py-1.5 rounded-lg" style={buttons.ghost}><Plus size={16} /></button>
-      </div>
-    </div>
-  );
-}
-
-function ColorList({ label, values, onChange }: { label: string; values: string[]; onChange: (v: string[]) => void }) {
-  const [draft, setDraft] = useState('#');
-  const add = () => {
-    const v = draft.trim();
-    if (!/^#[0-9a-f]{6}$/i.test(v)) return;
-    if (values.includes(v)) return;
-    onChange([...values, v]);
-    setDraft('#');
-  };
-  return (
-    <div className="mb-4">
-      <label className="block text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: semantic.textLabel }}>{label}</label>
-      <div className="flex flex-wrap gap-2 mb-2">
-        {values.map((c, i) => (
-          <div key={`${c}-${i}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5" style={panels.card}>
-            <input type="color" value={c} onChange={(e) => onChange(values.map((x, j) => j === i ? e.target.value : x))} className="h-6 w-6 rounded border-0 bg-transparent p-0 cursor-pointer" />
-            <span className="text-xs font-mono">{c}</span>
-            <button onClick={() => onChange(values.filter((_, j) => j !== i))} style={{ color: semantic.textMuted }}><X size={12} /></button>
-          </div>
-        ))}
-      </div>
-      <div className="flex gap-2">
-        <input type="color" value={draft} onChange={(e) => setDraft(e.target.value)} className="h-9 w-12 rounded cursor-pointer border-0 bg-transparent p-1" style={panels.card} />
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} className="flex-1 rounded-lg px-3 py-1.5 text-sm font-mono outline-none" style={panels.card} />
-        <button onClick={add} className="px-3 py-1.5 rounded-lg" style={buttons.ghost}><Plus size={16} /></button>
+      <div className="fixed inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 px-6 py-3" style={{ ...panels.subHeader, background: 'var(--bg-panel)' }}>
+        <span data-status className="text-sm" style={{ color: status.color }}>{status.text}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={save} disabled={saving} className="rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50" style={buttons.primary}>
+            {saving ? 'Saving…' : 'Save DNA'}
+          </button>
+          <Link href={`/brand/${id}/photo-studio`} className="rounded-lg px-4 py-2 text-sm font-medium" style={buttons.ghost}>Photo Studio →</Link>
+          <Link href={`/brand/${id}/campaigns/new`} className="rounded-lg px-4 py-2 text-sm font-medium" style={buttons.ghost}>Generate campaign →</Link>
+        </div>
       </div>
     </div>
   );

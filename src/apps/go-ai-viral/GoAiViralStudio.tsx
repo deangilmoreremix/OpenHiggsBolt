@@ -822,7 +822,7 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
     <div className="flex h-full flex-col" style={appWrapper}>
       {/* Sub-header */}
       <div
-        className="flex-shrink-0 h-12 flex items-center justify-between px-6 z-10"
+        className="flex-shrink-0 h-12 flex items-center justify-between gap-3 px-3 sm:px-6 z-10"
         style={{
           borderBottom: '1px solid var(--border-color)',
           background: 'rgba(0,0,0,0.2)',
@@ -836,9 +836,9 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
           >
             <Video size={13} className="text-black" />
           </div>
-          <span className="text-sm font-semibold tracking-tight">SmartVideo GO AI</span>
+          <span className="hidden text-sm font-semibold tracking-tight sm:inline">SmartVideo GO AI</span>
           <span
-            className="text-xs px-2 py-0.5 rounded-full"
+            className="hidden text-xs px-2 py-0.5 rounded-full sm:inline"
             style={{ background: 'rgba(34,211,238,0.1)', color: 'var(--color-primary)' }}
           >
             {stats?.total || '—'} prompts
@@ -846,10 +846,10 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
         </div>
 
         {/* Media type tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-lg" style={{ background: 'rgba(255,255,255,0.05)' }}>
+        <div className="flex min-w-0 items-center gap-1 overflow-x-auto p-1 rounded-lg" style={{ background: 'rgba(255,255,255,0.05)' }}>
           <button
             onClick={() => setStudioMode('feed')}
-            className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5"
+            className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap"
             style={tabStyle(studioMode === 'feed')}
             aria-pressed={studioMode === 'feed'}
           >
@@ -858,7 +858,7 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
           </button>
           <button
             onClick={() => setStudioMode('video-prompts')}
-            className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5"
+            className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap"
             style={tabStyle(studioMode === 'video-prompts')}
             aria-pressed={studioMode === 'video-prompts'}
           >
@@ -868,7 +868,7 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
           <button
             onClick={() => router.push('/academy')}
             style={tabStyle(false)}
-            className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5"
+            className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap"
           >
             <BookOpen size={10} />
             Academy

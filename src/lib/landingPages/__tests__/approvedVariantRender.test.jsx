@@ -39,6 +39,19 @@ const serve = (stored) => {
 const variantFor = (r) => buildProspectVariant(prospect, approvedProfileFor(prospect, r, null, { now: NOW }), { now: NOW }).variant;
 const ok = (x) => { expect(x.ok, x.reason).toBe(true); return x.research; };
 
+describe('the approved price on a hero whose label already has text (the default template)', () => {
+  const withLabel = () => { const d = data(); d.content[0].props.chip = 'Hi there!'; d.content[0].props.bullets = [{ text: 'Takes two minutes' }]; return d; };
+  const page = (v) => { const puck = sanitizePuck(applyVariantToPuck(withLabel(), v, { now: NOW }).data) || withLabel(); return renderToString(<PageContext.Provider value={{ page: { id: 'p1', video_url: 'https://cdn.test/page.mp4', title: 't' }, tokens: {}, personalLink: true, now: NOW, handlers: {}, preview: false }}><Render config={puckConfig} data={puck} /></PageContext.Provider>); };
+  it('renders as escaped text next to the sender\'s own label and bullet, and not when expired', () => {
+    const html = page({ price: '$1,200.00', priceMethod: 'researched', priceReadAt: new Date(NOW - 3600000).toISOString() });
+    expect(html).toContain('Price: $1,200.00'); expect(html).toContain('Hi there!'); expect(html).toContain('Takes two minutes');
+    expect(page({ price: '$1,200.00', priceMethod: 'researched', priceReadAt: new Date(NOW - 2 * 86400000).toISOString() })).not.toContain('1,200');
+    expect(page({})).not.toContain('Price:');
+    const x = page({ price: '<script>alert(1)</script>$7', priceMethod: 'typed' });
+    expect(x).not.toContain('<script>'); expect(x).toContain('$7');
+  });
+});
+
 describe('a personalised page shows approved variables only', () => {
   let a = { 1: rec() };
   a = ok(approveVar(a, '1', 'price', { value: '$1,200.00', ...src('p') }));
