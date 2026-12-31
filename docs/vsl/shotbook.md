@@ -153,7 +153,7 @@ Keep/cut notes (segment 4:12 -> about 3:00; times estimated):
 | S14_01 | clip edit section 1 | EDIT STUDIO: 14 one-purpose tools | whoosh in, soft tick on the key click |
 | S30_01 | clip caption section 5 | CAPTION STUDIO: 32 caption looks. Free. | whoosh in, soft tick on the key click |
 | S30_02 | clip caption section 8 | CAPTION STUDIO: Free render | whoosh in, soft tick on the key click |
-| S32_01 | clip media section 2 | MEDIA HUB: Link -> analyze | whoosh in, soft tick on the key click |
+| S32_01 | clip media section 2 | SMARTDOWNLOADER: Link -> fetch | whoosh in, soft tick on the key click |
 | F4_01 | card: family title 'Plan and brand' (family 4 of 6) | PLAN AND BRAND | impact + riser |
 | S15_01 | clip storyboard section 5 | STORYBOARD: Shot Editor | whoosh in, soft tick on the key click |
 | S15_02 | clip storyboard section 9 | STORYBOARD: Generate Storyboard | whoosh in, soft tick on the key click |

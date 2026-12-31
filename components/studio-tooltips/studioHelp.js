@@ -16,7 +16,7 @@ const h = (name, summary, what, shortcut) => ({ name, summary, what, shortcut })
 export function studioEntry(id) {
   const g = getStudioGuide(id);
   if (g) return { name: g.label, summary: g.tagline };
-  // Studios added after the Academy guides (e.g. Media Hub) use the menu's own label and description.
+  // Studios added after the Academy guides (e.g. SmartDownloader) use the menu's own label and description.
   return TAB_LABELS[id] && TAB_DESCRIPTIONS[id] ? { name: TAB_LABELS[id], summary: TAB_DESCRIPTIONS[id] } : null;
 }
 

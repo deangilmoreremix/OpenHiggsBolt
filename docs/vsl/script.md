@@ -170,7 +170,7 @@ Family words: 173, about 1:09.
 | S14_01 | 8.4 | Edit Studio. A shelf of fourteen one purpose tools. Open a card, and you get just the inputs that tool needs. | EDIT STUDIO / 14 one-purpose tools |
 | S30_01 | 9.2 | Caption Studio. Free, and it runs on your own device. Thirty two caption looks, with the highlight moving as each word is spoken. | CAPTION STUDIO / 32 caption looks. Free. |
 | S30_02 | 6.0 | Then burn them in. Render video, free, right in your browser, and download the result. | CAPTION STUDIO / Free render |
-| S32_01 | 10.4 | Media Hub. Paste a link to a video you have the right to use, press analyze, and see its title and length before anything is saved. | MEDIA HUB / Link -> analyze |
+| S32_01 | 10.4 | SmartDownloader. Paste a link to a video you have the right to use, press fetch. You see its title, its length and every format with its size before anything is saved. | SMARTDOWNLOADER / Link -> fetch |
 
 Family words: 180, about 1:12.
 

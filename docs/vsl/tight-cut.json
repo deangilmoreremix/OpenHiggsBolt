@@ -752,7 +752,7 @@
       "lines": [
         {
           "id": "S32_01",
-          "text": "Media Hub. Paste a link to a video you have the right to use, press analyze, and see its title and length before anything is saved.",
+          "text": "SmartDownloader. Paste a link to a video you have the right to use, press fetch. You see its title, its length and every format with its size before anything is saved.",
           "clip": {
             "studio": "media",
             "section": 2
