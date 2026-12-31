@@ -13,7 +13,7 @@ import { renderPersonalPagesCard } from './PersonalPages.js';
 import { createPageReviewGlue } from './PageReviewGlue.js';
 
 /**
- * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, research:{runner:{profileOf:Function}}, review:{factsStatusOf:Function},
+ * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, research:{runner:{profileOf:Function}}, review:{factsStatusOf:Function, factsHintOf?:Function},
  *   userId:()=>string|null, thumbnail?:(link:object, contact:object)=>Promise<object|null>, win?:object, storage?:Storage }} d
  */
 export function createInsightsGlue({ getDraft, persist, rerender, research, review, userId, thumbnail = null, win = globalThis.window, storage = globalThis.localStorage }) {
@@ -67,7 +67,7 @@ export function createInsightsGlue({ getDraft, persist, rerender, research, revi
 
   return {
     driver,
-    pagesCard: () => renderPersonalPagesCard({ contacts: getDraft().contacts || [], available: !pagesReason(), unavailableReason: pagesReason() && `Personal pages are not available: ${pagesReason()}`, factsStatusOf: (c) => review.factsStatusOf(c), busy: ui.busy, messages: ui.messages, create: createPage, showAll: ui.showAll, setShowAll: () => { ui.showAll = true; rerender(); } }),
+    pagesCard: () => renderPersonalPagesCard({ contacts: getDraft().contacts || [], available: !pagesReason(), unavailableReason: pagesReason() && `Personal pages are not available: ${pagesReason()}`, factsStatusOf: (c) => review.factsStatusOf(c), factsHintOf: (c) => review.factsHintOf?.(c), busy: ui.busy, messages: ui.messages, create: createPage, showAll: ui.showAll, setShowAll: () => { ui.showAll = true; rerender(); } }),
     /** The review and share card (slice C). `downloadText(name, text)` is the studio's own download helper. */
     pageReviewCard: pageReview.card,
     /** Extra options for renderBulkCard. */

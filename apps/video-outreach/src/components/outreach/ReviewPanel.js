@@ -13,12 +13,14 @@ import { recordBusiness, seedFromBusiness, knownFromRegistry, knownFromLibrary }
 import { savedFor, hostGetters } from '../../lib/outreach/review/savedBusiness.js';
 import { createReviewSync, emptyState, STATUS, statusText } from '../../lib/outreach/review/sync.js';
 import { createUnifiedRemote } from '../../lib/outreach/review/unifiedRemote.js';
-import { mergeAll } from '../../lib/outreach/review/merge.js';
+import { mergeAll, rebaseAfterSync } from '../../lib/outreach/review/merge.js';
 import { approvalTrail } from '../../lib/outreach/review/trail.js';
+import { approveFactsFromResearch } from '../../lib/outreach/review/researchFacts.js';
 
 const TONE = { needs_review: 'border-amber-300/40 text-amber-200', approved: 'border-emerald-400/50 text-emerald-300', exception: 'border-red-400/50 text-red-300', overridden: 'border-sky-400/50 text-sky-300' };
 const ROWS = 100;
 const SYNC_DELAY_MS = 1500;
+const INITIAL_SYNC_MS = 5000; // the longest the first account sync may hold back the automatic approvals
 
 /**
  * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, ui:{el,button,card,field,textInput}, research:object,
@@ -29,7 +31,8 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
   const { el, button, card } = ui;
   const draft = () => getDraft();
   const store = sync || createReviewSync({ userId, remote: createUnifiedRemote(getDb, userId) });
-  const st = { loaded: '', businesses: {}, bsynced: {}, synced: {}, status: STATUS.local, conflicts: {}, library: null, timer: null, busy: false, showAll: false };
+  const st = { loaded: '', businesses: {}, bsynced: {}, synced: {}, status: STATUS.local, conflicts: {}, library: null, timer: null, busy: false, showAll: false, ready: false };
+  let loadP = null; let inflight = null; let again = false; let factsTurn = false;
   const reviews = () => draft().reviews || {};
   const setReviews = (next) => { draft().reviews = next; changed(); };
 
@@ -57,35 +60,98 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
   const rowsOf = () => (draft().contacts || []).map((c) => ({ c, ck: contactKey(c), bk: businessKey(c), ctx: ctxOf(c) }));
 
   // ---- keep the registry, the device copy and the account store in step -------------------------------------------------------------------
-  function changed() {
-    persist();
+  function scheduleSync() {
     clearTimeout(st.timer);
     st.timer = setTimeout(() => { flush().catch(() => {}); }, SYNC_DELAY_MS);
+  }
+  function changed() {
+    persist();
+    scheduleSync();
     rerender();
   }
+  /**
+   * What the owner approved or typed in Research counts as their approval of the prospect's Business facts (see review/researchFacts.js). Runs while drawing and when the
+   * page maker asks, so it never redraws by itself: it only saves and syncs what it changed. Cheap for the usual prospect: no Research decisions, nothing to look at.
+   */
+  function approveFactsFromResearchFor(contacts) {
+    // Not before the saved reviews (this device and the account) have been merged in: an approval made on a stale copy would clash with the one from another device.
+    if (!st.ready) return false;
+    let next = reviews(); let any = false;
+    for (const c of contacts) {
+      const rec = recOf(c); if (!rec) continue;
+      const profile = research.runner.profileOf(rec);
+      const r = approveFactsFromResearch(next, contactKey(c), contextFor({ researchRec: rec, profile }).facts, rec, { businessKey: businessKey(c) });
+      if (r.changed) { next = r.reviews; any = true; }
+    }
+    if (any) { draft().reviews = next; persist(); scheduleSync(); }
+    return any;
+  }
+  /** All prospects once per turn (one save and one sync, however many rows ask: the Personal pages card asks once per row). */
+  function approveFactsOnce({ force = false } = {}) {
+    if (factsTurn && !force) return false;
+    factsTurn = true; queueMicrotask(() => { factsTurn = false; });
+    return approveFactsFromResearchFor(draft().contacts || []);
+  }
+  /** Waits for the first load, then runs one save + sync at a time; a request made meanwhile runs once more afterwards (never two at once). */
   async function flush() {
+    if (loadP) await loadP;
+    return runFlush();
+  }
+  function runFlush() {
+    if (inflight) { again = true; return inflight; }
+    inflight = (async () => { try { do { again = false; await flushOnce(); } while (again); } finally { inflight = null; } })();
+    return inflight;
+  }
+  async function flushOnce() {
     const key = campaignKey(); const d = draft();
     let biz = st.businesses;
     for (const c of d.contacts || []) biz = recordBusiness(biz, c, recOf(c), { campaignKey: key, campaignName: d.name });
     st.businesses = biz;
+    const sent = d.reviews; // what this run sends (compared afterwards to see whether anything changed meanwhile)
+    const prevSynced = st.synced;
     const state = { records: reviews(), synced: st.synced, businesses: biz, bsynced: st.bsynced };
     await store.save(key, state);
     const r = await store.sync(key, state);
-    st.status = r.status; st.conflicts = r.conflicts; st.synced = r.state.synced; st.businesses = r.state.businesses; st.bsynced = r.state.bsynced;
-    if (JSON.stringify(r.state.records) !== JSON.stringify(reviews())) { d.reviews = r.state.records; persist(); }
+    st.status = r.status; st.conflicts = r.conflicts; st.businesses = r.state.businesses; st.bsynced = r.state.bsynced;
+    if (d.reviews !== sent) {
+      // The owner changed something while the sync ran: keep their newer edits AND everything the sync brought in (another device's approvals), and only then adopt the
+      // synced revisions, so the next push is worked out against what has really been merged. The extra round saves and pushes the result.
+      const b = rebaseAfterSync(sent, d.reviews || {}, r.state.records, r.state.synced, prevSynced);
+      d.reviews = b.records; st.synced = b.synced; persist(); again = true;
+    } else {
+      st.synced = r.state.synced;
+      if (JSON.stringify(r.state.records) !== JSON.stringify(reviews())) { d.reviews = r.state.records; persist(); }
+    }
     rerender();
   }
   /** Once per account and campaign: read the device copy, merge it with the draft, then try the account store. */
   function ensureLoaded() {
     const tag = `${userId() || ''}|${campaignKey()}`;
-    if (st.loaded === tag) return; st.loaded = tag;
-    (async () => {
+    if (st.loaded === tag) return; st.loaded = tag; st.ready = false;
+    const stale = () => st.loaded !== tag || `${userId() || ''}|${campaignKey()}` !== tag;
+    const mine = (async () => {
       const local = await store.load(campaignKey());
+      if (stale()) { if (st.loaded === tag) st.loaded = ''; return; } // the account or campaign changed meanwhile: this stale read writes nothing
       const m = mergeAll(reviews(), local.records, local.synced);
       draft().reviews = m.merged; st.synced = local.synced; st.businesses = local.businesses; st.bsynced = local.bsynced;
       st.library = null; st.status = userId() ? st.status : STATUS.signedOut;
-      await flush();
-    })().catch(() => { st.status = STATUS.error; rerender(); });
+      // First try the account (save + sync), so the reviews it holds are merged in BEFORE any automatic approval. Settled outcomes (success, offline, signed out, an error)
+      // go on to the approval pass at once. INITIAL_SYNC_MS only decides when this load stops holding the card back: a pull still in flight at that point is NOT raced by an
+      // automatic approval (it could return a revocation from another device). The same pull is waited for (no second request) and the approval pass runs once when it settles.
+      // If it never settles there is no automatic approval; the owner can still approve in the Review card.
+      const attempt = runFlush().catch(() => {});
+      let timer; const timedOut = await Promise.race([attempt.then(() => false), new Promise((r) => { timer = setTimeout(() => r(true), INITIAL_SYNC_MS); })]); clearTimeout(timer);
+      if (stale()) return;
+      const approvePass = async () => {
+        if (stale()) return;
+        st.ready = true; approveFactsFromResearchFor(draft().contacts || []); // the automatic approvals wait for this point, then the flush below saves, syncs and redraws
+        await runFlush();
+      };
+      if (!timedOut) { await approvePass(); return; }
+      rerender(); // the card is usable now; the approval pass follows the pending pull
+      attempt.then(approvePass).catch(() => { if (st.loaded === tag) { st.ready = true; st.status = STATUS.error; } rerender(); });
+    })().catch(() => { if (st.loaded === tag) { st.ready = true; st.status = STATUS.error; } rerender(); });
+    loadP = mine;
   }
   const library = () => {
     if (!st.library) { try { st.library = knownFromLibrary(helpers.listLibrary().map((e) => ({ id: e.id, name: e.name, contacts: helpers.libraryDraft(e.id)?.contacts || [] })), { exceptCampaignId: draft().campaign?.id || '' }); } catch { st.library = []; } }
@@ -175,6 +241,7 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
   }
   function renderCard() {
     ensureLoaded();
+    approveFactsOnce({ force: true }); // the card always looks again; the per-row status lookups after it in this turn do not
     const d = draft(); const root = card('Review and approve', 'Check what each prospect will get before you generate. Click an item to approve it, click again to take it back. Missing items ask you why before you go ahead.');
     root.setAttribute('data-outreach-review', '');
     const rows = rowsOf(); if (!rows.length) return root;
@@ -208,6 +275,8 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     return root;
   }
   /** The review state of one prospect's business facts: needs_review | approved | exception | overridden (the personal page uses only approved ones). */
-  const factsStatusOf = (c) => statuses(reviews(), contactKey(c), ctxOf(c)).facts;
-  return { render, beginRender, duplicateNotice, rowBadges, flush, state: st, store, factsStatusOf };
+  const factsStatusOf = (c) => { ensureLoaded(); approveFactsOnce(); return statuses(reviews(), contactKey(c), ctxOf(c)).facts; };
+  /** Where an owner fixes unapproved facts: 'review' when Business facts were already decided once (withdrawn, or the profile was refreshed since), where typing in Research would not bring the approval back; otherwise 'research'. */
+  const factsHintOf = (c) => (reviews()[contactKey(c)]?.items?.facts ? 'review' : (recOf(c) && research.runner.profileOf(recOf(c)) ? 'research' : 'research-first'));
+  return { render, beginRender, duplicateNotice, rowBadges, flush, state: st, store, factsStatusOf, factsHintOf };
 }

@@ -77,7 +77,7 @@ const $ = (s: string) => mount.querySelector(s) as HTMLElement
 const click = (n: Element) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))
 beforeEach(() => {
   draft = defaultDraft(); draft.contacts = [{ id: '1', firstName: 'Ann', lastName: '', email: 'a@x.example', company: 'Acme', website: 'https://acme.example', address: '' }]
-  draft.research = { 1: { contactId: '1', identity: 'acme.example', status: 'complete', approved: { product: 'Heater' }, overrides: {}, snapshot: { ref: 'acme.example', at: '2026-12-01T10:00:00Z' } } }
+  draft.research = { 1: { contactId: '1', identity: 'acme.example', status: 'complete', approved: {}, overrides: {}, snapshot: { ref: 'acme.example', at: '2026-12-01T10:00:00Z' } } }
   const remote = { pullReviews: vi.fn(async () => { throw new SyncError('missing-table', 'no table') }), pushReviews: vi.fn(), pullBusinesses: vi.fn(async () => ({})), pushBusinesses: vi.fn() }
   mount = document.body.appendChild(el('div'))
   panel = createReviewPanel({ getDraft: () => draft, persist: () => {}, rerender: redraw, ui: ui as any, research: { runner: { profileOf: () => ({ businessName: { value: 'Acme' } }) }, selected: new Set(), approvedLogoFor: () => '' } as any,
