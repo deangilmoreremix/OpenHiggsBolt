@@ -65,17 +65,29 @@ export const isPlayableVideo = (u) => !!httpsMedia(u) && !IMAGE_PATH.test(pathOf
  * picture already draws a play button, so the overlay is only added over the user's own pictures.
  */
 /**
+ * The video a slot plays, before any interactive-clip override: the section's own video (token-filled, e.g. {{custom3}}) when it is a playable https video, else the page's video.
+ * One function for the campaign check in VideoPlayer and the native player, so a section's own video decides first and both always agree.
+ */
+const slotVideoSource = (filledSlotVideo, pageVideoUrl) => {
+  const own = String(filledSlotVideo ?? '').trim();
+  if (isPlayableVideo(own)) return httpsMedia(own);
+  return isPlayableVideo(pageVideoUrl) ? pageVideoUrl : '';
+};
+
+/**
  * The video slot of a published page. A Video Outreach campaign's video is its personal player (/watch/<id>, an HTML page: each prospect's greeting and website background), which a
- * native <video src> cannot play, so a page whose video is a campaign address embeds the player in an iframe instead (the same helper the studio's own page renderer uses; `pc` in
+ * native <video src> cannot play, so a slot whose video (the section's own video, else the page's) is a campaign address embeds the player in an iframe instead (the same helper the studio's own page renderer uses; `pc` in
  * the page link is handed to the player as its contact id). Every other video (a file, HLS, an approved YouTube/Vimeo/Wistia link) goes to the player below, unchanged.
  * The address is only trusted when it is on this site; the iframe is set after the page is shown in the browser, so the server HTML and the first browser render agree.
  */
 export function VideoPlayer(props) {
   const { page, preview } = usePage();
   const viewer = useViewer();
-  const campaign = !preview && viewer?.type !== 'still' && !!outreachCampaignId(page?.video_url, '');   // "still only" never plays a video, the personal player included
+  const fillSlot = useTokens();
+  const effectiveUrl = slotVideoSource(fillSlot(props.slotVideo), page?.video_url);   // the section's own video wins over the page's before we decide
+  const campaign = !preview && viewer?.type !== 'still' && !!outreachCampaignId(effectiveUrl, '');   // "still only" never plays a video, the personal player included
   const [frame, setFrame] = useState({ ready: false, src: '' });
-  const videoUrl = page?.video_url;
+  const videoUrl = effectiveUrl;
   useEffect(() => {
     if (!campaign) return;
     setFrame({ ready: true, src: outreachPlayerSrc(videoUrl, window.location.search, window.location.origin) || '' });
@@ -198,8 +210,7 @@ function NativeVideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedP
   // A picture or video link can carry a token ({{custom3}}, {{custom2}}), so every contact's personal link shows their own.
   // The result must still be a playable https video; an empty token or anything else falls back to the page video.
   const fill = useTokens();
-  const slotVideoUrl = fill(slotVideo).trim();
-  const baseSrc = clips.clip?.url || (isPlayableVideo(slotVideoUrl) ? httpsMedia(slotVideoUrl) : '') || pageVideo;
+  const baseSrc = clips.clip?.url || slotVideoSource(fill(slotVideo), page?.video_url);
   // Another video (another prospect, another page edit) starts from the beginning: nothing of the previous one carries over.
   const videoId = clips.active ? '' : baseSrc;
   const lastVideo = useRef(videoId);

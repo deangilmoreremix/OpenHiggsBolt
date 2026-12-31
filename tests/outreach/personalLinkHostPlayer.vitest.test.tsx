@@ -21,11 +21,11 @@ const WATCH = `${ORIGIN}/watch/vid12345`
 const MP4 = 'https://proj.example/storage/v1/object/public/videos/intro.mp4'
 const ctx = (video_url: string, extra: any = {}) => ({ page: { id: 'p1', title: 'Hello', video_url, poster_url: null }, tokens: {}, handlers: {}, preview: false, ...extra })
 
-async function mount(videoUrl: string, search = '', extra: any = {}, viewer: any = {}) {
+async function mount(videoUrl: string, search = '', extra: any = {}, viewer: any = {}, slot: any = {}) {
   window.history.replaceState({}, '', `/p/abcdefgh12${search}`)
   const host = document.createElement('div'); document.body.appendChild(host)
   const root = createRoot(host)
-  await act(async () => { root.render(<PageContext.Provider value={ctx(videoUrl, extra) as any}><ViewerContext.Provider value={viewer}><VideoPlayer /></ViewerContext.Provider></PageContext.Provider>) })
+  await act(async () => { root.render(<PageContext.Provider value={ctx(videoUrl, extra) as any}><ViewerContext.Provider value={viewer}><VideoPlayer {...slot} /></ViewerContext.Provider></PageContext.Provider>) })
   return { host, unmount: () => act(async () => root.unmount()) }
 }
 afterEach(() => { document.body.innerHTML = ''; window.history.replaceState({}, '', '/') })
@@ -75,6 +75,43 @@ describe('host /p/ page: a campaign /watch/ video is the campaign player, a real
     expect(out).not.toContain('<video')
     expect(out).not.toContain('<iframe')
     expect(out).toContain('data-video-kind="campaign"')
+  })
+})
+
+describe('a section\u2019s own video (slotVideo) is resolved before the campaign player is chosen', () => {
+  const OTHER_MP4 = 'https://proj.example/storage/v1/object/public/videos/own.mp4'
+  it('page video is a campaign address, the section sets its own mp4: native <video> with that mp4, no campaign iframe', async () => {
+    const m = await mount(WATCH, '?pc=ann12345', {}, {}, { slotVideo: OTHER_MP4 })
+    expect(m.host.querySelector('iframe')).toBeNull()
+    expect(m.host.querySelector('video')?.getAttribute('src')).toBe(OTHER_MP4)
+    await m.unmount()
+  })
+  it('page video is an mp4, the section sets a campaign address: the campaign iframe', async () => {
+    const m = await mount(MP4, '?pc=ann12345&firstName=Ann', {}, {}, { slotVideo: WATCH })
+    expect(m.host.querySelector('video')).toBeNull()
+    const src = new URL(m.host.querySelector('iframe')!.getAttribute('src')!)
+    expect(src.origin + src.pathname).toBe(`${ORIGIN}/watch/vid12345`)
+    expect(src.searchParams.get('c')).toBe('ann12345')
+    await m.unmount()
+  })
+  it('a tokenized slotVideo ({{custom3}}) is filled first: it picks the iframe or the native video from the contact\u2019s own value', async () => {
+    const withToken = (custom3: string) => ({ tokens: { custom3 } })
+    const a = await mount(MP4, '?pc=ann12345', withToken(WATCH), {}, { slotVideo: '{{custom3}}' })
+    expect(a.host.querySelector('iframe')).not.toBeNull(); expect(a.host.querySelector('video')).toBeNull()
+    await a.unmount()
+    const b = await mount(WATCH, '?pc=ann12345', withToken(OTHER_MP4), {}, { slotVideo: '{{custom3}}' })
+    expect(b.host.querySelector('iframe')).toBeNull(); expect(b.host.querySelector('video')?.getAttribute('src')).toBe(OTHER_MP4)
+    await b.unmount()
+    // an empty token falls back to the page's video
+    const c = await mount(WATCH, '?pc=ann12345', withToken(''), {}, { slotVideo: '{{custom3}}' })
+    expect(c.host.querySelector('iframe')).not.toBeNull()
+    await c.unmount()
+  })
+  it('no section override and a campaign page address: the campaign iframe, as before', async () => {
+    const m = await mount(WATCH, '?pc=ann12345', {}, {}, { slotVideo: '' })
+    expect(m.host.querySelector('iframe')).not.toBeNull()
+    expect(m.host.querySelector('video')).toBeNull()
+    await m.unmount()
   })
 })
 
