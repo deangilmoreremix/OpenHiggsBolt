@@ -2,22 +2,58 @@
 //
 // Which address a prospect is sent. Pure; it only READS the personal-page review state (pageShare.js) and never changes an approval or a status.
 //
+//   publishedLinkLookup(draft)       Map(contact id -> published page address), built ONCE per batch (a review, a render, an export)
 //   publishedPageUrl(draft, link)    the prospect's own landing page (/p/<page id>?c=<contact id>) once it is approved AND published, else ''
 //   withPreviewThumb(url, link)      a plain /watch/ link plus the prospect's own thumbnail address (`thumb`), so the social preview of THEIR link shows their picture
-import { pageReviewRows } from './pageShare.js';
+import { cleanProspectPage } from './prospectPage.js';
 import { shareImageFor } from './thumb/link.js';
+
+/** True when at least one contact's stored page is marked published. Reads raw fields only, so a campaign with no published page exits before any contact is cleaned. */
+const anyPublished = (draft) => {
+  const contacts = draft?.contacts;
+  if (!Array.isArray(contacts)) return false;
+  for (let i = 0; i < contacts.length; i += 1) if (contacts[i]?.page?.status === 'published') return true;
+  return false;
+};
+
+/**
+ * Every prospect's published personal link, resolved ONCE: Map(contact id -> https page address). A page is in it only when it is published AND ticked by a person AND still up to
+ * date (its thumbnail is the prospect's current one); a draft, an approved-but-unpublished page, an out-of-date page and a non-https address never are. A prospect not in the map
+ * keeps their usual link. Build it once per batch (one review, one render, one export) and pass it to publishedPageUrl, so per-prospect resolution is one map lookup instead of a scan of
+ * every contact and every link. A campaign with no published page returns an empty map before anything is cleaned. It is never cached across calls, so it cannot outlive an unpublish.
+ * @returns {Map<string,string>}
+ */
+export function publishedLinkLookup(draft) {
+  const out = new Map();
+  if (!anyPublished(draft)) return out;
+  const links = new Map();
+  for (const l of Array.isArray(draft?.campaign?.links) ? draft.campaign.links : []) { const k = String(l?.contactId); if (!links.has(k)) links.set(k, l); }
+  const seen = new Set();
+  for (const c of draft.contacts) {
+    const id = String(c?.id);
+    if (seen.has(id)) continue;   // the first contact with an id decides, as before
+    seen.add(id);
+    if (c?.page?.status !== 'published') continue;
+    const page = cleanProspectPage(c.page);
+    if (!page || page.status !== 'published' || !page.url) continue;
+    const rev = draft?.pageReview?.[id] || null;
+    if (!rev?.approvedAt || String(rev.thumbnailUrl || '') !== shareImageFor(links.get(id) || null)) continue;   // not ticked, or out of date
+    if (/^https:\/\//i.test(page.url)) out.set(id, page.url);
+  }
+  return out;
+}
 
 /**
  * The address a prospect is sent once their personal landing page is PUBLISHED, else '' (the caller keeps the /watch/ link exactly as before). Only a page that is published AND
  * ticked by a person AND still up to date (its thumbnail is the prospect's current one) counts: a draft, an approved-but-unpublished page and an out-of-date page never do.
- * `link` is the prospect's campaign link ({ contactId }).
+ * `link` is the prospect's campaign link ({ contactId }). `lookup` is publishedLinkLookup(draft): pass it when resolving many prospects; left out, it is built for this one call
+ * (and costs a single pass over the contacts, nothing more, when no page is published).
  */
-export function publishedPageUrl(draft, link) {
+export function publishedPageUrl(draft, link, lookup) {
   const id = String(link?.contactId ?? '');
   if (!id) return '';
-  const row = pageReviewRows(draft).find((r) => r.id === id);
-  if (!row || !row.approved || row.pageStatus !== 'published' || !row.pageUrl) return '';
-  return /^https:\/\//i.test(row.pageUrl) ? row.pageUrl : '';
+  if (!lookup && !anyPublished(draft)) return '';
+  return (lookup || publishedLinkLookup(draft)).get(id) || '';
 }
 
 /**
