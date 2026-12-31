@@ -5,6 +5,7 @@
 import { useUserStore } from '@/stores/user'
 import { request, resolveClientApiUrl } from '~/utils/api'
 import { authLogout } from '~/utils/business/auth'
+import { muapiKeySync } from '~/utils/business/muapiKey'
 import type { ApiEnvelope, LoginData } from '~/types/business-api'
 import { mapLoginDataToUser } from '~/utils/userProfile'
 
@@ -136,6 +137,12 @@ export function exchangeSession(): Promise<void> {
     exchanging = null
   })
   return exchanging
+}
+
+/** Pick up a MuAPI key added, changed or removed on the main app. A failure changes nothing. */
+export async function syncSiteKey(): Promise<void> {
+  const clerkToken = await active?.clerk?.session?.getToken({ skipCache: true }).catch(() => null)
+  if (clerkToken) await muapiKeySync(clerkToken).catch(() => {})
 }
 
 export function clearAidSession() {

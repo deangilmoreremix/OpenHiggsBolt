@@ -13,6 +13,7 @@ import {
   selectInstance,
   signOutUser,
   setClerkInstance,
+  syncSiteKey,
   type ClerkInstanceConfig
 } from '~/utils/clerkAuth'
 
@@ -79,8 +80,11 @@ export function ClerkGate({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if (hasFreshSession(userId)) show({ kind: 'ready' })
-      else {
+      if (hasFreshSession(userId)) {
+        // Signing in reads the key on the server; a kept session asks for it here.
+        await syncSiteKey()
+        show({ kind: 'ready' })
+      } else {
         clearAidSession()
         await renew(true)
       }
@@ -100,6 +104,10 @@ export function ClerkGate({ children }: { children: React.ReactNode }) {
       const check = () => { void renew(false) }
       const timer = window.setInterval(check, 60_000)
       document.addEventListener('visibilitychange', check)
+      // Coming back from the main app: its API key may have changed.
+      const resync = () => { if (document.visibilityState === 'visible' && !isSigningOut()) void syncSiteKey() }
+      document.addEventListener('visibilitychange', resync)
+      cleanups.push(() => document.removeEventListener('visibilitychange', resync))
       // An expired AID session (401) clears the token; get a new one, at most every 30s.
       let last = 0
       cleanups.push(useUserStore.subscribe((now, before) => {
