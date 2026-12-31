@@ -1,0 +1,38 @@
+# VSL v3.8: what the full watch-through found, and what v3.8 fixes
+
+Three reviewers each watched one video start to finish through OpenMontage's tools (frame sampler every 2 s, scene detector, transcriber, narration beside every contact sheet): main's 12:44 video, v3.6 and v3.7. v3.6 and v3.7 are the same video except three b-roll clips, so their findings overlap. The reports are the reviewers' own reading of frames every 2 s, so every item below was re-checked against full-size frames before anything was changed.
+
+## Fixed in v3.8 (`public/vsl/smartvideo-go-vsl-v3.8.mp4`)
+
+| Finding | What v3.8 does |
+|---|---|
+| Account balance and credit amounts visible: `$1000` header pill (12:22 to 12:33, 13:09 to 13:29, 14:08 to 14:29), `BALANCE $25.124` row (8:37 to 8:44), `BALANCE $19.21` row (11:19 to 11:33), `$18.42` label (14:17 to 14:30), a half-blurred `$1…` (7:57 to 8:06) | Blurred in every window. After the encode I scanned the whole file for the clear pill and row (three header layouts, two row layouts): 0 frames still match, against 165, 25 and 46 in v3.7. |
+| Pure white frame at 9:07, white page-load flashes at 2:57 to 2:58 (1.2 s), 8:10 and 8:48 | Each flash is held on the first real frame after it. |
+| `&amp;` shown on screen at 2:30 and 3:30 ("Slip &amp; Fall") | Covered and drawn as "&". |
+| Audio stops mid-sentence ("Click the", 16:24) | Only "Click the button on this page." is re-voiced (Kokoro, same voice), the end card holds 1.4 s longer. Audio before 16:23 is byte-identical to v3.7. |
+| Handshake b-roll at 0:44: merged hands, sparkle overlay | Replaced by a new MuAPI clip (freelance editor smiles at a phone, then looks overwhelmed). |
+| Late-night b-roll at 1:42: warped wall clock, garbled monitor text, floating lamp glare | Replaced by a new MuAPI clip (tired man, head in hands, dark plain wall). |
+
+New MuAPI spend: $0.72 for four 5 s clips, two used (rows 69 to 72 of `spend.md`).
+
+## Not fixed: needs a new recording or a decision from the owner
+
+- **6:27 to 6:38** "A different business, a different logo, different footage" shows the same Kreindler plane clip as 6:02 to 6:12. Fix: record the same flow on a second website, or re-voice the line.
+- **4:40 to 4:46** "their logo, their pictures, their details dropped right in" shows Logo "Add an image", Headline "Nothing to show". Fix: re-record with the fields filled.
+- **8:58 to 9:06** AI Influencer narration over a "Loken's Bakery" image with garbled sign text. Fix: re-record the character builder.
+- **Template count:** 137 designs (4:56), caption "142 TEMPLATES" (5:32), caption "151 TEMPLATES" (5:34 on), narration says 151. The true number is not verified. Decide the number, then fix the screen or the line.
+- **Real firm on screen:** Kreindler & Kreindler LLP, two different phone numbers, its website, @kreindlerlaw, and Emirates livery on the A380 clip (6:02 to 6:12, 6:36 to 6:38). Fix: swap in a fictional business and an unbranded aircraft, which means re-recording the personalization demo.
+- **Dead or weak scenes:** black video player 4:00 to 4:22; Cinema Studio never shows the astronaut result (7:30 to 7:46); BOSS FIGHT thumbnail used three times; the same body-swap result at 4:28 and 8:44; AI Clipping source is the "FREE. RIGHT NOW." slate; Lip Sync shows only a still portrait (8:16 to 8:26); Video Outreach and SmartWarmupAI show sample data (example.com, sandbox account); about 90 s of text-only cards (14:28 to 16:06); garbled text in the baker, paper and laptop b-roll.
+- **Third-party names and logos on screen:** Windows 11 wallpaper with Edge and Chrome, Apple logo on a laptop, "FREE OPUS CLIP ALTERNATIVE" card, Blender open-movie titles and a YouTube link in the downloader, YouTube and social logos in publishing, "Zack D Studio" tab. Owner's call.
+- **Caption casing:** "Smartwarmupai" (should read SmartWarmupAI). Left as is; the caption cannot be edited without re-rendering the overlay.
+- **"YOUR OWN MUAPI KEY" card (15:00 to 15:10):** says MuAPI. The reviewers saw "MuAPI Studio" and "Media Hub" nowhere in v3.6 or v3.7; main's video does use them (below).
+- **Audio peaks:** the AAC file reaches 0.0 dBFS at some points, in v3.6, v3.7 and v3.8 alike. Earlier notes said peaks of -1.9 dB or lower; that was measured on the audio before encoding. The new ending line peaks at -1.9 dB.
+
+## Main's own 12:44 video (`public/vsl/smartvideo-go-vsl.mp4`, another session's build)
+
+Not touched; it has no editable source in this session. Its reviewer found 27 items (6 must fix): narration "Moo API Studio" (9:33) and "Moo API key" (11:19) with a "Muapi Studio" title at 11:28, balances up to `$1000`, the Kreindler contact details, Thumbnail Studio shown under "Marketing studio", and a bruise-like AI artifact in the 1:42 b-roll. The full list is in the scratchpad report and is not in the repo.
+
+## How v3.8 was checked
+- Silences of 1.5 s or more: 0. Black frames: 0. Length 986.4 s, 45.5 MB.
+- Frames checked at every changed window; the balance fix was also re-scanned over the full file.
+- Not done: a fresh full watch of v3.8 by the reviewers, listening at the cut joins, testing the chapter chips in a browser.

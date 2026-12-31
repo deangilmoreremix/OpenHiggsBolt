@@ -1,0 +1,24 @@
+---
+name: Landing VSL v3.8 (standalone video)
+area: landing
+status: beta
+added: 2026-12-31
+route: not placed on any page yet; use <VslPlayer vsl={VSL_V38} sectionId="vsl-v38" /> on any page
+code:
+  - src/data/vsl.ts
+  - src/data/vslV38Chapters.json
+  - components/landing/VslPlayer.tsx
+  - public/vsl/smartvideo-go-vsl-v3.8.mp4
+---
+
+## What it does
+The 16:26 sales video after the first full watch-through review of v3.6 and v3.7 (three reviewers each watched every minute through OpenMontage's frame sampler, scene detector and transcriber). v3.8 fixes what could be fixed without new screen recordings: account balances are masked everywhere they showed (header pills at 12:22 to 12:33, 13:09 to 13:29 and 14:08 to 14:29, the BALANCE row at 8:38 to 8:44 and 11:19 to 11:33, and a "$18.42" label), the white page-load flashes at 2:57, 8:10, 8:48 and 9:07 are held on the next frame, the visible `&amp;` at 2:30 and 3:30 is replaced by a plain "&", the handshake (0:44) and late-night desk (1:42) b-roll are replaced because their AI artifacts were flagged (merged hands, warped clock and garbled monitor), and the closing line is complete. The old audio stopped after "Click the" at 16:24; v3.8 re-voices only "Click the button on this page." in the same Kokoro voice and holds the end card for the extra 1.4 s. Everything before 16:23 is byte-identical audio.
+
+## Where in the app
+Not placed anywhere. The landing hero still plays v3.6 (`VSL_V36`), and `/demo` and the How-to-create card still play the main video (`VSL`). To use v3.8: `import { VSL_V38 } from '@/data/vsl'` and render `<VslPlayer vsl={VSL_V38} sectionId="vsl-v38" />`; to switch the hero, change `VSL_V36` to `VSL_V38` in `components/landing/HeroSection.js`.
+
+## Depends on
+`public/vsl/smartvideo-go-vsl-v3.8.mp4` (45.5 MB) and the `.jpg` poster; chapters in `src/data/vslV38Chapters.json` (0, 41, 123, 177, 403, 871, 958 s, as in v3.6 and v3.7). No API calls, no env vars.
+
+## How to test
+Unit test: `components/landing/__tests__/VslPlayer.test.tsx` (the v3.8 case). What was fixed, what was not, and why: `docs/vsl/v2/v38-fixes.md`.

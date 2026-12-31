@@ -31,6 +31,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Landing smooth scrolling, scroll effects and in-page jumps | landing | live | Landing page (go.smartvid.app) > nav links, IndustryNav, "Watch More", #section links | 2026-10-29 | [page](landing/landing-motion-and-jumps.md) |
 | Landing VSL v3.6 (standalone video) | landing | live | landing page hero (/), or any page via <VslPlayer vsl={VSL_V36} /> | 2026-12-29 | [page](landing/vsl-video-v36.md) |
 | Landing VSL v3.7 (standalone video) | landing | beta | not placed on any page yet; use <VslPlayer vsl={VSL_V37} sectionId="vsl-v37" /> on any page | 2026-12-29 | [page](landing/vsl-video-v37.md) |
+| Landing VSL v3.8 (standalone video) | landing | beta | not placed on any page yet; use <VslPlayer vsl={VSL_V38} sectionId="vsl-v38" /> on any page | 2026-12-31 | [page](landing/vsl-video-v38.md) |
 | Landing workflow story | landing | live | /#workflow | 2026-12-02 | [page](landing/workflow-story.md) |
 | Made free in your browser (counts, captions, scenes, transitions, designs, looks, photo styles, layouts, shapes, sound effects) | landing | beta | Landing page > "Made free in your browser" (directly under "Personalized for every business") | 2026-12-02 | [page](landing/free-styles-showcase.md) |
 | Main overview video (landing page) | landing | live | Landing page > Hero, directly under the headline copy (above the looping animation), deep link /#vsl | 2026-12-03 | [page](landing/vsl-video.md) |

@@ -1,6 +1,7 @@
 import data from './vslChapters.json';
 import dataV36 from './vslV36Chapters.json';
 import dataV37 from './vslV37Chapters.json';
+import dataV38 from './vslV38Chapters.json';
 
 export type VslChapter = { title: string; startSec: number };
 
@@ -50,5 +51,22 @@ export const VSL_V37: VslVideo = {
   posterSrc: '/vsl/smartvideo-go-vsl-v3.7.jpg',
   seconds: dataV37.seconds as number,
   chapters: dataV37.chapters as VslChapter[],
+  extraNote: 'The cutaway scenes are AI-generated MuAPI footage that illustrates each line.',
+};
+
+/**
+ * The v3.8 VSL (16:26): v3.7 after the first full watch-through review. Balance and credit amounts
+ * are masked everywhere they showed, the white page-load flashes are gone, a visible "&amp;" is
+ * covered, the handshake and late-night b-roll clips are replaced (AI artifacts in the old ones),
+ * and the last line is complete ("Click the button on this page", it used to stop after "Click
+ * the"). Chapters are unchanged (the last second is a held end card). Kept as a separate video:
+ * <VslPlayer vsl={VSL_V38} sectionId="vsl-v38" />. Files: public/vsl/smartvideo-go-vsl-v3.8.mp4
+ * and .jpg; chapters in vslV38Chapters.json.
+ */
+export const VSL_V38: VslVideo = {
+  videoSrc: '/vsl/smartvideo-go-vsl-v3.8.mp4',
+  posterSrc: '/vsl/smartvideo-go-vsl-v3.8.jpg',
+  seconds: dataV38.seconds as number,
+  chapters: dataV38.chapters as VslChapter[],
   extraNote: 'The cutaway scenes are AI-generated MuAPI footage that illustrates each line.',
 };

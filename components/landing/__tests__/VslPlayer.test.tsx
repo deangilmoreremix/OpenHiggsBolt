@@ -3,7 +3,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import VslPlayer from '../VslPlayer';
-import { VSL, VSL_V36, VSL_V37 } from '@/data/vsl';
+import { VSL, VSL_V36, VSL_V37, VSL_V38 } from '@/data/vsl';
 
 describe('VslPlayer', () => {
   afterEach(cleanup);
@@ -84,5 +84,19 @@ describe('VslPlayer', () => {
     const { container } = render(<VslPlayer vsl={VSL_V37} sectionId="vsl-v37" />);
     expect(container.querySelector('video')!.getAttribute('poster')).toBe(VSL_V37.posterSrc);
     expect(container.querySelectorAll('ol > li')).toHaveLength(VSL_V37.chapters.length);
+  });
+
+  it('plays the v3.8 video from its own files and leaves the other videos alone', () => {
+    expect(VSL_V38.videoSrc).toBe('/vsl/smartvideo-go-vsl-v3.8.mp4');
+    expect(VSL_V38.videoSrc).not.toBe(VSL.videoSrc);
+    expect(VSL_V38.videoSrc).not.toBe(VSL_V36.videoSrc);
+    expect(VSL_V38.videoSrc).not.toBe(VSL_V37.videoSrc);
+    const starts = VSL_V38.chapters.map((c) => c.startSec);
+    expect(starts[0]).toBe(0);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(starts[starts.length - 1]).toBeLessThan(VSL_V38.seconds);
+    const { container } = render(<VslPlayer vsl={VSL_V38} sectionId="vsl-v38" />);
+    expect(container.querySelector('video')!.getAttribute('poster')).toBe(VSL_V38.posterSrc);
+    expect(container.querySelectorAll('ol > li')).toHaveLength(VSL_V38.chapters.length);
   });
 });

@@ -83,3 +83,14 @@
 | 37 | VSL v3 shot C "laptop crammed with browser tabs" (107-114 s); quoted $0.15 | seedance-pro-t2v-fast | $0.15 | $10.85 |
 | 38 | VSL v3 shot D "2 a.m. desk, progress bar, clock, face in hands" (107-114 s); quoted $0.15; balance after all four $18.61 | seedance-pro-t2v-fast | $0.15 | $11.00 |
 | 39 | VSL v3 shot C replaced: "monitor buried under dozens of overlapping browser windows and a crowded tab bar" (109-111 s), generated after the owner approved the $0.15; quoted $0.15; balance $18.61 to $18.46 | seedance-pro-t2v-fast | $0.15 | $11.15 |
+
+## v3.8 round (b-roll replacements for two AI-artifact clips)
+
+| # | What | Model | Billed |
+|---|---|---|---|
+| 69 | h38a: freelance editor smiling at a phone, then overwhelmed at the laptop (replaces the handshake, 44.0 to 48.2 s); quoted $0.18 at 720p 5 s; used | seedance-lite-t2v | $0.18 |
+| 70 | h38b: freelancer fist-pump then a messy desk; quoted $0.18; not used (cluttered desk, laptop logo) | seedance-lite-t2v | $0.18 |
+| 71 | t38a: tired man, head in hands at a dark desk (replaces the warped-clock clip, 102.7 to 106.7 s); quoted $0.18; used | seedance-lite-t2v | $0.18 |
+| 72 | t38b: weary man leaning back at night; quoted $0.18; not used (looks up, not tired enough, nearly the same as the next shot) | seedance-lite-t2v | $0.18 |
+
+- v3.8 round total: $0.72 (balance $15.89 before). Two of four clips used. Kokoro narration and the ffmpeg edits cost nothing.
