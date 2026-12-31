@@ -37,6 +37,7 @@ import {
 } from './bulkBatchStore'
 import { describeMp4 } from './bulkZipExport'
 import { settingsForAspect } from './exportAllAspects'
+import { withTextColumns } from './preview/textColumn'
 import { uploadPersonalizationAsset } from './assetUploadService'
 import { exportPersonalizedVideo } from './webExport'
 import type { PreviewInputProps } from './preview/types'
@@ -302,7 +303,7 @@ export function createPersistentHostBridge(o: HostBridgeOptions, deps: Persisten
       return built
     },
     reshapeAspect: (inputProps, aspect) => {
-      const out = { ...inputProps, settings: settingsForAspect(inputProps.settings, aspect) }
+      const out = { ...inputProps, settings: withTextColumns(settingsForAspect(inputProps.settings, aspect)) }
       const from = projectOrigin.get(inputProps)
       if (from) itemOrigin.set(out, { ...from, aspect })
       return out
