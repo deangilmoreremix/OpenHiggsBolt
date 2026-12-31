@@ -1,0 +1,84 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Which address a prospect is sent: the /watch/ video page until their personal landing page is approved AND published, then that /p/ page; never a draft, unticked or out-of-date one.
+import { describe, it, expect } from 'vitest'
+import { publishedPageUrl, withPreviewThumb } from '../../apps/video-outreach/src/lib/outreach/personalLink.js'
+import { setApproval, markPublished } from '../../apps/video-outreach/src/lib/outreach/pageShare.js'
+import { linkOfProspect, exportTable, exportCsv } from '../../apps/video-outreach/src/lib/outreach/campaignReview.js'
+
+const STILL = 'https://proj.example/storage/v1/object/public/uploads/ann-still.jpg'
+const WATCH = 'https://site.example/watch/vid12345?c=ann12345&firstName=Ann&company=Acme'
+const PAGE_URL = 'https://site.example/p/abcdefgh12?c=ann12345'
+
+const mk = (page: any = { pageId: 'abcdefgh12', contactId: 'ann12345', url: PAGE_URL, status: 'draft' }): any => ({
+  name: 'Campaign',
+  contacts: [{ id: 'ann12345', firstName: 'Ann', company: 'Acme', email: 'ann@acme.example', ...(page ? { page } : {}) }, { id: 'bob12345', firstName: 'Bob', company: 'Bobs' }],
+  campaign: { id: 'c1', url: 'https://site.example/watch/vid12345', links: [
+    { contactId: 'ann12345', link: WATCH, stillUrl: STILL },
+    { contactId: 'bob12345', link: 'https://site.example/watch/vid12345?c=bob12345' },
+  ] },
+  pageReview: { ann12345: { at: '2026-12-01T00:00:00Z', included: ['name'], omitted: [], thumbnailUrl: STILL } },
+})
+const approve = (d: any) => { const r = setApproval(d, ['ann12345'], true); return { ...d, contacts: r.contacts, pageReview: r.pageReview } }
+const publish = (d: any) => ({ ...d, contacts: markPublished(d).contacts })
+const ann = (d: any) => d.campaign.links[0]
+
+describe('the personal link follows what the owner published', () => {
+  it('with no page made, the link stays the /watch/ page', () => {
+    const d = mk(null)
+    expect(publishedPageUrl(d, ann(d))).toBe('')
+    expect(linkOfProspect(d, ann(d))).toBe(WATCH)
+  })
+  it('a draft page, and an approved page that is not published yet, are never used', () => {
+    const d = mk()
+    expect(publishedPageUrl(d, ann(d))).toBe('')
+    expect(linkOfProspect(d, ann(d))).toBe(WATCH)
+    const a = approve(d)
+    expect(a.contacts[0].page.status).toBe('approved')
+    expect(publishedPageUrl(a, ann(a))).toBe('')
+  })
+  it('after the owner ticks and publishes it, the link is that contact\u2019s /p/ page; others are unchanged', () => {
+    const d = publish(approve(mk()))
+    expect(d.contacts[0].page.status).toBe('published')
+    expect(publishedPageUrl(d, ann(d))).toBe(PAGE_URL)
+    expect(linkOfProspect(d, ann(d))).toBe(PAGE_URL)
+    expect(publishedPageUrl(d, d.campaign.links[1])).toBe('')
+    expect(linkOfProspect(d, d.campaign.links[1])).toBe('https://site.example/watch/vid12345?c=bob12345')
+  })
+  it('an unticked page that is somehow marked published, an out-of-date page and a non-https address are not used', () => {
+    const unticked = mk({ pageId: 'abcdefgh12', contactId: 'ann12345', url: PAGE_URL, status: 'published' })
+    expect(publishedPageUrl(unticked, ann(unticked))).toBe('')
+    const d = publish(approve(mk()))
+    d.campaign.links[0] = { ...ann(d), stillUrl: 'https://proj.example/storage/v1/object/public/uploads/new.jpg' }
+    expect(publishedPageUrl(d, ann(d))).toBe('')
+    const http = publish(approve(mk({ pageId: 'abcdefgh12', contactId: 'ann12345', url: 'http://site.example/p/abcdefgh12?c=ann12345', status: 'draft' })))
+    expect(publishedPageUrl(http, ann(http))).toBe('')
+  })
+  it('a published page whose approval was taken back is not used', () => {
+    const d: any = publish(approve(mk()))
+    const r = setApproval(d, ['ann12345'], false)
+    expect(publishedPageUrl({ ...d, contacts: r.contacts, pageReview: r.pageReview }, ann(d))).toBe('')
+  })
+  it('the CSV Page link column is empty for a draft and holds the published page after Publish', () => {
+    const rev = (d: any) => ({ rows: [{ id: 'ann12345', status: 'approved', link: WATCH, pageLink: linkOfProspect(d, ann(d)), thumbnailUrl: '', stillUrl: STILL, waivedKeys: [], decision: { at: '' } }] })
+    const draft = mk(); const live = publish(approve(mk()))
+    expect(exportTable(draft, rev(draft))[1][6]).toBe('')
+    expect(exportTable(live, rev(live))[1][6]).toBe(PAGE_URL)
+    expect(exportCsv(live, rev(live))).toContain(PAGE_URL)
+    expect(exportCsv(draft, rev(draft))).not.toContain('/p/')
+  })
+})
+
+describe('a /watch/ link carries the prospect\u2019s own thumbnail for its social preview', () => {
+  it('adds thumb only to a plain /watch/ link of a prospect with a valid thumbnail, keeping the rest of the address', () => {
+    const u = new URL(withPreviewThumb(WATCH, { stillUrl: STILL }))
+    expect(u.searchParams.get('thumb')).toBe(STILL)
+    expect(u.searchParams.get('c')).toBe('ann12345')
+  })
+  it('leaves the link as it was with no thumbnail, an animated GIF, plain http, or a /p/ page', () => {
+    expect(withPreviewThumb(WATCH, {})).toBe(WATCH)
+    expect(withPreviewThumb(WATCH, { thumbnailUrl: 'https://proj.example/a.gif' })).toBe(WATCH)
+    expect(withPreviewThumb(WATCH, { stillUrl: 'http://proj.example/a.jpg' })).toBe(WATCH)
+    expect(withPreviewThumb(PAGE_URL, { stillUrl: STILL })).toBe(PAGE_URL)
+    expect(withPreviewThumb('not a url', { stillUrl: STILL })).toBe('not a url')
+  })
+})

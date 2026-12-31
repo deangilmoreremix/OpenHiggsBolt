@@ -23,6 +23,7 @@ import { failedProspects } from './prospectRetry.js';
 import { CONCURRENCY as LIPSYNC_PARALLEL } from './lipsync.js';
 import { GIF_MAX_BYTES } from './thumbnail.js';
 import { MIN_FREE_BYTES } from './preflight.js';
+import { publishedPageUrl } from './personalLink.js';
 
 const MB = 1048576;
 export const CAMPAIGN_TIERS = BATCH_TARGETS;            // [30, 100, 250, 500]
@@ -203,7 +204,7 @@ const nameOf = (c) => [c?.firstName, c?.lastName].filter(Boolean).join(' ').trim
 function fnv(text) { let h = 0x811c9dc5; for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
 
 /** The address a prospect is sent: their own live page when there is one, else the page link, else the personal video link. */
-export const linkOfProspect = (draft, link) => draft?.prospectPages?.[String(link?.contactId)]?.link || link?.pageLink || link?.link || '';
+export const linkOfProspect = (draft, link) => draft?.prospectPages?.[String(link?.contactId)]?.link || publishedPageUrl(draft, link) || link?.pageLink || link?.link || '';
 
 /**
  * One row per contact, in the contact list's order.
