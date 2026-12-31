@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
+import { createClerkTokenSupplier } from './supabaseToken'
 
 function env(name: string, fallback = '') {
   return (process.env as Record<string, string | undefined>)[name] ?? fallback
@@ -22,7 +23,10 @@ function getBrowserClient(): SupabaseClient {
     )
   }
 
-  browserSingleton = createClient(url, key)
+  // Signed-in requests carry the verified Supabase token (minted from the Clerk session) so RLS sees the user; signed out, or
+  // while Clerk is not ready, supabase-js falls back to the anon key. `accessToken` also feeds Realtime. This client has no
+  // `.auth` (nothing uses it: sign-in is Clerk's).
+  browserSingleton = createClient(url, key, { accessToken: createClerkTokenSupplier() })
   return browserSingleton
 }
 
