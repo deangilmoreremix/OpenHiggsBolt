@@ -22,6 +22,7 @@ import { packNativeActionApproval, unpackNativeActionRequest, type WireActionKin
 import { publishMuapiNative, type MuapiNativeDeps } from '@/lib/postmill/muapiNativePublish'
 import { loadMasterCatalog, type PostmillMasterCatalog } from './postmillMasters'
 import { POSTMILL_BRIDGE_APP_ID, POSTMILL_BRIDGE_TOKEN_ENDPOINT, bridgeConfigFromEnv, paidGenerationFromEnv } from './postmillBridgeConfig'
+import { createSpendSettler, type SpendSettler } from './bulkSpendSettle'
 import { createBulkGenerate, createStorageGenerationCache, type GenerationKind, type GenerationProvider, type ModelCatalogLike } from './bulkGeneration'
 import { bulkGenerationApprovals, recordServerAnswer, type ApprovalStore } from './bulkGenerationApproval'
 import { BulkGenerationApprovalPanel } from './BulkGenerationApprovalPanel'
@@ -46,8 +47,16 @@ export function createTokenIssuer(o: {
   getSpend?: () => { maxJobs: number; maxSpendUsd: number } | null
   /** Called after a token request that carried a spend request, with what the server answered (signed amounts, or why it signed none). Display only. */
   onSpendAnswer?: (answer: { spend?: SpendAuthorization; spendRefused?: SpendRefusedCode }) => void
+  /**
+   * Run before a token request that asks for paid generation: settles what earlier batches left reserved (bulkSpendSettle.ts), so the reservation
+   * of the new one is checked against the real total. Best effort and bounded (4 s); a failure never blocks the token.
+   */
+  beforeSpendRequest?: () => Promise<void>
 }): (req: TokenRequest) => Promise<IssuedBridgeToken> {
   return async (req) => {
+    if (o.beforeSpendRequest && o.getSpend?.()) {
+      try { await Promise.race([o.beforeSpendRequest(), new Promise<void>((resolve) => setTimeout(resolve, 4000))]) } catch { /* the token must still be issued */ }
+    }
     const session = await o.getSessionToken?.()
     const spend = o.getSpend?.() ?? null
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
@@ -232,6 +241,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
   useEffect(() => {
     let cancelled = false
     let stop: (() => void) | null = null
+    let flushTimer: ReturnType<typeof setInterval> | null = null
     const update = (s: PostmillBridgeStatus) => { if (!cancelled) { setStatus(s); latest.current.onStatus?.(s) } }
     ;(async () => {
       const p = latest.current
@@ -243,6 +253,14 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
         const generation = await resolvePaidGeneration(p.generation, () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null)
         if (cancelled) return
         setPaid(generation)
+        // Hybrid / Full: what a batch did not spend is given back to the daily total when the batch's paid step is over (bulkSpendSettle.ts).
+        const settler: SpendSettler | null = generation ? createSpendSettler({
+          endpoint: p.tokenEndpoint ?? POSTMILL_BRIDGE_TOKEN_ENDPOINT,
+          getSessionToken: () => (latest.current.getSessionToken ? latest.current.getSessionToken() : Promise.resolve(null)),
+          fetchImpl: p.fetchImpl,
+          storage: typeof window !== 'undefined' ? safeStorage() : null,
+        }) : null
+        if (settler) { void settler.flush(); flushTimer = setInterval(() => { void settler.flush() }, 60_000) }
         const saveProjects = p.saveProjects === false ? undefined : (p.saveProjects ?? createSaveBulkProjects({ fetchImpl: p.fetchImpl }))
         let store: BatchStore | null = null
         const start = p.startBridge ?? (p.durable
@@ -264,10 +282,14 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
             getSessionToken: () => (latest.current.getSessionToken ? latest.current.getSessionToken() : Promise.resolve(null)),
             fetchImpl: p.fetchImpl,
             getSpend: generation ? () => generation.store.get()?.spend ?? null : undefined,
-            onSpendAnswer: generation ? (answer) => recordServerAnswer(generation.store, answer) : undefined,
+            onSpendAnswer: generation ? (answer) => {
+              recordServerAnswer(generation.store, answer)
+              if (answer.spend?.authorizationId) settler?.open({ authorizationId: answer.spend.authorizationId, maxSpendUsd: answer.spend.maxSpendUsd })
+            } : undefined,
+            beforeSpendRequest: settler ? () => settler.flush() : undefined,
           }),
           // Hybrid / Full: the ledger-backed hook. It runs only for a batch whose verified token carries a spend authorization.
-          generate: generation ? createBulkGenerate({ getApproved: () => generation.store.get()?.request ?? null, catalog: generation.catalog, provider: generation.provider, cache: createStorageGenerationCache(typeof window !== 'undefined' ? safeStorage() : null) }) : undefined,
+          generate: generation ? createBulkGenerate({ getApproved: () => generation.store.get()?.request ?? null, catalog: generation.catalog, provider: generation.provider, cache: createStorageGenerationCache(typeof window !== 'undefined' ? safeStorage() : null), ...(settler ? { settle: settler } : {}) }) : undefined,
           masters: catalog.masters,
           resolveMaster: (masterId) => catalog.resolve(masterId),
           getApiKey: () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null,
@@ -285,7 +307,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
         update('error')
       }
     })()
-    return () => { cancelled = true; stop?.(); stop = null; setEngine(null); setBatchStore(null) }
+    return () => { cancelled = true; if (flushTimer) clearInterval(flushTimer); stop?.(); stop = null; setEngine(null); setBatchStore(null) }
   }, [appId, props.config, requestNativePublish, requestNativeAction])
 
   // Finished videos are uploaded with the customer's own storage key; without one the adapter cannot deliver an https URL.

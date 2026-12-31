@@ -252,6 +252,57 @@ describe('postmill bridge token (OpenHiggsBolt)', () => {
         await ledger.reserve({ userId: 'user_9', ref: 'bridge:old', amountUsd: 0.5, source: 'bridge' })
         expect((await sweeper.sweep('user_9', { force: true })).released).toBe(0)
       })
+      describe('settling (the unused part of a batch reservation goes back)', () => {
+        const settle = (ledger: ReturnType<typeof ledgerFor>, release: unknown, session = entitled) => run(post({ release }), deps({ env: paidEnv(), getLedger: () => ledger }, session))
+        it('the cap is no longer used up by unused reservations, and an over-spend request is still refused', async () => {
+          const ledger = ledgerFor({ dailyUsd: 5, monthlyUsd: 50 })
+          const ids: string[] = []
+          for (let i = 0; i < 2; i++) { const g = await ask({ maxJobs: 6, maxSpendUsd: 2 }, paidEnv(), () => ledger); ids.push(g.json.spend.authorizationId) }
+          const full = await ask({ maxJobs: 6, maxSpendUsd: 2 }, paidEnv(), () => ledger)
+          expect(full.json.spendRefused).toBe('daily_cap') // what the old behaviour did after two unused 2 USD reservations
+          for (const id of ids) expect((await settle(ledger, { authorizationId: id, spentUsd: 0.1 })).json).toMatchObject({ ok: true, releasedUsd: 1.9 })
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(0.2)
+          expect((await ask({ maxJobs: 6, maxSpendUsd: 2 }, paidEnv(), () => ledger)).json.spend).toMatchObject({ maxSpendUsd: 2 })
+          // 0.2 + 2 reserved so far; a request for more than what is left of the 5 USD day is refused as before
+          const over = await ask({ maxJobs: 6, maxSpendUsd: 10 }, { ...paidEnv(), POSTMILL_BRIDGE_MAX_SPEND_USD: '10' }, () => ledger)
+          expect(over.json.spendRefused).toBe('daily_cap')
+        })
+        it('is idempotent and cannot give back more than was reserved', async () => {
+          const ledger = ledgerFor()
+          const id = (await ask({ maxJobs: 6, maxSpendUsd: 2 }, paidEnv(), () => ledger)).json.spend.authorizationId
+          expect((await settle(ledger, { authorizationId: id, spentUsd: 0.5 })).json).toMatchObject({ releasedUsd: 1.5, alreadySettled: false })
+          expect((await settle(ledger, { authorizationId: id, spentUsd: 0.5 })).json).toMatchObject({ releasedUsd: 0, alreadySettled: true })
+          expect((await settle(ledger, { authorizationId: id, spentUsd: 0 })).json).toMatchObject({ releasedUsd: 0, alreadySettled: true })
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(0.5)
+          const id2 = (await ask({ maxJobs: 6, maxSpendUsd: 2 }, paidEnv(), () => ledger)).json.spend.authorizationId
+          expect((await settle(ledger, { authorizationId: id2, spentUsd: 500 })).json).toMatchObject({ releasedUsd: 0 })
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(2.5)
+        })
+        it('another customer cannot settle it (404, nothing changes) and a request without a session is refused', async () => {
+          const ledger = ledgerFor()
+          const id = (await ask({ maxJobs: 6, maxSpendUsd: 2 }, paidEnv(), () => ledger)).json.spend.authorizationId
+          const mallory = await settle(ledger, { authorizationId: id, spentUsd: 0 }, { userId: 'user_other', sessionClaims: { fea: 'u:smartvideo_full_access' } })
+          expect(mallory.status).toBe(404)
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(2)
+          expect((await settle(ledger, { authorizationId: id, spentUsd: 0 }, { userId: null, sessionClaims: null })).status).toBe(401)
+          expect((await settle(ledger, { authorizationId: id, spentUsd: 0 }, { userId: 'user_9', sessionClaims: {} })).status).toBe(403)
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(2)
+        })
+        it('a cross-site request is refused and a ledger that cannot be read answers 503 with nothing given back', async () => {
+          const ledger = ledgerFor()
+          const id = (await ask({ maxJobs: 6, maxSpendUsd: 2 }, paidEnv(), () => ledger)).json.spend.authorizationId
+          expect((await run(post({ release: { authorizationId: id, spentUsd: 0 } }, { 'sec-fetch-site': 'cross-site' }), deps({ env: paidEnv(), getLedger: () => ledger }))).status).toBe(403)
+          const down = await run(post({ release: { authorizationId: id, spentUsd: 0 } }), deps({ env: paidEnv(), getLedger: () => ({ settle: async () => { throw new Error('db down') } }) as never }))
+          expect(down.status).toBe(503)
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(2)
+        })
+        it('a token that cannot be signed gives its reservation back whole', async () => {
+          const ledger = ledgerFor()
+          const r = await run(post({ ...body(), spend: { maxJobs: 6, maxSpendUsd: 2 } }), deps({ env: { ...paidEnv(), POSTMILL_BRIDGE_PRIVATE_KEY: 'not a key' }, getLedger: () => ledger }))
+          expect(r.status).toBe(503)
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(0)
+        })
+      })
       it('a render-only request touches no ledger at all', async () => {
         const r = await run(post(body()), deps({ env: paidEnv(), getLedger: () => ({ reserve: async () => { throw new Error('must not be called') } }) as never }))
         expect(r.status).toBe(200)

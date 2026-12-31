@@ -38,6 +38,7 @@ import { createPostgrestLedgerStore, createSpendLedger, ledgerCapsFromEnv, type 
 import { postgrestConfigFromEnv } from '../../../services/postmill/host-core/src/postgrestStore'
 import { createAgentSweeperFromEnv } from '../../../services/postmill/host-core/src/config'
 import type { AgentReservationSweeper } from '../../../services/postmill/host-core/src/agentReservations'
+import { handleSettleRequest } from '../../../services/postmill/host-core/src/bridgeSettle'
 
 /** This host's id in the bridge. The other app ('smartvid') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID: BridgeAppId = 'go'
@@ -160,6 +161,10 @@ export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDe
 
   const body = await readBody(req)
   if (!body) return reply(400, { error: 'bad_request' })
+  if (body.release !== undefined) {
+    const out = await handleSettleRequest(userId, body.release, () => (deps.getLedger ? deps.getLedger() : defaultLedger(env)))
+    return reply(out.status, out.body)
+  }
   if (body.appId !== BRIDGE_APP_ID) return reply(400, { error: 'wrong_app' })
   if (typeof body.origin !== 'string' || !origins.includes(body.origin)) return reply(403, { error: 'origin_not_allowed' })
   if (typeof body.batchId !== 'string' || !BATCH_ID.test(body.batchId)) return reply(400, { error: 'bad_batch_id' })
@@ -170,6 +175,7 @@ export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDe
   // The authorization id is the token id, so one batch's spend is traceable to one token.
   let spend = grantSpend(env, body.spend, jti)
   let spendRefused: string | undefined
+  let reservedIn: SpendLedger | null = null
   if (spend) {
     // The running total comes first: a spend claim is signed only after its maximum fits this customer's daily and monthly caps.
     let ledger: SpendLedger | null = null
@@ -178,7 +184,7 @@ export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDe
       try {
         try { await (deps.getSweeper ? deps.getSweeper(ledger) : defaultSweeper(env, ledger))?.sweep(userId) } catch (err) { console.error('[postmill-bridge-token] reservation sweep skipped:', err instanceof Error ? err.message : 'error') }
         const r = await ledger.reserve({ userId, ref: `bridge:${jti}`, amountUsd: spend.maxSpendUsd, source: 'bridge' })
-        if (!r.ok) { spend = null; spendRefused = r.code }
+        if (!r.ok) { spend = null; spendRefused = r.code } else reservedIn = ledger
       } catch (err) {
         console.error('[postmill-bridge-token] ledger error:', err instanceof Error ? err.message : 'error')
         spend = null
@@ -195,6 +201,8 @@ export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDe
     return reply(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}), ...(spendRefused ? { spendRefused } : {}) })
   } catch (err) {
     console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err instanceof Error ? err.message : 'sign failed')
+    // No token left the server, so nothing can spend against the reservation: give it back whole.
+    if (spend && reservedIn) await reservedIn.release(userId, `bridge:${jti}`).catch(() => false)
     return reply(503, { error: 'not_configured' })
   }
 }
