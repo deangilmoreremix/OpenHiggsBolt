@@ -68,6 +68,9 @@ describe('buildPlan: products into scenes', () => {
     expect(plan.some((i) => i.id.startsWith('products.scene'))).toBe(false)
     expect(byId(plan, 'products.noslot')!.status).toBe('info')
   })
+  it('gives every item a list of alternatives, even an empty one (the panel reads its length)', () => {
+    expect(buildPlan(ctx()).filter((i) => !Array.isArray(i.alternatives)).map((i) => i.id)).toEqual([])
+  })
   it('fills the product names field from the selection', () => {
     expect(byId(buildPlan(ctx()), 'products.names')).toMatchObject({ proposed: 'Green tea, Black tea', action: { type: 'client', patch: { productService: 'Green tea, Black tea' } } })
   })
