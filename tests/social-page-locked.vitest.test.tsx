@@ -7,11 +7,11 @@ import path from 'node:path'
 
 const m = vi.hoisted(() => ({
   auth: { isLoaded: true, isSignedIn: true as boolean, getToken: vi.fn(async () => 'jwt') },
-  access: { isPaid: false, openUpgradeModal: vi.fn() },
+  access: { isPaid: false, openUpgradeModal: vi.fn(), upgradeModal: { isOpen: false, source: 'default' }, setUpgradeModal: vi.fn() },
 }))
 vi.mock('@clerk/nextjs', () => ({ useAuth: () => m.auth }))
 vi.mock('@/access/SmartVideoAccessProvider', () => ({ useSmartVideoAccess: () => m.access }))
-vi.mock('@/shared/personalization/PostmillBulkBridgeHost', () => ({ PostmillBulkBridgeHost: () => null }))
+vi.mock('@/shared/personalization/SocialBridge', () => ({ SocialBridge: () => null }))
 
 import SocialPage from '../app/social/page'
 import { SOCIAL_PREVIEW_SLIDES, socialPreviewImage } from '../components/social/SocialPreview'

@@ -27,6 +27,7 @@ const STUDIO_NAMES: Record<string, string> = {
   'cinema-studio': 'Cinema Studio',
   'thumbnail-studio': 'Thumbnail Studio',
   'social-publishing': 'Social Publishing',
+  'social': 'Social',
   'default': 'SmartVideo GO',
 };
 

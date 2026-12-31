@@ -7,6 +7,7 @@ import { auth } from '@clerk/nextjs/server'
 import { createServerClient } from '@/lib/supabase'
 import { logPersonalization, createCorrelationId } from '@/server/personalizationLog'
 import { requirePersonalizationEnv } from '@/server/envValidation'
+import { resolveActorUser } from '@/src/lib/postmill/actorRoutes'
 import { rateLimit, rateLimit429, resolveRateLimitKey } from '@/lib/rateLimit'
 
 export interface FinderCtx {
@@ -32,7 +33,16 @@ export async function withFinderUser(
       log('env-validation', 500, 'ENV_MISSING', `Missing required env vars: ${envCheck.missingRequired.join(', ')}`)
       return NextResponse.json({ error: 'Server configuration error' }, { status: 500 })
     }
-    const { userId } = await auth()
+    // Read routes (writes: false) also accept the Postmill agent actor token, only on the allow-listed paths (actorRoutes.ts). Write routes never
+    // look at it: an actor token is not a Clerk session, so auth() answers signed out and the route 401s.
+    let userId: string | null
+    if (opts.writes) {
+      userId = (await auth()).userId
+    } else {
+      const actor = await resolveActorUser(req)
+      if (actor.kind === 'refused') { log('auth', actor.response.status, 'ACTOR_REFUSED', 'Agent actor token refused'); return actor.response }
+      userId = actor.kind === 'user' ? actor.userId : (await auth()).userId
+    }
     if (!userId) {
       log('auth', 401, 'UNAUTHENTICATED', 'No authenticated user')
       return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 })

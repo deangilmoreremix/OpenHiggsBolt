@@ -694,6 +694,11 @@ type OpenPersonalizeOptions = {
    */
   originStudio?: string
   /**
+   * Open on the saved project of this source instead of offering it ("Continue with ..."). For a caller that already
+   * knows which saved project the person chose (Bulk Create's "Open project"); every other entry keeps the offer.
+   */
+  resume?: boolean
+  /**
    * Pre-seed the modal's brand-asset library. The library starts empty and is
    * normally filled by upload/discovery; a studio that already owns brand
    * assets can hand them over with the open call.
@@ -1909,6 +1914,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   } | null>(null)
   const [restoring, setRestoring] = useState(false)
   const [resumableProject, setResumableProject] = useState<{ label: string } | null>(null)
+  // Set by openPersonalize({ resume: true }): the saved project is restored as soon as it is found, with no "Continue" step.
+  const resumeOnOpenRef = useRef(false)
   // While true the modal shows a fresh form and autosave holds off, so an empty
   // session never replaces the saved project the user may still resume.
   const freshStartRef = useRef(false)
@@ -2453,6 +2460,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     status: generation.status === 'complete' ? 'complete' : 'draft',
     ctaHeadline: clientForm.ctaHeadline || null,
     callToAction: clientForm.callToAction || null,
+    ...(originStudioRef.current === 'bulk-create-agent'
+      ? {
+          ...(clientForm.businessName ? { businessName: clientForm.businessName } : {}),
+          ...(clientForm.offer ? { offer: clientForm.offer } : {}),
+          ...(clientForm.phone ? { phone: clientForm.phone } : {}),
+          ...(clientForm.website ? { website: clientForm.website } : {}),
+        }
+      : {}),
     generationSettings: {
       engine: genOptions.engine,
       preserveAudio: genOptions.preserveAudio,
@@ -2668,6 +2683,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const clientFormPatch: Partial<ClientProfile> = { ...(savedClient ?? {}) }
     if (entry.ctaHeadline) clientFormPatch.ctaHeadline = entry.ctaHeadline
     if (entry.callToAction) clientFormPatch.callToAction = entry.callToAction
+    // A Bulk Create project keeps the row's business details in the saved client column: they come back with it.
+    if (!savedClient) {
+      if (entry.businessName) clientFormPatch.businessName = entry.businessName
+      if (entry.offer) clientFormPatch.offer = entry.offer
+      if (entry.phone) clientFormPatch.phone = entry.phone
+      if (entry.website) clientFormPatch.website = entry.website
+    }
     setClientForm(clientFormPatch)
 
     if (savedClient) {
@@ -2904,7 +2926,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
     loadProject({ sourceId: source.id })
       .then((result) => {
-        if (cancelled || !freshStartRef.current) return
+        // A caller that asked to resume (`resume: true`) wants the saved project whatever ran meanwhile; every other open only
+        // offers it while the form is still the untouched fresh start.
+        if (cancelled || (!freshStartRef.current && !resumeOnOpenRef.current)) return
         if (!result.ok || !result.data) {
           // No saved row, but this browser kept the visitor's preview.
           if (readPreviewStorage(source.id, previewUserScope)) setResumableProject({ label: 'your last project' })
@@ -2915,6 +2939,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           ? clients.find((c) => c.id === entry.clientId) ?? loadClients().find((c) => c.id === entry.clientId)
           : null
         const label = savedClient?.businessName || savedClient?.website || 'your last project'
+        if (resumeOnOpenRef.current) {
+          resumeOnOpenRef.current = false
+          void resumeLastProject()
+          return
+        }
         setResumableProject({ label })
       })
       .catch(() => {
@@ -2953,6 +2982,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       // re-rendering, and reset here so a second open never inherits the
       // previous open's callback, assets or destination.
       originStudioRef.current = opts.originStudio || null
+      resumeOnOpenRef.current = opts.resume === true
       initialAssetsRef.current = opts.initialAssets || null
       onCompleteRef.current = opts.onComplete || null
       returnToRef.current = opts.returnTo || null
@@ -2989,6 +3019,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // Drop the studio hand-off context so a completion callback can never
     // fire on a later open.
     originStudioRef.current = null
+    resumeOnOpenRef.current = false
     initialAssetsRef.current = null
     onCompleteRef.current = null
     returnToRef.current = null
@@ -6459,7 +6490,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [markSessionStarted])
 
   const chooseMode = useCallback((next: VideoPersonalizationMode | ImagePersonalizationMode | null) => {
-    markSessionStarted()
+    // Clearing the mode is a reset, not the person starting work: the modal does it on mount (a lazy modal mounts AFTER the restore
+    // effect below set the fresh start), and counting it would end the fresh start before the saved project is found, so a "resume"
+    // open (Bulk Create "Open project") or the "Continue with" offer was skipped and the editor stayed on an empty step 1.
+    if (next !== null) markSessionStarted()
     setMode(next)
   }, [markSessionStarted])
 

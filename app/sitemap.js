@@ -11,6 +11,7 @@ export default function sitemap() {
     { url: `${SITE_ORIGIN}/outcomes/`, lastModified: now },
     { url: `${SITE_ORIGIN}/smartsocial/`, lastModified: now },
     { url: `${SITE_ORIGIN}/smartsocial-demo/`, lastModified: now },
+    ...['terms', 'privacy', 'support'].map((slug) => ({ url: `${SITE_ORIGIN}/${slug}/`, lastModified: now })),
     { url: `${SITE_ORIGIN}/smartchat-demo/`, lastModified: now },
     ...getAllGuides().map((g) => ({ url: guideUrl(g.slug), lastModified: now })),
     { url: `${SITE_ORIGIN}/demos/`, lastModified: now },

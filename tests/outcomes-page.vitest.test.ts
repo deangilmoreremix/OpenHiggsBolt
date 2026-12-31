@@ -42,7 +42,7 @@ describe('/outcomes', () => {
 
   it('has no broken link or image', () => {
     const pages = new Set([
-      '/', '/studio', '/sign-up', '/studios/', '/demos/', '/outcomes/',
+      '/', '/studio', '/sign-up', '/studios/', '/demos/', '/outcomes/', '/terms', '/privacy', '/support',
       ...guides.map((g) => `/studios/${g.slug}/`),
       ...demos.map((d) => `/demos/${d.id}/`),
       // Only studios with neither a guide nor a demo page link into the app.

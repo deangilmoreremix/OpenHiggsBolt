@@ -34,8 +34,8 @@ export async function requestPostmillUrl(
 export const POSTMILL_ERROR_LINES: Record<string, string> = {
   signed_out: 'Sign in to open Social.',
   not_signed_in: 'Sign in to open Social.',
-  not_entitled: 'Social is part of SmartVideo full access.',
-  email_not_verified: 'Confirm your email address in your SmartVideo account to open Social.',
+  not_entitled: 'Social is part of SmartVideo GO AI full access.',
+  email_not_verified: 'Confirm your email address in your SmartVideo GO AI account to open Social.',
   not_configured: 'Social is not set up on this site yet.',
   not_responding: 'Social is not responding. Try again in a minute.',
 }

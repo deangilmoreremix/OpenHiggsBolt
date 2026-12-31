@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createPage, listPages } from '@/src/lib/landingPages/server/pages.js'
+import { resolveActorUser } from '@/src/lib/postmill/actorRoutes'
 import { errorResponse, limited, readJson, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
 
 export const dynamic = 'force-dynamic'
@@ -10,8 +11,11 @@ export const runtime = 'nodejs'
  *   GET  /api/landing-pages                      → { pages }
  *   POST /api/landing-pages { title, videoUrl, posterUrl?, duration?, source?, config } → { page }
  */
-export async function GET() {
-  const userId = await signedInUser()
+export async function GET(req: NextRequest) {
+  // Also reachable with the Postmill agent actor token (read only; src/lib/postmill/actorRoutes.ts): the user is the token subject.
+  const actor = await resolveActorUser(req)
+  if (actor.kind === 'refused') return actor.response
+  const userId = actor.kind === 'user' ? actor.userId : await signedInUser()
   if (!userId) return unauthenticated()
   try {
     return NextResponse.json({ pages: await listPages(await serviceDb(), userId) })

@@ -8,6 +8,7 @@ import { runBackfill, planBackfillStages, mergeDuplicates, BACKFILL_TARGET } fro
 import { clientIpFromHeaders } from '@/server/clientIp'
 import { logPersonalization, createCorrelationId } from '@/server/personalizationLog'
 import { rateLimit, rateLimit429, resolveRateLimitKey } from '@/lib/rateLimit'
+import { resolveActorUser } from '@/src/lib/postmill/actorRoutes'
 
 export const dynamic = "force-dynamic";
 
@@ -328,7 +329,11 @@ export async function POST(req: NextRequest) {
   // Per-IP rate limit (unauthenticated public-proxy route). The limiter is
   // in-process only (see lib/rateLimit.ts), matching the other personalization
   // routes; it exists to protect the upstream Nominatim/Overpass quota.
-  const rateLimitKey = resolveRateLimitKey(undefined, clientIpFromHeaders(req.headers))
+  // This route is public. A request that carries a Postmill agent actor token must still be a valid one (signature, scope, paid, first use);
+  // a bad one is refused rather than served anonymously, and a good one is rate limited per customer instead of per IP.
+  const actor = await resolveActorUser(req)
+  if (actor.kind === 'refused') return actor.response
+  const rateLimitKey = actor.kind === 'user' ? `actor:${actor.userId}` : resolveRateLimitKey(undefined, clientIpFromHeaders(req.headers))
   // When neither proxy header exists (self-hosted / proxy-less deploys),
   // resolveRateLimitKey falls back to the shared 'anon' bucket, so ALL
   // anonymous callers would share one 10/min bucket and self-DoS each other.

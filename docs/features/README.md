@@ -41,6 +41,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | SmartSocial (public pages and Social preview) | landing | beta | /smartsocial (public), /smartsocial-demo (public), /social (preview for visitors, workspace for buyers once the service exists) | 2026-12-17 | [page](landing/smartsocial.md) |
 | Streaming (HLS) video plays in the published Video Pages player | landing | beta | Video Pages > editor > Video player > paste an .m3u8 link; shown on the published page | 2026-12-16 | [page](landing/hls-playback.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
+| Terms, Privacy and Support pages | landing | beta | /terms, /privacy, /support (public, no sign-in; linked from the landing page footer, the studio guides footer and the SmartSocial pages) | 2026-12-26 | [page](landing/legal-pages.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
 | Upgrade pricing pop-ups and exit offers | landing | beta | Landing page > Studio demos > an upgrade demo (GO-Viral, SmartWarmupAI, Video Outreach, SmartAgentSDR) > Upgrade card | 2026-12-13 | [page](landing/upgrade-pricing-popups.md) |
 | Video Pages - analytics from stored events | landing | beta | Video Pages > My pages > a page > Analytics | 2026-12-23 | [page](landing/video-pages-analytics.md) |
@@ -68,6 +69,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Bulk discovery campaigns (30 / 100 / 250 / 500) | personalization | beta | Personalization > Find your business > Bulk discovery | 2026-12-10 | [page](personalization/bulk-campaigns.md) |
 | Business overview | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/business-overview.md) |
 | Business plan preview and image fit | personalization | beta | Personalization window > Find a business > bulk review > Preview on video | 2026-12-11 | [page](personalization/business-plan-preview.md) |
+| Business research - contact details are real addresses, never stitched text | personalization | live | Video Pages > New page > Create from website; any studio step that researches a business website | 2026-12-31 | [page](personalization/contact-details-never-stitched.md) |
 | Captions in the personalization editor (Caption Studio) | personalization | live | Personalize > Step 3 Personalize > Captions (optional); Personalize > Advanced Editing > Step 4 Preview and approve > Captions | 2026-11-23 | [page](personalization/captions-studio.md) |
 | Changing the video keeps your choices | personalization | beta | Personalization window > Personalize (after choosing a different video) | 2026-12-11 | [page](personalization/video-change-notice.md) |
 | Check photos on this device | personalization | beta | Personalization window > Simple mode > Find your business > Photos | 2026-12-13 | [page](personalization/photo-check.md) |
@@ -153,6 +155,8 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
 | SmartReports | studio | beta | Studio menu > Finish > Marketing & Outreach > SmartReports (/studio/smartreports) | 2026-12-16 | [page](studio/smart-reports.md) |
+| SmartSocial menu entry, public page and demo | studio | live | Studio menu > Finish > Publish > SmartSocial; /smartsocial/; /smartsocial-demo/ | 2026-12-26 | [page](studio/smartsocial-menu-and-demo.md) |
+| SmartSocial MuAPI channels (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X) | studio | beta | Social > SmartSocial composer, calendar, dashboard channels | 2026-12-27 | [page](studio/smartsocial-muapi-channels.md) |
 | SmartWarmupAI feature pages | studio | live | /email-warmup (hub), /email-warmup/<feature>; SmartWarmupAI studio > Features | 2026-12-09 | [page](studio/smartwarmupai-feature-pages.md) |
 | Social Publishing | studio | live | Studio result > Publish | TBD | [page](studio/social-publishing.md) |
 | Storyboard Studio (remix-new-editor studio) | studio | beta | Studio > Storyboard (/studio/storyboard) | 2026-12-13 | [page](studio/storyboard-studio-remix.md) |

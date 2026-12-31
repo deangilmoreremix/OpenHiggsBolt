@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireApiEntitlement } from '@/access/apiRequireEntitlement'
+import { requireApiEntitlement, requireApiEntitlementForUser } from '@/access/apiRequireEntitlement'
+import { resolveActorUser } from '@/src/lib/postmill/actorRoutes'
 import { ENTITLEMENTS } from '@/access/entitlements'
 import { outreachDenied } from '@/src/lib/outreach/gate'
 import { errorResponse, limited, readJson, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
@@ -9,10 +10,14 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 /** GET /api/outreach/campaigns → { campaigns }   POST { name, video_url?, subject?, body? } → { campaign } */
-export async function GET() {
-  const gate = await requireApiEntitlement(ENTITLEMENTS.VIDEO_OUTREACH)
+export async function GET(req: NextRequest) {
+  // The Postmill agent actor token (read only, src/lib/postmill/actorRoutes.ts) keeps the SAME paid check: the Video Outreach purchase,
+  // evaluated for the token subject. A token alone (even of a paid Postmill customer) does not open this route.
+  const actor = await resolveActorUser(req)
+  if (actor.kind === 'refused') return actor.response
+  const gate = actor.kind === 'user' ? await requireApiEntitlementForUser(ENTITLEMENTS.VIDEO_OUTREACH, actor.userId) : await requireApiEntitlement(ENTITLEMENTS.VIDEO_OUTREACH)
   if (!gate.allowed) return outreachDenied(gate)
-  const userId = await signedInUser()
+  const userId = actor.kind === 'user' ? actor.userId : await signedInUser()
   if (!userId) return unauthenticated()
   try {
     return NextResponse.json({ campaigns: await listCampaigns(await serviceDb(), userId) })

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 // @ts-expect-error plain JS module
-import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_LOGO, SMARTSOCIAL_ICONS, SMARTSOCIAL_DEMO_URL } from '../src/smartsocial/renderSmartSocial.js'
+import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_LOGO, SMARTSOCIAL_ICONS, SMARTSOCIAL_DEMO_URL, SMARTSOCIAL_HOST } from '../src/smartsocial/renderSmartSocial.js'
 // @ts-expect-error plain JS module
 import sitemap from '../app/sitemap.js'
 
@@ -46,5 +46,20 @@ describe('SmartSocial public page', () => {
   it('is in the sitemap and has a canonical URL', () => {
     expect(smartsocialHead('https://go.smartvid.app/').canonical).toBe('https://go.smartvid.app/smartsocial/')
     expect(sitemap().some((e: { url: string }) => /\/smartsocial\/$/.test(e.url))).toBe(true)
+  })
+  it("carries this app's own branding: SmartVideo GO AI, a way back, links to this app's own Terms, Privacy and Support", () => {
+    expect(SMARTSOCIAL_HOST.name).toBe('SmartVideo GO AI')
+    expect(html).toContain('Back to SmartVideo GO AI')
+    expect(html).toContain('part of SmartVideo GO AI')
+    expect(smartsocialHead('https://go.smartvid.app').title).toMatch(/\| SmartVideo GO AI$/)
+    // The links are this app's own pages (app/terms, app/privacy, app/support); nothing may point at another app's.
+    expect(html).toContain('class="ss-legal"')
+    expect(html).toContain('<a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/support">Support</a>')
+    expect(html).not.toMatch(/https?:\/\/(www\.)?smartvid\.app\/(terms|privacy)|mailto:/)
+  })
+  it('the SmartSocial tab is in the studio menu and goes to /social', () => {
+    const shell = fs.readFileSync(path.resolve(process.cwd(), 'components/StandaloneShell.js'), 'utf8')
+    expect(shell).toContain("{ id: 'smartsocial', label: 'SmartSocial' }")
+    expect(shell).toContain("router.push('/social')")
   })
 })

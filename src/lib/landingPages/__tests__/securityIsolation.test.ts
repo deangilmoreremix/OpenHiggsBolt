@@ -148,7 +148,7 @@ describe('signed out: every owner route answers 401 and touches nothing', () => 
     })
   }
   it('list pages, create page, library list / save / delete', async () => {
-    expect((await (await R.pages()).GET()).status).toBe(401)
+    expect((await (await R.pages()).GET(req('GET'))).status).toBe(401)
     expect((await (await R.pages()).POST(req('POST', { videoUrl: 'https://cdn.test/v.mp4' }))).status).toBe(401)
     expect((await (await R.library()).GET()).status).toBe(401)
     expect((await (await R.library()).PUT(req('PUT', { kind: 'section', item: {} }))).status).toBe(401)
@@ -172,9 +172,9 @@ describe('owner B cannot read or change what owner A owns', () => {
   }
   it('B lists only B pages (A pages never appear) and A still sees all of theirs', async () => {
     h.user = B
-    expect((await (await (await R.pages()).GET()).json()).pages).toEqual([])
+    expect((await (await (await R.pages()).GET(req('GET'))).json()).pages).toEqual([])
     h.user = A
-    expect((await (await (await R.pages()).GET()).json()).pages).toHaveLength(3)
+    expect((await (await (await R.pages()).GET(req('GET'))).json()).pages).toHaveLength(3)
   })
   it('B saved library never lists or deletes A items', async () => {
     h.user = B

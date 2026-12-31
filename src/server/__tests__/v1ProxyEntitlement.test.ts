@@ -109,7 +109,7 @@ describe('GET /api/v1/... entitlement gate', () => {
     vi.mocked(resolveSmartVideoAccessForUser).mockResolvedValue(null)
     vi.mocked(getMuApiKeyFromRequest).mockResolvedValue('client-supplied-key')
 
-    const res = await GET(getRequest(slug), { params: { slug } })
+    const res = await GET(getRequest(slug), { params: Promise.resolve({ slug }) })
 
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'UNAUTHENTICATED' })
@@ -125,7 +125,7 @@ describe('GET /api/v1/... entitlement gate', () => {
     const req = new NextRequest(new URL('http://localhost/api/v1/text-to-video'), {
       headers: { authorization: 'Bearer client-supplied-key' },
     })
-    const res = await GET(req, { params: { slug: ['text-to-video'] } })
+    const res = await GET(req, { params: Promise.resolve({ slug: ['text-to-video'] }) })
 
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'UNAUTHENTICATED' })
@@ -141,7 +141,7 @@ describe('GET /api/v1/... entitlement gate', () => {
     vi.mocked(resolveSmartVideoAccessForUser).mockResolvedValue(UNPAID_ACCESS)
     vi.mocked(getMuApiKeyFromRequest).mockResolvedValue('client-supplied-key')
 
-    const res = await GET(getRequest(['text-to-video']), { params: { slug: ['text-to-video'] } })
+    const res = await GET(getRequest(['text-to-video']), { params: Promise.resolve({ slug: ['text-to-video'] }) })
 
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ upgradeRequired: true, entitlement: 'smartvideo_go' })
@@ -158,7 +158,7 @@ describe('GET /api/v1/... entitlement gate', () => {
     vi.mocked(getMuApiKeyFromRequest).mockResolvedValue('client-supplied-key')
 
     const res = await GET(getRequest(['predictions', 'job-123', 'result']), {
-      params: { slug: ['predictions', 'job-123', 'result'] },
+      params: Promise.resolve({ slug: ['predictions', 'job-123', 'result'] }),
     })
 
     expect(res.status).toBe(200)
@@ -175,7 +175,7 @@ describe('GET /api/v1/... entitlement gate', () => {
       new Response('Unauthorized: Missing API key', { status: 401 })
     )
 
-    const res = await GET(getRequest(['text-to-video']), { params: { slug: ['text-to-video'] } })
+    const res = await GET(getRequest(['text-to-video']), { params: Promise.resolve({ slug: ['text-to-video'] }) })
 
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Unauthorized: Missing API key' })
@@ -192,7 +192,7 @@ describe('GET /api/v1/... entitlement gate', () => {
     vi.mocked(getMuApiKeyFromRequest).mockResolvedValue('client-supplied-key')
 
     const res = await GET(getRequest(['text-to-video'], { devBypass: true }), {
-      params: { slug: ['text-to-video'] },
+      params: Promise.resolve({ slug: ['text-to-video'] }),
     })
 
     expect(res.status).toBe(200)
@@ -208,7 +208,7 @@ describe('GET /api/v1/... entitlement gate', () => {
     const req = new NextRequest(new URL('http://localhost/api/v1/text-to-video'), {
       headers: { 'x-api-key': 'client-supplied-key', cookie: '__e2e_auth_bypass=0' },
     })
-    const res = await GET(req, { params: { slug: ['text-to-video'] } })
+    const res = await GET(req, { params: Promise.resolve({ slug: ['text-to-video'] }) })
 
     expect(res.status).toBe(401)
     expect(fetchMock).not.toHaveBeenCalled()
@@ -238,7 +238,7 @@ describe('POST /api/v1/... entitlement gate', () => {
       headers: { 'x-api-key': 'client-supplied-key', 'content-type': 'application/json' },
       body: JSON.stringify({ prompt: 'x' }),
     })
-    const res = await POST(req, { params: { slug: ['text-to-video'] } })
+    const res = await POST(req, { params: Promise.resolve({ slug: ['text-to-video'] }) })
 
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'UNAUTHENTICATED' })
@@ -255,7 +255,7 @@ describe('POST /api/v1/... entitlement gate', () => {
       headers: { 'x-api-key': 'client-supplied-key', 'content-type': 'application/json' },
       body: JSON.stringify({ prompt: 'x' }),
     })
-    const res = await POST(req, { params: { slug: ['text-to-video'] } })
+    const res = await POST(req, { params: Promise.resolve({ slug: ['text-to-video'] }) })
 
     expect(res.status).toBe(200)
     expect(fetchMock).toHaveBeenCalledTimes(1)
