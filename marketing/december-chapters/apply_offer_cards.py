@@ -1,25 +1,51 @@
-"""Redesigns the offer on the Video Outreach upgrade page as seven step cards. Safe to run twice.
+"""Redesigns the offer on each upgrade page as step cards. Safe to run twice.
 
-Usage: python3 apply_offer_cards.py <sale site root>   (run apply_upgrade_outreach.py first: it supplies the videos)
+Usage: python3 apply_offer_cards.py <sale site root>   (video-outreach: run apply_upgrade_outreach.py first, for its videos)
 
 The price card (price, checkout link, limits) and the feature table are reused from the page as it is.
 The table is folded under "See all features"; the limits sentences become a visible list.
 """
 import pathlib
 import re
+import shutil
 import sys
 
+HERE = pathlib.Path(__file__).parent
+
 MARK = '<!-- offer-cards -->'
-# (short title, video or None, three highlights taken from the table's feature names)
-CARDS = [
-    ('Record', 'recorder', ['Screen and camera', 'Teleprompter', 'Camera effects']),
-    ('Polish', None, ['Trim and cut', 'Captions and transcript', 'Text and stickers']),
-    ('Voice', 'ai-intro', ['Clone your own voice', 'Greeting with their details', 'Lip-sync the greeting']),
-    ('Landing page', 'landing-designs', ['33 page designs', 'Booking button', 'Talk live']),
-    ('Prospects', 'import-csv', ['Import a CSV', 'Check websites', 'Up to 500 per campaign']),
-    ('Send', 'email-handoff', ['Email and thumbnails', 'Your own mailbox', 'MP4 and QR per contact']),
-    ('Track', 'engagement', ['Live alerts', 'Who to follow up first', 'Watch depth']),
-]
+# page: (name, unit, [(short title, video or None, highlights taken from the table's feature names)])
+PAGES = {
+    'video-outreach': ('Video Outreach', [
+        ('Record', 'outreach-recorder', ['Screen and camera', 'Teleprompter', 'Camera effects']),
+        ('Polish', None, ['Trim and cut', 'Captions and transcript', 'Text and stickers']),
+        ('Voice', 'outreach-ai-intro', ['Clone your own voice', 'Greeting with their details', 'Lip-sync the greeting']),
+        ('Landing page', 'outreach-landing-designs', ['33 page designs', 'Booking button', 'Talk live']),
+        ('Prospects', 'outreach-import-csv', ['Import a CSV', 'Check websites', 'Up to 500 per campaign']),
+        ('Send', 'outreach-email-handoff', ['Email and thumbnails', 'Your own mailbox', 'MP4 and QR per contact']),
+        ('Track', 'outreach-engagement', ['Live alerts', 'Who to follow up first', 'Watch depth'])]),
+    'ai-apps': ('AI Apps', [
+        ('Browse the apps', 'aiapps-search', ['Search and categories', 'Live demos', 'Deployment guides']),
+        ('Set up and sell', 'aiapps-deployment-center', ['Setup documentation', 'Deployment Center guide', 'Set your own pricing']),
+        ('Training', None, ['Instructor-led training', 'Guided lessons', 'Launch workshops'])]),
+    'go-viral': ('GO-Viral', [
+        ('Find a prompt', 'goviral-filters', ['Search', 'Filters', 'Categories']),
+        ('Use it', 'goviral-copy-prompt', ['Copy the prompt', 'Create this style', 'Personalize a demo']),
+        ('Stay in control', None, ['Made for small screens'])]),
+    'smartagentsdr': ('SmartAgentSDR', [
+        ('Build your list', 'sdr-preview', ['Leads database', 'Companies', 'Tables and enrichment']),
+        ('Reach out', None, ['Email', 'LinkedIn and WhatsApp', 'Follow-up sequences']),
+        ('Reply and close', None, ['Email inbox', 'Pipeline board', 'Analytics']),
+        ('Set it up', 'sdr-help', ['Knowledge base', 'Your mailboxes', 'Help guides'])]),
+    'smartwarmupai': ('SmartWarmupAI', [
+        ('Warm up', None, ['Connect mailboxes', 'Automatic warm-up', 'Ramp settings']),
+        ('Campaigns', None, ['Sequences', 'Contacts', 'Templates and forms']),
+        ('Replies and deals', None, ['Inbox', 'CRM', 'Automations']),
+        ('Deliverability', None, ['Analytics', 'Placement tests', 'Reports']),
+        ('Your team', 'warmup-help-guides', ['Settings', 'Audit log', 'Help guides'])]),
+    'white-label': ('White Label', [
+        ('What you get', None, ['Your own brand', 'Every studio and tool', 'Resale rights']),
+        ('Ways to sell it', 'whitelabel-academy', ['Sell software access', 'Sell video services', 'Do both'])]),
+}
 STYLE = '''<style>
 .oc-sub{text-align:center;margin:0 0 34px}#offer h2{text-align:center}
 .oc-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 44px;margin:0 0 40px}
@@ -47,50 +73,55 @@ SCRIPT = ('<script>(function(){var v=document.querySelectorAll(".oc-card video")
           'v.forEach(function(x){o.observe(x)})})()</script>')
 
 
-def cards(counts):
+def cards(groups, counts):
     out = []
-    for n, ((title, clip, points), count) in enumerate(zip(CARDS, counts), 1):
-        media = (f'<video muted loop playsinline preload="none" poster="/chapters/outreach-{clip}.webp" aria-label="{title}">'
-                 f'<source src="/chapters/outreach-{clip}.mp4" type="video/mp4"></video>') if clip else '<div class="oc-ph">Edit and polish</div>'
+    for n, ((title, clip, points), count) in enumerate(zip(groups, counts), 1):
+        media = (f'<video muted loop playsinline preload="none" poster="/chapters/{clip}.webp" aria-label="{title}">'
+                 f'<source src="/chapters/{clip}.mp4" type="video/mp4"></video>') if clip else f'<div class="oc-ph">{title}</div>'
         items = ''.join(f'<li>{p}</li>' for p in points)
         out.append(f'<article class="oc-card">{media}<h3><b>{n}</b>{title}</h3><small>{count} features</small><ul>{items}</ul></article>')
     return f'<div class="oc-grid">{"".join(out)}</div>'
 
 
-def redesign(section):
-    table = re.search(r'<div class="scroll"><table>.*?</table></div>', section, re.S).group(0)
+def redesign(section, name, groups):
+    table = re.search(r'<table>.*?</table>', section, re.S).group(0)
     price = re.search(r'<div class="price-card best">.*?</a></div>', section, re.S).group(0)
     note = re.search(r'<p class="small muted">(.*?)</p>', price, re.S)
-    sentences = re.split(r'(?<=\.)\s+', note.group(1).strip())
-    good = '<ul class="oc-good">' + ''.join(f'<li>{s}</li>' for s in sentences) + '</ul>'
-    price = price.replace(note.group(0), '') + ''
-    price = price[:-len('</div>')] + good + '</div>'
+    if note:
+        sentences = re.split(r'(?<=\.)\s+', note.group(1).strip())
+        good = '<ul class="oc-good">' + ''.join(f'<li>{x}</li>' for x in sentences) + '</ul>'
+        price = price.replace(note.group(0), '')[:-len('</div>')] + good + '</div>'
     counts = []
     for row in re.findall(r'<tr>(.*?)</tr>', table, re.S):
-        if re.match(r'<td colspan="2"><b>\d', row):
+        if row.startswith('<td colspan="2">'):
             counts.append(0)
         elif counts and row.startswith('<td'):
             counts[-1] += 1
-    if len(counts) != len(CARDS):
-        sys.exit(f'expected {len(CARDS)} feature groups, found {len(counts)}')
+    if len(counts) != len(groups):
+        sys.exit(f'{name}: expected {len(groups)} feature groups, found {len(counts)}')
     total = sum(counts)
-    return (f'{MARK}<section id="offer">{STYLE}<div class="container"><h2>Video Outreach: everything you get.</h2>'
-            f'<p class="muted oc-sub">{total} features in seven steps.</p>{cards(counts)}{price}'
-            f'<details class="oc-all"><summary>See all {total} features</summary>{table}</details></div></section>{SCRIPT}')
+    return (f'{MARK}<section id="offer">{STYLE}<div class="container"><h2>{name}: everything you get.</h2>'
+            f'<p class="muted oc-sub">{total} features in {len(groups)} parts.</p>{cards(groups, counts)}{price}'
+            f'<details class="oc-all"><summary>See all {total} features</summary><div class="scroll">{table}</div></details></div></section>{SCRIPT}')
 
 
 def apply(root):
-    page = root / 'upgrades/video-outreach/index.html'
-    html = page.read_text(encoding='utf-8')
-    if MARK in html:
-        return print('offer cards already there')
-    found = re.findall(r'<section id="offer">.*?</section>', html, re.S)
-    if len(found) != 1:
-        sys.exit(f'expected one offer section, found {len(found)}')
-    missing = [c for _, c, _ in CARDS if c and not (root / f'chapters/outreach-{c}.mp4').exists()]
-    if missing:
-        sys.exit(f'run apply_upgrade_outreach.py first; missing videos: {missing}')
-    page.write_text(html.replace(found[0], redesign(found[0])), encoding='utf-8')
+    (root / 'chapters').mkdir(exist_ok=True)
+    for slug, (name, groups) in PAGES.items():
+        page = root / f'upgrades/{slug}/index.html'
+        html = page.read_text(encoding='utf-8')
+        if MARK in html:
+            print(f'{slug}: offer cards already there')
+            continue
+        found = re.findall(r'<section id="offer">.*?</section>', html, re.S)
+        if len(found) != 1:
+            sys.exit(f'{slug}: expected one offer section, found {len(found)}')
+        for _, clip, _ in groups:
+            for ext in ('mp4', 'webp') if clip else ():
+                target = root / f'chapters/{clip}.{ext}'
+                if not target.exists():
+                    shutil.copy(HERE / f'media-offer/{clip}.{ext}', target)
+        page.write_text(html.replace(found[0], redesign(found[0], name, groups)), encoding='utf-8')
 
 
 if __name__ == '__main__':
