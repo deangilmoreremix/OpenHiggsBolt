@@ -22,6 +22,7 @@ describe('personal pages card hint', () => {
   const hint = (kind: any) => txt(renderPersonalPagesCard({ contacts, available: true, busy: new Set<string>(), messages: {}, factsStatusOf: () => 'needs_review', factsHintOf: () => kind, create: vi.fn() }) as any)
   it('sends the owner to Research when facts were never decided, and to the Review card after a withdrawal or refresh', () => {
     expect(hint('research')).toMatch(/approve or type the business name in Research/)
+    const f = hint('research-first'); expect(f).toMatch(/research this prospect first, then approve or type the business name/); expect(f).not.toMatch(/approve Business facts in the Review card/)
     const r = hint('review'); expect(r).toMatch(/approve Business facts in the Review card/); expect(r).not.toMatch(/business name in Research/)
   })
 })

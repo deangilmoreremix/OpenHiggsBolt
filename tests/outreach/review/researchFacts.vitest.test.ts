@@ -119,6 +119,18 @@ describe('a refreshed profile with old owner values', () => {
     const f = setOverride(recs(REC), 'c1', 'font', 'Arial').c1; expect(f.factsRevision).toBeUndefined()
     const ap = approveResearch(recs(REC), 'c1', { service: 'Cakes' }).c1; expect(ap.factsRevision).toEqual({ service: 'acme.com@r1' })
   })
+  it('approving a value that an override hides does not refresh that fact\'s stamp', () => {
+    const typedFirst = setOverride(recs(REC), 'c1', 'product', 'Stone loaf').c1
+    expect(typedFirst.factsRevision).toEqual({ product: 'acme.com@r1' })
+    const refreshed = { ...typedFirst, snapshot: { ref: 'acme.com', at: 'r2' } }
+    const hidden = approveResearch({ c1: refreshed }, 'c1', { product: 'Sourdough' }).c1
+    expect(hidden.approved.product).toBe('Sourdough'); expect(hidden.overrides.product).toBe('Stone loaf')
+    expect(hidden.factsRevision).toEqual({ product: 'acme.com@r1' })
+    expect(ownerFactsOf(hidden, 'acme.com@r2')).toBe(false)
+    // A fact that no override hides is still stamped, in the same call.
+    const mixed = approveResearch({ c1: refreshed }, 'c1', { product: 'Sourdough', service: 'Cakes' }).c1
+    expect(mixed.factsRevision).toEqual({ product: 'acme.com@r1', service: 'acme.com@r2' })
+  })
   it('does not make the FIRST approval for a profile read after the owner decided', () => {
     const decided = setOverride(recs(REC), 'c1', 'businessName', 'Stone Bakery').c1
     expect(approveFactsFromResearch({}, 'p1', ctx(), decided, { now: NOW }).changed).toBe(true)

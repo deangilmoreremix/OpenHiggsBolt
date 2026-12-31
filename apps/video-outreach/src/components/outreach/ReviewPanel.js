@@ -20,6 +20,7 @@ import { approveFactsFromResearch } from '../../lib/outreach/review/researchFact
 const TONE = { needs_review: 'border-amber-300/40 text-amber-200', approved: 'border-emerald-400/50 text-emerald-300', exception: 'border-red-400/50 text-red-300', overridden: 'border-sky-400/50 text-sky-300' };
 const ROWS = 100;
 const SYNC_DELAY_MS = 1500;
+const INITIAL_SYNC_MS = 5000; // the longest the first account sync may hold back the automatic approvals
 
 /**
  * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, ui:{el,button,card,field,textInput}, research:object,
@@ -127,12 +128,17 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
   function ensureLoaded() {
     const tag = `${userId() || ''}|${campaignKey()}`;
     if (st.loaded === tag) return; st.loaded = tag; st.ready = false;
+    const stale = () => st.loaded !== tag || `${userId() || ''}|${campaignKey()}` !== tag;
     const mine = (async () => {
       const local = await store.load(campaignKey());
+      if (stale()) { if (st.loaded === tag) st.loaded = ''; return; } // the account or campaign changed meanwhile: this stale read writes nothing
       const m = mergeAll(reviews(), local.records, local.synced);
       draft().reviews = m.merged; st.synced = local.synced; st.businesses = local.businesses; st.bsynced = local.bsynced;
       st.library = null; st.status = userId() ? st.status : STATUS.signedOut;
-      if (st.loaded !== tag) return;
+      // First try the account (save + sync), so the reviews it holds are merged in BEFORE any automatic approval. Fail-soft and bounded: offline, signed out, an error or
+      // no answer within INITIAL_SYNC_MS never blocks the approval pass.
+      let timer; await Promise.race([runFlush().catch(() => {}), new Promise((r) => { timer = setTimeout(r, INITIAL_SYNC_MS); })]); clearTimeout(timer);
+      if (stale()) return;
       st.ready = true; approveFactsFromResearchFor(draft().contacts || []); // the automatic approvals wait for this point, then the flush below saves, syncs and redraws
       await runFlush();
     })().catch(() => { if (st.loaded === tag) { st.ready = true; st.status = STATUS.error; } rerender(); });
@@ -262,6 +268,6 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
   /** The review state of one prospect's business facts: needs_review | approved | exception | overridden (the personal page uses only approved ones). */
   const factsStatusOf = (c) => { ensureLoaded(); approveFactsOnce(); return statuses(reviews(), contactKey(c), ctxOf(c)).facts; };
   /** Where an owner fixes unapproved facts: 'review' when Business facts were already decided once (withdrawn, or the profile was refreshed since), where typing in Research would not bring the approval back; otherwise 'research'. */
-  const factsHintOf = (c) => (reviews()[contactKey(c)]?.items?.facts ? 'review' : 'research');
+  const factsHintOf = (c) => (reviews()[contactKey(c)]?.items?.facts ? 'review' : (recOf(c) && research.runner.profileOf(recOf(c)) ? 'research' : 'research-first'));
   return { render, beginRender, duplicateNotice, rowBadges, flush, state: st, store, factsStatusOf, factsHintOf };
 }

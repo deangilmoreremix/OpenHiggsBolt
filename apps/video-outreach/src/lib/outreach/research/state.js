@@ -108,7 +108,9 @@ const stampFacts = (rec, changes) => {
 
 export const approve = (research, contactId, fields, { now = new Date().toISOString() } = {}) => {
   const rec = research?.[String(contactId)]; if (!rec) return research;
-  return put(research, contactId, { ...rec, approved: { ...rec.approved, ...fields, approvedAt: now }, ...stampFacts(rec, fields) });
+  // A typed value (override) wins over an approved one, so approving a value an override hides must not refresh that fact's stamp (the stamp follows the effective value).
+  const visible = Object.fromEntries(Object.entries(fields || {}).filter(([k]) => !hasFactValue(rec.overrides?.[k])));
+  return put(research, contactId, { ...rec, approved: { ...rec.approved, ...fields, approvedAt: now }, ...stampFacts(rec, visible) });
 };
 export const setOverride = (research, contactId, key, value) => {
   const rec = research?.[String(contactId)]; if (!rec) return research;

@@ -65,7 +65,7 @@ export function rebaseAfterSync(sent = {}, current = {}, result = {}, resultSync
   const records = {}; const synced = { ...prevSynced, ...resultSynced };
   for (const key of new Set([...Object.keys(current), ...Object.keys(result)])) {
     const cur = current[key]; const was = sent[key]; const res = result[key];
-    if (!cur) { delete synced[key]; continue; } // dropped here meanwhile (the prospect was removed): stays dropped
+    if (!cur) { if (was) delete synced[key]; else if (res) records[key] = res; continue; } // in `sent` but gone now: removed here meanwhile, stays dropped; never in `sent`: first received from the account, kept
     if (!res) { records[key] = cur; delete synced[key]; continue; }
     if (same(cur, was)) { records[key] = res; continue; } // untouched meanwhile: the sync's copy
     const items = {};

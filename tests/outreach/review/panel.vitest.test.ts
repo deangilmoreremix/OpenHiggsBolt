@@ -148,6 +148,9 @@ describe('what the owner approved or typed in Research counts for Business facts
   const REV = 'acme.example@t1'
   const typedName = () => { draft.research['1'].overrides = { businessName: 'Acme Bakery' }; draft.research['1'].factsRevision = { businessName: REV } }
   const item = () => draft.reviews['e:1@x.example']?.items?.facts
+  it('the hint says to research first when the prospect has no research yet', async () => {
+    await flush(); expect(panel.factsHintOf(draft.contacts[1])).toBe('research-first'); expect(panel.factsHintOf(draft.contacts[0])).toBe('research')
+  })
   it('a found profile alone stays "needs review"', async () => {
     await flush(); redraw()
     expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review'); expect(item()).toBeUndefined()
@@ -197,6 +200,7 @@ describe('what the owner approved or typed in Research counts for Business facts
     expect(item()).toBeUndefined(); expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review')
   })
   it('does nothing until the saved reviews are loaded, then approves once and redraws', async () => {
+    await flush() // the panel made in beforeEach finishes its own first load first, so only the panel below is under test
     document.body.replaceChildren(); mount = document.body.appendChild(el('div'))
     let release: () => void = () => {}; const gate = new Promise<void>((r) => { release = r })
     const slow = createReviewSync({ userId: () => user, idb: { ...mem(), get: async () => { await gate; return undefined } }, remote })
@@ -220,5 +224,69 @@ describe('what the owner approved or typed in Research counts for Business facts
     typedName(); const before = saves
     for (const x of draft.contacts) panel.factsStatusOf(x)
     expect(saves).toBe(before + 1); expect(draft.reviews['e:3@x.example'].items.facts.decision).toBe('approved')
+  })
+})
+
+describe('first load: stale reads and the account before automatic approvals', () => {
+  const REV = 'acme.example@t1'
+  beforeEach(async () => { await flush() }) // let the outer panel's own first load finish, so only the panel made below is under test
+  const empty = () => ({ records: {}, synced: {}, businesses: {}, bsynced: {} })
+  const make = (storeOver: any) => {
+    document.body.replaceChildren(); mount = document.body.appendChild(el('div'))
+    const real = createReviewSync({ userId: () => user, idb: mem(), remote })
+    const store = { ...real, load: vi.fn(async () => empty()), save: vi.fn(async () => true), sync: vi.fn(async (_k: string, st: any) => ({ status: 'synced', conflicts: {}, message: '', state: st })), ...storeOver }
+    const research = { runner: { profileOf: () => ({ businessName: { value: 'Acme' } }) }, selected: new Set<string>(), approvedLogoFor: () => '' }
+    panel = createReviewPanel({ getDraft: () => draft, persist: () => { saves++ }, rerender: redraw, ui: ui as any, research: research as any,
+      helpers: { siteKey, fillTemplate, contactValues, emailFor, listLibrary: () => [], libraryDraft: () => null }, userId: () => user, getDb: async () => ({}), sync: store as any })
+    draft.research['1'].overrides = { businessName: 'Acme Bakery' }; draft.research['1'].factsRevision = { businessName: REV }; draft.research['1'].snapshot = { ref: 'acme.example', at: 't1' }
+    return store
+  }
+  const item = () => draft.reviews['e:1@x.example']?.items?.facts
+
+  it('a load that resolves after the campaign changed writes nothing into the new campaign', async () => {
+    draft.campaign = { id: 'A' }
+    let release: (v: any) => void = () => {}
+    const stale = { records: { 'e:9@x.example': { contactKey: 'e:9@x.example', businessKey: '', rev: 1, updatedAt: 'T', items: {} } }, synced: { 'e:9@x.example': 1 }, businesses: { 'd:old.example': { rev: 1 } }, bsynced: { 'd:old.example': 1 } }
+    const store = make({ load: vi.fn(() => new Promise((r) => { release = r })) })
+    redraw(); draft.campaign = { id: 'B' }
+    release(stale); await flush()
+    expect(draft.reviews['e:9@x.example']).toBeUndefined()
+    expect(panel.state.synced).toEqual({}); expect(panel.state.businesses).toEqual({}); expect(panel.state.bsynced).toEqual({})
+    expect(store.save).not.toHaveBeenCalled(); expect(store.sync).not.toHaveBeenCalled()
+    expect(panel.state.loaded).not.toBe('user_1|A')
+  })
+  it('the account reviews arrive before the approval pass: a decision taken back on another device is not overridden by an automatic approval', async () => {
+    const ck = 'e:1@x.example'; const calls: string[] = []
+    const store = make({ sync: vi.fn(async (_k: string, st: any) => {
+      calls.push(item() ? 'approved-before-sync' : 'sync')
+      return { status: 'synced', conflicts: {}, message: '', state: { ...st, records: { [ck]: { contactKey: ck, businessKey: '', rev: 2, updatedAt: 'T2', items: { facts: { decision: null, profileRevision: '', fingerprint: '', at: 'T2' } } } }, synced: { [ck]: 2 } } }
+    }) })
+    redraw(); await flush()
+    expect(calls[0]).toBe('sync')
+    expect(item().decision).toBeNull(); expect(item().note).toBeUndefined()
+    expect(panel.factsStatusOf(draft.contacts[0])).toBe('needs_review')
+    expect(store.sync).toHaveBeenCalled()
+  })
+  it.each([
+    ['offline', async (_k: string, st: any) => ({ status: 'offline', conflicts: {}, message: '', state: st })],
+    ['signed out', async (_k: string, st: any) => ({ status: 'signed-out', conflicts: {}, message: '', state: st })],
+    ['an error', async () => { throw new Error('boom') }],
+  ])('%s: the automatic approval still happens, once', async (_n, sync) => {
+    const store = make({ sync: vi.fn(sync) })
+    redraw(); await flush()
+    expect(item().decision).toBe('approved'); expect(item().note).toBe('Approved in Research')
+    const rev = draft.reviews['e:1@x.example'].rev
+    redraw(); await flush(); expect(draft.reviews['e:1@x.example'].rev).toBe(rev)
+    expect(store.load).toHaveBeenCalledTimes(1)
+  })
+  it('an account that never answers holds the automatic approval back for 5 seconds at most', async () => {
+    vi.useFakeTimers()
+    try {
+      make({ sync: vi.fn(() => new Promise(() => {})) })
+      redraw(); await vi.advanceTimersByTimeAsync(4900)
+      expect(item()).toBeUndefined()
+      await vi.advanceTimersByTimeAsync(200)
+      expect(item().decision).toBe('approved'); expect(item().note).toBe('Approved in Research')
+    } finally { vi.useRealTimers() }
   })
 })

@@ -95,6 +95,15 @@ describe('rebaseAfterSync: the baseline is only what the sync result reports', (
     const b2 = rebaseAfterSync(sent, current, sent, {}, { [k]: 1 })
     expect(b2.synced[k]).toBe(1)
   })
+  it('a prospect first received from the account while the owner edited another one is kept', () => {
+    const a = 'e:a@x'; const bKey = 'e:b@x'
+    const sentA = { [a]: rec(1, { facts: item('approved') }) }
+    const curA = { [a]: rec(2, { facts: item('approved'), script: item('approved', '2026-12-12T11:00:00.000Z') }) }
+    const recB = { ...rec(1, { facts: item('approved') }), contactKey: bKey }
+    const b = rebaseAfterSync(sentA, curA, { [a]: sentA[a], [bKey]: recB }, { [a]: 1, [bKey]: 1 }, {})
+    expect(b.records[bKey]).toEqual(recB); expect(b.synced[bKey]).toBe(1)
+    expect(Object.keys(b.records[a].items).sort()).toEqual(['facts', 'script'])
+  })
   it('a prospect removed meanwhile stays removed, baseline included', () => {
     const b = rebaseAfterSync(sent, {}, sent, { [k]: 1 }, { [k]: 1 })
     expect(b.records[k]).toBeUndefined(); expect(b.synced[k]).toBeUndefined()
