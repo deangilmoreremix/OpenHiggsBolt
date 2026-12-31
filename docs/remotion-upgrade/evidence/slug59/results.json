@@ -1,0 +1,211 @@
+{
+ "serve": {
+  "steps_ok": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_seen": {
+   "at": 39,
+   "alert": [],
+   "prog": null,
+   "finished": true,
+   "err": null
+  },
+  "waited_s": 40,
+  "timeline_s_progress_msg_finished_err": [
+   [
+    2,
+    null,
+    0,
+    false,
+    0
+   ],
+   [
+    13,
+    null,
+    0,
+    false,
+    0
+   ],
+   [
+    23,
+    null,
+    0,
+    false,
+    0
+   ],
+   [
+    33,
+    null,
+    0,
+    false,
+    0
+   ],
+   [
+    39,
+    null,
+    0,
+    true,
+    0
+   ]
+  ],
+  "source_clip_requests": 9,
+  "ai_requests": []
+ },
+ "abort": {
+  "steps_ok": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_seen": {
+   "at": 2,
+   "alert": [],
+   "prog": null,
+   "finished": false,
+   "err": "We couldn't read this video in your browser. Try a different demo or upload your own.",
+   "msg": null
+  },
+  "waited_s": 2,
+  "timeline_s_progress_msg_finished_err": [
+   [
+    2,
+    null,
+    null,
+    false,
+    1
+   ]
+  ],
+  "source_clip_requests": 10,
+  "ai_requests": []
+ },
+ "stall-before-fix": {
+  "steps_ok": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_seen": null,
+  "waited_s": 71,
+  "timeline_s_progress_msg_finished_err": [
+   [
+    2,
+    null,
+    "Preparing your branded video\u2026",
+    false,
+    0
+   ],
+   [
+    12,
+    null,
+    "Preparing your branded video\u2026",
+    false,
+    0
+   ],
+   [
+    22,
+    null,
+    "Preparing your branded video\u2026",
+    false,
+    0
+   ],
+   [
+    32,
+    null,
+    null,
+    false,
+    0
+   ],
+   [
+    42,
+    null,
+    null,
+    false,
+    0
+   ],
+   [
+    52,
+    null,
+    null,
+    false,
+    0
+   ],
+   [
+    62,
+    null,
+    null,
+    false,
+    0
+   ],
+   [
+    70,
+    null,
+    null,
+    false,
+    0
+   ]
+  ],
+  "source_clip_requests": 9,
+  "ai_requests": [],
+  "error_text_shown": "A delayRender() \"Extracting frame at time 0 from https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmxLegacy/luxury-perfume-commercial.webm\" was called but not cleared after 28000ms. See "
+ },
+ "stall-after-fix": {
+  "steps_ok": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_seen": {
+   "at": 28,
+   "alert": [
+    "This video took too long to load in your browser, so the render was stopped. Check your connection and try again, or choose a different video.\n\nTRY AGAIN"
+   ],
+   "prog": null,
+   "finished": false,
+   "err": "This video took too long to load in your browser, so the render was stopped. Check your connection and try again, or choose a different video.\n\nTRY AGAIN",
+   "msg": null
+  },
+  "waited_s": 29,
+  "timeline_s_progress_msg_finished_err": [
+   [
+    2,
+    null,
+    "Preparing your branded video\u2026",
+    false,
+    0
+   ],
+   [
+    12,
+    null,
+    "Preparing your branded video\u2026",
+    false,
+    0
+   ],
+   [
+    22,
+    null,
+    "Preparing your branded video\u2026",
+    false,
+    0
+   ],
+   [
+    28,
+    null,
+    null,
+    false,
+    1
+   ]
+  ],
+  "source_clip_requests": 9,
+  "ai_requests": []
+ }
+}

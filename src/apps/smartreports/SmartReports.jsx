@@ -1,16 +1,15 @@
 'use client';
 
-// SmartReports tab (upstream: calesthio/PhantomReach, AGPL-3.0): local business audits (Google Business Profile, reviews, competitors, PageSpeed,
-// tech stack) exported as PDF, DOCX, PPTX or XLSX. The vendored app is apps/smartreports.
+// SmartReports tab (upstream: calesthio/PhantomReach, AGPL-3.0): local business audits (website, competitors, speed, SEO, branding, proposal) with Word / PowerPoint / Excel
+// exports, a market scan and a video report. The vendored app is apps/smartreports; the screens are the shared studio modules in apps/smartreports-brand/studio.
 //
-// It is a Next.js + SQLite server with root-relative URLs, so it cannot be proxied under a path of this app. It runs on its own origin
-// (smartreports.smartvid.app, one Beam pod shared with smartvid.app) and is framed here; middleware.js adds that origin to the CSP frame-src.
-// Upstream has no sign-in, so the pod puts an access gate in front of it (apps/smartreports-brand/gateway). This tab asks
-// app/api/smartreports/session for a URL carrying a token signed for 60 seconds, loads it in the frame, and the gate sets its own session cookie.
-// See docs/SMARTREPORTS_DEPLOYMENT.md.
+// A native studio of this app: those modules are bundled into this app's own build and drawn into this tab. There is no iframe and no separate site. Everything that
+// needs a server goes through ONE same-origin route, app/api/smartreports/v1, which checks the Clerk session and the SmartVideo access, signs the request with the
+// person's id and forwards it to the SmartReports service on Beam (the persistent, heavy part: browser, Lighthouse, report files). The service keeps only what belongs to
+// the signed person. The person's own OpenAI key is read on the server by that route (never in this page). See docs/SMARTREPORTS_NATIVE_STUDIO.md.
 //
 // Anyone can open the tab. Buyers get the service; everyone else gets an Unlock button (the shared UpgradeModal), never the service itself.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider';
 import { ENTITLEMENTS } from '@/access/entitlements';
 import { saveBriefing } from '@/src/lib/smartsales/briefing';
@@ -19,34 +18,16 @@ import { openBusinessPractice } from '@/src/lib/smartsalesLinks.js';
 import { OPEN_VIDEO_PAGES_EVENT } from '@/src/apps/video-pages/LandingPagePicker';
 import { auditPageSeed } from '@/src/lib/smartreports/auditPage';
 import { useDemoPersonalize } from '@/src/shared/personalization/DemoPersonalizeProvider';
-import { HANDOFF_ACTIONS, addProspectToDraftLocked, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, saveHandoffSlot, withAuditParams } from '@/src/lib/smartreports/handoff';
+import { HANDOFF_ACTIONS, addProspectToDraftLocked, briefingFromHandoff, clientFromHandoff, parseHandoff, personalizeSourceFromHandoff, saveHandoffSlot, withAuditParams } from '@/src/lib/smartreports/handoff';
+
+import '../../../apps/smartreports-brand/studio/studio.css';
 
 export const SMARTREPORTS_SOURCE_URL = 'https://github.com/deangilmoreremix/openhiggsbolt/tree/main/apps/smartreports';
-const SESSION_ENDPOINT = '/api/smartreports/session';
-const REAUTH_LIMIT = 3; // sign-in requests per minute from the frame, so a broken setup cannot loop
-const HANDOFF_LIMIT = 10; // handoffs per minute from the frame
+export const SMARTREPORTS_API = '/api/smartreports/v1';
 
-/** What the session endpoint's answer means: { url, origin } to open, or { problem } = 'locked' | 'not_configured' | 'unavailable'. */
-export function readSessionAnswer(status, body) {
-  if (status === 200 && typeof body?.url === 'string') {
-    try {
-      const u = new URL(body.url);
-      if (u.protocol === 'https:' || (u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname))) return { url: u.href, origin: u.origin };
-    } catch { /* not a web address */ }
-    return { problem: 'unavailable' };
-  }
-  if (status === 401 || status === 403) return { problem: 'locked' };
-  if (status === 503 && body?.error === 'not_configured') return { problem: 'not_configured' };
-  return { problem: 'unavailable' };
-}
-
-async function requestSignInUrl() {
-  try {
-    const res = await fetch(SESSION_ENDPOINT, { method: 'POST', credentials: 'same-origin' });
-    return readSessionAnswer(res.status, await res.json().catch(() => ({})));
-  } catch {
-    return { problem: 'unavailable' };
-  }
+/** A business from Lead Finder rides in the address (website, name, place); withAuditParams checks it and the studio gets it as audit, name, place. */
+export function leadParams(search = typeof window === 'undefined' ? '' : window.location.search) {
+  try { return new URL(withAuditParams('https://studio.invalid/', search)).searchParams; } catch { return new URLSearchParams(); }
 }
 
 const wrap = { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', color: '#a1a1aa' };
@@ -64,7 +45,7 @@ function Notice({ title, text, action }) {
   );
 }
 
-/** What happens when the framed service hands a business to one of this app's studios. It only opens the studio with the business filled in: nothing is created, published or sent. Returns a short notice when it could not. */
+/** What happens when the studio hands a business to one of this app's studios. It only opens the studio with the business filled in: nothing is created, published or sent. Returns a short notice when it could not. */
 export function runHandoff({ action, payload }, { requireEntitlement, openPersonalize, store, notify } = {}) {
   if (action === 'practice') {
     const briefing = briefingFromHandoff(payload);
@@ -129,91 +110,54 @@ export default function SmartReports() {
   const { isLoading, isPaid, isSuperUser, isSignedIn, userId = '', openUpgradeModal, requireEntitlement } = useSmartVideoAccess();
   const { openPersonalize } = useDemoPersonalize();
   const buyer = Boolean(isSignedIn && (isPaid || isSuperUser));
-  // frame: null | { url, origin }; problem: '' | 'locked' | 'not_configured' | 'unavailable'
-  const [frame, setFrame] = useState(null);
-  const [problem, setProblem] = useState('');
-  const iframeRef = useRef(null);
-  const frameOriginRef = useRef('');
-  const recentRef = useRef([]);
-  const handoffsRef = useRef([]);
+  const rootRef = useRef(null);
   const [notice, setNotice] = useState('');
-  const busyRef = useRef(false);
-  // The person this tab is for right now. A way in is only ever shown to the person it was requested for.
-  const userRef = useRef(userId);
-  userRef.current = userId;
+  const [signedOut, setSignedOut] = useState(false);
+  // What the studio's actions need from the current render, without remounting the studio when it changes.
+  const hostRef = useRef({ requireEntitlement, openPersonalize });
+  hostRef.current = { requireEntitlement, openPersonalize };
 
-  const open = useCallback(async function open() {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    const forUser = userRef.current;
-    const answer = await requestSignInUrl();
-    busyRef.current = false;
-    if (forUser !== userRef.current) { // the account changed meanwhile: that answer belongs to someone else, so throw it away and ask again for the new person
-      setFrame(null); setProblem('');
-      if (userRef.current) open();
-      return;
-    }
-    if (answer.url) {
-      frameOriginRef.current = answer.origin;
-      setProblem('');
-      // Lead Finder links here with ?website=…&name=…&place=…; the service lands on the free audit with the form filled in (it still waits for the person to press Audit).
-      setFrame({ ...answer, url: withAuditParams(answer.url, typeof window === 'undefined' ? '' : window.location.search), user: forUser });
-    } else {
-      frameOriginRef.current = '';
-      setFrame(null);
-      setProblem(answer.problem);
-    }
-  }, []);
+  const showStudio = !isLoading && buyer && !signedOut;
 
-  // Ask for a way in once the person is known to be a buyer; drop the frame if they stop being one (signing out, another account).
+  // Draw the studio for a buyer; take it away (and everything it drew) when they stop being one, sign out, or another account signs in on the same tab.
   useEffect(() => {
-    if (isLoading) return;
-    if (!buyer) { frameOriginRef.current = ''; setFrame(null); setProblem(''); return; }
-    // Another account signed in while the tab stayed open: the frame holds the previous account's session, so drop it and ask again.
-    if (frame && frame.user !== userId) { frameOriginRef.current = ''; setFrame(null); setProblem(''); return; }
-    if (!frame && !problem && !busyRef.current) open();
-  }, [isLoading, buyer, userId, frame, problem, open]);
+    if (!showStudio || !rootRef.current) return undefined;
+    let studio = null;
+    let cancelled = false;
+    import('../../../apps/smartreports-brand/studio/index.js').then(({ mountSmartReports }) => {
+      if (cancelled || !rootRef.current) return;
+      studio = mountSmartReports(rootRef.current, {
+        api: SMARTREPORTS_API,
+        openaiKey: () => '', // the route reads the person's saved key on the server; it is never in this page
+        view: 'audit',
+        params: leadParams(),
+        actions: HANDOFF_ACTIONS,
+        onAction: (request) => {
+          // What an audit says about a business comes from the audited website: it goes through the same shape check as before (action offered here, every field cleaned and cut).
+          const msg = parseHandoff({ type: 'smartreports:handoff', v: 1, action: request?.action, payload: request?.payload });
+          if (!msg) return 'That business could not be opened.';
+          setNotice('');
+          return runHandoff(msg, { ...hostRef.current, notify: setNotice }) || '';
+        },
+        signIn: () => setSignedOut(true),
+        ai: false, // Browser AI needs a model host and the ONNX files served by this site: not enabled here (see docs/SMARTREPORTS_NATIVE_STUDIO.md)
+      });
+      // Wake the on-demand service while the person types the website: its first answer can take several seconds when it was asleep.
+      fetch(`${SMARTREPORTS_API}/health`, { credentials: 'same-origin' }).catch(() => {});
+    });
+    return () => { cancelled = true; try { studio?.destroy(); } catch { /* already gone */ } };
+  }, [showStudio, userId]);
 
-  // The frame says "ask SmartVideo for a new way in" when its session has ended. Only that frame, from the service's origin, a few times a minute.
-  useEffect(() => {
-    const onMessage = (e) => {
-      if (!iframeRef.current || e.source !== iframeRef.current.contentWindow || e.origin !== frameOriginRef.current) return;
-      // The framed page asks which studios here it may hand a business to; the answer goes back to that origin only and carries no data.
-      if (isHello(e.data)) { e.source.postMessage(hostMessage(HANDOFF_ACTIONS), frameOriginRef.current); return; }
-      if (e.data?.type === 'smartreports:handoff') {
-        const t0 = Date.now();
-        handoffsRef.current = handoffsRef.current.filter((x) => t0 - x < 60_000);
-        const msg = parseHandoff(e.data);
-        if (!msg || handoffsRef.current.length >= HANDOFF_LIMIT) return;
-        handoffsRef.current.push(t0);
-        // Clear the last notice first: a result that arrives later (after the plan check or the draft lock) is delivered through notify and must not be wiped by this call.
-        setNotice('');
-        const said = runHandoff(msg, { requireEntitlement, openPersonalize, notify: setNotice });
-        if (said) setNotice(said);
-        return;
-      }
-      if (e.data?.type !== 'smartreports:reauth') return;
-      const t = Date.now();
-      recentRef.current = recentRef.current.filter((x) => t - x < 60_000);
-      if (recentRef.current.length >= REAUTH_LIMIT) { setFrame(null); setProblem('unavailable'); return; }
-      recentRef.current.push(t);
-      open();
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [open, requireEntitlement, openPersonalize]);
+  // A new sign-in clears a "signed out" answer from before.
+  useEffect(() => { if (isSignedIn) setSignedOut(false); }, [isSignedIn, userId]);
 
-  const retry = () => { setProblem(''); open(); };
   const unlock = () => openUpgradeModal('smartreports');
   const lockedNotice = <Notice title="Unlock SmartReports" text="SmartReports is included with SmartVideo full access. Sign in or unlock it to run local business audits." action={{ label: 'Unlock', run: unlock }} />;
 
   let body;
   if (isLoading) body = <Notice title="Opening SmartReports…" text="One moment." />;
-  else if (!buyer || problem === 'locked') body = lockedNotice;
-  else if (problem === 'not_configured') body = <Notice title="SmartReports is not set up yet" text="The service has not been configured on this deployment." />;
-  else if (problem) body = <Notice title="Could not open SmartReports" text="Try again in a moment." action={{ label: 'Try again', run: retry }} />;
-  else if (!frame) body = <Notice title="Opening SmartReports…" text="One moment." />;
-  else body = <iframe ref={iframeRef} title="SmartReports" src={frame.url} allow="clipboard-write; fullscreen" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, background: '#111214' }} />;
+  else if (!buyer || signedOut) body = lockedNotice;
+  else body = <div ref={rootRef} style={{ position: 'absolute', inset: 0, overflow: 'auto' }} />;
 
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#09090b' }}>

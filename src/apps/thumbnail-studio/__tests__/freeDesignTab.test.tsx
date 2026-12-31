@@ -30,8 +30,8 @@ vi.mock('@/shared/components/ImageGen', async (orig) => {
     ...real,
     MuapiImageStream: () => null,
     ImageEditor: () => null,
-    ImageGallery: ({ images }: { images: Array<{ id: string; model: string; url: string; isPublic: boolean }> }) => (
-      <ul data-testid="gallery">{images.map((i) => <li key={i.id} data-model={i.model} data-public={String(i.isPublic)}>{i.url}</li>)}</ul>
+    ImageGallery: ({ images, onDownload }: { images: Array<{ id: string; model: string; url: string; isPublic: boolean }>; onDownload?: (i: unknown) => void }) => (
+      <ul data-testid="gallery">{images.map((i) => <li key={i.id} data-model={i.model} data-public={String(i.isPublic)} onDoubleClick={() => onDownload?.(i)}>{i.url}</li>)}</ul>
     ),
   }
 })
@@ -86,5 +86,28 @@ describe('Thumbnail Studio: Design free tab', () => {
       Storage.prototype.setItem = real
       delete (globalThis as { __free?: string }).__free
     }
+  })
+
+  it('downloads a free design without fetching its data: URL (the site CSP blocks that) and opens no popup', async () => {
+    const fetchSpy = vi.fn(async () => { throw new TypeError('Refused to connect (CSP)') })
+    const open = vi.fn()
+    vi.stubGlobal('fetch', fetchSpy)
+    vi.stubGlobal('open', open)
+    const make = vi.fn((_b: Blob) => 'blob:thumb')
+    URL.createObjectURL = make
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      render(<ThumbnailStudio />)
+      fireEvent.click(screen.getByRole('button', { name: /Design free/ }))
+      fireEvent.click(screen.getByText('finish design'))
+      await waitFor(() => expect(screen.getByTestId('gallery').querySelector('li')).toBeTruthy())
+      fireEvent.doubleClick(screen.getByTestId('gallery').querySelector('li')!)
+      await waitFor(() => expect(click).toHaveBeenCalled())
+      expect(make.mock.calls[0][0].type).toBe('image/png')
+      expect(make.mock.calls[0][0].size).toBe(3)
+      expect(fetchSpy.mock.calls.some((c: unknown[]) => String(c[0]).startsWith('data:'))).toBe(false)
+      expect(open).not.toHaveBeenCalled()
+    } finally { click.mockRestore(); vi.unstubAllGlobals() }
   })
 })

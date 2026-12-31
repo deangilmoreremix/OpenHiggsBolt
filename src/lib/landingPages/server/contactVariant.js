@@ -76,3 +76,14 @@ export async function resolvePublicContact(db, pageId, contactId) {
     return empty;
   }
 }
+
+/**
+ * The variant as the PUBLIC page may render it. The prospect's text, pictures and cards come from the stored variant. A
+ * booking or checkout link is in the variant ONLY when the owner ticked "Use each business's own booking and checkout
+ * link" while preparing it (default off; sanitizeVariant keeps calendar/checkout links only). The prospect's own email,
+ * phone and website are never part of a variant, so they can never become a button link.
+ */
+export function renderableVariant(variant) {
+  if (!variant || typeof variant !== 'object') return null;
+  return Object.keys(variant).length ? variant : null;
+}

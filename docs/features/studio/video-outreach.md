@@ -28,6 +28,9 @@ The same rule is enforced on the server: every `/api/outreach` handler answers 4
 ## Where in the app
 Studio tab bar > Video Outreach, after Smartvid Downloader. It is a studio inside this app (it used to be a link to smartvid.app).
 
+## Prospect pages
+The public page each prospect opens (`/watch/<id>`, and `/embed/<id>`) is played by the Smart Video app. This site has no player of its own, so it redirects those addresses, and `/v/<business>/<name>`, to `https://smartvid.app` with the query kept (`next.config.mjs`). Both apps read the same published videos.
+
 ## Depends on
 `/api/outreach/campaigns` routes (Clerk sign-in plus the `video_outreach` entitlement), Stripe (a price mapped to `video_outreach` in `STRIPE_PRODUCT_MAP`, and `NEXT_PUBLIC_VIDEO_OUTREACH_CHECKOUT_URL` for the buy button; see `.env.example`), Supabase tables `outreach_campaigns` and `outreach_recipients` (service role only, RLS on with no policies), the shared media chooser from Video Pages for the video.
 

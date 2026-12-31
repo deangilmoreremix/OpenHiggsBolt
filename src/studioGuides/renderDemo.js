@@ -34,7 +34,7 @@ export function renderDemoHtml(page, guideCount, groups = []) {
   if (v) {
     const vlen = demoLength(v.seconds);
     add('deep-dive', 'Full deep dive', section('deep-dive', `The full ${d.name} deep dive`, `Every control and mode, explained as it is used. ${vlen} with narration.`,
-      `<figure id="deep-dive-video" class="sg-shot-video" style="margin:0"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(v.posterSrc)}" src="${esc(v.videoSrc)}" aria-label="${esc(d.name)} deep dive video"></video><button type="button" class="sg-play" data-keep-fill aria-label="Play the ${esc(d.name)} deep dive, ${vlen}"></button><span class="sg-tour-len">DEEP DIVE · ${vlen}</span></div><figcaption class="sg-cap">A ${vlen} narrated walkthrough of ${esc(d.name)}. Results shown are sample media; generating your own uses your own MuAPI key.</figcaption></figure>`));
+      `<figure id="deep-dive-video" class="sg-shot-video" style="margin:0"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(v.posterSrc)}" src="${esc(v.videoSrc)}" aria-label="${esc(d.name)} deep dive video"></video><button type="button" class="sg-play" data-keep-fill aria-label="Play the ${esc(d.name)} deep dive, ${vlen}"></button><span class="sg-tour-len">DEEP DIVE · ${vlen}</span></div><figcaption class="sg-cap">A ${vlen} narrated walkthrough of ${esc(d.name)}. Results shown are sample media; ${d.id === 'smartsales' ? 'Free Practice needs no key, and Advanced AI uses your own OpenAI key.' : 'generating your own uses your own MuAPI key.'}</figcaption></figure>`));
   }
 
   add('deeper', 'Go deeper', page.deeperSteps.length && section('deeper', `Using ${d.name} in full`, 'The demo is a short version. These are the full steps in the real studio.',

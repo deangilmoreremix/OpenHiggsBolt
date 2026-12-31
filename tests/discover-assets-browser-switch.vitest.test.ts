@@ -178,4 +178,14 @@ describe('discover-assets — the browser escalation switch', () => {
     expect(body.count).toBe(0)
     expect(fetchMock).toHaveBeenCalled() // background dispatch always fires
   })
+
+  it('logs what the worker said when it refuses the dispatch', async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 500, text: async () => '{"error":"boom-from-worker"}' })
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      await post()
+      await vi.waitFor(() => expect(updateDiscoveryJobMock).toHaveBeenCalledWith('job-1', expect.objectContaining({ status: 'error', errorCode: 'BACKGROUND_WORKER_500' })))
+      expect(log.mock.calls.some((c) => String(c[1]).includes('boom-from-worker'))).toBe(true)
+    } finally { log.mockRestore() }
+  })
 })

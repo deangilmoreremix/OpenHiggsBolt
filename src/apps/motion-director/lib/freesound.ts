@@ -8,6 +8,9 @@ import { OUTPUT_AUDIO_OFFSET_F, type SoundIntent } from './buildFilm';
  * library's cues are (sound-design 4.6, with the output's audio offset). Every sound used is credited.
  */
 
+/** What the server says when the commercial Freesound switch is off (src/server/freesound.ts). */
+export const FREESOUND_DISABLED_MESSAGE = 'Freesound is disabled: no commercial agreement.';
+
 export type SoundAction = SoundIntent['action'];
 
 export interface FreesoundSound {
@@ -138,6 +141,8 @@ export interface SourcedSounds {
   sounds: Partial<Record<SoundAction, FreesoundSound>>;
   /** Actions that kept the bundled library's sound (nothing found, or it could not be measured). */
   kept: SoundAction[];
+  /** The server refused because Freesound is switched off; no sound was requested after that. */
+  disabled: boolean;
 }
 
 /**
@@ -152,15 +157,18 @@ export async function sourceFilmSounds(project: ProjectData, fetchSound: SoundFe
   const sounds: SourcedSounds['sounds'] = {};
   const measured = new Map<SoundAction, SoundAnalysis>();
   const kept: SoundAction[] = [];
+  let disabled = false;
   for (const action of actions) {
+    if (disabled) { kept.push(action); continue; }
     const need = ACTION_SOUNDS[action];
     try {
       const sound = need ? await fetchSound(need.query, need.maxDuration, picks[action] ?? 0) : null;
       if (!sound) { kept.push(action); continue; }
       measured.set(action, await analyze(sound.url));
       sounds[action] = sound;
-    } catch {
+    } catch (error) {
       kept.push(action);
+      if ((error as { code?: unknown } | null)?.code === 'FREESOUND_DISABLED') disabled = true;
     }
   }
   const next = {
@@ -176,7 +184,7 @@ export async function sourceFilmSounds(project: ProjectData, fetchSound: SoundFe
       }),
     })),
   };
-  return { project: next, sounds, kept };
+  return { project: next, sounds, kept, disabled };
 }
 
 /** The credit lines of the Freesound sounds a film uses (CC0 needs none, but every source is recorded). */

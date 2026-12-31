@@ -12,6 +12,7 @@ import { isCalendarUrl } from './enhance/calendarHosts.js';
 import { PUCK_TEMPLATES } from './puck/designs.js';
 import { sanitizeExtras } from './enhance/configExtras.js';
 import { sanitizePuckBlocks } from './enhance/profileBlocks.js';
+import { fixByKey } from '../nameCase.js';
 
 export const TEMPLATES = Object.freeze([...PUCK_TEMPLATES]);
 
@@ -233,7 +234,7 @@ export function sanitizeConfig(input) {
   };
 }
 
-export const CTA_KINDS = Object.freeze(['link', 'calendar', 'phone', 'sms', 'download', 'form']);
+export const CTA_KINDS = Object.freeze(['link', 'calendar', 'phone', 'sms', 'email', 'download', 'form']);
 
 export { isCalendarUrl };
 
@@ -245,16 +246,58 @@ export function cleanPhone(value) {
   return digits.length >= 5 && digits.length <= 15 ? `${s.startsWith('+') ? '+' : ''}${digits}` : '';
 }
 
+/** True when the text holds a control character (newline, NUL, ...) or a space inside a URL. */
+const hasControl = (v) => /[\u0000-\u001f\u007f\s]/.test(v);
+
+/**
+ * Booking destination (Calendly, Cal.com, Google Calendar appointment page or any other https booking page), through the URL API.
+ * https only (plain http only for localhost), no credentials, no control characters or spaces, no javascript:/data:. '' when unsafe.
+ */
+export function safeBookingUrl(value) {
+  const v = String(value ?? '').trim();
+  if (!v || v.length > 2048 || hasControl(v)) return '';
+  let u;
+  try { u = new URL(v); } catch { return ''; }
+  if (u.username || u.password) return '';
+  const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === '[::1]';
+  if (u.protocol === 'https:' || (u.protocol === 'http:' && local)) return u.href;
+  return '';
+}
+
+/** A plain e-mail address owned by the page owner, for mailto: links. '' when it does not look like one. */
+export function cleanEmail(value) {
+  const s = String(value ?? '').trim();
+  return s.length <= 254 && /^[^\s@<>",;:?&=%]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(s) ? s : '';
+}
+
 /** Safe href for an action button, or '' when the value is missing or unsafe. */
 export function ctaHref(kind, value) {
   const v = String(value ?? '').trim();
-  if (kind === 'phone') { const n = cleanPhone(v); return n ? `tel:${n}` : ''; }
-  if (kind === 'sms') { const n = cleanPhone(v); return n ? `sms:${n}` : ''; }
+  if (kind === 'phone') { const n = cleanPhone(v.replace(/^tel:/i, '')); return n ? `tel:${n}` : ''; }
+  if (kind === 'sms') { const n = cleanPhone(v.replace(/^sms:/i, '')); return n ? `sms:${n}` : ''; }
+  if (kind === 'email') { const e = cleanEmail(v.replace(/^mailto:/i, '')); return e ? `mailto:${e}` : ''; }
   if (kind === 'download') return safeImageUrl(v); // https only
-  if (kind === 'calendar') return /^https:\/\//i.test(v) && v.length <= 2048 ? v : '';
+  if (kind === 'calendar') return safeBookingUrl(v).startsWith('https:') ? safeBookingUrl(v) : '';
   if (kind === 'form') return ''; // scrolls to the lead form on the page; no link
-  return safeUrl(v);
+  const href = safeUrl(v);
+  if (!href) return '';
+  if (/^mailto:/i.test(href)) { const e = cleanEmail(href.slice(7)); return e ? `mailto:${e}` : ''; }
+  if (/^tel:/i.test(href)) { const n = cleanPhone(href.slice(4)); return n ? `tel:${n}` : ''; }
+  if (hasControl(href)) return '';
+  try { const u = new URL(href); return u.username || u.password ? '' : href; } catch { return ''; }
 }
+
+/** The eight standard call-to-action buttons as small presets (label + kind); the owner supplies the destination. */
+export const CTA_PRESETS = Object.freeze([
+  { id: 'book', label: 'Book a call', kind: 'calendar' },
+  { id: 'consult', label: 'Request a consultation', kind: 'form' },
+  { id: 'quote', label: 'Get a quote', kind: 'form' },
+  { id: 'contact', label: 'Contact us', kind: 'form' },
+  { id: 'website', label: 'Visit website', kind: 'link' },
+  { id: 'offer', label: 'View offer', kind: 'link' },
+  { id: 'call', label: 'Call business', kind: 'phone' },
+  { id: 'email', label: 'Send email', kind: 'email' },
+]);
 
 /** "0:00 Hello" / "1:05 Next point" lines -> [{ t, text }]. Lines without a time continue from the previous one. */
 export function parseTranscript(text) {
@@ -279,7 +322,8 @@ export function formatTranscript(items = []) {
  * email is private by design (the contact lookup never returns it), so it is never revealed to a link holder.
  */
 export function prefillFor(key, tokens = {}) {
-  const t = (k) => String(tokens[k] ?? '').trim();
+  // The same name case the page text shows (fixByKey leaves a role or city alone), so the form box agrees with "Made for Acme Dental".
+  const t = (k) => fixByKey(k, String(tokens[k] ?? '').trim());
   if (key === 'name') return [t('firstname'), t('lastname')].filter(Boolean).join(' ');
   if (key === 'firstname' || key === 'lastname' || key === 'company' || key === 'role' || key === 'city') return t(key);
   return '';
@@ -317,17 +361,70 @@ export function formatDuration(seconds) {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 }
 
+/** Words shown when a personal detail is not known and the text gave no fallback of its own (Task 04). */
+export const TOKEN_FALLBACKS = Object.freeze({ firstname: 'there', company: 'your business', industry: 'your industry', product: 'what you offer', sender: 'our team' });
+const TOKEN_ALIASES = Object.freeze({ name: 'firstname', first: 'firstname', business: 'company', businessname: 'company', companyname: 'company', service: 'product', productservice: 'product', sendername: 'sender', senderbusiness: 'sender', senderbusinessname: 'sender' });
+const tokenKey = (raw) => { const k = String(raw ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''); return TOKEN_ALIASES[k] || k; };
+
 /**
- * Fill {{token}} / {{token|fallback}} from a token map. Unknown tokens without a
- * fallback collapse to '' so a viewer never sees raw braces.
+ * Remove anything that still looks like a personalisation variable: `{{ ... }}` of any shape (also with spaces, dots,
+ * capitals, or a missing closing brace) so a viewer never sees raw braces. Plain text is returned unchanged.
+ */
+export function stripUnresolved(text) {
+  return String(text ?? '')
+    .replace(/\{\{[^{}]*\}\}/g, '').replace(/\{\{[^{}]*$/g, '').replace(/\{\{|\}\}/g, '')
+    .replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:!?])/g, '$1').trim();
+}
+
+/**
+ * Fill {{token}} / {{token|fallback}} from a token map. Keys are matched without regard to case, spaces or punctuation
+ * ({{First Name}} is firstname); a missing value uses the text's own fallback, else the built-in one for firstname,
+ * company, industry, product and sender, else nothing. Nothing that looks like a variable survives.
  */
 export function fillTokens(text, tokens = {}) {
-  return String(text ?? '').replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
-    const v = tokens[key];
-    if (v != null && String(v).trim() !== '') return String(v).trim();
-    return fallback != null ? fallback.trim() : '';
+  const src = String(text ?? '');
+  if (!/[{[%<*]/.test(src)) return src;
+  const byKey = {};
+  Object.keys(tokens || {}).forEach((k) => { const v = tokens[k]; if (v != null && String(v).trim() !== '') byKey[tokenKey(k)] = String(v).trim(); });
+  let blank = false;
+  const filled = src.replace(/\{\{\s*([^{}|]{1,60}?)\s*(?:\|([^{}]{0,80}))?\}\}/g, (_, key, fallback) => {
+    const k = tokenKey(key);
+    if (byKey[k]) return fixByKey(k, byKey[k]);
+    if (fallback != null && fallback.trim() !== '') return fallback.trim();
+    const out = fallback != null ? '' : (TOKEN_FALLBACKS[k] || '');
+    if (!out) blank = true;
+    return out;
   });
+  const cleaned = /\{\{|\}\}/.test(filled) ? stripUnresolved(filled) : (blank ? filled.replace(/ +([,.;:!?])/g, '$1') : filled);
+  return fillOtherSyntaxes(cleaned, tokens);
 }
+
+// Other placeholder spellings an author may paste ({first_name}, [name], %NAME%, <<name>>, *|FNAME|*, ${name}). They are
+// never public text: a known one is filled from the same tokens, anything unresolved gets a safe default or nothing.
+const OTHER_ALIASES = Object.freeze({
+  firstname: 'firstname', first_name: 'firstname', fname: 'firstname', name: 'firstname', first: 'firstname', contact_name: 'firstname', recipient: 'firstname', recipient_name: 'firstname', prospect: 'firstname', prospect_name: 'firstname',
+  lastname: 'lastname', last_name: 'lastname', lname: 'lastname', surname: 'lastname',
+  company: 'company', company_name: 'company', business: 'company', business_name: 'company', organization: 'company', organisation: 'company', org: 'company', prospect_business: 'company',
+  industry: 'industry', niche: 'industry', product: 'product', service: 'product', offer: 'product',
+  role: 'role', title: 'role', job_title: 'role', city: 'city', sender: 'sender', sender_name: 'sender', brand: 'brand',
+});
+const TOKEN_DEFAULTS = Object.freeze({ ...TOKEN_FALLBACKS, brand: '' });
+const canonicalToken = (k) => OTHER_ALIASES[String(k).toLowerCase().replace(/[\s.-]+/g, '_')] || String(k).toLowerCase();
+const tokenValue = (key, tokens) => {
+  const c = canonicalToken(key);
+  const v = tokens?.[c] ?? tokens?.[key];
+  return v != null && String(v).trim() !== '' ? fixByKey(c, String(v).trim()) : (TOKEN_DEFAULTS[c] ?? '');
+};
+function fillOtherSyntaxes(s, tokens) {
+  const known = (k) => Object.prototype.hasOwnProperty.call(OTHER_ALIASES, String(k).toLowerCase().replace(/[\s.-]+/g, '_'));
+  let n = 0;
+  const sub = (re, onlyKnown) => { s = s.replace(re, (m, k) => { if (onlyKnown && !known(k)) return m; n += 1; return tokenValue(k, tokens); }); };
+  sub(/\*\|\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*\|\*/g, false);
+  sub(/<<\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*>>/g, false);
+  sub(/\$?(?<!\{)\{\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\}(?!\})/g, false);
+  sub(/(?<!\[)\[\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\](?!\])/g, true);
+  sub(/%\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*%/g, true);
+  return n ? s.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim() : s;}
 
 /** Token names used in a config, for the studio's "tokens in this page" hint. */
 export function tokensUsed(config) {

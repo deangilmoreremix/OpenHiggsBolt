@@ -17,6 +17,11 @@ code:
   - src/lib/landingPages/enhance/profilePatch.js
   - src/lib/landingPages/enhance/createFrom.js
   - src/lib/landingPages/enhance/brand.js
+  - src/lib/landingPages/enhance/objectives.js
+  - src/lib/landingPages/enhance/templateRecommend.js
+  - src/lib/landingPages/enhance/qualityGate.js
+  - src/lib/landingPages/server/publishGate.js
+  - src/apps/video-pages/CreateFromPanel.tsx
   - src/shared/profileBridge/profileBridge.ts
   - src/shared/profileBridge/savedProfileStore.ts
   - docs/video-pages/WEBSITE_TO_PAGE_GUIDE.md
@@ -24,10 +29,11 @@ code:
   - scripts/e2e-video-pages/features-discovery.cjs
   - scripts/e2e-video-pages/features-discovery-live.cjs
   - scripts/e2e-video-pages/features-profile-persist.cjs
+  - scripts/e2e-video-pages/features-site2page.cjs
 ---
 
 ## What it does
-The user types a business website and a goal (leads, bookings, sales). The app reads the site through the same shared discovery service Personalization uses and shows what it found: business name, offers, contact details, locations, testimonials, pictures and videos, each with the page it came from and how sure the app is. Pictures, videos and testimonials start unapproved; the owner approves each and says whether they own or license it. Nothing reaches a page until approved. The app then recommends three designs with the reason for each, asks for the video (required, as for every Video Page) and opens the editor with the approved text, pictures and brand colours applied. Later, Design > Business profile can refresh from the website, show what changed, apply selected suggestions and undo the last apply in one step. Links on buttons are never changed automatically.
+The user types a business website, or picks a business already saved in their clients (Create from > Saved business: nothing is read again), and a goal: Get leads, Personalized video outreach, Agency service presentation, Website audit, Product demonstration, Service promotion, Appointment booking, Business introduction or Sell products. The goal changes which three of the 77 existing designs are recommended (deterministic, no AI); any other design can still be chosen. The app reads the site through the same shared discovery service Personalization uses and shows what it found: business name, offers, contact details, locations, testimonials, pictures and videos, each with the page it came from and how sure the app is. Pictures, videos and testimonials start unapproved; the owner approves each and says whether they own or license it. Nothing reaches a page until approved. The app then recommends three designs with the reason for each, asks for the video (required, as for every Video Page) and opens the editor with the approved text, pictures and brand colours applied. Later, Design > Business profile can refresh from the website, show what changed, apply selected suggestions and undo the last apply in one step. Links on buttons are never changed automatically. A website's "JavaScript did not run" warning is left out of the description and hero text.
 
 ## Where in the app
 Video Pages window > the design picker (title "Choose a landing page") > "Create from website". Reviewed profiles can be saved for the owner's clients and reused by Personalization and Video Outreach (this device only).
@@ -45,3 +51,9 @@ Video Pages window > the design picker (title "Choose a landing page") > "Create
 
 ## How to test
 `npx vitest run src/apps/video-pages src/lib/landingPages`. Browser: `bash scripts/e2e-video-pages/run.sh` (stand-in Supabase, dummy Clerk keys, mocked discovery). By hand: Create from website with an invalid address (rejected), then a real public site; approve a picture and mark its rights; pick a design; confirm the editor opens with only approved items.
+
+## Publishing a page made from a business profile
+A page created from a website or a saved business (it carries `config.publish.samplesOk: false`) is not published while it still shows the design's made-up names, numbers or quotes, or placeholder words such as "lorem ipsum". The editor lists them in the Quality check, and the server refuses the publish (422 PUBLISH_BLOCKED) for every caller. The owner can still choose to publish: the question "Publish anyway?" saves `config.publish.samplesOk: true` with the page. Pages with no `samplesOk` setting (other ways of making a page) keep the old warning and confirmation. In the Business profile panel, a change to wording the owner already changed from the design's own text is offered but not ticked by default.
+
+## Task 03 verification
+`scripts/e2e-video-pages/features-site2page.cjs` (real Chromium, stand-in worker and stand-in Supabase in front of the real data layer; not production): Saved business reuse with zero discovery requests, nine goals, three designs each, publish gate, real /p/ page at 390 and 1280 px (axe colour-contrast), late answer of a cancelled read, explicit Refresh without timers or background requests.

@@ -28,6 +28,7 @@ Video Outreach > Voice step > "Record the name yourself". The list shows every p
 - A clip belongs to one prospect and the exact name it was recorded for. If the approved name changes, it is marked out of date and is not used until you record it again.
 - One rule decides who gets a clip: it must be at most 8 s and the shared recording must keep at least 0.5 s after it. A clip that does not fit is marked "too long for the recording" with a warning, and is not used: that prospect still gets the personalized greeting (their voiceover is still generated), and the other clips still play. Shorten or replace the clip, lengthen the recording, or choose "Use the personalized greeting".
 - Removing or replacing a clip you already published is a pending change: the links you sent keep playing the previously published video until you press "Publish again", and the button stays visible until then. If republishing fails, the previous published video is unchanged.
+- **Short fade** (optional, Straight cut by default): a 0.5 s fade where the clip ends. It now works on every layout including a website, map, picture or profile-card background (the recording is the second camera there); before, it was a hard cut on those layouts. The model pairs the clip and the rest of the recording the same way in preview, export and the published project. Not checked as pixels in a real browser.
 - Not used when lip-sync is turned on. The optional paid lip-sync and the Kokoro voiceover are unchanged.
 
 ## Depends on

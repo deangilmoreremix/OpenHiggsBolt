@@ -93,7 +93,11 @@ export function buildPreviewInput(
     imageHints[logoUrl] = { ...imageHints[logoUrl], lightLogo: true }
   }
 
-  const videoUrl = previewVideo?.url || source?.sourceMedia || null
+  // A still image hand-off (Academy, Photo Studio, Brand Studio) carries its picture in `sourceMedia`, and Step 2 auto-selects that same URL as
+  // the "preview video". The composition draws a still through its poster, but fed to <Video> as footage the browser export fails (the web
+  // renderer cannot decode a JPEG as a video) while the preview quietly falls back to the poster. Only a real video (the source or a recast) is `videoUrl`.
+  const pickedVideoUrl = previewVideo?.url || source?.sourceMedia || null
+  const videoUrl = source?.mediaType === 'image' && pickedVideoUrl === source.sourceMedia ? null : pickedVideoUrl
   const lumaSamples = source?.mediaType === 'image' ? null : getCachedSamples(videoUrl)
 
   return {

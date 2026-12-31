@@ -26,6 +26,7 @@ import { panels, buttons, semantic, tabStyle, optionStyle, appWrapper } from '@/
 import { supabase } from '@/shared/api/supabase'
 import { readStoryboardHandoff, clearStoryboardHandoff } from '@/shared/crossStudio'
 import { enhancePrompt } from '@/shared/api/openai'
+import { dataUrlToBlob } from '@/shared/personalization/backgroundRemoval/loadImageBlob'
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider'
 import { saveCompletedToAccount } from '@/lib/accountGenerations.js'
 
@@ -523,14 +524,17 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
 }
   const handleDownload = useCallback(async (img: GeneratedImage) => {
     try {
-      const res = await fetch(img.url)
-      const blob = await res.blob()
+      // A free design is a data: URL. The site's CSP (connect-src) blocks fetch() of one, so decode it here.
+      const blob = img.url.startsWith('data:') ? dataUrlToBlob(img.url) : await (await fetch(img.url)).blob()
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
       a.download = `thumbnail-${img.id}.${img.format || 'png'}`
       a.click()
       URL.revokeObjectURL(a.href)
-    } catch { window.open(img.url, '_blank') }
+    } catch {
+      // A browser will not open a data: URL in a new tab (it shows a blank one), so only web addresses fall back.
+      if (!img.url.startsWith('data:')) window.open(img.url, '_blank')
+    }
   }, [])
 
   /**

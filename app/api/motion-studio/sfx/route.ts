@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sanitizeName } from '@/src/server/motionCapture'
-import { FREESOUND_UA, keepResults, licenseAllowed, parseDetail, parseSearch, searchUrl, type LicensePolicy } from '@/src/server/freesound'
+import { FREESOUND_DISABLED_MESSAGE, FREESOUND_UA, isFreesoundCommercialEnabled, keepResults, licenseAllowed, parseDetail, parseSearch, searchUrl, type LicensePolicy } from '@/src/server/freesound'
 import { rateLimit, rateLimit429 } from '../../../../lib/rateLimit'
 import { requireMotionStudioUser } from '../lib/auth'
 
@@ -34,6 +34,8 @@ async function freesoundPage(url: string): Promise<{ html: string; finalUrl: str
 export async function POST(req: NextRequest) {
   const user = await requireMotionStudioUser(req)
   if (!user.ok) return user.response
+  // No request to Freesound unless the commercial switch is on; say so plainly instead of returning nothing.
+  if (!isFreesoundCommercialEnabled()) return NextResponse.json({ error: FREESOUND_DISABLED_MESSAGE, code: 'FREESOUND_DISABLED' }, { status: 403 })
 
   let query = ''
   let pick = 0

@@ -55,11 +55,21 @@ export function createPageReviewGlue({ getDraft, persist, rerender, driver, setP
     ui.busy = false; rerender();
   }
   // Runs the existing bulk step that makes a draft page for each prospect (bulkSteps.js: approved facts only, never publishes).
+  // The campaign page is live (published here, or a prospect's page is marked published): a new or updated draft page must not be open on it.
+  const campaignLive = () => { const d = getDraft(); return !!(d.hostPage?.published || (d.contacts || []).some((c) => c.page?.status === 'published')); };
+  // Fail closed after ANY page is made or updated (bulk "Make draft pages", or the per-prospect "Update personal page"): on a live campaign page, every link whose page is
+  // not ticked is switched off until a person ticks it again. { ok:false, text } = a link that should be off may still be open.
+  async function holdIfLive() {
+    if (!campaignLive()) return { ok: true, skipped: true };
+    const s = await syncLinks({ restore: false });
+    if (!s.ok) { ui.message = { ok: false, text: s.text.replace(', so nothing was published', '. Those links may still be open') }; rerender(); }
+    return s;
+  }
   const makeDrafts = () => {
     if (driver.snapshot().running) return;
     setPagesOption();
     // New draft pages may sit on a campaign page that is already live: their links are switched off until a person ticks them.
-    return driver.start(stageLimit((getDraft().contacts || []).length)).then(async () => { const d = getDraft(); if (!(d.hostPage?.published || d.contacts.some((c) => c.page?.status === 'published'))) return; const s = await syncLinks({ restore: false }); if (!s.ok) { ui.message = { ok: false, text: s.text.replace(', so nothing was published', '. Those links may still be open') }; rerender(); } });
+    return driver.start(stageLimit((getDraft().contacts || []).length)).then(() => holdIfLive());
   };
   return {
     card: ({ downloadText }) => renderPageReviewCard({
@@ -67,6 +77,6 @@ export function createPageReviewGlue({ getDraft, persist, rerender, driver, setP
       message: ui.message, busy: ui.busy || driver.snapshot().running, approve, makeDrafts, publish, downloadText, masterId: masterId(),
       showAll: ui.showAll, setShowAll: () => { ui.showAll = true; rerender(); },
     }),
-    approve, publish, makeDrafts,
+    approve, publish, makeDrafts, holdIfLive,
   };
 }

@@ -15,7 +15,9 @@ if studio in OLD: plan = OLD[studio]
 else:
     d = json.load(open(f"{REPO}/docs/vsl/deep-dive/narration-{studio}.json"))
     plan = [(s.get('rec', studio), s['n'], s['id'], s['label']) for s in d['sections']]
-idx = ORDER.index(studio) + 1
+# The five studios added on 2026-12-29 were recorded in standalone harnesses, so their videos hide the "STUDIO n / 33" counter pill (index 0).
+NEW_STUDIOS = ['microdrama','smartchat','smartreports','personalization','smartsales']
+idx = 0 if studio in NEW_STUDIOS else ORDER.index(studio) + 1
 os.makedirs(PUB, exist_ok=True); os.makedirs(f'{W}/lively/{studio}', exist_ok=True)
 probe = lambda f: float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]).decode())
 def newest(rec): return max(glob.glob(f'{W}/vid_{rec}/*.webm'), key=os.path.getmtime)

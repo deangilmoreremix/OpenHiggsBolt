@@ -23,7 +23,7 @@ import {
 
 type FactField = 'headline' | 'subtitle' | 'offer' | 'location' | 'brandColor';
 const FACT_NAMES: Record<FactField, string> = { headline: 'headline', subtitle: 'subtitle', offer: 'offer', location: 'city', brandColor: 'brand colour' };
-type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo' | 'senderLogoUrl';
+type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo' | 'senderLogoUrl' | 'beforeUrl' | 'afterUrl';
 type Pic = { src: string; w: number; h: number; img: DrawableImage };
 /** Where a found picture can go in this panel. Each has a real destination; the role is what an approved picture is remembered as. */
 const FOUND_SLOTS: Array<{ key: PicKey; label: string; role: AssetRole; suggestFor?: PictureSlot['suggestFor'] }> = [
@@ -36,6 +36,7 @@ const FOUND_SLOTS: Array<{ key: PicKey; label: string; role: AssetRole; suggestF
 const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
   { key: 'screenshotUrl', label: 'Website screenshot', tip: 'screenshot' }, { key: 'presenterUrl', label: 'Presenter photo', tip: 'presenter' }, { key: 'logoUrl', label: 'Business logo', tip: 'logo' },
   { key: 'photo', label: 'Business photo', tip: 'photo' }, { key: 'contactPhotoUrl', label: 'Contact photo', tip: 'contactPhoto' },
+  { key: 'beforeUrl', label: 'Before picture', tip: 'beforeAfter' }, { key: 'afterUrl', label: 'After picture', tip: 'beforeAfter' },
 ];
 
 export interface PersonalizePanelProps {
@@ -203,7 +204,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     if (!initialData) return undefined;
     const wanted: Array<[PicKey, string | undefined, string]> = [
       ['logoUrl', initialData.logoUrl, 'logo'], ['screenshotUrl', initialData.screenshotUrl, 'website screenshot'], ['presenterUrl', initialData.presenterUrl, 'presenter photo'],
-      ['contactPhotoUrl', initialData.contactPhotoUrl, 'contact photo'], ['photo', initialData.photoUrls?.[0] || initialData.productUrls?.[0] || initialData.serviceUrls?.[0], 'business photo'],
+      ['contactPhotoUrl', initialData.contactPhotoUrl, 'contact photo'], ['beforeUrl', initialData.beforeUrl, 'before picture'], ['afterUrl', initialData.afterUrl, 'after picture'], ['photo', initialData.photoUrls?.[0] || initialData.productUrls?.[0] || initialData.serviceUrls?.[0], 'business photo'],
     ];
     const todo = wanted.filter(([, src]) => !!src);
     if (!todo.length) return undefined;
@@ -231,6 +232,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       ...base, firstName: f.firstName.trim(), fullName: f.firstName.trim(), businessName: f.businessName.trim(), website: f.website.trim(), domain,
       industry: f.industry.trim(), offer: f.offer.trim(), location: f.location.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : handedFields(initialData).accentColor, brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
+      beforeUrl: pics.beforeUrl?.src ?? '', afterUrl: pics.afterUrl?.src ?? '',
       photoUrls: pics.photo ? [pics.photo.src] : [], qrUrl: qr,
     }, m, sb);
   }, [form, pics, qr, fontFamily, mode, senderColor, senderSecond, senderAccent, coPos, initialData]);
@@ -282,7 +284,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     const used: ThumbData = { ...(opts.data ?? data), isSample: false };
     const c = compileThumbnail(tpl, used, { width, height, measure, assetSizes: sizes, ...(form.headline.trim() ? { headline: form.headline, subtitle: form.subtitle } : {}) });
     onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: used, sizes, ...(opts.keepLocked ? { keepLocked: true } : {}) });
-    setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (add it under Contact details and apply again).` : ''}`);
+    setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m === 'before' || m === 'after' ? `${m} picture` : m)).join(', ')} (add it under Contact details and apply again).` : ''}`);
   };
 
   /** Fills the three colours of one side from its logo. Returns what was found, or says why nothing was. */
@@ -483,7 +485,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
 
         {foreign.length > 0 && (
           <div role="alert" className="space-y-1 rounded-lg p-2 text-[11px] text-amber-100" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.3)' }} data-testid="foreign-assets">
-            <p>These pictures were added for another business, so they are left off this design: {foreign.map((k) => FOUND_SLOTS.find((f) => f.key === k)?.label.toLowerCase() ?? k).join(', ')} (from {[...new Set(foreign.map((k) => scopeLabel(owners[k])))].join(', ')}). This design is for {scopeLabel(scope)}.</p>
+            <p>These pictures were added for another business, so they are left off this design: {foreign.map((k) => PIC_FIELDS.find((f) => f.key === k)?.label.toLowerCase() ?? FOUND_SLOTS.find((f) => f.key === k)?.label.toLowerCase() ?? k).join(', ')} (from {[...new Set(foreign.map((k) => scopeLabel(owners[k])))].join(', ')}). This design is for {scopeLabel(scope)}.</p>
             <div className="flex flex-wrap gap-1.5">
               <button type="button" data-testid="foreign-remove" onClick={() => { setPics((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !foreign.includes(k))) as typeof p); setOwners((o) => Object.fromEntries(Object.entries(o).filter(([k]) => !foreign.includes(k)))); }} className="rounded-lg px-2 py-1 text-[11px] font-medium" style={chip(true)}>Remove them</button>
               <button type="button" data-testid="foreign-keep" onClick={() => setOwners((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, foreign.includes(k) ? scope : v])))} className="rounded-lg px-2 py-1 text-[11px] text-white/80 hover:bg-white/10" style={{ border: '1px solid rgba(255,255,255,0.15)' }}>They are for this business</button>

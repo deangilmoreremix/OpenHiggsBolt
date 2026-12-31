@@ -1,0 +1,47 @@
+{
+ "he-word-outline": {
+  "hot": 35,
+  "mismatch": 27,
+  "ink": 30610,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "he-word-plain": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 18596,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "j-gradient": {
+  "hot": 26,
+  "mismatch": 0,
+  "ink": 93613,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "j-gradient-916": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 283239,
+  "size": [
+   1080,
+   1920
+  ]
+ },
+ "lottie-mask": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 26157,
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

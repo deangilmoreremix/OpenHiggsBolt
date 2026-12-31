@@ -39,13 +39,13 @@ function pageRow(id, puck, over = {}) {
   const base = clone(seedJson.pages.StartPage01);
   return { ...base, id, title: `Scenario ${id}`, published: true, view_count: 0, created_at: stamp, updated_at: stamp, ...over, config: { ...base.config, ...(over.config || {}), puck } };
 }
-const contactRow = (id, pageId, fields) => ({ id, page_id: pageId, fields, created_at: stamp });
+const contactRow = (id, pageId, fields, owner) => ({ id, page_id: pageId, fields, created_at: stamp, ...(owner ? { clerk_user_id: owner } : {}) });
 
 let ipCounter = 0;
 /** One browser context, signed out, with the CDN stand-ins (clip, svg pictures) and per-context rate-limit identity. */
 async function context(browser, { size = 'desktop', clip = null, dnt = false, mobile = false, init = null } = {}) {
   const [w, h] = Array.isArray(size) ? size : SIZES[size];
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), extraHTTPHeaders: { 'x-forwarded-for': `10.77.${Math.floor(ipCounter / 250)}.${ipCounter++ % 250}`, ...(dnt ? { DNT: '1' } : {}) } });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), extraHTTPHeaders: { 'x-forwarded-for': `10.${process.env.E2E_IP_OCTET || 77}.${Math.floor(ipCounter / 250)}.${ipCounter++ % 250}`, ...(dnt ? { DNT: '1' } : {}) } });
   await ctx.addCookies([{ name: '__client_uat', value: '0', url: BASE }, { name: '__clerk_db_jwt', value: 'dev', url: BASE }]);
   if (init) await ctx.addInitScript(init);
   await ctx.route(/clerk\.accounts\.dev|clerk\.go\.smartvid/, (r) => r.abort());

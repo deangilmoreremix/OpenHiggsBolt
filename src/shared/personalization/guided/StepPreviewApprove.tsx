@@ -21,12 +21,14 @@ import { Tip } from './editor/Tip'
 import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
+import { SevereExportWarning } from './SevereExportWarning'
 import { useLayoutQuality } from './useLayoutQuality'
 import { severeBeforeExport } from '../preview/placement/layoutQa'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { ALL_PREVIEW_ASPECT_RATIOS as PREVIEW_ASPECT_RATIOS } from '../preview/types'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { chooseFinalOutputPath } from '../finalOutput'
+import { collectTokens } from './rawTokens'
 import { PersonalizationOptions } from './PersonalizationOptions'
 import { MediaViewerEmbed } from '../../../components/modals/MediaViewerEmbed'
 import { openVideoPageFor } from '../../../lib/landingPages/handoff.js'
@@ -109,7 +111,10 @@ export function StepPreviewApprove(): React.JSX.Element {
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
-  const exportBlocked = quality.report.blocksExport
+  // A raw placeholder such as {{firstname}} must never reach a finished video: approval and export wait until it is filled or removed.
+  const rawTokens = collectTokens({ layers: previewSettings?.layers ?? [], brand: (inputProps?.brand ?? {}) as Record<string, unknown>, clientForm: (clientForm ?? {}) as Record<string, unknown> })
+  const tokenGate = rawTokens.length > 0
+  const exportBlocked = quality.report.blocksExport || tokenGate
   const [rightsConfirmed, setRightsConfirmed] = useState(false)
   const rightsGate = quality.rightsNeedConfirmation && !rightsConfirmed
   const [extraRunning, setExtraRunning] = useState(false)
@@ -369,7 +374,8 @@ export function StepPreviewApprove(): React.JSX.Element {
           <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"
             onClick={() => approvePersonalization()}
-            disabled={generating || previewApproved}
+            disabled={generating || previewApproved || tokenGate}
+            title={tokenGate ? `Fill or remove ${rawTokens.join(', ')} first` : undefined}
             style={{ ...secondaryButtonStyle, opacity: previewApproved ? 0.6 : 1 }}
           >
             {previewApproved ? 'Approved ✓' : 'Approve this personalization'}
@@ -388,7 +394,7 @@ export function StepPreviewApprove(): React.JSX.Element {
                   onClick={handleRender}
                   // The render uses exactly what was approved.
                   disabled={generating || extraRunning || shapeExport.status === 'running' || !previewApproved || exportBlocked || rightsGate}
-                  title={isBrandedPath && !previewApproved ? 'Approve the preview first' : exportBlocked ? 'Fix the critical layout problem first' : rightsGate ? 'Confirm you may use this clip' : undefined}
+                  title={isBrandedPath && !previewApproved ? 'Approve the preview first' : tokenGate ? 'Fill or remove the raw placeholder first' : exportBlocked ? 'Fix the critical layout problem first' : rightsGate ? 'Confirm you may use this clip' : undefined}
                   aria-pressed={isBrandedPath}
                   style={{
                     ...(isBrandedPath ? primaryButtonStyle : secondaryButtonStyle),
@@ -469,22 +475,19 @@ export function StepPreviewApprove(): React.JSX.Element {
                   </span>
                 </label>
               )}
-              {exportBlocked && (
+              {quality.report.blocksExport && (
                 <p data-testid="guided-export-blocked" style={{ ...hintStyle, color: C.danger }}>
                   The render is blocked: {quality.report.issues.filter((i) => i.severity === 'critical').map((i) => i.message).join(' ')}
                 </p>
               )}
               {showSevere && !severeAcked && severe.length > 0 && (
-                <div data-testid="guided-severe-warning" role="alert" style={{ ...hintStyle, color: '#fcd34d', border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <strong style={{ fontWeight: 800 }}>{severe.length} layout problem{severe.length === 1 ? '' : 's'} may show in the finished video:</strong>
-                  <ul style={{ margin: 0, paddingLeft: 16 }}>{severe.slice(0, 5).map((i, n) => <li key={`${i.code}-${n}`}>{i.message}</li>)}</ul>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {quality.applyAllSafe && (
-                      <button type="button" data-testid="guided-severe-fix" onClick={() => { quality.applyAllSafe?.(); setShowSevere(false) }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Apply all safe corrections</button>
-                    )}
-                    <button type="button" data-testid="guided-severe-anyway" onClick={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Render anyway</button>
-                  </div>
-                </div>
+                <SevereExportWarning testIdPrefix="guided" severe={severe} quality={quality}
+                  onRenderAnyway={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} />
+              )}
+              {tokenGate && (
+                <p data-testid="guided-token-blocked" style={{ ...hintStyle, color: C.danger }}>
+                  Not ready: {rawTokens.join(', ')} {rawTokens.length === 1 ? 'is' : 'are'} still a raw placeholder and would show as typed. Fill {rawTokens.length === 1 ? 'it' : 'them'} in first.
+                </p>
               )}
               {isBrandedPath && !previewApproved && !generating && (
                 <p data-testid="guided-render-needs-approval" style={{ ...hintStyle, color: '#fcd34d' }}>
@@ -553,7 +556,25 @@ export function StepPreviewApprove(): React.JSX.Element {
           <p style={{ ...hintStyle, marginTop: 8, color: C.cyan }}>{generation.progressMessage}</p>
         )}
         {generation?.status === 'error' && generation?.errorMessage && (
-          <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
+          <div data-testid="render-error" role="alert" style={{ marginTop: 8 }}>
+            <p style={{ ...hintStyle, margin: 0, color: C.danger }}>{generation.errorMessage}</p>
+            {isBrandedPath && generation.source === 'branded-render' && (
+              <button type="button" data-testid="render-retry" onClick={handleRender} disabled={!previewApproved || exportBlocked || rightsGate} style={{ ...secondaryButtonStyle, marginTop: 6 }}>
+                Try again
+              </button>
+            )}
+          </div>
+        )}
+        {generation?.status === 'complete' && result?.type === 'image' && result.metadata?.source === 'branded-render' && result.url && (
+          <div data-testid="finished-animated-image" style={{ marginTop: 12 }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Your finished animated picture</h4>
+            {/* An animated GIF / WebP is a picture: a <video> cannot play it. It was already saved to your downloads. */}
+            <img src={result.url} alt="Finished animated picture" style={{ maxWidth: '100%', maxHeight: '50vh', borderRadius: 8, border: `1px solid ${C.border}` }} />
+            <p style={{ ...hintStyle, margin: '6px 0 0' }}>Saved to your downloads as {String(result.metadata?.fileName ?? 'personalized.gif')}. No sound.</p>
+            <button type="button" data-testid="finished-animated-image-download" onClick={handleDownload} style={{ ...secondaryButtonStyle, marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <Download size={14} /> Download again
+            </button>
+          </div>
         )}
         {generation?.status === 'complete' && result?.type === 'video' && result.url && (
           <div data-testid="finished-video" style={{ marginTop: 12 }}>

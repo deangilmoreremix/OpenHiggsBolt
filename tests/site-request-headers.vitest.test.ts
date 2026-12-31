@@ -41,8 +41,11 @@ describe('site request headers', () => {
       'src/server/businessDiscovery/nominatimProvider.ts',
       'src/server/businessDiscovery/overpassProvider.ts',
     ]) {
-      expect(readFileSync(file, 'utf8'), file).toContain('SmartVideoGO-AI/1.0')
+      // The agent string lives in one place (osmPolicy.ts) and both providers (nominatimProvider through the shared nominatimClient) send it.
+      expect(readFileSync(file, 'utf8'), file).toMatch(/OSM_USER_AGENT|nominatimClient/)
     }
+    expect(readFileSync('src/server/businessDiscovery/osmPolicy.ts', 'utf8')).toContain('SmartVideoGO-AI/1.0')
+    expect(readFileSync('src/server/businessDiscovery/nominatimClient.ts', 'utf8')).toContain("'User-Agent': OSM_USER_AGENT")
   })
 
   it('the browser worker uses the same crawler agent', () => {
