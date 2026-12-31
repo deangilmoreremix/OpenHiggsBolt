@@ -17,7 +17,7 @@ MARK = '<!-- offer-cards -->'
 PAGES = {
     'video-outreach': ('Video Outreach', [
         ('Record', 'outreach-recorder', ['Screen and camera', 'Teleprompter', 'Camera effects']),
-        ('Polish', None, ['Trim and cut', 'Captions and transcript', 'Text and stickers']),
+        ('Polish', 'outreach-edit', ['Trim and cut', 'Captions and transcript', 'Text and stickers']),
         ('Voice', 'outreach-ai-intro', ['Clone your own voice', 'Greeting with their details', 'Lip-sync the greeting']),
         ('Landing page', 'outreach-landing-designs', ['33 page designs', 'Booking button', 'Talk live']),
         ('Prospects', 'outreach-import-csv', ['Import a CSV', 'Check websites', 'Up to 500 per campaign']),
@@ -30,20 +30,20 @@ PAGES = {
     'go-viral': ('GO-Viral', [
         ('Find a prompt', 'goviral-filters', ['Search', 'Filters', 'Categories']),
         ('Use it', 'goviral-copy-prompt', ['Copy the prompt', 'Create this style', 'Personalize a demo']),
-        ('Stay in control', None, ['Made for small screens'])]),
+        ('Stay in control', 'goviral-views-control', ['Made for small screens'])]),
     'smartagentsdr': ('SmartAgentSDR', [
         ('Build your list', 'sdr-preview', ['Leads database', 'Companies', 'Tables and enrichment']),
-        ('Reach out', None, ['Email', 'LinkedIn and WhatsApp', 'Follow-up sequences']),
-        ('Reply and close', None, ['Email inbox', 'Pipeline board', 'Analytics']),
+        ('Reach out', 'sdr-reach-out', ['Email', 'LinkedIn and WhatsApp', 'Follow-up sequences']),
+        ('Reply and close', 'sdr-reply-close', ['Email inbox', 'Pipeline board', 'Analytics']),
         ('Set it up', 'sdr-help', ['Knowledge base', 'Your mailboxes', 'Help guides'])]),
     'smartwarmupai': ('SmartWarmupAI', [
-        ('Warm up', None, ['Connect mailboxes', 'Automatic warm-up', 'Ramp settings']),
-        ('Campaigns', None, ['Sequences', 'Contacts', 'Templates and forms']),
-        ('Replies and deals', None, ['Inbox', 'CRM', 'Automations']),
-        ('Deliverability', None, ['Analytics', 'Placement tests', 'Reports']),
+        ('Warm up', 'warmup-warm-up', ['Connect mailboxes', 'Automatic warm-up', 'Ramp settings']),
+        ('Campaigns', 'warmup-campaigns', ['Sequences', 'Contacts', 'Templates and forms']),
+        ('Replies and deals', 'warmup-replies', ['Inbox', 'CRM', 'Automations']),
+        ('Deliverability', 'warmup-deliverability', ['Analytics', 'Placement tests', 'Reports']),
         ('Your team', 'warmup-help-guides', ['Settings', 'Audit log', 'Help guides'])]),
     'white-label': ('White Label', [
-        ('What you get', None, ['Your own brand', 'Every studio and tool', 'Resale rights']),
+        ('What you get', 'whitelabel-included', ['Your own brand', 'Every studio and tool', 'Resale rights']),
         ('Ways to sell it', 'whitelabel-academy', ['Sell software access', 'Sell video services', 'Do both'])]),
 }
 STYLE = '''<style>
