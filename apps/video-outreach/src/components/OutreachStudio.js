@@ -3946,12 +3946,16 @@ export function OutreachStudio() {
       if (picked) {
         const previousMaster = draft.personalPages?.masterPageId || draft.hostPage?.id || '';
         const madePages = (draft.contacts || []).filter((c) => c.page).length;
-        draft.hostPage = { id: picked.id, url: picked.url, title: picked.title || '', published: !!picked.published };
-        draft.personalPages = { ...(draft.personalPages || {}), masterPageId: picked.id };
-        persist();
-        notice = picked.published ? 'Page saved in Video Pages.' : 'Page saved in Video Pages as a draft. Nothing is published until you choose it.';
-        // A different master leaves prospect pages made from the old one as they were: say so instead of letting them look current.
-        if (previousMaster && previousMaster !== picked.id && madePages) notice += ` ${madePages} prospect page${madePages === 1 ? ' was' : 's were'} made from the previous page and still use it. Prepare them again to use this one.`;
+        if (previousMaster && previousMaster !== picked.id && madePages) {
+          // Prospect pages are already made from the current master. Switching the campaign's master here would leave them (and their
+          // approvals) pointing at a page that is no longer the one published, so the campaign keeps its master; the new page stays in Video Pages.
+          notice = `Saved "${picked.title || 'the new page'}" in Video Pages. This campaign keeps its current page because ${madePages} prospect page${madePages === 1 ? ' was' : 's were'} made from it. To use the new page, prepare the prospect pages again from it.`;
+        } else {
+          draft.hostPage = { id: picked.id, url: picked.url, title: picked.title || '', published: !!picked.published };
+          draft.personalPages = { ...(draft.personalPages || {}), masterPageId: picked.id };
+          persist();
+          notice = picked.published ? 'Page saved in Video Pages.' : 'Page saved in Video Pages as a draft. Nothing is published until you choose it.';
+        }
       }
     } catch (err) {
       notice = `Video Pages could not open: ${err?.message || err}`;

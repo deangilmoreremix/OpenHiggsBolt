@@ -97,7 +97,7 @@ Nothing in the matrix is production-verified end to end. Do not describe a `part
 
 ## Publish text fields and lead source (notes)
 
-- The Publish panel text boxes (search title, search description, social card title and description, "message after it ends") keep exactly what is typed, spaces included, while the box is focused; the stored value is trimmed and single-spaced and replaces the box text when it loses focus.
+- The Publish panel text boxes (search title, search description, social card title and description, "message after it ends") keep exactly what is typed, spaces included; the value is trimmed and single-spaced when the page is saved.
 - A lead's source comes from the campaign tags (`utm_*`) and referring site of the visit that submitted it. Nothing on the server treats the signed-in owner differently. A lead the owner submits from a link with no campaign tags and no referrer (for example opened from the editor) therefore shows "Direct or unknown". That is expected, not a bug. Every form, plain or multi-step, now sends the visit source with the lead.
 
 ## Stand-in demo videos
