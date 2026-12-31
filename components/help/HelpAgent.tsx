@@ -60,6 +60,7 @@ export const STUDIO_SUGGESTIONS: Record<string, string[]> = {
   'smartwarmupai': ['What is SmartWarmupAI?', 'How does mailbox warmup work?', 'Does it send real email?'],
   'agentsdr': ['What is SmartAgentSDR?', 'Does it send real email and LinkedIn messages?', 'Do I sign in separately?'],
   'smartreports': ['What is SmartReports?', 'How do I download an audit as PowerPoint?', 'Do I need my own API key?'],
+  'smartsocial': ['What is SmartSocial?', 'Does anything post without my approval?', 'Why do I see a locked preview?'],
   'smartsales': ['What is SmartSales AI?', 'Do I need an API key to practise?', 'Why does Advanced AI take a while to start?'],
   'video-pages': ['How do I turn a video into a landing page?', 'How do I publish and share my page?', 'How do I see who watched my page?'],
   'ai-influencer': ['How do I create a consistent AI character?', 'How do I make content with my character?', 'Which lessons cover monetizing a character?'],

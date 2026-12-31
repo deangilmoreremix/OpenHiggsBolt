@@ -52,7 +52,7 @@ describe('header studio menu groups', () => {
       audio: ['lipsync', 'audio'],
       formats: ['marketing', 'zackd', 'microdrama'],
       edit: ['edit', 'clipping', 'smartchat', 'smartdownloader'],
-      sell: ['smartreports', 'video-outreach', 'smartsocial', 'smartwarmupai', 'agentsdr', 'smartsales'],
+      sell: ['smartreports', 'video-outreach', 'smartwarmupai', 'agentsdr', 'smartsales', 'smartsocial'],
       automate: ['workflows', 'agents', 'apps'],
     });
     expect(groupIdForTab('muapi-studio')).toBe('start');

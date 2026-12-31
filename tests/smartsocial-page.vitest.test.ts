@@ -57,9 +57,10 @@ describe('SmartSocial public page', () => {
     expect(html).toContain('<a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/support">Support</a>')
     expect(html).not.toMatch(/https?:\/\/(www\.)?smartvid\.app\/(terms|privacy)|mailto:/)
   })
-  it('the SmartSocial tab is in the studio menu and goes to /social', () => {
+  it('the SmartSocial tab is in the studio menu and opens in place (no navigation to /social)', () => {
     const shell = fs.readFileSync(path.resolve(process.cwd(), 'components/StandaloneShell.js'), 'utf8')
     expect(shell).toContain("{ id: 'smartsocial', label: 'SmartSocial' }")
-    expect(shell).toContain("router.push('/social')")
+    expect(shell).not.toContain("router.push('/social')")
+    expect(shell).toContain("<SocialStudio />")
   })
 })
