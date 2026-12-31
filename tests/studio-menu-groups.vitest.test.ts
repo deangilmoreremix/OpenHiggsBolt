@@ -17,8 +17,8 @@ const TAB_LABELS_IN_SHELL = Object.fromEntries([...tabsBlock.matchAll(/\{\s*id:\
 const TAB_IDS = [...tabsBlock.matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]);
 
 describe('header studio menu groups', () => {
-  it('reads the 32 studio tabs from the shell', () => {
-    expect(TAB_IDS).toHaveLength(32);
+  it('reads the 33 studio tabs from the shell', () => {
+    expect(TAB_IDS).toHaveLength(33);
   });
 
   it('puts every studio tab in exactly one group, except the ones hidden on purpose', () => {
@@ -52,7 +52,7 @@ describe('header studio menu groups', () => {
       audio: ['lipsync', 'audio'],
       formats: ['marketing', 'zackd', 'microdrama'],
       edit: ['edit', 'clipping', 'smartchat', 'smartdownloader'],
-      sell: ['smartreports', 'video-outreach', 'smartwarmupai', 'agentsdr', 'smartsales'],
+      sell: ['smartreports', 'video-outreach', 'smartsocial', 'smartwarmupai', 'agentsdr', 'smartsales'],
       automate: ['workflows', 'agents', 'apps'],
     });
     expect(groupIdForTab('muapi-studio')).toBe('start');

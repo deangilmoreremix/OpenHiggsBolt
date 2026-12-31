@@ -3,6 +3,8 @@ import { applyLayoutPreset, createDefaultPreviewSettings } from '../preview/pres
 import type { PreviewInputProps } from '../preview/types'
 import { createMemoryBatchStore, outputKey, type BatchStore } from '../bulkBatchStore'
 import { createPersistentHostBridge, type PersistenceEvent, type RenderEvent } from '../postmillBatchBridge'
+import { buildUsageReport } from '../bulkZipExport'
+import { createBulkGenerate, type ApprovedGeneration, type ModelCatalogLike } from '../bulkGeneration'
 import { signBridgeToken } from '../../../../services/postmill/bridge/src/token'
 import { buildEnvelope, type BridgeMessage } from '../../../../services/postmill/bridge/src/protocol'
 import { claims, envelope, POSTMILL } from '../../../../services/postmill/bridge/test/helpers'
@@ -24,12 +26,12 @@ interface Rig {
   renders: string[]
   hits: string[]
   persistence: PersistenceEvent[]
-  start(names: string[], o?: { batchId?: string; aspects?: Array<'16:9' | '9:16'> }): Promise<void>
+  start(names: string[], o?: { batchId?: string; aspects?: Array<'16:9' | '9:16'>; mode?: 'free' | 'hybrid' | 'full'; renderFirst?: number }): Promise<void>
   send(type: 'cancel' | 'retry-row' | 'status', payload: Record<string, unknown>, batchId: string): Promise<void>
   done(): BridgeMessage[]
 }
 
-function rig(store: BatchStore | undefined, o: { exporter?: (label: string, signal: AbortSignal) => Promise<'ok' | 'cancel' | string>; uploadFails?: Set<string>; pruneAfterMs?: number } = {}): Rig {
+function rig(store: BatchStore | undefined, o: { exporter?: (label: string, signal: AbortSignal) => Promise<'ok' | 'cancel' | string>; uploadFails?: Set<string>; saveProjects?: NonNullable<Parameters<typeof createPersistentHostBridge>[0]['saveProjects']>; pruneAfterMs?: number; generate?: Parameters<typeof createPersistentHostBridge>[0]['generate']; spend?: { approved: true; maxJobs: number; maxSpendUsd: number } } = {}): Rig {
   const posted: BridgeMessage[] = []
   const uploads: Rig['uploads'] = []
   const renders: string[] = []
@@ -39,9 +41,11 @@ function rig(store: BatchStore | undefined, o: { exporter?: (label: string, sign
   let batchSeq = 0
   const bridge = createPersistentHostBridge({
     verifier: { apps: { go: { origins: [POSTMILL], key: { alg: 'HS256', secret } } } },
-    issueToken: async (req) => ({ token: await signBridgeToken({ alg: 'HS256', secret }, claims({ ...TOKEN_OPTS, batchId: req.batchId })), expiresAt: Date.now() + 300_000 }),
+    issueToken: async (req) => ({ token: await signBridgeToken({ alg: 'HS256', secret }, claims({ ...TOKEN_OPTS, ...(o.spend ? { scope: ['render' as const, 'generate' as const], spend: o.spend } : {}), batchId: req.batchId })), expiresAt: Date.now() + 300_000 }),
     masters: [{ id: 'm1', label: 'Master' }],
     resolveMaster: async (id) => (id === 'm1' ? MASTER : null),
+    generate: o.generate,
+    saveProjects: o.saveProjects,
   }, {
     store, heartbeatMs: 0, ownerId: 'tab-test', pruneAfterMs: o.pruneAfterMs ?? 0,
     exportVideo: async ({ inputProps, signal, onProgress }) => {
@@ -77,7 +81,7 @@ function rig(store: BatchStore | undefined, o: { exporter?: (label: string, sign
     bridge, posted, uploads, renders, hits, persistence,
     async start(names, opts = {}) {
       const batchId = opts.batchId ?? `batch_${String(++batchSeq).padStart(10, '0')}`
-      await handle(envelope('start-batch', { masterId: 'm1', mode: 'free', aspectRatios: opts.aspects ?? ['16:9'], fieldMap: FIELD_MAP as never, rows: rows(names) }, { token: await token(batchId), appId: 'go', batchId }))
+      await handle(envelope('start-batch', { masterId: 'm1', mode: opts.mode ?? 'free', aspectRatios: opts.aspects ?? ['16:9'], fieldMap: FIELD_MAP as never, rows: rows(names), ...(opts.renderFirst !== undefined ? { renderFirst: opts.renderFirst } : {}) }, { token: await token(batchId), appId: 'go', batchId }))
       await bridge.whenIdle()
     },
     async send(type, payload, batchId) { await handle(envelope(type, payload as never, { token: await token(batchId), appId: 'go', batchId })); await bridge.whenIdle() },
@@ -318,5 +322,111 @@ describe('AG-01: channels.request through the persistent host bridge (stub MuAPI
     await bridge.handleEvent({ origin: 'https://evil.example', data: buildEnvelope('channels.request', 'go', 'c0123456789abcdee', { reason: 'load' }), source: win })
     expect(discover).toHaveBeenCalledTimes(1)
     expect(posted).toHaveLength(1)
+  })
+})
+
+describe('Hybrid / Full through the persistent host bridge (ledger-backed hook, fake provider)', () => {
+  const SPEND = { approved: true as const, maxJobs: 5, maxSpendUsd: 2 }
+  const catalog: ModelCatalogLike = { find: (id, kind) => (kind === 'image' && id === 'img-model' ? { id, inputs: { prompt: {} } } : null) }
+  const approved: ApprovedGeneration = { kind: 'image', model: 'img-model', prompt: 'Product photo for {businessName}', target: 'productUrl', unitCostUsd: 0.25 }
+  const gen = (calls: string[]) => createBulkGenerate({ getApproved: () => approved, catalog, provider: async (r) => { calls.push(r.prompt); return { url: `https://cdn.example.com/gen/${calls.length}.png` } } })
+
+  it('Full: one call per row, the mode and the usage are stored, and the usage report counts the paid requests', async () => {
+    const store = createMemoryBatchStore()
+    const calls: string[] = []
+    const r = rig(store, { generate: gen(calls), spend: SPEND })
+    await r.start(['Acme', 'Bolt'], { mode: 'full' })
+    expect(calls).toEqual(['Product photo for Acme', 'Product photo for Bolt'])
+    expect(ids(r, 'done')).toEqual(['Acme', 'Bolt'])
+    await until(async () => (await store.listBatches())[0]?.done === 2)
+    const batch = (await store.loadBatch((await store.listBatches())[0].batchId))!
+    expect(batch.mode).toBe('full')
+    expect(batch.generation).toMatchObject({ mode: 'full', providerCalls: 2, estimatedSpendUsd: 0.5 })
+    expect(buildUsageReport(batch, { generatedAt: 'x' })).toMatchObject({ mode: 'full', paidGenerationRequests: 2, freeModeViolation: false })
+  })
+
+  it('Free with the hook present never reaches the provider and is stored as free', async () => {
+    const store = createMemoryBatchStore()
+    const calls: string[] = []
+    const r = rig(store, { generate: gen(calls), spend: SPEND })
+    await r.start(['Acme', 'Bolt'])
+    expect(calls).toEqual([])
+    await until(async () => (await store.listBatches())[0]?.done === 2)
+    const batch = (await store.loadBatch((await store.listBatches())[0].batchId))!
+    expect(batch.mode).toBe('free')
+    expect(batch.generation).toBeUndefined()
+  })
+
+  it('a paid start beyond the approved jobs is refused: nothing generated, rendered or stored', async () => {
+    const store = createMemoryBatchStore()
+    const calls: string[] = []
+    const r = rig(store, { generate: gen(calls), spend: { approved: true, maxJobs: 1, maxSpendUsd: 2 } })
+    await r.start(['Acme', 'Bolt'], { mode: 'full' })
+    expect(calls).toEqual([])
+    expect(r.renders).toEqual([])
+    expect(await store.listBatches()).toEqual([])
+    expect(r.posted.filter((m) => m.type === 'error').map((m) => (m.payload as { code: string }).code)).toEqual(['generation-failed'])
+  })
+
+  it('without a spend claim in the token, a Hybrid start is refused before the hook', async () => {
+    const calls: string[] = []
+    const r = rig(createMemoryBatchStore(), { generate: gen(calls) })
+    await r.start(['Acme'], { mode: 'hybrid' })
+    expect(calls).toEqual([])
+    expect(r.renders).toEqual([])
+    expect(r.posted.filter((m) => m.type === 'error').map((m) => (m.payload as { code: string }).code)).toEqual(['spend-not-authorized'])
+  })
+})
+
+describe('persistent Postmill host bridge: editable projects and approval', () => {
+  const saver = () => {
+    const calls: number[] = []
+    const saveProjects = async (ctx: { projects: Array<{ rowIndex: number }>; onSaved: (r: { rowIndex: number; projectId: string | null; projectUrl: string | null }) => void }) => {
+      const out = ctx.projects.map((p) => { calls.push(p.rowIndex); return { rowIndex: p.rowIndex, projectId: `00000000-0000-4000-8000-${String(p.rowIndex).padStart(12, '0')}`, projectUrl: `https://app.example.com/social?openBulkProject=${p.rowIndex}` } })
+      for (const r of out) ctx.onSaved(r)
+      return out
+    }
+    return { calls, saveProjects }
+  }
+
+  it('saves one project per row before rendering, renders only the approved rows, and keeps both in the batch record', async () => {
+    const store = createMemoryBatchStore()
+    const { calls, saveProjects } = saver()
+    const r = rig(store, { saveProjects })
+    await r.start(['Acme', 'Bolt', 'Cask', 'Dune'], { renderFirst: 2 })
+    expect(calls.sort()).toEqual([0, 1, 2, 3])
+    expect(r.renders).toEqual(['Acme|16:9', 'Bolt|16:9'])
+    expect(r.uploads).toHaveLength(2)
+    const projects = r.posted.filter((m) => m.type === 'projects').flatMap((m) => (m.payload as { items: Array<{ rowIndex: number; approved: boolean }> }).items)
+    expect(projects.map((p) => [p.rowIndex, p.approved])).toEqual([[0, true], [1, true], [2, false], [3, false]])
+    await until(async () => (await store.listBatches())[0]?.done === 2)
+    const batch = (await store.loadBatch((await store.listBatches())[0].batchId))!
+    expect(batch.projects.map((p) => !!p.savedId)).toEqual([true, true, true, true])
+    expect(batch.items.map((i) => [i.label, i.status, i.approved === true])).toEqual([['Acme', 'done', true], ['Bolt', 'done', true], ['Cask', 'queued', false], ['Dune', 'queued', false]])
+    // The link of each delivered video is kept so a reloaded page can still offer "Open video".
+    expect(batch.items.filter((i) => i.status === 'done').every((i) => i.delivery?.url?.startsWith('https://sink.example.com/'))).toBe(true)
+  })
+
+  it('a second start of the same rows does not save the projects again', async () => {
+    const store = createMemoryBatchStore()
+    const first = saver()
+    await rig(store, { saveProjects: first.saveProjects }).start(['Acme', 'Bolt'], { renderFirst: 0 })
+    await until(async () => ((await store.listBatches())[0]?.projects ?? 0) === 2)
+    await until(async () => (await store.loadBatch((await store.listBatches())[0].batchId))!.projects.every((p) => !!p.savedId))
+    const second = saver()
+    const r = rig(store, { saveProjects: second.saveProjects })
+    await r.start(['Acme', 'Bolt'], { renderFirst: 0 })
+    expect(first.calls.length).toBe(2)
+    expect(second.calls).toEqual([])
+    expect(r.renders).toEqual([])
+    const created = r.posted.filter((m) => m.type === 'projects').flatMap((m) => (m.payload as { items: unknown[] }).items)
+    expect(created).toHaveLength(2)
+  })
+
+  it('without a project saver the batch is videos only, as before', async () => {
+    const r = rig(createMemoryBatchStore())
+    await r.start(['Acme'])
+    expect(r.posted.some((m) => m.type === 'projects')).toBe(false)
+    expect(r.renders).toEqual(['Acme|16:9'])
   })
 })

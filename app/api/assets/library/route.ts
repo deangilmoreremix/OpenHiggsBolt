@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { rateLimit, rateLimit429 } from '../../../../lib/rateLimit'
+import { resolveActorUser } from '../../../../src/lib/postmill/actorRoutes'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -40,7 +41,10 @@ function isHttpsUrl(value: unknown): value is string {
 }
 
 export async function GET(req: NextRequest) {
-  const userId = await signedInUser()
+  // The Postmill agent actor token is accepted here (read only; src/lib/postmill/actorRoutes.ts). The user is the token subject, never a query value.
+  const actor = await resolveActorUser(req)
+  if (actor.kind === 'refused') return actor.response
+  const userId = actor.kind === 'user' ? actor.userId : await signedInUser()
   if (!userId) return unauthenticated()
   const { searchParams } = new URL(req.url)
   const kind = searchParams.get('kind')

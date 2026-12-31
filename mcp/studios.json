@@ -158,6 +158,7 @@
     "muapi-studio": "Embeds the vendored muapi.ai studio in the browser with the user's own MuAPI key; the same models are reachable through the generation tools and search_models.",
     "smartwarmupai": "Embedded dashboard and Help site running on recorded demo data; it has no generation to expose.",
     "agentsdr": "Framed external app (SmartAgentSDR, built on AgentSDR) with its own service, sign-in and data; it generates no media to expose.",
+    "smartsocial": "Framed external app (SmartSocial, built on Postmill) with its own service, sign-in and data; posts are approved by a person, so there is nothing to expose as a tool.",
     "smartdownloader": "Own app (VidBee media hub) with its own host; not exposed yet.",
     "smartchat": "Own app (OpenChatCut chat-driven editor) on its own origin with its own agent and project store; not exposed yet.",
     "video-outreach": "Campaign and recipient manager (own /api/outreach routes); it generates nothing itself, so nothing to expose.",

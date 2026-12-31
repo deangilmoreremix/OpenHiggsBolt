@@ -17,7 +17,7 @@ export const TAB_GROUPS = [
   { id: 'audio', label: 'Voice & Audio', hint: 'Give it a voice and sound', items: ['lipsync', 'audio'] },
   { id: 'formats', label: 'Ready-Made Formats', hint: 'Start from a proven format', items: ['marketing', 'zackd', 'microdrama'] },
   { id: 'edit', label: 'Edit', hint: 'Cut and polish', items: ['edit', 'clipping', 'smartchat', 'smartdownloader'] },
-  { id: 'sell', label: 'Sell & Outreach', hint: 'Get it seen and win clients', items: ['smartreports', 'video-outreach', 'smartwarmupai', 'agentsdr', 'smartsales'] },
+  { id: 'sell', label: 'Sell & Outreach', hint: 'Get it seen and win clients', items: ['smartreports', 'video-outreach', 'smartsocial', 'smartwarmupai', 'agentsdr', 'smartsales'] },
   { id: 'automate', label: 'Automate', hint: 'Repeat the work at scale', items: ['workflows', 'agents', 'apps'] },
 ];
 
@@ -51,6 +51,7 @@ export const TAB_DESCRIPTIONS = {
   smartreports: 'Audit a local business, scan a market, and export the report as Word, PowerPoint, Excel or video',
   smartsales: 'Practise sales calls with AI customers, get scored coaching and learn in the academy',
   'video-outreach': 'One video, personalized per person, sent from your mailbox',
+  smartsocial: 'Plan, design and approve social posts; Bulk Create personalized videos',
   workflows: 'A whole production pipeline as one reusable recipe',
   agents: 'Build and chat with AI specialists',
   'muapi-studio': 'A generator for any model in the catalog',
@@ -65,6 +66,7 @@ export const TAB_BADGES = {
   agentsdr: 'Upgrade',
   smartwarmupai: 'Upgrade',
   smartsales: 'Bonus',
+  smartsocial: 'Upgrade', // locked preview for people without full access (app/social/page.tsx)
   smartreports: 'Bonus',
   smartchat: 'Bonus',
   smartdownloader: 'Bonus',
@@ -107,6 +109,7 @@ export const TAB_LABELS = {
   smartreports: 'SmartReports',
   smartsales: 'SmartSales AI',
   'video-outreach': 'Video Outreach',
+  smartsocial: 'SmartSocial',
   workflows: 'Workflows',
   agents: 'Agents',
   'muapi-studio': 'GO AI Studio',
@@ -115,6 +118,8 @@ export const TAB_LABELS = {
 
 // The landing page's studio deep dives use a few different ids than the app's tabs.
 const DEEP_DIVE_ID = { 'smartdownloader': 'media', 'video-outreach': 'outreach' };
+// Studios with no landing deep dive link to their own public page instead (no sign-in needed).
+const LANDING_PAGE_HREF = { smartsocial: '/smartsocial-demo/' };
 
 // Where a landing visitor goes: the studio's deep-dive video on the landing page (no sign-in needed).
-export const landingHrefFor = (tabId) => `#deep-dive-${DEEP_DIVE_ID[tabId] || tabId}`;
+export const landingHrefFor = (tabId) => LANDING_PAGE_HREF[tabId] || `#deep-dive-${DEEP_DIVE_ID[tabId] || tabId}`;

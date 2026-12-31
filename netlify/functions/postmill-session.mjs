@@ -1,4 +1,4 @@
-// netlify/functions/postmill-session.js (SmartVideo GO AI; host app id "go")
+// netlify/functions/postmill-session.mjs (SmartVideo GO AI; host app id "go")
 //
 // Single sign-on into the shared Postmill service (social.smartvid.app). Postmill has no login of its own for SmartVideo
 // customers: this endpoint is how they get in. Same contract as the smartvid.app copy in remix-new-editor.

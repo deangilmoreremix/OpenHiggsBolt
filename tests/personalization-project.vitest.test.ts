@@ -355,6 +355,23 @@ describe('POST /api/personalization/project', () => {
     expect(data.project.id).toBe('existing-id')
   })
 
+  it('saves the editor\'s "draft" as "idle": the table\'s status check constraint refuses any other word', async () => {
+    const rpc = vi.fn(async () => ({ data: supabaseMockState.updateData, error: null }))
+    const { createServerClient } = await import('@/lib/supabase')
+    vi.mocked(createServerClient).mockReturnValue({ rpc, from: vi.fn() } as unknown as ReturnType<typeof createServerClient>)
+    const { POST } = await import('@/app/api/personalization/project/route')
+    const save = async (status: unknown) => {
+      rpc.mockClear()
+      const res = await POST(createRequest({ method: 'POST', body: { project: { id: 'existing-id', source: { id: 's' }, client: {}, assets: {}, prompt: {}, generation: {}, outputType: 'prompt', ...(status === undefined ? {} : { status }) } } }))
+      expect(res.status).toBe(200)
+      return (rpc.mock.calls[0] as unknown as [string, { p_status: string }])[1].p_status
+    }
+    expect(await save('draft')).toBe('idle')
+    expect(await save('something-else')).toBe('idle')
+    expect(await save(undefined)).toBe('idle')
+    for (const ok of ['idle', 'generating', 'complete', 'failed', 'error']) expect(await save(ok)).toBe(ok)
+  })
+
   it('returns 404 when the database reports the row is owned by someone else', async () => {
     // The SECURITY DEFINER upsert re-asserts ownership in-database and raises
     // 42501 when the caller does not own the row. The route must map that to

@@ -212,6 +212,7 @@ const TABS = [
   { id: 'go-ai-viral', label: 'GO-Viral' },
   { id: 'smartdownloader', label: 'SmartDownloader' },
   { id: 'video-outreach', label: 'Video Outreach' },
+  { id: 'smartsocial', label: 'SmartSocial' },
   { id: 'apps', label: 'AI Apps' },
 ];
 
@@ -255,6 +256,7 @@ const SLUG_TO_TAB = {
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
   'social-publishing': 'image',
   'go-ai-viral': 'go-ai-viral',
+  smartsocial: 'smartsocial',
   apps: 'apps',
   // Reached from the Recipes button in the studios; not a top-level tab.
   skills: 'skills',
@@ -389,6 +391,10 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
     if (activeTab === 'brand-studio') {
       router.push('/brand-studio');
     }
+    // SmartSocial is its own page (/social). That page shows a locked preview to people without full access.
+    if (activeTab === 'smartsocial') {
+      router.push('/social');
+    }
   }, [activeTab, router, embedded]);
 
   const [balance, setBalance] = useState(null);
@@ -495,6 +501,10 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   }, [pathname, idFromParams, embedded]);
 
   const handleTabChange = (tabId) => {
+    if (tabId === 'smartsocial') {
+      router.push('/social');
+      return;
+    }
     // Standalone SmartDrama: a full navigation, so the sign-in carries.
     if (tabId === 'microdrama' && !embedded && smartdramaUrl()) {
       window.location.assign(smartdramaUrl());

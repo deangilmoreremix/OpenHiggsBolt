@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { PromptPopover, promptControlClassName } from "./prompt/PromptComposer.jsx";
 import { useLandingPagePicker } from "../../../../src/apps/video-pages/LandingPagePicker";
 import { listAssets, deleteAsset, onLibraryChanged } from "../lib/assetStore.js";
-import { PublishStep } from "../../../../components/SocialPublishProvider";
+import { PublishStep, SocialPublishContext } from "../../../../components/SocialPublishProvider";
 
 const KIND_LABELS = { image: "Images", video: "Videos", audio: "Audio" };
 
@@ -57,6 +57,8 @@ async function copyImage(url) {
  * `{ id, kind, url, name, source }`; `label` button text.
  */
 export default function AssetLibraryButton({ kinds = ["image"], onSelect, label = "Library", className = "" }) {
+  // PublishStep needs the shell's SocialPublishProvider; outside it (embedded studios, tests) the Library works without that button.
+  const canPublish = useContext(SocialPublishContext) != null;
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState(kinds[0]);
   const [assets, setAssets] = useState([]);
@@ -226,7 +228,7 @@ export default function AssetLibraryButton({ kinds = ["image"], onSelect, label 
                         Add to Video Page
                       </button>
                     )}
-                    {(asset.kind === "image" || asset.kind === "video") && (
+                    {canPublish && (asset.kind === "image" || asset.kind === "video") && (
                       <PublishStep
                         mediaUrl={asset.url}
                         mediaType={asset.kind}

@@ -5,7 +5,7 @@ import {
   AppWindow, AudioLines, Bot, ChartColumn, ChevronDown, ChevronsLeft, ChevronsRight, Clapperboard, Download,
   Film, FolderOpen, GraduationCap, Image as ImageIcon, Images, Layers, Mail, Megaphone, MessageSquare, Mic,
   Move, Palette, Pencil, PersonStanding, Phone, Scissors, Send, Sparkles, TrendingUp, UserRound, Users,
-  Video, Wand2, Workflow, Zap,
+  Share2, Video, Wand2, Workflow, Zap,
 } from 'lucide-react';
 import { TAB_BADGES, TAB_LABELS, TAB_GROUPS, groupIdForTab, groupItemIds } from './studioMenuGroups';
 
@@ -20,7 +20,7 @@ export const STUDIO_ICONS = {
   'motion-director': Sparkles, 'motion-control': Move, recast: PersonStanding, lipsync: Mic, audio: AudioLines,
   smartdownloader: Download, clipping: Scissors, edit: Pencil, smartchat: MessageSquare,
   'thumbnail-studio': ImageIcon, smartwarmupai: Mail, 'video-outreach': Send, smartreports: ChartColumn,
-  agentsdr: Users, smartsales: Phone,
+  agentsdr: Users, smartsales: Phone, smartsocial: Share2,
   workflows: Workflow, agents: Bot, 'muapi-studio': Sparkles, apps: AppWindow,
 };
 

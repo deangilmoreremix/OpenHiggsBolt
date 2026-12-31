@@ -12,7 +12,7 @@ vi.mock('../app/api/v1/lib/auth', () => ({ getMuApiKeyFromRequest: (...a: unknow
 import { DELETE, PATCH } from '../app/api/v1/[...slug]/route';
 
 const req = (method: string, body?: unknown) => new NextRequest('http://x/api/v1/social/ext/accounts/42', { method, body: body ? JSON.stringify(body) : undefined, headers: { 'content-type': 'application/json' } });
-const ctx = (slug: string[]) => ({ params: { slug } });
+const ctx = (slug: string[]) => ({ params: Promise.resolve({ slug }) });
 
 beforeEach(() => {
   gate.mockReset(); keyMock.mockReset();

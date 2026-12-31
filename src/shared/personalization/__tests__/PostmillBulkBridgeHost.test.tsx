@@ -12,6 +12,9 @@ import { createRenderBridgeHost } from '../../../../services/postmill/bridge/src
 import { createHostVerifier } from '../../../../services/postmill/bridge/src/verifier'
 import { fakeBuildProjects, fakeExporter, fakeQueueFactory, envelope, startPayload, type FakeProps } from '../../../../services/postmill/bridge/test/helpers'
 
+const durableStarter = vi.hoisted(() => vi.fn((...args: unknown[]) => { void args; return () => {} }))
+vi.mock('../postmillDurableBridge', () => ({ startDurableHostBridge: durableStarter }))
+
 beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519')
@@ -93,12 +96,39 @@ describe('PostmillBulkBridgeHost', () => {
     expect(start).not.toHaveBeenCalled()
   })
 
-  it('hints when no storage key is saved', async () => {
+  it('uses the durable batch-store bridge only when asked, with the same options and the embedder\'s reattach', async () => {
+    durableStarter.mockClear()
+    const reattach = vi.fn(() => null)
+    await mount({ config, loadCatalog: async () => catalog(1), durable: { reattach }, getApiKey: () => 'k' })
+    expect(durableStarter).toHaveBeenCalledTimes(1)
+    const [opts, durable] = durableStarter.mock.calls[0] as unknown as [{ verifier: unknown; masters: unknown[]; getApiKey: () => string | null }, { reattach: unknown }]
+    expect(opts.verifier).toBe(config)
+    expect(opts.masters).toHaveLength(1)
+    expect(opts.getApiKey()).toBe('k')
+    expect(durable.reattach).toBe(reattach)
+    durableStarter.mockClear()
+    await mount({ config, loadCatalog: async () => catalog(1), durable: true })
+    // `durable: true` (the SmartSocial mount): a batch that was running when the page reloaded resumes with no dialog, from the shared store.
+    const defaults = durableStarter.mock.calls[0][1] as { reattach: (m: { origin: string }) => { source: unknown; origin: string } | null; store: unknown }
+    expect(defaults.reattach({ origin: 'https://social.example' })).toEqual({ source: null, origin: 'https://social.example' })
+    expect(defaults.store).toBeTruthy()
+  })
+
+  it('does not ask for a MuAPI key in Free mode: uploads need none', async () => {
     const el = await mount({ config, loadCatalog: async () => catalog(), startBridge: (() => () => {}) as never, getApiKey: () => '' })
+    expect(el.textContent).not.toMatch(/MuAPI key/)
+    expect(el.textContent).not.toMatch(/delivered/)
+    expect(el.textContent).toMatch(/carries on from where it stopped/)
+  })
+
+  it('mentions the MuAPI key only when a paid mode is offered and no key is saved', async () => {
+    const el = await mount({ config, loadCatalog: async () => catalog(), startBridge: (() => () => {}) as never, getApiKey: () => '', generation: { catalog: { models: () => [], get: () => null } as never, provider: null } })
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    expect(el.textContent).toMatch(/Free videos need no key/)
     expect(el.textContent).toMatch(/MuAPI key/)
   })
 
-  it('with no test seam it starts the persistent bridge (durable batch store) on the window, and removes its listener on unmount', async () => {
+  it('with no test seam it starts the in-memory bridge on the window, and removes its listener on unmount', async () => {
     const added: string[] = []; const removed: string[] = []
     const add = window.addEventListener.bind(window); const remove = window.removeEventListener.bind(window)
     window.addEventListener = ((t: string, fn: EventListenerOrEventListenerObject, o?: unknown) => { if (t === 'message') added.push(t); return add(t, fn, o as never) }) as typeof window.addEventListener
@@ -126,15 +156,21 @@ describe('PostmillBulkBridgeHost', () => {
 
 describe('createTokenIssuer', () => {
   const ok = (body: unknown) => vi.fn(async () => ({ ok: true, status: 200, json: async () => body }) as never)
-  it('posts only appId, origin and batchId, authenticated as the session, and returns only token and expiry', async () => {
-    const fetchImpl = ok({ token: 'tok', expiresAt: 123, spend: { approved: true, maxJobs: 9, maxSpendUsd: 9 } })
+  it('posts only appId, origin and batchId (and no spend unless the person approved limits), authenticated as the session; returns token, expiry and the SERVER-granted spend', async () => {
+    const fetchImpl = ok({ token: 'tok', expiresAt: 123, spend: { approved: true, maxJobs: 9, maxSpendUsd: 9 }, extra: 'dropped' })
     const issue = createTokenIssuer({ endpoint: '/e', getSessionToken: async () => 'clerk-jwt', fetchImpl })
     const issued = await issue({ appId: 'go', origin: POSTMILL, batchId: 'batch_0123456789', ...{ userId: 'user_evil', scope: ['generate'] } } as never)
-    expect(issued).toEqual({ token: 'tok', expiresAt: 123 })
+    expect(issued).toEqual({ token: 'tok', expiresAt: 123, spend: { approved: true, maxJobs: 9, maxSpendUsd: 9 } })
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('/e')
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer clerk-jwt')
     expect(JSON.parse(init.body as string)).toEqual({ appId: 'go', origin: POSTMILL, batchId: 'batch_0123456789' })
+  })
+  it('sends the approved limits as a request, and drops a malformed spend from the answer', async () => {
+    const fetchImpl = ok({ token: 'tok', expiresAt: 123, spend: { approved: true, maxJobs: -1, maxSpendUsd: 5 } })
+    const issued = await createTokenIssuer({ endpoint: '/e', fetchImpl, getSpend: () => ({ maxJobs: 4, maxSpendUsd: 2 }) })({ appId: 'go', origin: POSTMILL, batchId: 'batch_0123456789' })
+    expect(issued).toEqual({ token: 'tok', expiresAt: 123 })
+    expect(JSON.parse(((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1]).body as string)).toEqual({ appId: 'go', origin: POSTMILL, batchId: 'batch_0123456789', spend: { maxJobs: 4, maxSpendUsd: 2 } })
   })
   it('throws on a refusal or a malformed answer (the bridge then tells Postmill the token is unavailable)', async () => {
     const req = { appId: 'go', origin: POSTMILL, batchId: 'batch_0123456789' } as const

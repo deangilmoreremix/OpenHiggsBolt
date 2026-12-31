@@ -14,8 +14,12 @@
  *        batchId  the id Postmill chose for this dialog session (it is in every bridge message, so the token must carry the
  *                 same one). Format-checked only.
  *   4. Returns `{ token, expiresAt }`: an Ed25519 compact JWT (services/postmill/bridge/src/token.ts) valid for 10 minutes (the
- *      bridge refuses anything over 15) with scope ['render'] ONLY. `generate` and a `spend` claim need a server-side spend
- *      record, which does not exist yet, so this never issues them whatever the request says.
+ *      bridge refuses anything over 15) with scope ['render'] ONLY, unless paid generation is switched on (next point).
+ *   5. Hybrid / Full AI: the body may also carry `spend: { maxJobs, maxSpendUsd }`, the limits the person approved in SmartVideo for
+ *      ONE batch. It is honoured only when the operator set POSTMILL_BRIDGE_PAID_GENERATION=1 with both ceilings
+ *      (services/postmill/bridge/src/spendPolicy.ts); then the token gets scope ['render', 'generate'] and a `spend` claim equal to the
+ *      request clamped to the ceilings (echoed as `spend` in the response). Otherwise it is ignored and the token is render-only.
+ *      The ceilings bound each batch; there is NO per-account running total (that needs a server-side spend record, which does not exist).
  *
  * Environment (server only):
  *   POSTMILL_BRIDGE_PRIVATE_KEY  Ed25519 private key, PKCS8 PEM (newlines may be written as \n). NOT the SSO key: its public
@@ -29,11 +33,17 @@ import { randomBytes } from 'node:crypto'
 import { hasPostmillAccess, postmillOrigin } from '../../../netlify/functions/postmill-session.mjs'
 import { BRIDGE_AUDIENCE, normalizeOrigin, type BridgeAppId } from '../../../services/postmill/bridge/src/protocol'
 import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken, type BridgeScope } from '../../../services/postmill/bridge/src/token'
+import { grantSpend } from '../../../services/postmill/bridge/src/spendPolicy'
+import { createPostgrestLedgerStore, createSpendLedger, ledgerCapsFromEnv, type SpendLedger } from '../../../services/postmill/host-core/src/spendLedger'
+import { postgrestConfigFromEnv } from '../../../services/postmill/host-core/src/postgrestStore'
+import { createAgentSweeperFromEnv } from '../../../services/postmill/host-core/src/config'
+import type { AgentReservationSweeper } from '../../../services/postmill/host-core/src/agentReservations'
+import { handleSettleRequest } from '../../../services/postmill/host-core/src/bridgeSettle'
 
 /** This host's id in the bridge. The other app ('smartvid') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID: BridgeAppId = 'go'
 export const BRIDGE_TOKEN_TTL_SEC = 600
-/** The only scope ever issued. `generate` needs a spend record that does not exist yet. */
+/** The scope every token gets. `generate` is added only with a granted spend authorization (see the header, point 5). */
 export const ISSUED_SCOPES: readonly BridgeScope[] = Object.freeze(['render'] as BridgeScope[])
 const BATCH_ID = /^[A-Za-z0-9_-]{8,64}$/
 const MAX_BODY_BYTES = 2048
@@ -48,6 +58,37 @@ export interface BridgeTokenDeps {
   getPublicMetadata: () => Promise<Record<string, unknown> | null | undefined>
   env?: Env
   now?: () => number
+  /**
+   * The per-account running spend total (daily and monthly caps per customer, migration 0005). A paid grant reserves its maximum here BEFORE a
+   * spend claim is signed. Default: built from POSTMILL_SPEND_*_CAP_USD + SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY; null/none = paid grants refused.
+   */
+  getLedger?: () => SpendLedger | null
+  /**
+   * Release-on-read of this customer's expired or abandoned AI-agent reservations (host-core/src/agentReservations.ts), run before a paid grant is
+   * reserved so an old unused one is not what makes a new batch pass a cap. Best effort: it never blocks a token. Default: built from the
+   * environment (null unless POSTMILL_AGENT_PAID_GENERATION=1).
+   */
+  getSweeper?: (ledger: SpendLedger) => AgentReservationSweeper | null
+}
+
+let cachedSweeper: AgentReservationSweeper | null | undefined
+function defaultSweeper(env: Env, ledger: SpendLedger): AgentReservationSweeper | null {
+  if (env !== process.env) return createAgentSweeperFromEnv(env, ledger)
+  if (cachedSweeper === undefined) cachedSweeper = createAgentSweeperFromEnv(env, ledger)
+  return cachedSweeper
+}
+
+let cachedLedger: SpendLedger | null | undefined
+function defaultLedger(env: Env): SpendLedger | null {
+  if (env !== process.env) {
+    const caps = ledgerCapsFromEnv(env)
+    return caps ? createSpendLedger({ store: createPostgrestLedgerStore(postgrestConfigFromEnv(env)), caps }) : null
+  }
+  if (cachedLedger === undefined) {
+    const caps = ledgerCapsFromEnv(env)
+    cachedLedger = caps ? createSpendLedger({ store: createPostgrestLedgerStore(postgrestConfigFromEnv(env)), caps }) : null
+  }
+  return cachedLedger
 }
 
 const reply = (status: number, body: unknown) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -120,20 +161,48 @@ export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDe
 
   const body = await readBody(req)
   if (!body) return reply(400, { error: 'bad_request' })
+  if (body.release !== undefined) {
+    const out = await handleSettleRequest(userId, body.release, () => (deps.getLedger ? deps.getLedger() : defaultLedger(env)))
+    return reply(out.status, out.body)
+  }
   if (body.appId !== BRIDGE_APP_ID) return reply(400, { error: 'wrong_app' })
   if (typeof body.origin !== 'string' || !origins.includes(body.origin)) return reply(403, { error: 'origin_not_allowed' })
   if (typeof body.batchId !== 'string' || !BATCH_ID.test(body.batchId)) return reply(400, { error: 'bad_batch_id' })
 
   const iat = Math.floor(now() / 1000)
   const exp = iat + BRIDGE_TOKEN_TTL_SEC
+  const jti = randomBytes(16).toString('hex')
+  // The authorization id is the token id, so one batch's spend is traceable to one token.
+  let spend = grantSpend(env, body.spend, jti)
+  let spendRefused: string | undefined
+  let reservedIn: SpendLedger | null = null
+  if (spend) {
+    // The running total comes first: a spend claim is signed only after its maximum fits this customer's daily and monthly caps.
+    let ledger: SpendLedger | null = null
+    try { ledger = deps.getLedger ? deps.getLedger() : defaultLedger(env) } catch (err) { console.error('[postmill-bridge-token] ledger not available:', err instanceof Error ? err.message : 'error') }
+    if (!ledger) { spend = null; spendRefused = 'ledger_not_configured' } else {
+      try {
+        try { await (deps.getSweeper ? deps.getSweeper(ledger) : defaultSweeper(env, ledger))?.sweep(userId) } catch (err) { console.error('[postmill-bridge-token] reservation sweep skipped:', err instanceof Error ? err.message : 'error') }
+        const r = await ledger.reserve({ userId, ref: `bridge:${jti}`, amountUsd: spend.maxSpendUsd, source: 'bridge' })
+        if (!r.ok) { spend = null; spendRefused = r.code } else reservedIn = ledger
+      } catch (err) {
+        console.error('[postmill-bridge-token] ledger error:', err instanceof Error ? err.message : 'error')
+        spend = null
+        spendRefused = 'ledger_unavailable'
+      }
+    }
+  }
   try {
     const token = await signBridgeToken(signingKey(key), {
-      iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti: randomBytes(16).toString('hex'),
-      batchId: body.batchId, origin: body.origin, scope: [...ISSUED_SCOPES], sub: userId,
+      iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti,
+      batchId: body.batchId, origin: body.origin, scope: spend ? [...ISSUED_SCOPES, 'generate'] : [...ISSUED_SCOPES], sub: userId,
+      ...(spend ? { spend } : {}),
     })
-    return reply(200, { token, expiresAt: exp * 1000 })
+    return reply(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}), ...(spendRefused ? { spendRefused } : {}) })
   } catch (err) {
     console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err instanceof Error ? err.message : 'sign failed')
+    // No token left the server, so nothing can spend against the reservation: give it back whole.
+    if (spend && reservedIn) await reservedIn.release(userId, `bridge:${jti}`).catch(() => false)
     return reply(503, { error: 'not_configured' })
   }
 }

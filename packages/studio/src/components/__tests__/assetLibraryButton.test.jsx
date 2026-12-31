@@ -16,7 +16,7 @@ vi.mock("../../lib/assetStore.js", () => ({
 }));
 
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
-import { SocialPublishProvider } from "../../../../../components/SocialPublishProvider";
+import { SocialPublishProvider, SocialPublishContext } from "../../../../../components/SocialPublishProvider";
 
 // The library popover renders PublishStep, which needs the provider the app shell mounts.
 const withPublish = ({ children }) => <SocialPublishProvider apiKey={null}>{children}</SocialPublishProvider>;
@@ -69,5 +69,20 @@ describe("AssetLibraryButton", () => {
     rerender(<AssetLibraryButton kinds={["video"]} onSelect={() => {}} />);
     await waitFor(() => expect(listAssets).toHaveBeenLastCalledWith({ kind: "video" }));
     listAssets.mockImplementation(async () => assets);
+  });
+  it("opens without the shell's publish provider, and offers Post to social only inside it", async () => {
+    render(<AssetLibraryButton kinds={["image"]} onSelect={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    await screen.findByRole("button", { name: "Use b.png" });
+    expect(screen.queryByText("Post to social")).toBeNull();
+    cleanup();
+    render(
+      <SocialPublishContext.Provider value={{ openPublish: () => {} }}>
+        <AssetLibraryButton kinds={["image"]} onSelect={() => {}} />
+      </SocialPublishContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    await screen.findByRole("button", { name: "Use b.png" });
+    expect(screen.getAllByText("Post to social").length).toBeGreaterThan(0);
   });
 });

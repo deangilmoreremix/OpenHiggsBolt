@@ -31,8 +31,9 @@ function retryAfterHeaders(res: Response): HeadersInit | undefined {
   return value ? { 'Retry-After': value } : undefined
 }
 
-export async function GET(req: NextRequest, { params }: { params: { slug: string[] } }) {
-  const path = '/' + (params.slug || []).join('/')
+export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string[] }> }) {
+  const { slug } = await params
+  const path = '/' + (slug || []).join('/')
 
   if (isGenerationGet(path) && !isDevBypass(req)) {
     const entitlementCheck = await requireApiEntitlement(ENTITLEMENTS.SMARTVIDEO_GO);
@@ -70,8 +71,9 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
   }
 }
 
-export async function POST(req: NextRequest, { params }: { params: { slug: string[] } }) {
-  const path = '/' + (params.slug || []).join('/')
+export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string[] }> }) {
+  const { slug } = await params
+  const path = '/' + (slug || []).join('/')
 
   if (!isDevBypass(req)) {
     const entitlementCheck = await requireApiEntitlement(ENTITLEMENTS.SMARTVIDEO_GO);
@@ -126,8 +128,9 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
  */
 const ACCOUNT_MGMT = /^\/social\/(ext\/)?accounts\/[A-Za-z0-9_-]+$/
 
-async function forwardAccountMgmt(req: NextRequest, params: { slug: string[] }, method: 'DELETE' | 'PATCH') {
-  const path = '/' + (params.slug || []).join('/')
+async function forwardAccountMgmt(req: NextRequest, params: Promise<{ slug: string[] }>, method: 'DELETE' | 'PATCH') {
+  const { slug } = await params
+  const path = '/' + (slug || []).join('/')
   if (!ACCOUNT_MGMT.test(path)) {
     return NextResponse.json({ error: 'Method not allowed' }, { status: 405 })
   }
@@ -164,10 +167,10 @@ async function forwardAccountMgmt(req: NextRequest, params: { slug: string[] }, 
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { slug: string[] } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ slug: string[] }> }) {
   return forwardAccountMgmt(req, params, 'DELETE')
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { slug: string[] } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ slug: string[] }> }) {
   return forwardAccountMgmt(req, params, 'PATCH')
 }
