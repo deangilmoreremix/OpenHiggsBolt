@@ -1,0 +1,94 @@
+{
+  "version": "1.0",
+  "output_path": "public/vsl/smartvideo-go-vsl-v3.8.mp4",
+  "status": "revise",
+  "checks": {
+    "technical_probe": {
+      "valid_container": true,
+      "duration_seconds": 986.36,
+      "resolution": "1280x720",
+      "fps": 25,
+      "has_audio": true,
+      "codec": "h264+aac",
+      "file_size_bytes": 45544397,
+      "issues": []
+    },
+    "visual_spotcheck": {
+      "frames_sampled": 14,
+      "frame_paths": [
+        "frame_2_0s.jpg",
+        "frame_30_0s.jpg",
+        "frame_60_0s.jpg",
+        "frame_120_0s.jpg",
+        "frame_200_0s.jpg",
+        "frame_300_0s.jpg",
+        "frame_400_0s.jpg",
+        "frame_500_0s.jpg",
+        "frame_600_0s.jpg",
+        "frame_700_0s.jpg",
+        "frame_800_0s.jpg",
+        "frame_900_0s.jpg",
+        "frame_960_0s.jpg",
+        "frame_985_0s.jpg"
+      ],
+      "black_frames_detected": false,
+      "broken_overlays": false,
+      "missing_assets": false,
+      "unreadable_text": false,
+      "issues": [
+        "scene_detect (ffmpeg mode, threshold 0.3) found 88 scenes; shortest 0.52 s, longest 105.6 s (a long screen recording). Changed windows (balance masks, white-flash holds, '&amp;', the two replaced b-roll clips, the ending) were also checked frame by frame, and the full file was re-scanned for the unmasked balance pill and row: 0 matches."
+      ]
+    },
+    "audio_spotcheck": {
+      "narration_present": true,
+      "music_present": false,
+      "unexpected_silence": false,
+      "clipping_detected": false,
+      "mix_intelligible": true,
+      "issues": [
+        "Integrated loudness -17.3 LUFS, loudness range 3.7 LU, 120 s blocks between -16.7 and -18.7 LUFS. Sample peak -1.3 dBFS, true peak -1.0 dBFS after a 3 dB dip at 163.1 to 163.4 s (the AAC encode of v3.6 to v3.8 had overshot to +0.1 dBFS there). No silence of 1.5 s or longer. Two lines re-voiced in Kokoro (6:27 and 16:24), same voice."
+      ]
+    },
+    "promise_preservation": {
+      "delivery_promise_honored": true,
+      "renderer_family_used": "screen recording with narration, generated b-roll and text cards",
+      "render_runtime_used": "ffmpeg",
+      "runtime_swap_detected": true,
+      "runtime_swap_check": "detected - brief locked Remotion; ffmpeg ran; no logged decision approving the swap",
+      "silent_downgrade_detected": false,
+      "issues": [
+        "Render runtime swap: the approved brief locked Remotion, the final was assembled and encoded with ffmpeg (edit of existing footage plus audio, no motion-graphics composition), and no decision was logged to approve the change. Needs the owner's approval, then a render_runtime_selection decision."
+      ]
+    },
+    "subtitle_check": {
+      "subtitles_expected": true,
+      "subtitles_present": true,
+      "coverage_ratio": 0.81,
+      "timing_drift_detected": false,
+      "issues": [
+        "English captions now ship as public/vsl/smartvideo-go-vsl-v3.8.vtt (289 cues, off by default, wired through VslVideo.captionsSrc). Cues come from a Whisper pass over this exact audio, with product names corrected by hand (SmartVideo GO, SmartWarmupAI, SmartDownloader, GO Viral, MuAPI, Kreindler), so timing drift is nil by construction; they were not proofread against the script line by line."
+      ]
+    }
+  },
+  "issues_found": [
+    "Render runtime swap: the approved brief locked Remotion, the final was assembled and encoded with ffmpeg (edit of existing footage plus audio, no motion-graphics composition), and no decision was logged to approve the change. Needs the owner's approval, then a render_runtime_selection decision.",
+    "Screen content still contradicts or fails the narration in places (details and fixes: docs/vsl/v2/v38-fixes.md): empty Personalize screen at 4:40, bakery image under the AI Influencer line, Cinema astronaut result never shown, black player 4:00 to 4:22, repeated BOSS FIGHT thumbnail and body-swap result, about 90 s of text-only cards.",
+    "The personalization demo (about 177-402 s) uses a real law firm (Kreindler & Kreindler LLP, with phone numbers and website) and an A380 clip with legible airline livery; third-party logos appear in several scenes. Owner's call.",
+    "Template count is inconsistent on screen (137 designs, '142 TEMPLATES' caption, '151' caption) and the true number is unverified.",
+    "No music bed (narration only). Not an error unless music was intended."
+  ],
+  "recommended_action": "present_to_user",
+  "metadata": {
+    "reviewed_with": [
+      "visual_qa (probe, review, audio_levels)",
+      "audio_probe",
+      "scene_detect",
+      "frame_sampler and transcriber (three full watch-throughs of v3.6, v3.7 and main, earlier)",
+      "source_media_review (193 history clips, earlier)"
+    ],
+    "also_ran": "ffmpeg silencedetect, blackdetect, ebur128, per-0.5 s peak scan, template re-scan of the whole file for masked balances, Whisper read-back of the re-voiced windows",
+    "not_applicable": "atelier composition checks (not an atelier render)",
+    "reviewer_skill": "checks applied by hand from skills/meta/reviewer.md; the reviewer skill itself was not run as an agent",
+    "status_reason": "status stays revise only because of the unapproved runtime swap and the open screen-content items; the technical, audio, caption and b-roll checks pass"
+  }
+}

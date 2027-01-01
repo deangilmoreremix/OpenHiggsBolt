@@ -98,5 +98,13 @@ describe('VslPlayer', () => {
     const { container } = render(<VslPlayer vsl={VSL_V38} sectionId="vsl-v38" />);
     expect(container.querySelector('video')!.getAttribute('poster')).toBe(VSL_V38.posterSrc);
     expect(container.querySelectorAll('ol > li')).toHaveLength(VSL_V38.chapters.length);
+    const track = container.querySelector('video track');
+    expect(track?.getAttribute('src')).toBe('/vsl/smartvideo-go-vsl-v3.8.vtt');
+    expect(track?.getAttribute('kind')).toBe('captions');
+  });
+
+  it('adds no captions track to videos without a caption file', () => {
+    const { container } = render(<VslPlayer />);
+    expect(container.querySelector('video track')).toBeNull();
   });
 });

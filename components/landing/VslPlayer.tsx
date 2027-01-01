@@ -72,6 +72,9 @@ export default function VslPlayer({ vsl = VSL, sectionId = 'vsl' }: { vsl?: VslV
           }}
         >
           <source src={vsl.videoSrc} type="video/mp4" />
+          {vsl.captionsSrc ? (
+            <track kind="captions" src={vsl.captionsSrc} srcLang="en" label="English" />
+          ) : null}
         </video>
         {!playing && (
           <button

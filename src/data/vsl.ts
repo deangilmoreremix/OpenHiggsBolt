@@ -12,6 +12,8 @@ export type VslVideo = {
   seconds: number;
   chapters: VslChapter[];
   extraNote?: string;
+  /** Optional English captions (WebVTT) offered in the player's captions menu, off by default. */
+  captionsSrc?: string;
 };
 
 /**
@@ -69,5 +71,6 @@ export const VSL_V38: VslVideo = {
   posterSrc: '/vsl/smartvideo-go-vsl-v3.8.jpg',
   seconds: dataV38.seconds as number,
   chapters: dataV38.chapters as VslChapter[],
+  captionsSrc: '/vsl/smartvideo-go-vsl-v3.8.vtt',
   extraNote: 'The cutaway scenes are AI-generated MuAPI footage that illustrates each line.',
 };
