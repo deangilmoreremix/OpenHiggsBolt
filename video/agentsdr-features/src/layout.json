@@ -1,0 +1,1712 @@
+{
+ "analytics": {
+  "remix": {
+   "focus": {
+    "x": 1474.640625,
+    "y": 24,
+    "w": 257.359375,
+    "h": 36
+   },
+   "focusText": "Last 7 days\u00b7 26 Dec \u2013 1 Jan",
+   "path": "/analytics",
+   "dark": true,
+   "brand": "remix",
+   "text": 3856,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1474.640625,
+    "y": 24,
+    "w": 257.359375,
+    "h": 36
+   },
+   "focusText": "Last 7 days\u00b7 26 Dec \u2013 1 Jan",
+   "path": "/analytics",
+   "dark": true,
+   "brand": "ohb",
+   "text": 3856,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  }
+ },
+ "crm-actions": {
+  "remix": {
+   "focus": {
+    "x": 1676.84375,
+    "y": 24,
+    "w": 99.15625,
+    "h": 36
+   },
+   "focusText": "Refresh",
+   "path": "/crm/actions",
+   "dark": true,
+   "brand": "remix",
+   "text": 6385,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1676.84375,
+    "y": 24,
+    "w": 99.15625,
+    "h": 36
+   },
+   "focusText": "Refresh",
+   "path": "/crm/actions",
+   "dark": true,
+   "brand": "ohb",
+   "text": 6385,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  }
+ },
+ "crm-pipeline": {
+  "remix": {
+   "focus": {
+    "x": 1667.65625,
+    "y": 28,
+    "w": 108.34375,
+    "h": 32
+   },
+   "focusText": "Customize",
+   "path": "/crm/pipeline",
+   "dark": true,
+   "brand": "remix",
+   "text": 8225,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1667.65625,
+    "y": 28,
+    "w": 108.34375,
+    "h": 32
+   },
+   "focusText": "Customize",
+   "path": "/crm/pipeline",
+   "dark": true,
+   "brand": "ohb",
+   "text": 8225,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  }
+ },
+ "leads": {
+  "remix": {
+   "focus": {
+    "x": 1630.71875,
+    "y": 180,
+    "w": 81.28125,
+    "h": 36
+   },
+   "focusText": "Filter",
+   "path": "/leads",
+   "dark": true,
+   "brand": "remix",
+   "text": 3574,
+   "help": {
+    "x": 1604,
+    "y": 798,
+    "w": 300,
+    "h": 154
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1634.84375,
+    "y": 24,
+    "w": 141.15625,
+    "h": 36
+   },
+   "focusText": "Import people",
+   "path": "/leads",
+   "dark": true,
+   "brand": "ohb",
+   "text": 3574,
+   "help": {
+    "x": 1604,
+    "y": 798,
+    "w": 300,
+    "h": 154
+   }
+  }
+ },
+ "crm-meetings": {
+  "remix": {
+   "focus": {
+    "x": 684,
+    "y": 198,
+    "w": 128,
+    "h": 32
+   },
+   "focusText": "Anyone",
+   "path": "/crm/meetings",
+   "dark": true,
+   "brand": "remix",
+   "text": 587,
+   "help": {
+    "x": 1604,
+    "y": 798,
+    "w": 300,
+    "h": 154
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 684,
+    "y": 198,
+    "w": 128,
+    "h": 32
+   },
+   "focusText": "Anyone",
+   "path": "/crm/meetings",
+   "dark": true,
+   "brand": "ohb",
+   "text": 587,
+   "help": {
+    "x": 1604,
+    "y": 798,
+    "w": 300,
+    "h": 154
+   }
+  }
+ },
+ "crm-sequences": {
+  "remix": {
+   "focus": {
+    "x": 1615.15625,
+    "y": 24,
+    "w": 160.84375,
+    "h": 36
+   },
+   "focusText": "Create sequence",
+   "path": "/crm/sequences",
+   "dark": true,
+   "brand": "remix",
+   "text": 4574,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1614.0625,
+    "y": 24,
+    "w": 161.9375,
+    "h": 36
+   },
+   "focusText": "Create sequence",
+   "path": "/crm/sequences",
+   "dark": true,
+   "brand": "ohb",
+   "text": 4574,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  }
+ },
+ "outreach-campaigns": {
+  "remix": {
+   "focus": {
+    "x": 947.359375,
+    "y": 322,
+    "w": 111.328125,
+    "h": 28
+   },
+   "focusText": "All5",
+   "path": "/outreach/campaigns",
+   "dark": true,
+   "brand": "remix",
+   "text": 1129,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 947.359375,
+    "y": 322,
+    "w": 111.328125,
+    "h": 28
+   },
+   "focusText": "All5",
+   "path": "/outreach/campaigns",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1129,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  }
+ },
+ "outreach-inbox": {
+  "remix": {
+   "focus": {
+    "x": 546.71875,
+    "y": 109,
+    "w": 81.28125,
+    "h": 36
+   },
+   "focusText": "Filter",
+   "path": "/outreach/inbox",
+   "dark": true,
+   "brand": "remix",
+   "text": 6452,
+   "help": {
+    "x": 1604,
+    "y": 798,
+    "w": 300,
+    "h": 154
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 546.71875,
+    "y": 109,
+    "w": 81.28125,
+    "h": 36
+   },
+   "focusText": "Filter",
+   "path": "/outreach/inbox",
+   "dark": true,
+   "brand": "ohb",
+   "text": 6452,
+   "help": {
+    "x": 1604,
+    "y": 798,
+    "w": 300,
+    "h": 154
+   }
+  }
+ },
+ "outreach-tasks": {
+  "remix": {
+   "focus": {
+    "x": 1778.578125,
+    "y": 50,
+    "w": 109.421875,
+    "h": 36
+   },
+   "focusText": "New task",
+   "path": "/outreach/tasks",
+   "dark": true,
+   "brand": "remix",
+   "text": 1999,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1777.984375,
+    "y": 50,
+    "w": 110.015625,
+    "h": 36
+   },
+   "focusText": "New task",
+   "path": "/outreach/tasks",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1999,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  }
+ },
+ "linkedin-campaigns": {
+  "remix": {
+   "focus": {
+    "x": 1279.34375,
+    "y": 322,
+    "w": 88.21875,
+    "h": 28
+   },
+   "focusText": "All3",
+   "path": "/linkedin/campaigns",
+   "dark": true,
+   "brand": "remix",
+   "text": 1146,
+   "help": {
+    "x": 1604,
+    "y": 798,
+    "w": 300,
+    "h": 154
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1279.34375,
+    "y": 322,
+    "w": 88.21875,
+    "h": 28
+   },
+   "focusText": "All3",
+   "path": "/linkedin/campaigns",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1146,
+   "help": {
+    "x": 1604,
+    "y": 798,
+    "w": 300,
+    "h": 154
+   }
+  }
+ },
+ "linkedin-messages": {
+  "remix": {
+   "focus": {
+    "x": 546.71875,
+    "y": 109,
+    "w": 81.28125,
+    "h": 36
+   },
+   "focusText": "Filter",
+   "path": "/linkedin/messages",
+   "dark": true,
+   "brand": "remix",
+   "text": 1899,
+   "help": {
+    "x": 1604,
+    "y": 846,
+    "w": 300,
+    "h": 106
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 546.71875,
+    "y": 109,
+    "w": 81.28125,
+    "h": 36
+   },
+   "focusText": "Filter",
+   "path": "/linkedin/messages",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1899,
+   "help": {
+    "x": 1604,
+    "y": 846,
+    "w": 300,
+    "h": 106
+   }
+  }
+ },
+ "linkedin-search": {
+  "remix": {
+   "focus": {
+    "x": 1681.421875,
+    "y": 24,
+    "w": 126.578125,
+    "h": 36
+   },
+   "focusText": "New search",
+   "path": "/linkedin/search",
+   "dark": true,
+   "brand": "remix",
+   "text": 647,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1680.734375,
+    "y": 24,
+    "w": 127.265625,
+    "h": 36
+   },
+   "focusText": "New search",
+   "path": "/linkedin/search",
+   "dark": true,
+   "brand": "ohb",
+   "text": 647,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  }
+ },
+ "whatsapp-campaigns": {
+  "remix": {
+   "focus": {
+    "x": 1279.34375,
+    "y": 342,
+    "w": 88.21875,
+    "h": 28
+   },
+   "focusText": "All2",
+   "path": "/whatsapp/campaigns",
+   "dark": true,
+   "brand": "remix",
+   "text": 848,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1279.34375,
+    "y": 342,
+    "w": 88.21875,
+    "h": 28
+   },
+   "focusText": "All2",
+   "path": "/whatsapp/campaigns",
+   "dark": true,
+   "brand": "ohb",
+   "text": 848,
+   "help": {
+    "x": 1604,
+    "y": 814,
+    "w": 300,
+    "h": 138
+   }
+  }
+ },
+ "calling-campaigns": {
+  "remix": {
+   "focus": {
+    "x": 1443.578125,
+    "y": 116,
+    "w": 172.3125,
+    "h": 36
+   },
+   "focusText": "New rep campaign",
+   "path": "/calling/campaigns",
+   "dark": true,
+   "brand": "remix",
+   "text": 541,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1442.546875,
+    "y": 116,
+    "w": 172.3125,
+    "h": 36
+   },
+   "focusText": "New rep campaign",
+   "path": "/calling/campaigns",
+   "dark": true,
+   "brand": "ohb",
+   "text": 541,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "calling-messages": {
+  "remix": {
+   "focus": {
+    "x": 546.71875,
+    "y": 109,
+    "w": 81.28125,
+    "h": 36
+   },
+   "focusText": "Filter",
+   "path": "/calling/messages",
+   "dark": true,
+   "brand": "remix",
+   "text": 8688,
+   "help": {
+    "x": 1634.375,
+    "y": 862,
+    "w": 269.625,
+    "h": 90
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 546.71875,
+    "y": 109,
+    "w": 81.28125,
+    "h": 36
+   },
+   "focusText": "Filter",
+   "path": "/calling/messages",
+   "dark": true,
+   "brand": "ohb",
+   "text": 8688,
+   "help": {
+    "x": 1634.375,
+    "y": 862,
+    "w": 269.625,
+    "h": 90
+   }
+  }
+ },
+ "tables": {
+  "remix": {
+   "focus": {
+    "x": 1674.0625,
+    "y": 24,
+    "w": 101.9375,
+    "h": 36
+   },
+   "focusText": "New",
+   "path": "/tables",
+   "dark": true,
+   "brand": "remix",
+   "text": 602,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1673.796875,
+    "y": 24,
+    "w": 102.203125,
+    "h": 36
+   },
+   "focusText": "New",
+   "path": "/tables",
+   "dark": true,
+   "brand": "ohb",
+   "text": 602,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "domains": {
+  "remix": {
+   "focus": {
+    "x": 1764.40625,
+    "y": 20,
+    "w": 131.59375,
+    "h": 36
+   },
+   "focusText": "Export CSV",
+   "path": "/domains",
+   "dark": true,
+   "brand": "remix",
+   "text": 2370,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1764.40625,
+    "y": 20,
+    "w": 131.59375,
+    "h": 36
+   },
+   "focusText": "Export CSV",
+   "path": "/domains",
+   "dark": true,
+   "brand": "ohb",
+   "text": 2370,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "campaigns": {
+  "remix": {
+   "focus": {
+    "x": 1815.78125,
+    "y": 108,
+    "w": 63.21875,
+    "h": 32
+   },
+   "focusText": "Delete",
+   "path": "/campaigns",
+   "dark": true,
+   "brand": "remix",
+   "text": 1018,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1815.78125,
+    "y": 108,
+    "w": 63.21875,
+    "h": 32
+   },
+   "focusText": "Delete",
+   "path": "/campaigns",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1018,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "linkedin-connections": {
+  "remix": {
+   "focus": {
+    "x": 380,
+    "y": 214,
+    "w": 1416,
+    "h": 64
+   },
+   "focusText": "Wei RasmussenHead of Growth at WPPLeadVP",
+   "path": "/linkedin/connections",
+   "dark": true,
+   "brand": "remix",
+   "text": 1272,
+   "help": {
+    "x": 1604,
+    "y": 846,
+    "w": 300,
+    "h": 106
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 380,
+    "y": 214,
+    "w": 1416,
+    "h": 64
+   },
+   "focusText": "Wei RasmussenHead of Growth at WPPLeadVP",
+   "path": "/linkedin/connections",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1272,
+   "help": {
+    "x": 1604,
+    "y": 846,
+    "w": 300,
+    "h": 106
+   }
+  }
+ },
+ "linkedin-jobs": {
+  "remix": {
+   "focus": null,
+   "focusText": "",
+   "path": "/linkedin/jobs",
+   "dark": true,
+   "brand": "remix",
+   "text": 86,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": null,
+   "focusText": "",
+   "path": "/linkedin/jobs",
+   "dark": true,
+   "brand": "ohb",
+   "text": 86,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "linkedin-webhooks": {
+  "remix": {
+   "focus": {
+    "x": 380,
+    "y": 214,
+    "w": 1416,
+    "h": 64
+   },
+   "focusText": "Wei RasmussenNo messagenew_relationOKPri",
+   "path": "/linkedin/webhooks",
+   "dark": true,
+   "brand": "remix",
+   "text": 1232,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 380,
+    "y": 214,
+    "w": 1416,
+    "h": 64
+   },
+   "focusText": "Wei RasmussenNo messagenew_relationOKPri",
+   "path": "/linkedin/webhooks",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1232,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-organization": {
+  "remix": {
+   "focus": {
+    "x": 1184,
+    "y": 692,
+    "w": 320,
+    "h": 36
+   },
+   "focusText": "America/New_York",
+   "path": "/settings/organization",
+   "dark": true,
+   "brand": "remix",
+   "text": 1222,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 784,
+    "y": 482,
+    "w": 117.734375,
+    "h": 36
+   },
+   "focusText": "Save changes",
+   "path": "/settings/organization",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1222,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  }
+ },
+ "settings-members": {
+  "remix": {
+   "focus": {
+    "x": 1234.6875,
+    "y": 240,
+    "w": 160,
+    "h": 36
+   },
+   "focusText": "Member",
+   "path": "/settings/members",
+   "dark": true,
+   "brand": "remix",
+   "text": 1235,
+   "help": {
+    "x": 1604,
+    "y": 846,
+    "w": 300,
+    "h": 106
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1233.734375,
+    "y": 240,
+    "w": 160,
+    "h": 36
+   },
+   "focusText": "Member",
+   "path": "/settings/members",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1235,
+   "help": {
+    "x": 1604,
+    "y": 846,
+    "w": 300,
+    "h": 106
+   }
+  }
+ },
+ "settings-teams": {
+  "remix": {
+   "focus": {
+    "x": 1363.921875,
+    "y": 364,
+    "w": 73.640625,
+    "h": 32
+   },
+   "focusText": "Rename",
+   "path": "/settings/teams",
+   "dark": true,
+   "brand": "remix",
+   "text": 1072,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1398.421875,
+    "y": 264,
+    "w": 105.578125,
+    "h": 36
+   },
+   "focusText": "Create team",
+   "path": "/settings/teams",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1072,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  }
+ },
+ "settings-api-keys": {
+  "remix": {
+   "focus": {
+    "x": 760,
+    "y": 52,
+    "w": 82.171875,
+    "h": 28
+   },
+   "focusText": "API keys",
+   "path": "/settings/api-keys",
+   "dark": true,
+   "brand": "remix",
+   "text": 1649,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1408.28125,
+    "y": 324,
+    "w": 95.71875,
+    "h": 36
+   },
+   "focusText": "Create key",
+   "path": "/settings/api-keys",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1649,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  }
+ },
+ "settings-ai-assistants": {
+  "remix": {
+   "focus": {
+    "x": 1449.15625,
+    "y": 390,
+    "w": 54.84375,
+    "h": 32
+   },
+   "focusText": "Copy",
+   "path": "/settings/ai-assistants",
+   "dark": true,
+   "brand": "remix",
+   "text": 1745,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1449.15625,
+    "y": 390,
+    "w": 54.84375,
+    "h": 32
+   },
+   "focusText": "Copy",
+   "path": "/settings/ai-assistants",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1745,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-email-accounts": {
+  "remix": {
+   "focus": {
+    "x": 760,
+    "y": 108,
+    "w": 144.578125,
+    "h": 28
+   },
+   "focusText": "Email accounts",
+   "path": "/settings/email-accounts",
+   "dark": true,
+   "brand": "remix",
+   "text": 1588,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1525.046875,
+    "y": 108,
+    "w": 130.953125,
+    "h": 36
+   },
+   "focusText": "Add mailbox",
+   "path": "/settings/email-accounts",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1588,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-email-connection": {
+  "remix": {
+   "focus": {
+    "x": 1454.9375,
+    "y": 228,
+    "w": 49.0625,
+    "h": 36
+   },
+   "focusText": "Edit",
+   "path": "/settings/email-connection",
+   "dark": true,
+   "brand": "remix",
+   "text": 1266,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1454.9375,
+    "y": 228,
+    "w": 49.0625,
+    "h": 36
+   },
+   "focusText": "Edit",
+   "path": "/settings/email-connection",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1266,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-email-rules": {
+  "remix": {
+   "focus": {
+    "x": 1184,
+    "y": 450,
+    "w": 320,
+    "h": 36
+   },
+   "focusText": "America/New_York",
+   "path": "/settings/email-rules",
+   "dark": true,
+   "brand": "remix",
+   "text": 1736,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1184,
+    "y": 450,
+    "w": 320,
+    "h": 36
+   },
+   "focusText": "America/New_York",
+   "path": "/settings/email-rules",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1736,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  }
+ },
+ "settings-linkedin-accounts": {
+  "remix": {
+   "focus": {
+    "x": 760,
+    "y": 108,
+    "w": 174.03125,
+    "h": 28
+   },
+   "focusText": "LinkedIn accounts",
+   "path": "/settings/linkedin-accounts",
+   "dark": true,
+   "brand": "remix",
+   "text": 1259,
+   "help": {
+    "x": 1604,
+    "y": 846,
+    "w": 300,
+    "h": 106
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1433.390625,
+    "y": 108,
+    "w": 222.609375,
+    "h": 36
+   },
+   "focusText": "Connect LinkedIn account",
+   "path": "/settings/linkedin-accounts",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1259,
+   "help": {
+    "x": 1604,
+    "y": 846,
+    "w": 300,
+    "h": 106
+   }
+  }
+ },
+ "settings-linkedin-connection": {
+  "remix": {
+   "focus": {
+    "x": 1454.9375,
+    "y": 268,
+    "w": 49.0625,
+    "h": 36
+   },
+   "focusText": "Edit",
+   "path": "/settings/linkedin-connection",
+   "dark": true,
+   "brand": "remix",
+   "text": 1275,
+   "help": {
+    "x": 1606.4375,
+    "y": 862,
+    "w": 297.5625,
+    "h": 90
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1454.9375,
+    "y": 268,
+    "w": 49.0625,
+    "h": 36
+   },
+   "focusText": "Edit",
+   "path": "/settings/linkedin-connection",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1275,
+   "help": {
+    "x": 1606.4375,
+    "y": 862,
+    "w": 297.5625,
+    "h": 90
+   }
+  }
+ },
+ "settings-linkedin-rules": {
+  "remix": {
+   "focus": {
+    "x": 1249.265625,
+    "y": 996,
+    "w": 79.265625,
+    "h": 28
+   },
+   "focusText": "Set hours",
+   "path": "/settings/linkedin-rules",
+   "dark": true,
+   "brand": "remix",
+   "text": 2395,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1249.265625,
+    "y": 996,
+    "w": 79.265625,
+    "h": 28
+   },
+   "focusText": "Set hours",
+   "path": "/settings/linkedin-rules",
+   "dark": true,
+   "brand": "ohb",
+   "text": 2395,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  }
+ },
+ "settings-whatsapp-accounts": {
+  "remix": {
+   "focus": {
+    "x": 1435.03125,
+    "y": 228,
+    "w": 81.90625,
+    "h": 32
+   },
+   "focusText": "Relink",
+   "path": "/settings/whatsapp-accounts",
+   "dark": true,
+   "brand": "remix",
+   "text": 1641,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1525.546875,
+    "y": 108,
+    "w": 130.453125,
+    "h": 36
+   },
+   "focusText": "Add number",
+   "path": "/settings/whatsapp-accounts",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1641,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-whatsapp-connection": {
+  "remix": {
+   "focus": {
+    "x": 1454.9375,
+    "y": 328,
+    "w": 49.0625,
+    "h": 36
+   },
+   "focusText": "Edit",
+   "path": "/settings/whatsapp-connection",
+   "dark": true,
+   "brand": "remix",
+   "text": 3761,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1454.9375,
+    "y": 328,
+    "w": 49.0625,
+    "h": 36
+   },
+   "focusText": "Edit",
+   "path": "/settings/whatsapp-connection",
+   "dark": true,
+   "brand": "ohb",
+   "text": 3761,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-whatsapp-rules": {
+  "remix": {
+   "focus": {
+    "x": 1184,
+    "y": 228,
+    "w": 320,
+    "h": 36
+   },
+   "focusText": "America/New_York",
+   "path": "/settings/whatsapp-rules",
+   "dark": true,
+   "brand": "remix",
+   "text": 2781,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1184,
+    "y": 228,
+    "w": 320,
+    "h": 36
+   },
+   "focusText": "America/New_York",
+   "path": "/settings/whatsapp-rules",
+   "dark": true,
+   "brand": "ohb",
+   "text": 2781,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  }
+ },
+ "settings-instructions": {
+  "remix": {
+   "focus": {
+    "x": 1493.046875,
+    "y": 220,
+    "w": 142.953125,
+    "h": 32
+   },
+   "focusText": "Add instruction",
+   "path": "/settings/instructions",
+   "dark": true,
+   "brand": "remix",
+   "text": 881,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1493.046875,
+    "y": 220,
+    "w": 142.953125,
+    "h": 32
+   },
+   "focusText": "Add instruction",
+   "path": "/settings/instructions",
+   "dark": true,
+   "brand": "ohb",
+   "text": 881,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  }
+ },
+ "settings-knowledge": {
+  "remix": {
+   "focus": {
+    "x": 760,
+    "y": 52,
+    "w": 107.40625,
+    "h": 28
+   },
+   "focusText": "Knowledge",
+   "path": "/settings/knowledge",
+   "dark": true,
+   "brand": "remix",
+   "text": 3235,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1509.65625,
+    "y": 52,
+    "w": 146.34375,
+    "h": 36
+   },
+   "focusText": "Add document",
+   "path": "/settings/knowledge",
+   "dark": true,
+   "brand": "ohb",
+   "text": 3235,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-ai": {
+  "remix": {
+   "focus": {
+    "x": 784,
+    "y": 214,
+    "w": 420,
+    "h": 62
+   },
+   "focusText": "Northwind OpenRouterVerified and ready t",
+   "path": "/settings/ai",
+   "dark": true,
+   "brand": "remix",
+   "text": 3194,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 784,
+    "y": 214,
+    "w": 420,
+    "h": 62
+   },
+   "focusText": "Northwind OpenRouterVerified and ready t",
+   "path": "/settings/ai",
+   "dark": true,
+   "brand": "ohb",
+   "text": 3194,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-lead-categories": {
+  "remix": {
+   "focus": {
+    "x": 780,
+    "y": 746,
+    "w": 104.65625,
+    "h": 32
+   },
+   "focusText": "Default113",
+   "path": "/settings/lead-categories",
+   "dark": true,
+   "brand": "remix",
+   "text": 1900,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 780,
+    "y": 354,
+    "w": 56.828125,
+    "h": 36
+   },
+   "focusText": "Save",
+   "path": "/settings/lead-categories",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1900,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  }
+ },
+ "settings-meetings": {
+  "remix": {
+   "focus": {
+    "x": 1525.078125,
+    "y": 848.34375,
+    "w": 110.921875,
+    "h": 32
+   },
+   "focusText": "Sync now",
+   "path": "/settings/meetings",
+   "dark": true,
+   "brand": "remix",
+   "text": 1808,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 784,
+    "y": 752.34375,
+    "w": 56.828125,
+    "h": 36
+   },
+   "focusText": "Save",
+   "path": "/settings/meetings",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1808,
+   "help": {
+    "x": 1604,
+    "y": 830,
+    "w": 300,
+    "h": 122
+   }
+  }
+ },
+ "settings-columns": {
+  "remix": {
+   "focus": {
+    "x": 1368.609375,
+    "y": 210,
+    "w": 176,
+    "h": 36
+   },
+   "focusText": "Text",
+   "path": "/settings/columns",
+   "dark": true,
+   "brand": "remix",
+   "text": 1098,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1367.90625,
+    "y": 210,
+    "w": 176,
+    "h": 36
+   },
+   "focusText": "Text",
+   "path": "/settings/columns",
+   "dark": true,
+   "brand": "ohb",
+   "text": 1098,
+   "help": {
+    "x": 1604,
+    "y": 850,
+    "w": 300,
+    "h": 102
+   }
+  }
+ },
+ "settings-deal-fields": {
+  "remix": {
+   "focus": {
+    "x": 760,
+    "y": 52,
+    "w": 100.71875,
+    "h": 28
+   },
+   "focusText": "Deal fields",
+   "path": "/settings/deal-fields",
+   "dark": true,
+   "brand": "remix",
+   "text": 813,
+   "help": {
+    "x": 1604,
+    "y": 834,
+    "w": 300,
+    "h": 118
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1527.90625,
+    "y": 165,
+    "w": 108.09375,
+    "h": 36
+   },
+   "focusText": "Add field",
+   "path": "/settings/deal-fields",
+   "dark": true,
+   "brand": "ohb",
+   "text": 807,
+   "help": {
+    "x": 1604,
+    "y": 834,
+    "w": 300,
+    "h": 118
+   }
+  }
+ },
+ "settings-appearance": {
+  "remix": {
+   "focus": {
+    "x": 1292,
+    "y": 216,
+    "w": 104,
+    "h": 28
+   },
+   "focusText": "Dark",
+   "path": "/settings/appearance",
+   "dark": true,
+   "brand": "remix",
+   "text": 840,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  },
+  "ohb": {
+   "focus": {
+    "x": 1292,
+    "y": 216,
+    "w": 104,
+    "h": 28
+   },
+   "focusText": "Dark",
+   "path": "/settings/appearance",
+   "dark": true,
+   "brand": "ohb",
+   "text": 840,
+   "help": {
+    "x": 1604,
+    "y": 866,
+    "w": 300,
+    "h": 86
+   }
+  }
+ }
+}

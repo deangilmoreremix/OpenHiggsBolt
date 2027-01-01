@@ -40,6 +40,10 @@ export function renderDemoHtml(page, guideCount, groups = []) {
   add('deeper', 'Go deeper', page.deeperSteps.length && section('deeper', `Using ${d.name} in full`, 'The demo is a short version. These are the full steps in the real studio.',
     `<ol class="sg-steps">${page.deeperSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`));
 
+  const clips = page.featureVideos || [];
+  add('feature-videos', 'Feature videos', clips.length && section('feature-videos', 'Every feature, on video', `${clips.length} short videos made from real screens with sample data. They have sound effects and no narration.`,
+    `<div class="sg-grid">${clips.map((f) => `<div class="sg-card"><video controls preload="none" playsinline poster="${esc(f.posterSrc)}" src="${esc(f.videoSrc)}" aria-label="${esc(f.name)} video" style="display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#000"></video><h3>${esc(f.name)}</h3><p>${esc(f.what)}</p></div>`).join('')}</div>`));
+
   add('features', `Features (${page.features.length})`, page.features.length && section('features', `Every ${d.name} feature, explained`,
     `${page.features.length} features, each with what it is, why you would use it, what it needs and its limits.`,
     `${page.keyFeatures.length ? `<ul class="sg-chips" aria-label="Key features" style="margin-bottom:28px">${page.keyFeatures.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}${featureTable(page.features)}${page.features.map((f, i) => featureCard(g, f, i)).join('')}`));
