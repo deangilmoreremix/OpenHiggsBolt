@@ -1,5 +1,6 @@
 'use client'
 
+import { TOKEN_KEY } from '@/config/embed'
 import { message } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 import type { CanvasProjectDetail } from '@/types/canvas-api'
@@ -51,13 +52,13 @@ export function useCreateDefaultCanvasProject() {
     if (activeRef.current) return
     activeRef.current = true
     setCreating(true)
-    const mainToken = window.localStorage.getItem('token')
+    const mainToken = window.localStorage.getItem(TOKEN_KEY)
     if (draftProjectTokenRef.current !== mainToken) draftProjectRef.current = null
     const pendingPage = reserveCanvasProjectPage()
     let launch: CanvasHomeAssistantLaunch | undefined
     try {
       const project = assistantDraft && draftProjectRef.current || await createDefaultCanvasProject()
-      if (assistantDraft && window.localStorage.getItem('token') !== mainToken) {
+      if (assistantDraft && window.localStorage.getItem(TOKEN_KEY) !== mainToken) {
         pendingPage.cancel()
         message.warning('Sign-in changed; go back home to create')
         return

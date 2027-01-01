@@ -1,5 +1,6 @@
 'use client'
 
+import { withAppBasePath } from '@/utils/appBasePath'
 import { useState } from 'react'
 import { Button } from 'antd'
 import { PublicationBadge } from './PublicationStatus'
@@ -37,7 +38,7 @@ export function PublicationHistory({ versions, loading, error, onRetry, versionH
           <span>{version.isPublic ? 'Currently public' : version.visibility === 'ADMIN_OFFLINE' ? 'Unpublished' : version.reviewStatus === 'APPROVED' ? 'Past version · not public' : 'Not public'}</span>
         </div>
         {version.reviewReason ? <details className={`studio-publication-history__reason is-${version.reviewStatus === 'REJECTED' ? 'danger' : 'neutral'}`} open={version.reviewStatus === 'REJECTED'}><summary>Review notes</summary><p>{version.reviewReason}</p></details> : null}
-        {internalHref ? <a className="studio-publication-history__link" href={internalHref} target="_blank" rel="noopener noreferrer">View fixed version ↗</a> : null}
+        {internalHref ? <a className="studio-publication-history__link" href={withAppBasePath(internalHref)} target="_blank" rel="noopener noreferrer">View fixed version ↗</a> : null}
       </article>
     })}
     {versions && versions.length > limit ? <Button block onClick={() => setLimit(value => value + 20)}>Load more records</Button> : null}

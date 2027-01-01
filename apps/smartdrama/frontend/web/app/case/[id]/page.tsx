@@ -1,5 +1,6 @@
 'use client'
 
+import { TOKEN_KEY } from '@/config/embed'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
@@ -110,7 +111,7 @@ function CaseDetailContent() {
   async function copyProject() {
     if (!canCopyProject || copyInFlightRef.current || !projectId) return
     const token = useUserStore.getState().token || (
-      typeof window !== 'undefined' ? localStorage.getItem('token') || '' : ''
+      typeof window !== 'undefined' ? localStorage.getItem(TOKEN_KEY) || '' : ''
     )
     if (!token) {
       const redirect = typeof window !== 'undefined'

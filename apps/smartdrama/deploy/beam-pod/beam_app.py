@@ -1,7 +1,7 @@
 """SmartDrama as the Beam Pod `smartvideo-microdrama`. Deploying this REPLACES the server behind that name.
 Read README.md first. From the repository root:
 
-    AID_PUBLIC_URL=https://smartdrama.smartvid.app beam deploy apps/smartdrama/deploy/beam-pod/beam_app.py:pod
+    beam deploy apps/smartdrama/deploy/beam-pod/beam_app.py:pod
 """
 import os
 
@@ -10,11 +10,18 @@ from beam import DurableDisk, Image, Pod, Volume, env
 HERE = "apps/smartdrama/deploy/beam-pod"
 
 # Not secrets. Read on the deploying computer and stored with the deployment.
-settings = {k: os.environ[k] for k in
-            ("AID_PUBLIC_URL", "AID_KEEPWARM_URL", "AID_ADMIN_HOST", "AID_KEEPWARM_MAX_HOURS",
-             "AID_CLERK_SESSION_MAX_MINUTES", "JAVA_OPTS") if os.environ.get(k)}
-if env.is_local() and not (settings.get("AID_PUBLIC_URL") or settings.get("AID_KEEPWARM_URL")):
-    raise SystemExit("Set AID_PUBLIC_URL (or AID_KEEPWARM_URL): without it, jobs stall when the container sleeps.")
+# The studio runs inside both SmartVideo apps and calls this Pod from their pages, so their origins must be allowed on
+# the WebSockets (plain HTTP already allows any origin and authorizes by token).
+SHELLS = "https://go.smartvid.app,https://smartvid.app"
+settings = {
+    # Uploaded files get absolute links on this address, and keep-warm requests it while jobs run.
+    "AID_PUBLIC_URL": "https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud",
+    "CANVAS_WEBSOCKET_ALLOWED_ORIGINS": SHELLS,  # also the notification socket
+    "AID_PREVIZ_WEBSOCKET_ALLOWED_ORIGINS": SHELLS,
+}
+settings.update({k: os.environ[k] for k in
+                 ("AID_PUBLIC_URL", "AID_KEEPWARM_URL", "AID_ADMIN_HOST", "AID_KEEPWARM_MAX_HOURS",
+                  "AID_CLERK_SESSION_MAX_MINUTES", "JAVA_OPTS") if os.environ.get(k)})
 
 pod = Pod(
     name="smartvideo-microdrama",

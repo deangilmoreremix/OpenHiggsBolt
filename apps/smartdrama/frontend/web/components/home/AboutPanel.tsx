@@ -1,5 +1,6 @@
 'use client'
 
+import { withAppBasePath } from '@/utils/appBasePath'
 import { useEffect } from 'react'
 import aboutCard from '~/assets/img/about/about-card.svg'
 import VideoCameraOutlined from '~/assets/img/about/about-cp.svg'
@@ -14,7 +15,7 @@ import { assetUrl } from '~/utils/assetUrl'
 import './AboutPanel.css'
 
 /** 原约 5.5MB SVG 已栅格化为 webp 并外置 static */
-const aboutBanner = '/media/about/about-banner.webp'
+const aboutBanner = withAppBasePath('/media/about/about-banner.webp')
 
 const capabilityTags = [
   { label: 'AI rendering', top: '43%', left: '49%', transform: 'translate(-50%, -50%)' },

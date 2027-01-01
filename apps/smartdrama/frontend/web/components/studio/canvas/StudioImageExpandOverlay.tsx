@@ -346,7 +346,7 @@ function StudioImageExpandToolbarInner({
       <span className="studio-image-tool-bar__divider" />
       {canvasEdit.active ? <>
         <StudioCanvasDropdownPopover
-          open={modelOpen} onOpenChange={setModelOpen} placement="top" ariaLabel="Expand model"
+          open={modelOpen} onOpenChange={setModelOpen} placement="top" ariaLabel="Expand model" modelKind="image"
           activeKey={canvasModel?.modelCode ?? ''}
           items={compatibleModels.map((item) => ({ key: item.modelCode, label: `${item.modelName}${item.providerName ? ` · ${item.providerName}` : ''}` }))}
           onSelect={(key) => patchOptions({ modelCode: key })}

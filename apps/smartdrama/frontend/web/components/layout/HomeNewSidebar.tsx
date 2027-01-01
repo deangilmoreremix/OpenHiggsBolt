@@ -1,5 +1,6 @@
 'use client'
 
+import { showsCredits } from '@/config/embed'
 import { useUnreadStudioNotifications } from '@/hooks/studio/useStudioNotifications'
 import { NotificationBadge } from '@/components/common/NotificationBadge'
 
@@ -363,7 +364,7 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
           ) : (
             <>
               <div className={isLoggedIn ? 'home-new-user' : 'home-new-user home-new-user--guest'}>
-                {isLoggedIn ? (
+                {isLoggedIn && showsCredits() ? (
                   <div className="home-new-credit-card" role="group" aria-label="Credits and top-up">
                     <span className="home-new-credit-card__balance">
                       <img src={assetUrl(starlightCoinUrl)} alt="" className="home-new-points-ico" width={10} height={10} />

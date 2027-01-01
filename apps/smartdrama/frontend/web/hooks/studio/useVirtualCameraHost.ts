@@ -1,4 +1,5 @@
 'use client'
+import { TOKEN_KEY } from '@/config/embed'
 import { createRandomUuid } from '@/utils/clientId'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -184,7 +185,7 @@ export function useVirtualCameraHost({
   }, [stopCapture])
   const sameRecordingOrigin = useCallback((origin: RecordingOrigin) => mountedRef.current
     && useStudioUiStore.getState().scopeKey === origin.scopeKey && sceneRef.current.id === origin.sceneId
-    && occupiedCameraIdRef.current === origin.cameraId && localStorage.getItem('token') === origin.token, [])
+    && occupiedCameraIdRef.current === origin.cameraId && localStorage.getItem(TOKEN_KEY) === origin.token, [])
   const interruptRecording = useCallback(() => {
     const origin = writerOrigin.current
     if (!recordingRef.current || !origin || !sameRecordingOrigin(origin)) return false
@@ -224,14 +225,14 @@ export function useVirtualCameraHost({
     if (!runtime?.project || !projectId) return Promise.resolve()
     const scope = { projectId: String(projectId), workspaceId: String(runtime.project.workspace.workspaceId) }, sceneId = sceneRef.current.id
     const scopeKey = useStudioUiStore.getState().scopeKey
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem(TOKEN_KEY)
     const registryKey = JSON.stringify([scopeKey, scope.projectId, scope.workspaceId, sceneId, token])
     if (registeredScene.current !== registryKey) return Promise.resolve()
     const key = JSON.stringify([registryKey, cursor ?? null])
     if (afterWrite) draftsWriteEpoch.current++
     const epoch = draftsWriteEpoch.current
     const current = () => mountedRef.current && sceneRef.current.id === sceneId && registeredScene.current === registryKey
-      && useStudioUiStore.getState().scopeKey === scopeKey && localStorage.getItem('token') === token
+      && useStudioUiStore.getState().scopeKey === scopeKey && localStorage.getItem(TOKEN_KEY) === token
     const active = draftsFlight.current
     if (active?.key === key) {
       if (active.epoch >= epoch) return active.promise
@@ -258,7 +259,7 @@ export function useVirtualCameraHost({
     const sceneId = origin.sceneId, scopeKey = origin.scopeKey
     const current = () => {
       if (!mountedRef.current || useStudioUiStore.getState().scopeKey !== scopeKey || sceneRef.current.id !== sceneId
-        || localStorage.getItem('token') !== origin.token || occupiedCameraIdRef.current !== selectedCameraId
+        || localStorage.getItem(TOKEN_KEY) !== origin.token || occupiedCameraIdRef.current !== selectedCameraId
         || !resolveDirectorCamera(sceneRef.current, selectedCameraId)) throw new Error('Canvas or camera changed, restore from draft')
     }
     current()
@@ -312,7 +313,7 @@ export function useVirtualCameraHost({
     }
     if (writerRef.current?.view && writerRef.current.view.state !== 'PREPARING') { recordingFailed(new Error('Save or discard the current recording draft first')); return }
     const sceneId = sceneRef.current.id, selectedCameraId = occupiedCameraIdRef.current, scopeKey = useStudioUiStore.getState().scopeKey
-    const origin: RecordingOrigin = { sceneId, cameraId: selectedCameraId, scopeKey, token: localStorage.getItem('token') }
+    const origin: RecordingOrigin = { sceneId, cameraId: selectedCameraId, scopeKey, token: localStorage.getItem(TOKEN_KEY) }
     setRecordingStatus('starting'); setRecordingError('')
     const task = (async () => {
       const room = await directorCameraApi.state(sessionRef.current!.sessionId)
@@ -321,7 +322,7 @@ export function useVirtualCameraHost({
       sessionRef.current = room
       if (!writerRef.current) {
         writerOrigin.current = origin
-        const sameOrigin = () => mountedRef.current && sceneRef.current.id === sceneId && occupiedCameraIdRef.current === selectedCameraId && useStudioUiStore.getState().scopeKey === scopeKey && localStorage.getItem('token') === origin.token
+        const sameOrigin = () => mountedRef.current && sceneRef.current.id === sceneId && occupiedCameraIdRef.current === selectedCameraId && useStudioUiStore.getState().scopeKey === scopeKey && localStorage.getItem(TOKEN_KEY) === origin.token
         writerRef.current = new DirectorRecordingWriter(room, view => { if (sameOrigin()) setRecordingTake(view) }, error => { if (sameOrigin()) recordingFailed(error) })
       }
       await writerRef.current.begin()
@@ -363,7 +364,7 @@ export function useVirtualCameraHost({
     if (recordingFlight.current || recordingRef.current) return
     const selectedCameraId = occupiedCameraIdRef.current, room = sessionRef.current
     const origin: RecordingOrigin = { sceneId: sceneRef.current.id, cameraId: selectedCameraId,
-      scopeKey: useStudioUiStore.getState().scopeKey, token: localStorage.getItem('token') }
+      scopeKey: useStudioUiStore.getState().scopeKey, token: localStorage.getItem(TOKEN_KEY) }
     if (!room && take.state !== 'APPLIED') { recordingFailed(new Error('Re-establish the camera session first')); return }
     setRecordingStatus('saving'); setRecordingError('')
     const task = (async () => {
@@ -385,7 +386,7 @@ export function useVirtualCameraHost({
   const discardRecording = useCallback((take: DirectorRecordingView) => {
     if (recordingFlight.current || recordingRef.current || take.state === 'APPLIED') return
     const origin: RecordingOrigin = { scopeKey: useStudioUiStore.getState().scopeKey, sceneId: sceneRef.current.id,
-      cameraId: occupiedCameraIdRef.current, token: localStorage.getItem('token') }
+      cameraId: occupiedCameraIdRef.current, token: localStorage.getItem(TOKEN_KEY) }
     setRecordingStatus('saving')
     const task = directorRecordingApi.discard(take.takeId).then(view => {
       if (view.state !== 'DISCARDED') throw new Error('Server hasn\'t confirmed discarding the draft')
@@ -489,9 +490,9 @@ export function useVirtualCameraHost({
     setRefreshing(false)
     registeredScene.current = null
     const scope = { projectId, workspaceId: String(runtime!.project!.workspace.workspaceId) }
-    const openingScope = useStudioUiStore.getState().scopeKey, openingToken = localStorage.getItem('token')
+    const openingScope = useStudioUiStore.getState().scopeKey, openingToken = localStorage.getItem(TOKEN_KEY)
     const currentOpening = () => !disposed && useStudioUiStore.getState().scopeKey === openingScope
-      && sceneRef.current.id === scene.id && localStorage.getItem('token') === openingToken
+      && sceneRef.current.id === scene.id && localStorage.getItem(TOKEN_KEY) === openingToken
     const pending = startFlight.current
     const rooms = directorHostRooms(String(actorId), openingToken)
     const release = () => {

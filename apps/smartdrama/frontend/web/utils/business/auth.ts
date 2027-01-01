@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 /** 认证与账户域：登录/验证码/微信登录绑定/实名认证/个人信息与积分/微信推送偏好/邀请。 */
 import type {
 AccountBindRequest,
@@ -188,7 +189,7 @@ export async function realAuthStatus(): Promise<RealAuthStatusData> {
 }
 
 let userProfileInflight: { scope: string; promise: Promise<ApiEnvelope<UserInfoFromApi>> } | null = null
-const userProfileScope = () => JSON.stringify([resolveClientApiUrl('/api/user/profile'), typeof window === 'undefined' ? '' : window.localStorage.getItem('token') || ''])
+const userProfileScope = () => JSON.stringify([resolveClientApiUrl('/api/user/profile'), typeof window === 'undefined' ? '' : window.localStorage.getItem(TOKEN_KEY) || ''])
 
 /**
  * 查询个人信息 POST /api/user/profile。

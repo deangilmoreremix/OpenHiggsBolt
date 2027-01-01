@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useCreateEditorPortalStyle } from '~/components/common/CreateEditorViewport'
 import { readCreateEditorElementScale } from '~/utils/createEditorViewport'
@@ -8,12 +8,7 @@ import { userModelListByFuncCodes } from '~/utils/businessApi'
 import { AI_MODEL_FUNC_CODE } from '~/utils/aiModelFuncCodes'
 import { modelsFromListByFuncGroups } from '~/utils/modelListByFuncBatch'
 import { resolveUpscaleResolutionFromModel } from '~/utils/modelCapability'
-import { shouldShowModelFreeBadge } from '~/utils/modelFreeStatus'
-import type { BillingQuoteRequest, ModelBillingDetailVO, UserModelListItem } from '~/types/business-api'
-import { BillingQuoteHint } from '~/components/common/BillingQuoteHint'
-import { ModelBillingRules } from '~/components/common/ModelBillingRules'
-import { ModelFreeBadge } from '~/components/common/ModelFreeBadge'
-import { useBillingQuote } from '~/hooks/useBillingQuote'
+import type { ModelBillingDetailVO, UserModelListItem } from '~/types/business-api'
 import { MuapiModelPicker, muapiPickerKind } from '~/components/model-picker/MuapiModelPicker'
 import './UpscaleModelPopover.css'
 
@@ -48,50 +43,10 @@ interface Props {
   children?: ReactNode
 }
 
-const ESTIMATED_PANEL_MIN = 200
 const GAP = 8
 
 /** 原 <Transition name="upscale-model-fade"> 时长（transition: opacity/transform 0.15s ease） */
 const FADE_DURATION_MS = 150
-
-function UpscaleOptionQuote({
-  target,
-  option
-}: {
-  target?: UpscaleBillingTarget
-  option: UpscaleModelOption
-}) {
-  const request = useMemo<BillingQuoteRequest | null>(() => {
-    if (!target) return null
-    return target.kind === 'storyboard'
-      ? {
-          quoteType: 'STORYBOARD_IMAGE_UPSCALE',
-          payload: {
-            genRecordId: target.genRecordId,
-            modelCode: option.id,
-            resolution: option.resolution
-          }
-        }
-      : {
-          quoteType: 'FORM_IMAGE_UPSCALE',
-          payload: {
-            imageId: target.imageId,
-            modelCode: option.id,
-            resolution: option.resolution
-          }
-        }
-  }, [option.id, option.resolution, target])
-  // 整个浮层只挂载这一份报价 hook；快速划过选项由防抖合并为最后一项。
-  const result = useBillingQuote(request, { debounceMs: 320 })
-  return (
-    <BillingQuoteHint
-      quote={result.quote}
-      loading={result.loading}
-      error={result.error}
-      active={Boolean(request)}
-    />
-  )
-}
 
 /** 对齐 Vue transition 的 nextFrame：两帧后再切换 class 才能触发过渡 */
 function nextFrame(cb: () => void) {
@@ -127,12 +82,11 @@ export function UpscaleModelPopover({
   const triggerRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
   const [open, setOpen] = useState(false)
-  const [openUpward, setOpenUpward] = useState(false)
+  const [, setOpenUpward] = useState(false)
   const [readyToShowPanel, setReadyToShowPanel] = useState(false)
   const [panelFixedStyle, setPanelFixedStyle] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [modelOptions, setModelOptions] = useState<UpscaleModelOption[]>([])
-  const [billingPreviewModelCode, setBillingPreviewModelCode] = useState('')
 
   // 事件回调（resize/scroll/click-outside）读取当前展开态用
   const openRef = useRef(false)
@@ -140,20 +94,19 @@ export function UpscaleModelPopover({
 
   // rendered 控制 DOM 存在（含离场动画期间），transitionClass 复刻 Vue transition 各阶段 class
   const [rendered, setRendered] = useState(false)
-  const [transitionClass, setTransitionClass] = useState('')
+  const [, setTransitionClass] = useState('')
   const renderedRef = useRef(false)
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const pickerKind = muapiPickerKind(modelOptions.map((option) => option.id))
-  // The studio picker is taller than the plain list; place it where it fits.
-  const panelMin = pickerKind ? 470 : ESTIMATED_PANEL_MIN
+  const pickerKind = muapiPickerKind(modelOptions.map((option) => option.id)) ?? 'image'
+  // The studio picker is taller than the old plain list; place it where it fits.
+  const panelMin = 470
 
   const panelStyle: CSSProperties = { ...panelFixedStyle, ...editorPortalStyle }
 
   function setOpenBoth(value: boolean) {
     openRef.current = value
     setOpen(value)
-    if (!value) setBillingPreviewModelCode('')
   }
 
   function mapModelRow(item: UserModelListItem): UpscaleModelOption | null {
@@ -328,7 +281,6 @@ export function UpscaleModelPopover({
 
   useEffect(() => {
     if (openRef.current) updatePlacement()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickerKind])
 
   // 原 watch(() => props.imageIndex)：展开时索引变化需重算定位
@@ -387,18 +339,6 @@ export function UpscaleModelPopover({
      
   }, [])
 
-  const panelClass = [
-    'upscale-model-panel',
-    !openUpward ? 'is-open-down' : 'is-open-up',
-    transitionClass
-  ]
-    .filter(Boolean)
-    .join(' ')
-  const billingPreviewOption = useMemo(
-    () =>
-      modelOptions.find((option) => option.id === billingPreviewModelCode) ?? null,
-    [billingPreviewModelCode, modelOptions]
-  )
 
   return (
     <div ref={rootRef} className="upscale-model-popover-root">
@@ -419,70 +359,12 @@ export function UpscaleModelPopover({
 
       {rendered && typeof document !== 'undefined'
         ? createPortal(
-            pickerKind ? <div ref={panelRef} style={{ ...panelStyle, width: 'auto', maxHeight: 'none', left: panelFixedStyle.left && `min(${panelFixedStyle.left}, max(8px, calc(100vw - 496px)))` }}>
+            <div ref={panelRef} style={{ ...panelStyle, width: 'auto', maxHeight: 'none', left: panelFixedStyle.left && `min(${panelFixedStyle.left}, max(8px, calc(100vw - 496px)))` }}>
+              {loading ? <div className="upscale-model-empty">Loading…</div> : null}
               <MuapiModelPicker kind={pickerKind} value=""
                 options={modelOptions.map((opt) => ({ code: opt.id, name: opt.name }))}
                 onSelect={(code) => { const picked = modelOptions.find((opt) => opt.id === code); if (picked) pick(picked) }}
                 onClose={() => setOpenBoth(false)} />
-            </div> : <div
-              ref={panelRef}
-              className={panelClass}
-              style={panelStyle}
-              role="menu"
-              aria-label="Upscale model"
-            >
-              {loading ? (
-                <div className="upscale-model-empty">Loading…</div>
-              ) : modelOptions.length ? (
-                <div className="upscale-model-list">
-                  {modelOptions.map((opt) => (
-                    <button
-                      key={`upscale-${opt.id}`}
-                      type="button"
-                      className="upscale-model-item"
-                      role="menuitem"
-                      disabled={generating}
-                      onMouseEnter={() => setBillingPreviewModelCode(opt.id)}
-                      onFocus={() => setBillingPreviewModelCode(opt.id)}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        pick(opt)
-                      }}
-                    >
-                      <div className="upscale-model-thumb" aria-hidden="true">
-                        {opt.icon ? (
-                          <img src={opt.icon} alt={opt.name} className="upscale-model-thumb__img" />
-                        ) : (
-                          <span className="upscale-model-thumb__letter">
-                            {(opt.name || '?').slice(0, 1)}
-                          </span>
-                        )}
-                      </div>
-                      <div className="upscale-model-body">
-                        <div className="upscale-model-title-row">
-                          <span className="upscale-model-title">{opt.name}</span>
-                          {shouldShowModelFreeBadge(opt) ? <ModelFreeBadge /> : null}
-                          {opt.resolutionLabel ? (
-                            <span className="upscale-model-tag">{opt.resolutionLabel}</span>
-                          ) : null}
-                        </div>
-                        {opt.desc ? <p className="upscale-model-desc">{opt.desc}</p> : null}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="upscale-model-empty">No upscale models</div>
-              )}
-              {billingPreviewOption ? (
-                <div className="upscale-model-billing-preview" aria-live="polite">
-                  <div className="upscale-model-billing-preview__name">
-                    {billingPreviewOption.name} Price
-                  </div>
-                  <ModelBillingRules billing={billingPreviewOption.billing} maxRules={2} />
-                  <UpscaleOptionQuote target={billingTarget} option={billingPreviewOption} />
-                </div>
-              ) : null}
             </div>,
             document.body
           )

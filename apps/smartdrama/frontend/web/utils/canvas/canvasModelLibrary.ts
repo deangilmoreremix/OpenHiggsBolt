@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import { canvasApiBaseUrl, canvasApiPost, canvasApiReadPost } from './canvasApiClient'
 import { unwrap } from '@/utils/business/shared'
 import type { CanvasModelUploadResult, CanvasResource } from '@/types/canvas-api'
@@ -10,7 +11,7 @@ export const canvasModelCategories = () => canvasApiReadPost<Array<{ id: string;
 export const canvasModelList = (query: { pageNum: number; pageSize: number; categoryId?: string; keyword?: string }) =>
   canvasApiReadPost<CanvasLibraryModel[]>('/api/user/canvas/model/list', query).then(unwrap)
 const registrations = new Map<string, Promise<CanvasModelUploadResult>>()
-const identity = () => JSON.stringify([canvasApiBaseUrl(), typeof window === 'undefined' ? '' : localStorage.getItem('token') || ''])
+const identity = () => JSON.stringify([canvasApiBaseUrl(), typeof window === 'undefined' ? '' : localStorage.getItem(TOKEN_KEY) || ''])
 /** Shared by both library entry points and legacy scene registration; successful signed URLs are never cached. */
 function register(request: { workspaceId: string; operationId: string; id?: string; contentHash?: string }) {
   const scope = identity(), key = JSON.stringify([scope, request])

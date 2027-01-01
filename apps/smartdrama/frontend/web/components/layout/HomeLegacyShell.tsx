@@ -1,5 +1,6 @@
 'use client'
 
+import { showsCredits } from '@/config/embed'
 import { useStudioNotifications, useUnreadStudioNotifications } from '@/hooks/studio/useStudioNotifications'
 import { NotificationBadge } from '@/components/common/NotificationBadge'
 
@@ -308,13 +309,15 @@ export function HomeLegacyShell({ children }: { children: ReactNode }) {
 
           <div className="spacer" />
 
-          <div className="wallet" role="group" aria-label="Credits and top-up">
-            <img src={starlightCoinUrl} alt="" />
-            <span className="points-num">{displayPoints}</span>
-            <button type="button" className="recharge" onClick={onRecharge}>
-              Top up
-            </button>
-          </div>
+          {showsCredits() ? (
+            <div className="wallet" role="group" aria-label="Credits and top-up">
+              <img src={starlightCoinUrl} alt="" />
+              <span className="points-num">{displayPoints}</span>
+              <button type="button" className="recharge" onClick={onRecharge}>
+                Top up
+              </button>
+            </div>
+          ) : null}
 
           {isLoggedIn ? (
             <div className="user">

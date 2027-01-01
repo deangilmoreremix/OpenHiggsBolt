@@ -286,7 +286,7 @@ export function StudioImageMultiAnglePanel({
           open={canvasModelOpen}
           onOpenChange={setCanvasModelOpen}
           placement="top"
-          ariaLabel={'Multi-angle model'}
+          ariaLabel={'Multi-angle model'} modelKind="image"
           activeKey={canvasModel?.modelCode || ''}
           items={canvasSelection.models.map((item) => ({ key: item.modelCode, label: item.modelName }))}
           onSelect={setCanvasModelCode}

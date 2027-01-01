@@ -1,3 +1,4 @@
+import { withAppBasePath } from '@/utils/appBasePath'
 import type { Metadata, Viewport } from 'next'
 import { AntdRegistry } from '@ant-design/nextjs-registry'
 import { AntdThemeProvider } from '@/components/app/AntdThemeProvider'
@@ -65,8 +66,8 @@ export const metadata: Metadata = {
     description: 'SmartDrama is an all-in-one platform for AI comic dramas, AI comics and AI video. It covers ideas, scripts, character and scene design, storyboards, AI art, voice-over and final output, helping creators and content teams produce finished works efficiently.'
   },
   icons: {
-    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
-    apple: [{ url: '/favicon.svg' }]
+    icon: [{ url: withAppBasePath('/favicon.svg'), type: 'image/svg+xml' }],
+    apple: [{ url: withAppBasePath('/favicon.svg') }]
   },
   ...(baiduSiteVerification
     ? {

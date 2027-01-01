@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     ? {
         /** 对齐原 `nuxt generate`：输出纯静态文件，发布脚本再归档到 dist/public。 */
         output: 'export' as const,
+        basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
         trailingSlash: true,
         /**
          * 修复 Next 16 静态导出 RSC 段文件路径与客户端请求不一致（#85374）：

@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import type { BillingQuoteRequest } from '~/types/business-api'
 import { userTaskResume } from '~/utils/businessApi'
 import { parseTaskResultPayload } from '~/utils/taskChainOutcome'
@@ -296,7 +297,7 @@ export async function resumeUserTask(
   if (!isPartialFailedResumableTaskType(n)) {
     throw new Error('Task type can\'t be resumed')
   }
-  const session = typeof window === 'undefined' ? '' : window.localStorage.getItem('token') || ''
+  const session = typeof window === 'undefined' ? '' : window.localStorage.getItem(TOKEN_KEY) || ''
   const key = `${session}:${taskId}`
   const existing = taskResumeInflight.get(key)
   if (existing) return existing

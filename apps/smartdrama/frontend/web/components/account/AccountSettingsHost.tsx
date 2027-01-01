@@ -1,5 +1,6 @@
 'use client'
 
+import { isEmbedded } from '@/config/embed'
 import {
   ApiOutlined,
   DeleteOutlined,
@@ -97,7 +98,7 @@ export function AccountSettingsHost() {
       <div id="account-settings-captcha-box" className="account-settings__captcha" aria-hidden="true" />
       <div className="account-settings__layout">
         <nav className="account-settings__nav" aria-label="Account settings sections">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => item.key !== 'delete' || !isEmbedded()).map((item) => {
             const Icon = item.icon
             return (
               <button

@@ -182,7 +182,7 @@ export function StudioNodeImageEmotionDock({
           Emotion
         </span>
         {canvasEdit.active && <StudioCanvasDropdownPopover open={modelOpen} onOpenChange={setModelOpen} placement="top"
-          ariaLabel={'Emotion model'} activeKey={model?.modelCode || ''}
+          ariaLabel={'Emotion model'} modelKind="image" activeKey={model?.modelCode || ''}
           items={canvasSelection.models.map((item) => ({ key: item.modelCode, label: item.modelName }))}
           onSelect={setCanvasModelCode}
           trigger={<StudioComposerChip label={model?.modelName || '\u9009\u62e9\u6a21\u578b'} active={modelOpen} />} />}

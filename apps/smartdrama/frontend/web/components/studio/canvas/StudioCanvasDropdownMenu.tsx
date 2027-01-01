@@ -32,17 +32,20 @@ export function StudioCanvasDropdownMenu({
   items,
   activeKey,
   onSelect,
-  ariaLabel
+  ariaLabel,
+  modelKind
 }: {
   items: StudioCanvasDropdownItem[]
   activeKey?: string
   onSelect: (key: string) => void
   ariaLabel?: string
+  /** The items are a model choice, even when none of them is a MuAPI model. */
+  modelKind?: 'image' | 'video'
 }) {
   const closePopover = useContext(StudioCanvasPopoverCloseContext)
   // A menu of MuAPI model codes is a model choice: use the studio picker.
   const enabled = items.filter(item => !item.disabled)
-  const pickerKind = muapiPickerKind(enabled.map(item => item.key))
+  const pickerKind = muapiPickerKind(enabled.map(item => item.key)) ?? modelKind
   if (pickerKind) return (
     <MuapiModelPicker kind={pickerKind} value={activeKey} onSelect={onSelect} onClose={() => closePopover?.()}
       options={enabled.map(item => {
@@ -116,8 +119,10 @@ export function StudioCanvasDropdownPopover({
   open,
   onOpenChange,
   ariaLabel,
-  getPopupContainer
+  getPopupContainer,
+  modelKind
 }: {
+  modelKind?: 'image' | 'video'
   items: StudioCanvasDropdownItem[]
   activeKey?: string
   onSelect: (key: string) => void
@@ -151,6 +156,7 @@ export function StudioCanvasDropdownPopover({
           activeKey={activeKey}
           onSelect={onSelect}
           ariaLabel={ariaLabel}
+          modelKind={modelKind}
         />
       }
     >

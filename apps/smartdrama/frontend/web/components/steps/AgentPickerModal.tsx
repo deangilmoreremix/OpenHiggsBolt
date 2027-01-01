@@ -4,13 +4,10 @@ import { SearchOutlined } from '@ant-design/icons'
 import { Button,Input,Modal } from 'antd'
 import { useEffect,useMemo,useRef,useState } from 'react'
 import ModalTitleWatermark from '~/components/ModalTitleWatermark'
-import { ModelFreeBadge } from '~/components/common/ModelFreeBadge'
-import { ModelBillingRules } from '~/components/common/ModelBillingRules'
 import { ShimmerImage } from '~/components/common/ShimmerImage'
 import type { AiModelType,UserModelListItem } from '~/types/business-api'
 import type { AgentOption } from '~/types/modelAgentOptions'
 import { userModelList,userModelListByFunc } from '~/utils/businessApi'
-import { shouldShowModelFreeBadge } from '~/utils/modelFreeStatus'
 import { mapUserModelListItemToPickerOption } from '~/utils/userModelOption'
 import './AgentPickerModal.css'
 import { MuapiModelPicker, muapiPickerKind } from '~/components/model-picker/MuapiModelPicker'
@@ -97,12 +94,6 @@ export function AgentPickerModal({
       return
     }
     setSelectedModelCode('')
-  }
-
-  function selectModel(modelCode: string) {
-    const code = String(modelCode || '').trim()
-    if (!code) return
-    setSelectedModelCode((prev) => (prev === code ? '' : code))
   }
 
   function mapModelItem(item: UserModelListItem): ModelPickerOption {
@@ -197,12 +188,8 @@ export function AgentPickerModal({
     if (!q || (preset && q === preset)) return list
     return list.filter((m) => (m.name + (m.desc || '') + m.modelCode).toLowerCase().includes(q))
   }, [modelOptions, query, defaultQuery])
-  const selectedModelOption = useMemo(
-    () => modelOptions.find((model) => model.modelCode === selectedModelCode) ?? null,
-    [modelOptions, selectedModelCode]
-  )
 
-  const pickerKind = muapiPickerKind(modelOptions.map((m) => m.modelCode))
+  const pickerKind = muapiPickerKind(modelOptions.map((m) => m.modelCode)) ?? 'image'
 
   const canConfirm = Boolean(selected) || Boolean(selectedModelCode.trim())
 
@@ -295,54 +282,12 @@ export function AgentPickerModal({
               <h3 className="picker-section-label picker-section-label--models">Available models</h3>
               {modelsLoading ? (
                 <div className="picker-models-loading">Loading models…</div>
-              ) : pickerKind ? (
-                <MuapiModelPicker className="w-full" kind={pickerKind} value={selectedModelCode}
-                  options={modelOptions.map((m) => ({ code: m.modelCode, name: m.name }))}
-                  onSelect={setSelectedModelCode} onClose={() => {}} />
               ) : filteredModels.length === 0 ? (
                 <div className="picker-models-empty">No models available; the agent's default model will be used</div>
               ) : (
-                <>
-                  <div className="agent-grid agent-grid--models">
-                    {filteredModels.map((model) => (
-                      <button
-                        key={model.modelCode}
-                        type="button"
-                        className={
-                          selectedModelCode === model.modelCode
-                            ? 'agent-card agent-card--model agent-card--selected'
-                            : 'agent-card agent-card--model'
-                        }
-                        onClick={() => selectModel(model.modelCode)}
-                      >
-                        <div className="agent-card__avatar-wrap">
-                          {model.logo ? (
-                            <img src={model.logo} alt={model.name} className="agent-card__avatar" />
-                          ) : (
-                            <div className="agent-card__avatar agent-card__avatar--placeholder agent-card__avatar--model">
-                              {model.name.slice(0, 1)}
-                            </div>
-                          )}
-                        </div>
-                        <div className="agent-card__info">
-                          <div className="agent-card__model-name-row">
-                            <div className="agent-card__name">{model.name}</div>
-                            {shouldShowModelFreeBadge(model) ? <ModelFreeBadge /> : null}
-                          </div>
-                          {model.desc ? <div className="agent-card__desc">{model.desc}</div> : null}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                  {selectedModelOption?.billing ? (
-                    <div className="picker-model-billing-detail" aria-live="polite">
-                      <span className="picker-model-billing-detail__label">
-                        {selectedModelOption.name} Price
-                      </span>
-                      <ModelBillingRules billing={selectedModelOption.billing} maxRules={3} />
-                    </div>
-                  ) : null}
-                </>
+                <MuapiModelPicker className="w-full" kind={pickerKind} value={selectedModelCode}
+                  options={modelOptions.map((m) => ({ code: m.modelCode, name: m.name }))}
+                  onSelect={setSelectedModelCode} onClose={() => {}} />
               )}
             </>
           ) : null}

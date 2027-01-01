@@ -1,5 +1,6 @@
 'use client'
 
+import { isEmbedded, showsCredits } from '@/config/embed'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
@@ -158,15 +159,17 @@ export const UserMenuDropdown = forwardRef<UserMenuDropdownHandle, UserMenuDropd
         ) : null}
         <div className="user-menu-dropdown__list">
           <ThemePreference />
-          <button
-            type="button"
-            className="user-menu-dropdown__item"
-            role="menuitem"
-            onClick={onRecharge}
-          >
-            <WalletOutlined aria-hidden />
-            <span>Buy credits</span>
-          </button>
+          {showsCredits() ? (
+            <button
+              type="button"
+              className="user-menu-dropdown__item"
+              role="menuitem"
+              onClick={onRecharge}
+            >
+              <WalletOutlined aria-hidden />
+              <span>Buy credits</span>
+            </button>
+          ) : null}
           <button type="button" className="user-menu-dropdown__item" role="menuitem" onClick={onFaq}>
             <QuestionCircleOutlined aria-hidden />
             <span>FAQ</span>
@@ -206,15 +209,17 @@ export const UserMenuDropdown = forwardRef<UserMenuDropdownHandle, UserMenuDropd
               <span>Don't show the guide again</span>
             </button>
           ) : null}
-          <button
-            type="button"
-            className="user-menu-dropdown__item user-menu-dropdown__item--danger"
-            role="menuitem"
-            onClick={onLogout}
-          >
-            <LogoutOutlined aria-hidden />
-            <span>Sign out</span>
-          </button>
+          {isEmbedded() ? null : (
+            <button
+              type="button"
+              className="user-menu-dropdown__item user-menu-dropdown__item--danger"
+              role="menuitem"
+              onClick={onLogout}
+            >
+              <LogoutOutlined aria-hidden />
+              <span>Sign out</span>
+            </button>
+          )}
         </div>
       </div>,
       document.body

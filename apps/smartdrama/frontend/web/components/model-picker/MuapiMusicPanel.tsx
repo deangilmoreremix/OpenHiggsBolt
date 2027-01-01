@@ -8,6 +8,7 @@ import { brand } from '@/config/brand'
 import type { ApiEnvelope } from '~/types/business-api'
 import { request } from '~/utils/api'
 import catalog from './catalog.json'
+import { MuapiModelPicker } from './MuapiModelPicker'
 
 interface MusicModel {
   id: string
@@ -94,44 +95,12 @@ export function MuapiMusicPanel({ onUse }: { onUse: (track: { name: string; url:
     <ConfigProvider theme={{ algorithm: brandAlgorithm(theme.darkAlgorithm), token: { colorPrimary: brand.primary, colorTextLightSolid: brand.on, colorBgContainer: brand.panel, colorBorder: 'rgba(255,255,255,0.08)' } }}>
     <div className="muapi-music flex max-h-[70vh] flex-col gap-2 overflow-y-auto rounded-xl border border-white/[0.08] bg-[#0c0c0f] p-3.5 text-white">
       <span className="text-xs font-bold uppercase tracking-wider text-secondary">Generate music with your MuAPI key</span>
-      {/* Model list markup copied from packages/studio/src/components/AudioStudio.jsx */}
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          className="w-full bg-zinc-900 border border-zinc-700 rounded px-4 py-3.5 text-sm text-left font-bold text-white flex items-center justify-between hover:bg-zinc-850 hover:border-primary/50 transition-all"
-        >
-          <span>{selected?.name ?? 'Select Model'}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-
-        {open && (
-          <div className="absolute left-0 right-0 mt-2 z-50 bg-[#161618] border border-zinc-700 rounded shadow-3xl max-h-60 overflow-y-auto custom-scrollbar p-1.5">
-            {models.map((model) => (
-              <button
-                key={model.id}
-                type="button"
-                onClick={() => {
-                  setModelId(model.id)
-                  setOpen(false)
-                }}
-                className={`w-full text-left px-4 py-2.5 rounded text-xs font-bold transition-all flex flex-col gap-1.5 border ${
-                  model.id === modelId ? 'text-primary bg-primary/10 border-primary/20' : 'text-zinc-200 border-transparent hover:bg-zinc-900 hover:text-white'
-                }`}
-              >
-                <span>{model.name}</span>
-                {model.description && (
-                  <span className="text-[10px] text-zinc-300 truncate max-w-[320px] font-normal">
-                    {model.description}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      {open ? (
+        <MuapiModelPicker kind="image" className="w-full shrink-0" value={modelId} onSelect={setModelId} onClose={() => setOpen(false)}
+          options={models.map((model) => ({ code: model.id, name: model.name }))} />
+      ) : (
+        <Button block onClick={() => setOpen(true)} aria-label="Music model">{selected?.name ?? 'Select Model'}</Button>
+      )}
       {fields.map((name) => {
         const input = selected!.inputs[name]
         const label = input.title || name

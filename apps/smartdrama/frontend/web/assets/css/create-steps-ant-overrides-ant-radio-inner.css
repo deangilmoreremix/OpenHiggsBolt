@@ -64,7 +64,7 @@ html:where(:not([data-studio-free-theme])).app-shell-create .ant-modal .ant-moda
 }
 
 /* 正文兜底字色不要盖到按钮/链接：购买等自带 ink 的控件会被这条规则洗成白字。 */
-html:where(:not([data-studio-free-theme])).app-shell-create .ant-modal .ant-modal-body *:not(img):not(video):not(canvas):not(input):not(textarea):not(select):not(button):not(a):not(:is(button *, a *)) {
+html:where(:not([data-studio-free-theme])).app-shell-create .ant-modal .ant-modal-body *:not(img):not(video):not(canvas):not(input):not(textarea):not(select):not(button):not(a):not(:is(button *, a *, .muapi-model-picker, .muapi-model-picker *)) {
   color: var(--ui-text, #e6edf3);
 }
 
