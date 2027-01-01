@@ -266,3 +266,13 @@
   color: var(--ui-text, #ffffff) !important;
   -webkit-text-fill-color: var(--ui-text, #ffffff) !important;
 }
+
+/* Prompt library chips keep the stored name as text and show its English name. */
+.rich-text-editor__host .ql-editor .scp-prompt-param-ref__label[data-display] {
+  font-size: 0;
+}
+
+.rich-text-editor__host .ql-editor .scp-prompt-param-ref__label[data-display]::after {
+  content: attr(data-display);
+  font-size: 13px;
+}

@@ -19,16 +19,16 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public enum StyleCategoryEnum {
 
-    COMIC_DRAMA("comic_drama", "漫剧", 10),
-    LIVE_ACTION("live_action", "真人剧", 20),
+    COMIC_DRAMA("comic_drama", "Comic drama", 10),
+    LIVE_ACTION("live_action", "Live action", 20),
     THREE_D("three_d", "3D", 30),
-    CHINESE("chinese", "国风", 40),
+    CHINESE("chinese", "Chinese style", 40),
     TWO_D("two_d", "2D", 50),
-    CHIBI("chibi", "Q版", 60),
-    GAME("game", "游戏", 70),
-    JAPANESE("japanese", "日漫", 80),
-    WESTERN("western", "欧美", 90),
-    KOREAN("korean", "韩流", 100);
+    CHIBI("chibi", "Chibi", 60),
+    GAME("game", "Game", 70),
+    JAPANESE("japanese", "Anime", 80),
+    WESTERN("western", "Western", 90),
+    KOREAN("korean", "Korean", 100);
 
     public static final String ALL_CODE = "all";
 

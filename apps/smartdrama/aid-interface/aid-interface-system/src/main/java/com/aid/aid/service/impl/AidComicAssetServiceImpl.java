@@ -256,7 +256,7 @@ public class AidComicAssetServiceImpl extends ServiceImpl<AidComicAssetMapper, A
     public List<StyleCategoryVO> listStyleCategoryOptions(boolean includeAll) {
         List<StyleCategoryVO> result = new ArrayList<>();
         if (includeAll) {
-            result.add(new StyleCategoryVO(StyleCategoryEnum.ALL_CODE, "全部"));
+            result.add(new StyleCategoryVO(StyleCategoryEnum.ALL_CODE, "All"));
         }
         result.addAll(StyleCategoryEnum.sortedValues().stream()
                 .map(this::toCategoryVO)

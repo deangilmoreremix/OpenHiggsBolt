@@ -9,7 +9,7 @@ export function isUnrecoverableCanvasTaskQueryError(error: unknown): boolean {
   } : null
   const code = Number(detail?.response?.status ?? detail?.status ?? detail?.code)
   if ([401, 403, 404].includes(code)) return true
-  return /^(画布服务登录已失效|任务不属于当前工作区|媒体任务不存在|项目不存在或无权访问|工作区不存在|当前项目角色无权执行该操作)/.test(apiErrorMessage(error))
+  return /^(画布服务登录已失效|任务不属于当前工作区|媒体任务不存在|项目不存在或无权访问|工作区不存在|当前项目角色无权执行该操作|The task is not in this workspace|Media task not found|Project not found)/.test(apiErrorMessage(error))
 }
 
 type TaskEntry = {

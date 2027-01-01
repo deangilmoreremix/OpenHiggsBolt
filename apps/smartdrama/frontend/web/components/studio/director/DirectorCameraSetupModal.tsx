@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Button, Input, Modal } from 'antd'
 import { CameraOutlined, CheckOutlined } from '@ant-design/icons'
 import type { DirectorCamera, DirectorSceneData } from '@/types/studio'
-import { resolveDirectorAspectRatio } from '@/utils/studio/directorScene'
+import { directorCameraPresetName, resolveDirectorAspectRatio } from '@/utils/studio/directorScene'
 import { createDirectorLensSpecForCamera, directorLensFov, syncDirectorLensToCameraFov } from '@/utils/studio/directorLens'
 import { useDirectorPlaybackStore } from './directorPlaybackStore'
 import { DirectorCameraConfiguration, type DirectorCameraConfigurationValue } from './DirectorCameraConfiguration'
@@ -43,7 +43,7 @@ export function DirectorCameraSetupModal({
   const initialLens = createDirectorLensSpecForCamera(request.camera, aspect)
   const [name, setName] = useState(() => ['当前视角', 'Current view'].includes(String(request.preset))
     ? `Camera ${(scene.cameraBookmarks?.length ?? 0) + 1}`
-    : `${request.preset} ${(scene.cameraBookmarks?.length ?? 0) + 1}`)
+    : `${directorCameraPresetName(request.preset)} ${(scene.cameraBookmarks?.length ?? 0) + 1}`)
   const [draft, setDraft] = useState<DirectorCameraConfigurationValue>(() => ({
     camera: { ...structuredClone(request.camera), fov: directorLensFov(initialLens, aspect), roll: request.camera.roll ?? 0 },
     lens: initialLens,

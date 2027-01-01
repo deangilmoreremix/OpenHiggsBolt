@@ -7,10 +7,10 @@ export function studioVideoOperationPromptLead(
   range?: StudioVideoClipRange
 ): string {
   const source = `@${sourceTitle}`
-  if (purpose === 'continuation') return `从 ${source} 的结尾续写新片段；`
+  if (purpose === 'continuation') return `Continue from the end of ${source}: `
   return range
-    ? `把 ${source} 的 ${formatStudioVideoClipRange(range)} 片段进行重拍；`
-    : `把 ${source} 的所选片段进行重拍；`
+    ? `Reshoot the ${formatStudioVideoClipRange(range)} segment of ${source}: `
+    : `Reshoot the selected segment of ${source}: `
 }
 
 export function replaceStudioVideoOperationPromptLead(

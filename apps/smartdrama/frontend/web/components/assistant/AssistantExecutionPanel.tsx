@@ -51,7 +51,7 @@ export function AssistantExecutionPanel({ snapshot, capabilities, budget, clock,
   const canRequote = !disabled && !operationAccepted && !quoteSynchronizing && capabilities.executionAvailable
     && assistantOperationQuoteAvailable(snapshot, budget, clock)
   if (quoteSynchronizing && quoteReceipt && !confirming) return withRecovery(<AssistantConfirmationSection presentation={presentation} label="Sync action quote" role="status" approvalId={quoteReceipt.result.approvalId} fallbackClassName="flex flex-col gap-2" actions={presentation === 'canvas' && disabled ? <StudioCanvasTooltip title="Verifying the original action; wait for sync before continuing"><Button disabled onClick={() => void store.refresh()}>Resync</Button></StudioCanvasTooltip> : <Button disabled={disabled} onClick={() => void store.refresh()}>Resync</Button>}>
-    <p>Latest maximum fee for this action is  {quoteReceipt.result.quote.quotedUpperBound}  platform balance units. Valid until: {new Date(quoteReceipt.result.quote.expiresAt).toLocaleString()}。</p>
+    <p>Latest maximum fee for this action is  {quoteReceipt.result.quote.quotedUpperBound}  platform balance units. Valid until: {new Date(quoteReceipt.result.quote.expiresAt).toLocaleString()}.</p>
     <p>Syncing the updated quote; fee not confirmed and nothing submitted.</p>
   </AssistantConfirmationSection>)
   const requestOperationQuote = () => { if (canRequote) void store.requestOperationQuote(snapshot, referenceActive ? referenceChallenge!.referenceRevalidationToken : undefined) }
@@ -131,7 +131,7 @@ export function AssistantExecutionPanel({ snapshot, capabilities, budget, clock,
             <ul className="list-inside list-disc">{step.inputArtifactBindings.map((binding, index) => {
               const sourceIndex = plan.steps.findIndex((item) => item.stableStepId === binding.sourceStableStepId)
               const source = sourceIndex >= 0 ? plan.steps[sourceIndex] : null
-              return <li key={index} className="break-all">{source ? `Step ${sourceIndex + 1}${source.title ? ' "' + source.title + '"' : ''}` : 'Source step pending verification'}（{binding.sourceStableStepId}), "{binding.logicalArtifactId}」 · {assistantArtifactLabel(binding.artifactType)}</li>
+              return <li key={index} className="break-all">{source ? `Step ${sourceIndex + 1}${source.title ? ' "' + source.title + '"' : ''}` : 'Source step pending verification'} ({binding.sourceStableStepId}), "{binding.logicalArtifactId}" · {assistantArtifactLabel(binding.artifactType)}</li>
             })}</ul>
             {!dependencyFailed ? <p>{step.inputResolutionErrorCode ? 'This step\'s dependency cannot be verified and it must be replanned.' : step.inputsResolved === true ? 'The exact artifact version was verified by the server.' : 'Waiting for upstream artifacts to be archived; the server binds only the approved sources and types above.'}</p> : null}
           </div> : null}

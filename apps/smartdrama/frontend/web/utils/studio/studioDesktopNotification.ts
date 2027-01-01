@@ -47,7 +47,7 @@ export function studioGenerationCompleteNotice(task: StudioGenerationNoticeTask)
   const spatial = task.kind === 'director_space' || task.kind === 'previz_scene'
   const project = clipNoticeText(task.projectName || '', 20) || (task.kind === 'director_space' ? '3D previz' : task.kind === 'previz_scene' ? '3D previz' : 'Free canvas')
   const nodeTitle = clipNoticeText(task.nodeTitle || '', 24)
-  const named = nodeTitle ? `「${nodeTitle}」` : ''
+  const named = nodeTitle ? `"${nodeTitle}"` : ''
   const prompt = clipNoticeText(task.prompt || '', 80)
   const headline = `${project} · ${label}${spatial ? '' : 'Node'}${named}`
   return {

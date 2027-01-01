@@ -781,9 +781,9 @@ function StudioNodeCardComponent({ id, data, selected, isConnectable, positionAb
       {canvasOnlyInFlow ? (
         <span className="studio-node-card__canvas-only-badge">Canvas only · local previz</span>
       ) : null}
-      {String(cardData.resultSummary || '').includes('背景已锁定') ? (
+      {/背景已锁定|Background locked/.test(String(cardData.resultSummary || '')) ? (
         <span className="absolute left-2 top-2 z-[2] rounded-md bg-black/65 px-2 py-0.5 text-[11px] text-white">
-          背景已锁定
+          Background locked
         </span>
       ) : null}
       {studioMode === 'free' && !generating && (hasContent || data.flowBinding) ? (

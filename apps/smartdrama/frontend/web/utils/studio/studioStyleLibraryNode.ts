@@ -13,7 +13,7 @@ export function studioStyleSelectionToNodeData(
     mediaKind: 'image',
     mediaUrl: style.thumbnail,
     composerHidden: true,
-    resultSummary: `风格参考：${style.name}`,
+    resultSummary: `Style reference: ${style.name}`,
     generationOptions: {
       styleId: style.id,
       styleName: style.name,

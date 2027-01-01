@@ -130,7 +130,7 @@ export function StudioNodeGeneratingPreview({
         className={`studio-node-generation__progress${!queued && normalized === null ? ' is-indeterminate' : ''}`}
         role="progressbar" aria-label="Generation progress" aria-valuemin={0} aria-valuemax={100}
         aria-valuenow={queued ? undefined : normalized ?? undefined}
-        aria-valuetext={`${stageLabel}，${meta}`}
+        aria-valuetext={`${stageLabel}, ${meta}`}
       >
         <span style={{ transform: normalized === null ? undefined : `scaleX(${normalized / 100})` }} />
       </div>

@@ -69,7 +69,7 @@ export function RechargeOrdersDrawer({
             >
               <div className="order-card__title">{row.productName}</div>
               <div className="order-card__meta">Order no.: {row.orderNo}</div>
-              <div className="order-card__meta">Amount: ￥{row.payPrice}</div>
+              <div className="order-card__meta">Amount: ¥{row.payPrice}</div>
               <div className="order-card__meta">Status: {formatPayStatus(row.payStatus)}</div>
               {row.payStatus === 'pending' && (
                 <div className="order-card__actions order-card__actions--pay">

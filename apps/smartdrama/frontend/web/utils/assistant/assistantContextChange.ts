@@ -8,7 +8,7 @@ const contextChangeCodes = new Set([
 
 /** Server copy for a stale canvas/document/reference scope. Not a user action. */
 export function assistantContextChangeText(message: string | null | undefined): boolean {
-  return typeof message === 'string' && message.includes('上下文已变更')
+  return typeof message === 'string' && /上下文已变更|context changed/i.test(message)
 }
 
 /** Context drift is repaired by the session sync, never by a manual resync button. */

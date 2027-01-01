@@ -79,7 +79,7 @@ export function StudioImageResultGallery({
               onLoad={primary ? (event) => onMainIntrinsicSize?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight) : undefined}
               onDoubleClick={(event) => { event.stopPropagation(); onPreview(result) }}
             />
-            {!collapsed && primary ? <span className="studio-image-gallery__primary-label">主图</span> : null}
+            {!collapsed && primary ? <span className="studio-image-gallery__primary-label">Main</span> : null}
             {!collapsed ? (
               <div className="studio-image-gallery__actions nodrag">
                 <button type="button" aria-label={`Download image ${index + 1}`} onClick={(event) => { event.stopPropagation(); onDownload(result) }}><DownloadOutlined aria-hidden="true" /><span>Download</span></button>

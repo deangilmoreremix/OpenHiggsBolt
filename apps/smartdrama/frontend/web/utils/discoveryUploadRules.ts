@@ -69,7 +69,7 @@ export function resolveVisibleUploadRule(
         ? extensions.map((extension) => `.${extension}`).join(',')
         : `${kind}/*`
       const typeText = extensions.length
-        ? extensions.map((extension) => extension.toUpperCase()).join('、')
+        ? extensions.map((extension) => extension.toUpperCase()).join(', ')
         : kind === 'image'
           ? 'Image format'
           : 'Video format'
@@ -110,7 +110,7 @@ export function resolveVisibleUploadRule(
     ? extensions.map((extension) => `.${extension}`).join(',')
     : `${kind}/*`
   const typeText = extensions.length
-    ? extensions.map((extension) => extension.toUpperCase()).join('、')
+    ? extensions.map((extension) => extension.toUpperCase()).join(', ')
     : kind === 'image'
       ? 'Configured image formats'
       : 'Configured video formats'

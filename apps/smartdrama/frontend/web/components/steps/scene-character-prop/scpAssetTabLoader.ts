@@ -91,7 +91,7 @@ export function createScpAssetTabLoader(
                 id: Number.isFinite(imageId) ? `img-${imageId}` : `form-${formId}`,
                 rpsFormId: Number(formId),
                 ...(Number.isFinite(imageId) ? { rpsImageId: imageId } : {}),
-                title: String(img?.name || f.name || '主图'),
+                title: String(img?.name || f.name || 'Main image'),
                 url,
                 thumbnail: url,
                 source: 'server',
@@ -115,7 +115,7 @@ export function createScpAssetTabLoader(
               imgs.push({
                 id: `form-${formId}`,
                 rpsFormId: Number(formId),
-                title: f.name?.trim() || '主图',
+                title: f.name?.trim() || 'Main image',
                 url: fallbackUrl,
                 thumbnail: fallbackUrl,
                 source: 'server',
@@ -124,7 +124,7 @@ export function createScpAssetTabLoader(
             }
           }
           if (imgs.length > 1) {
-            const nonGenericTitle = imgs.filter((x) => String(x?.title ?? '').trim() !== '主图')
+            const nonGenericTitle = imgs.filter((x) => !['主图', 'Main image'].includes(String(x?.title ?? '').trim()))
             if (nonGenericTitle.length > 0) imgs = nonGenericTitle
           }
           if (imgs.length) sceneImagesNext[i] = sanitizeSceneImageListForForms(imgs, forms)

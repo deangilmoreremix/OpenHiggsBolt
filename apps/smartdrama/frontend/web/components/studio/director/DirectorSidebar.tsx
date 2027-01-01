@@ -36,7 +36,8 @@ import {
   DIRECTOR_ASPECT_RATIOS,
   DIRECTOR_CAMERA_PRESETS,
   createDirectorActor,
-  createDirectorActorGroup
+  createDirectorActorGroup,
+  directorCameraPresetName
 } from '@/utils/studio/directorScene'
 import { uploadImageToOssWithToast } from '@/utils/ossUpload'
 import { DirectorAssetLibraryPanel } from './DirectorAssetLibraryPanel'
@@ -613,7 +614,7 @@ function CameraPanel({ onCreateCameraRequest }: { onCreateCameraRequest: (preset
       <DirectorPanelDescription>Set body, lens and pose, then add to the scene</DirectorPanelDescription>
       <div className="director-camera-grid">
         {['Current view', ...Object.keys(DIRECTOR_CAMERA_PRESETS).filter(name => !['当前视角', 'Current view'].includes(String(name)))].map((name) => (
-          <button key={name} type="button" onClick={() => onCreateCameraRequest(name)}><CameraOutlined aria-hidden="true" /><span>{name}</span></button>
+          <button key={name} type="button" onClick={() => onCreateCameraRequest(name)}><CameraOutlined aria-hidden="true" /><span>{directorCameraPresetName(name)}</span></button>
         ))}
       </div>
     </div>

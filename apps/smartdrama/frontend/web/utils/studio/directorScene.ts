@@ -103,6 +103,28 @@ export const DIRECTOR_CAMERA_PRESETS: Record<string, DirectorCamera> = {
   荷兰角: { position: [5.8, 3.2, 6.5], target: [0, 1.4, 0], fov: 44 }
 }
 
+/** English names for the camera presets; the keys above are what saved scenes refer to. */
+const CAMERA_PRESET_NAMES: Record<string, string> = {
+  '当前视角': 'Current view',
+  '正面中景': 'Front medium',
+  '正面特写': 'Front close-up',
+  '正面全景': 'Front wide',
+  '侧面跟拍': 'Side tracking',
+  '侧面近景': 'Side close',
+  '背面中景': 'Back medium',
+  '背面全景': 'Back wide',
+  '45° 斜拍': '45° angle',
+  '低角度仰拍': 'Low angle',
+  '低角度广角': 'Low-angle wide',
+  '过肩镜头': 'Over the shoulder',
+  '主观镜头': 'Point of view',
+  '荷兰角': 'Dutch angle'
+}
+
+export function directorCameraPresetName(preset: string): string {
+  return CAMERA_PRESET_NAMES[preset] ?? preset
+}
+
 export const DIRECTOR_ASPECT_RATIOS: Array<{ value: DirectorAspectRatio; label: string; ratio: number | null }> = [
   { value: 'adaptive', label: 'adaptive', ratio: null },
   { value: '21:9', label: '21:9', ratio: 21 / 9 },

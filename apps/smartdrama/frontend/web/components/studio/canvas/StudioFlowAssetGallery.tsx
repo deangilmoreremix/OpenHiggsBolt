@@ -39,7 +39,7 @@ export function StudioFlowAssetGallery({
                     }}
                   >
                     <img src={image.imageUrl} alt={`${form.name} ${image.name || `Image ${imageIndex + 1}`}`} draggable={false} />
-                    {image.selected ? <span>主图</span> : null}
+                    {image.selected ? <span>Main</span> : null}
                   </button>
                 ))}
               </div>

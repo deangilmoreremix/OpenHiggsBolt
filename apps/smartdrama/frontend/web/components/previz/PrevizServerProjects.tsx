@@ -90,7 +90,7 @@ export function PrevizServerProjects({onOpen,embedded=false,workingCopies=[],onC
   {error?<p className="pv-inline-error" role="alert">{error}</p>:null}
   {message?<p role="status">{message}</p>:null}
   {identity.actorId&&!items.length&&!error?<div className="pv-library-notice" role="status">{busy?'Loading projects…':trash?'Trash is empty':'No projects yet. Describe a scene, or start from empty space.'}</div>:null}
-  {search&&!visible.length?<p className="pv-library-notice" role="status">No matches in loaded projects{cursor?'; you can load more projects.':'。'}</p>:null}
+  {search&&!visible.length?<p className="pv-library-notice" role="status">No matches in loaded projects{cursor?'; you can load more projects.':'.'}</p>:null}
   <div className="pv-project-grid">
    {!trash&&onCreate?<button type="button" className="pv-create-project" disabled={busy||creating||!identity.actorId} onClick={onCreate}><span className="pv-create-project__art"><PlusOutlined/></span><strong>New 3D previz</strong><span>Start from an empty scene <ArrowUpOutlined/></span></button>:null}
    {visible.map(item=>{const copy=copies.get(item.id),thumbnail=copy?.remoteDocumentVersion===item.documentVersion?copy?.thumbnail:undefined;return <article className={`pv-server-project-card-wrap${appendedIds.has(item.id)?' is-appended':''}`} key={item.id}>

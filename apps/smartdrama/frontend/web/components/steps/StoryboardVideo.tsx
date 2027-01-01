@@ -724,7 +724,7 @@ export function StoryboardVideo({
                 Breaking the script down shot by shot...
               </div>
               <div className="storyboard-generating-center-progress">
-                Extracting ({syncGenerationPercent}%）
+                Extracting ({syncGenerationPercent}%)
               </div>
             </div>
           </div>
