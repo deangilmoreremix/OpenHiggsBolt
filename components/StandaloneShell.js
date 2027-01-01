@@ -87,6 +87,7 @@ const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr
 const SmartDownloaderStudio = dynamic(() => import('../src/apps/smartdownloader/SmartDownloader'), { ssr: false });
 const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
 const SmartReportsStudio = dynamic(() => import('../src/apps/smartreports/SmartReports'), { ssr: false });
+const SocialStudio = dynamic(() => import('./social/SocialStudio'), { ssr: false });
 const SmartSalesStudio = dynamic(() => import('../src/apps/smartsales/SmartSales'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
@@ -391,10 +392,6 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
     if (activeTab === 'brand-studio') {
       router.push('/brand-studio');
     }
-    // SmartSocial is its own page (/social). That page shows a locked preview to people without full access.
-    if (activeTab === 'smartsocial') {
-      router.push('/social');
-    }
   }, [activeTab, router, embedded]);
 
   const [balance, setBalance] = useState(null);
@@ -501,10 +498,6 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   }, [pathname, idFromParams, embedded]);
 
   const handleTabChange = (tabId) => {
-    if (tabId === 'smartsocial') {
-      router.push('/social');
-      return;
-    }
     // Standalone SmartDrama: a full navigation, so the sign-in carries.
     if (tabId === 'microdrama' && !embedded && smartdramaUrl()) {
       window.location.assign(smartdramaUrl());
@@ -1190,6 +1183,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
          {activeTab === 'smartreports' && <div className="absolute inset-0"><SmartReportsStudio /></div>}
          {activeTab === 'smartsales' && <div className="absolute inset-0"><SmartSalesStudio onRequestApiKey={() => setShowApiKeyPopup(true)} /></div>}
+         {activeTab === 'smartsocial' && <SocialStudio />}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
          {activeTab === 'brand-studio' && (

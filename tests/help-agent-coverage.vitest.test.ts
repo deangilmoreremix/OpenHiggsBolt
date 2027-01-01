@@ -6,7 +6,7 @@ import { ACADEMY_STUDIO_GUIDES } from '@/data/academyStudioGuides';
 const root = process.cwd();
 const read = (p: string) => fs.readFileSync(path.join(root, p), 'utf8');
 
-// SmartSocial opens its own page (/social); it has no studio guide in the assistant's knowledge base yet.
+// SmartSocial opens as a tab in the studio shell; it has no studio guide in the assistant's knowledge base yet.
 const TABS_WITHOUT_STUDIO_GUIDE = new Set(['smartsocial']);
 
 describe('Ask GO AI is mounted for every studio', () => {
