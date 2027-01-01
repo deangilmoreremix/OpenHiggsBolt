@@ -24,3 +24,25 @@ export function resolveActiveStyleCategoryCode(
   if (visible.some((row) => String(row.code || '').trim() === current)) return current
   return String(visible[0]?.code || '').trim() || current
 }
+
+/** The category labels come from the backend; its codes are stable, so older backends are shown in English too. */
+const STYLE_CATEGORY_NAMES: Record<string, string> = {
+  all: 'All',
+  comic_drama: 'Comic drama',
+  live_action: 'Live action',
+  three_d: '3D',
+  chinese: 'Chinese style',
+  two_d: '2D',
+  chibi: 'Chibi',
+  game: 'Game',
+  japanese: 'Anime',
+  western: 'Western',
+  korean: 'Korean'
+}
+
+export function withStyleCategoryNames<T extends StyleCategoryLike>(rows: T[]): T[] {
+  return rows.map((row) => {
+    const name = STYLE_CATEGORY_NAMES[String(row.code || '').trim().toLowerCase()]
+    return name ? { ...row, label: name } : row
+  })
+}

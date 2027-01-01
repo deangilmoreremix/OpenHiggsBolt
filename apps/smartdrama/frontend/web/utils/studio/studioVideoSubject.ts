@@ -27,12 +27,12 @@ export function subjectEditProblem(edit: StudioVideoSubjectEdit): string | null 
 }
 /** Shared by the preview and submission: displayed intent cannot drift from saved marks. */
 export function subjectEditPrompt(edit: StudioVideoSubjectEdit): string {
-  return `${edit.sourceTitle} 的 ${edit.range.startSeconds.toFixed(2)}–${edit.range.endSeconds.toFixed(2)} 秒片段中，` + edit.marks.map((mark, index) => {
-    const name = selectedSubject(mark)?.label || '主体'
-    if (edit.mode === 'modify') return `将主体 ${index + 1}（${name}）修改为：${mark.instruction.trim()}`
-    if (edit.mode === 'replace') return `将主体 ${index + 1}（${name}）替换为对应参考图片`
-    return `${edit.mode === 'matting' ? '保留并提取' : '消除'}主体 ${index + 1}（${name}）`
-  }).join('；')
+  return `In ${edit.sourceTitle}, from ${edit.range.startSeconds.toFixed(2)} to ${edit.range.endSeconds.toFixed(2)} seconds: ` + edit.marks.map((mark, index) => {
+    const name = selectedSubject(mark)?.label || 'subject'
+    if (edit.mode === 'modify') return `change subject ${index + 1} (${name}) to: ${mark.instruction.trim()}`
+    if (edit.mode === 'replace') return `replace subject ${index + 1} (${name}) with its reference image`
+    return `${edit.mode === 'matting' ? 'keep and extract' : 'remove'} subject ${index + 1} (${name})`
+  }).join('; ')
 }
 export function subjectEditRequestPrompt(edit: StudioVideoSubjectEdit, prompt: string): string {
   return (prompt.trim() || subjectEditPrompt(edit)).replace(`@${edit.sourceTitle}`, edit.sourceTitle)

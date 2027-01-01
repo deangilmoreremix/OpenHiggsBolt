@@ -349,7 +349,7 @@ function delay(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const abort = () => {
       clearTimeout(timer);
-      reject(new DOMException("已停止", "AbortError"));
+      reject(new DOMException("Stopped", "AbortError"));
     };
     const timer = setTimeout(() => {
       signal.removeEventListener("abort", abort);

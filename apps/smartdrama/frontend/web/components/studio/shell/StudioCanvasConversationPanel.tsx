@@ -680,7 +680,7 @@ export function StudioCanvasConversationPanel({
             icon={mode === 'AUTO' ? <GenerationModeIcon auto /> : <GenerationModeIcon />}
             ariaLabel="Choose generation mode"
             iconOnly
-            title={`生成模式 · ${mode === 'AUTO' ? 'Auto generate' : 'Manual generate'}`}
+            title={`Generation mode · ${mode === 'AUTO' ? 'Auto generate' : 'Manual generate'}`}
             disabled={busy || Boolean(latest && !['PLAN_READY', 'DONE', 'FAILED', 'CANCELLED'].includes(latest.status))}
             onSelect={(key) => setMode(key as 'MANUAL' | 'AUTO')}
           />

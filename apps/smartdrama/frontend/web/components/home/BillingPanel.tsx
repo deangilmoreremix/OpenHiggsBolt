@@ -268,7 +268,7 @@ export default function BillingPanel() {
                               {scenario.columns.map((col) => (
                                 <th key={col.key}>
                                   {col.label}
-                                  {col.unit && <span className="billing-page__th-unit">（{col.unit}）</span>}
+                                  {col.unit && <span className="billing-page__th-unit"> ({col.unit})</span>}
                                 </th>
                               ))}
                               {model.meterType === 'PER_SECOND' && <th>Cost example</th>}

@@ -314,7 +314,7 @@ export function useStoryboardModalCanvasOverlay(
           onProgress
         })
       } else {
-        const taskLabel = taskKind === 'ninegrid' ? '九宫格' : 'Multi-angle'
+        const taskLabel = taskKind === 'ninegrid' ? '3×3 grid' : 'Multi-angle'
         result = await followStoryboardMultiViewGridImageTask({
           taskId: opts.resumeTaskId,
           taskLabel,

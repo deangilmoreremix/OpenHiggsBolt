@@ -66,7 +66,7 @@ export function AssistantQuestionDeck({ input, store, busy, conversational = fal
     </fieldset>
     {draft.conflicts.includes(question.id) ? <div className={ui('conflict')} role="alert">
       <p>This question was updated in another page; choose which answer to keep.</p>
-      <p>Saved: {draft.serverAnswers[question.id]?.freeText || question.options?.filter((option) => draft.serverAnswers[question.id]?.selectedOptionIds.includes(option.id)).map((option) => option.label).join('、') || 'Not answered'}</p>
+      <p>Saved: {draft.serverAnswers[question.id]?.freeText || question.options?.filter((option) => draft.serverAnswers[question.id]?.selectedOptionIds.includes(option.id)).map((option) => option.label).join(', ') || 'Not answered'}</p>
       <div><Button size="small" onClick={() => draft.resolveConflict(question.id, false)}>Use saved answer</Button><Button size="small" onClick={() => draft.resolveConflict(question.id, true)}>Keep current answer</Button></div>
     </div> : null}
     {draft.error ? <p className="assistant-inline-error" role="alert">{draft.error}</p> : null}
@@ -130,7 +130,7 @@ export function AssistantQuestionDeck({ input, store, busy, conversational = fal
       {draft.conflicts.includes(question.id) ? (
         <div className="assistant-card assistant-card-compact flex flex-col gap-2 rounded-lg border border-amber-300/40 p-3 text-xs" role="alert">
           <span>This answer was updated elsewhere. Local content is kept; choose which one to use.</span>
-          <p className="m-0 whitespace-pre-wrap break-words">Server answer: {draft.serverAnswers[question.id]?.freeText || question.options?.filter((option) => draft.serverAnswers[question.id]?.selectedOptionIds.includes(option.id)).map((option) => option.label).join('、') || 'Unanswered'}</p>
+          <p className="m-0 whitespace-pre-wrap break-words">Server answer: {draft.serverAnswers[question.id]?.freeText || question.options?.filter((option) => draft.serverAnswers[question.id]?.selectedOptionIds.includes(option.id)).map((option) => option.label).join(', ') || 'Unanswered'}</p>
           <div className="flex flex-wrap gap-2">
             <Button size="small" onClick={() => draft.resolveConflict(question.id, false)}>Use server answer</Button>
             <Button size="small" onClick={() => draft.resolveConflict(question.id, true)}>Keep local and save again</Button>

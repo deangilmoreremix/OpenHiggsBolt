@@ -1,6 +1,7 @@
 import { EmbedBlot } from 'parchment'
 import type QuillType from 'quill'
 import type { PromptParamRefValue } from '~/utils/storyboardPromptParamRef'
+import { promptLibDisplayName } from '~/utils/promptLibDisplay'
 import { readPromptParamRefFromNode } from '~/utils/storyboardPromptParamRef'
 
 let registered = false
@@ -31,6 +32,9 @@ function renderNode(node: HTMLElement, v: PromptParamRefValue) {
   const label = document.createElement('span')
   label.className = 'scp-prompt-param-ref__label'
   label.textContent = v.label
+  // The stored name stays as it is; the English one is drawn over it (see RichTextEditor.css).
+  const shown = promptLibDisplayName(v.label)
+  if (shown !== v.label) label.dataset.display = shown
   node.appendChild(label)
 }
 

@@ -156,12 +156,12 @@ export function sampleDirectorActorAction(clip: DirectorActorActionClip, time: n
   }
   if (clip.action === 'crouch' || clip.action === 'crouch_cry') {
     const sob = clip.action === 'crouch_cry' ? Math.sin(t * Math.PI * 2 * .8) * amount : 0
-    return { ...presets['蹲下'], rootHeight: -.68 + sob * .005, headX: 28 + sob * 3,
+    return { ...presets['Crouch'], rootHeight: -.68 + sob * .005, headX: 28 + sob * 3,
       chest: sob * 2, leftShoulder: 35 + sob * 3, rightShoulder: 35 - sob * 3,
       leftElbow: 120, rightElbow: 120, leftWrist: -18, rightWrist: -18 }
   }
-  if (clip.action === 'sit') return { ...presets['坐姿'] }
-  if (clip.action === 'wave') return { ...presets['招手'], rightWrist: Math.sin(t * Math.PI * 2 * .75) * 24 * amount }
+  if (clip.action === 'sit') return { ...presets['Sitting'] }
+  if (clip.action === 'wave') return { ...presets['Wave'], rightWrist: Math.sin(t * Math.PI * 2 * .75) * 24 * amount }
   const slow = Math.sin(t * Math.PI * 2 * .35) * amount
   const gesture = (1 - Math.cos(t * Math.PI * 2 * .3)) * .5 * amount
   if (clip.action === 'nod') return { headX: gesture * 22 }

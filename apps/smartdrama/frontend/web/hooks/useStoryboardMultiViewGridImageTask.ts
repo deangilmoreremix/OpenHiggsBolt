@@ -67,7 +67,7 @@ export async function runStoryboardMultiViewGridImageTask(payload: {
   }
 
   const isNineGrid = trimmedAngles.length === 9
-  const taskLabel = isNineGrid ? '九宫格' : 'Multi-angle'
+  const taskLabel = isNineGrid ? '3×3 grid' : 'Multi-angle'
   const timeoutMs = TASK_SSE_TIMEOUT_MS
 
   let taskId: number

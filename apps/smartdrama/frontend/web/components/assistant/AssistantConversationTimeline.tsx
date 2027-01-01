@@ -415,7 +415,7 @@ export function AssistantMediaResultGroup({ artifacts, sessionId, store, onLocat
       {(expanded ? values : values.slice(0, 1)).map(value => <InlineArtifact key={`${sessionId}:${value.artifact.artifactId}:${value.artifact.revision}:${ready?.reload}:${value.media.resourceUrl}`} artifact={value.artifact} preload={value} onRetryRead={() => setReload(value => value + 1)} sessionId={sessionId} store={store} onLocateTarget={onLocateTarget} />)}
       {!expanded && values.length > 1 ? <button type="button" className="assistant-media-result-more" aria-label={`Show all ${values.length} ${label}`} onClick={() => setExpanded(true)}>+{values.length - 1}</button> : null}
     </div>
-    {ready?.errors.length ? <p className="assistant-inline-error" role="alert">部分{label}Temporarily unreadable.<Button type="link" loading={ready.reload !== reload} disabled={ready.reload !== reload} onClick={() => setReload(value => value + 1)}>Reload</Button></p> : null}
+    {ready?.errors.length ? <p className="assistant-inline-error" role="alert">Some {label} temporarily unreadable.<Button type="link" loading={ready.reload !== reload} disabled={ready.reload !== reload} onClick={() => setReload(value => value + 1)}>Reload</Button></p> : null}
   </section>
 }
 

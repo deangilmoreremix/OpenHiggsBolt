@@ -133,7 +133,7 @@ function isApiCryptoExpiredResponse(data: unknown): boolean {
   const payload = data as { code?: unknown; msg?: unknown; message?: unknown }
   const code = Number(payload.code)
   const message = String(payload.msg ?? payload.message ?? '').trim()
-  return code === 400 && message === '请求已过期'
+  return code === 400 && (message === '请求已过期' || message === 'Request expired')
 }
 
 function removeApiCryptoHeaders(config: InternalAxiosRequestConfig) {

@@ -121,7 +121,7 @@ export default function StoryScriptAgentInputRequestCard({
       </header>
       {inputRequest.assumptions.length ? (
         <p className="story-agent-input-request__assumption">
-          Remaining details proceed with this understanding:{inputRequest.assumptions.join('；')}
+          Remaining details proceed with this understanding: {inputRequest.assumptions.join('; ')}
         </p>
       ) : null}
       <div className="story-agent-input-request__questions">

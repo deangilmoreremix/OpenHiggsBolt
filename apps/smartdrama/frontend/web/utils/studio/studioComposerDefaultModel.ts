@@ -97,7 +97,7 @@ function isMissingProjectConfigError(error: unknown): boolean {
     ? error as { msg?: unknown; message?: unknown }
     : null
   const msg = String(record?.msg ?? record?.message ?? '').trim()
-  return msg.includes('项目不存在') || msg.includes('无权限访问') || msg.includes('不存在或无权限')
+  return msg.includes('项目不存在') || msg.includes('无权限访问') || msg.includes('不存在或无权限') || /project not found|access denied|don't have permission/i.test(msg)
 }
 
 /** 生成配置 modelCode → 智能体默认 modelCode。 */

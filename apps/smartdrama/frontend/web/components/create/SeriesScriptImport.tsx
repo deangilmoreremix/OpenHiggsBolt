@@ -352,11 +352,11 @@ export function SeriesScriptImport({ projectId, onImported, onSkip, onBusyChange
               onChange={(e) => setEpisodeKeyword(e.target.value)}
               type="text"
               className="series-script-upload__keyword-input"
-              placeholder="Default: 第一集"
+              placeholder="e.g. Episode 1"
               aria-describedby="series-script-keyword-hint"
               maxLength={50}
             />
-            <span id="series-script-keyword-hint" className="series-script-upload__guide">Enter a heading as it appears in the script, e.g. "第一集" or "第 1 话".</span>
+            <span id="series-script-keyword-hint" className="series-script-upload__guide">Enter a heading as it appears in the script, e.g. "Episode 1". Leave blank for Chinese-style headings.</span>
           </label>
 
           <button
@@ -383,7 +383,7 @@ export function SeriesScriptImport({ projectId, onImported, onSkip, onBusyChange
             <p className="series-script-upload__preview-meta">
               Total {previewData.totalEpisodes}  eps
               {previewData.totalCharCount != null ? <> · {previewData.totalCharCount}  chars</> : null}
-              {previewData.episodeKeyword ? <> · marker "{previewData.episodeKeyword}」</> : null}
+              {previewData.episodeKeyword ? <> · marker "{previewData.episodeKeyword}"</> : null}
             </p>
           </div>
 
@@ -395,7 +395,7 @@ export function SeriesScriptImport({ projectId, onImported, onSkip, onBusyChange
                 </div>
                 <div className="series-script-upload__preview-item-desc">
                   {item.description || 'No description'}
-                  {item.charCount != null ? <span>（{item.charCount}  chars)</span> : null}
+                  {item.charCount != null ? <span>({item.charCount}  chars)</span> : null}
                 </div>
               </li>
             ))}

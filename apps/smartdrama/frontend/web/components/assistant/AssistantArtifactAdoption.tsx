@@ -6,7 +6,7 @@ import type { AssistantAdoptionAdapter, AssistantAdoptionTarget, AssistantArtifa
 import type { AssistantSessionStore } from '~/utils/assistant/assistantSessionStore'
 import { assistantCommandId, assistantDigest, assistantErrorMessage } from '~/utils/assistant/assistantRequestCoordinator'
 
-const actionLabel = (target: AssistantAdoptionTarget) => target.displayName.startsWith('采用') ? target.displayName : 'Adopt into ' + target.displayName
+const actionLabel = (target: AssistantAdoptionTarget) => /^(采用|Adopt)/.test(target.displayName) ? target.displayName : 'Adopt into ' + target.displayName
 
 export function AssistantArtifactAdoption({ artifact, store, adapter, complete }: {
   artifact: AssistantArtifactDetail; store: AssistantSessionStore; adapter: AssistantAdoptionAdapter; complete: boolean
@@ -46,7 +46,7 @@ export function AssistantArtifactAdoption({ artifact, store, adapter, complete }
       if (fresh.artifactId !== artifact.artifactId || !current?.allowed || !current.currentTargetRevision || !adapter.supports(current)) throw new Error('The target can no longer be adopted into; reload the adoption scope')
       if (prepared.targetRevision && current.currentTargetRevision !== prepared.targetRevision) throw new Error('The server target changed; check the latest version first')
       setTargets(fresh.targets)
-      Modal.confirm({ title: actionLabel(current) + '？', content: 'This saves this full version as a new version of the target. Editing state is rechecked on confirm; review existing content first.',
+      Modal.confirm({ title: actionLabel(current) + '?', content: 'This saves this full version as a new version of the target. Editing state is rechecked on confirm; review existing content first.',
         okText: 'Confirm adoption', cancelText: 'Cancel', onCancel: release, onOk: async () => {
           try {
           if (!alive.current || store.getSnapshot().snapshot?.sessionId !== sessionId) throw new Error('Session switched, please redo')

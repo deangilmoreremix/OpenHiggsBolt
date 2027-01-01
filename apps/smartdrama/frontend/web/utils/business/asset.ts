@@ -1,4 +1,5 @@
 /** 素材资产域：官方/自定义资产、合并资产分页、资产中心（分类树/列表/明细）、旧行结构映射、OSS 上传。 */
+import { withStyleCategoryNames } from '~/utils/styleCategoryTabs'
 import type {
 ApiEnvelope,
 AssetCenterCategoryTreeVO,
@@ -101,7 +102,7 @@ export async function userAssetStyleCategoryList(): Promise<UserAssetStyleCatego
         {}
       )
       const data = unwrap(res)
-      return Array.isArray(data) ? data : []
+      return Array.isArray(data) ? withStyleCategoryNames(data) : []
     },
     ASSET_CATALOG_BURST_MS
   )

@@ -118,7 +118,7 @@ function ArtifactDocument({ artifactId, api, store, adoptionAdapter, onPick }: {
       <section className="flex flex-col gap-2" aria-label="Artifact review">
         <h3 className="text-sm font-medium">Review records</h3>
         {!reviews.length ? <p className="text-xs">No saved review records yet.</p> : reviews.map((review) => <article key={review.reviewId} className="assistant-card assistant-card-compact rounded-lg border border-[var(--studio-ui-border,rgba(255,255,255,0.2))]">
-          <p className="text-sm">{assistantArtifactLabel(review.verdict)}</p><p className="text-xs">{Object.entries(review.severityCounts || {}).map(([name, count]) => assistantArtifactLabel(name) + '：' + count).join(' · ')}</p>
+          <p className="text-sm">{assistantArtifactLabel(review.verdict)}</p><p className="text-xs">{Object.entries(review.severityCounts || {}).map(([name, count]) => assistantArtifactLabel(name) + ': ' + count).join(' · ')}</p>
           <Button size="small" onClick={() => onPick(review.reviewArtifactId)}>Read review report</Button>
         </article>)}
         {reviewCursor ? <Button disabled={busy} onClick={() => void more('reviews')}>More reviews</Button> : null}

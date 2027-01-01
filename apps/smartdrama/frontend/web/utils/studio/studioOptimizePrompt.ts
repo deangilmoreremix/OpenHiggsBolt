@@ -3,6 +3,6 @@ export async function mockOptimizePrompt(input: string): Promise<{ thinking: str
   if (!text) return { thinking: '', result: '' }
   return {
     thinking: 'Sorting out subject, light and camera.',
-    result: `${text}，电影感光线，主体清晰，构图稳定。`
+    result: `${text}, cinematic lighting, clear subject, stable composition.`
   }
 }

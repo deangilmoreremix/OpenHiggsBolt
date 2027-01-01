@@ -28,7 +28,7 @@ export function PendingImportList({
   if (selectedList.length === 0) return null
   return (
     <div className="saim-pending-wrap">
-      <div className="saim-pending-title">Imported assets ({selectedList.length}）</div>
+      <div className="saim-pending-title">Imported assets ({selectedList.length})</div>
       <div className="saim-pending-list">
         {selectedList.map((item, index) => (
           <div

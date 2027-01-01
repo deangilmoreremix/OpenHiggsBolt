@@ -35,7 +35,8 @@ export function isProjectMissingApiError(err: unknown): boolean {
   return (
     msg.includes('项目不存在') ||
     msg.includes('无权限访问') ||
-    msg.includes('不存在或无权限')
+    msg.includes('不存在或无权限') ||
+    /project not found|access denied|don't have permission/i.test(msg)
   )
 }
 

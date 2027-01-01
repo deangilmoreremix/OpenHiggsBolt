@@ -47,7 +47,7 @@ export function useScpGenStatusSync(ctx: ScpCtx): ScpGenStatusSyncApi {
           if (!alreadyHasImage) {
             const rawSceneName = String(ctx.localValue.get().scenes[si] ?? '').trim()
             const sceneTitle =
-              rawSceneName.replace(/^场景\d+:\s*/, '').trim() || rawSceneName || '主图'
+              rawSceneName.replace(/^场景\d+:\s*/, '').trim() || rawSceneName || 'Main image'
             ctx.sceneImages.set({
               ...ctx.sceneImages.get(),
               [si]: [

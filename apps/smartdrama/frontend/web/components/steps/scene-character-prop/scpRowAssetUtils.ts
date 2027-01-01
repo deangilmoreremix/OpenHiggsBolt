@@ -112,7 +112,7 @@ export function buildImagesFromAssetRow(row: UserAssetRow): Array<{
   if (row.refImageUrl) {
     list.push({
       id: String(row.id),
-      title: row.assetName || '主图',
+      title: row.assetName || 'Main image',
       url: row.refImageUrl,
       thumbnail: row.refImageUrl,
       source: 'server',
@@ -300,10 +300,10 @@ export function sanitizeSceneImageListForForms(imgs: any[], forms: UserAssetRpsF
     }
     const nonGenericTitle = kept.filter((x) => {
       const t = String(x?.title ?? '').trim()
-      return t && t !== '主图'
+      return t && t !== '主图' && t !== 'Main image'
     })
     if (nonGenericTitle.length > 0) {
-      kept = kept.filter((x) => String(x?.title ?? '').trim() !== '主图')
+      kept = kept.filter((x) => !['主图', 'Main image'].includes(String(x?.title ?? '').trim()))
     }
     out.push(...kept)
   }

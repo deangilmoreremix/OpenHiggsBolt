@@ -49,7 +49,7 @@ export async function userScriptDetailByProject(
       return unwrap(res)
     } catch (e: unknown) {
       const err = e as { code?: number; msg?: string }
-      if (err?.code === 500 && /剧本不存在/.test(String(err?.msg ?? ''))) {
+      if (err?.code === 500 && /剧本不存在|Script not found/.test(String(err?.msg ?? ''))) {
         return null
       }
       throw e
