@@ -14,6 +14,7 @@ import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 import { sharedPayloadFor } from '@/src/shared/profileBridge/savedProfileStore'
+import { pullSavedClients } from '@/src/shared/profileBridge/profileServerSync'
 import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
 import { installPublishHook } from '@/src/lib/outreach/personalPagePublish'
 import { installOutreachModalHooks, createModalGate, cleanPickedPage, cleanPersonalizationOutput, type OpenVideoPagesRequest, type PickedVideoPage, type OpenPersonalizationRequest, type PersonalizationOutput } from '@/src/lib/outreach/hostModals'
@@ -32,6 +33,9 @@ export function VideoOutreachFrame({ userId }: { userId: string }) {
     ;(window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach = true
     return () => { delete (window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach }
   }, [])
+  // A business saved on another device lives on the account; Video Pages pulls it when it opens, so the studio does the same, once, so a prospect
+  // whose website matches a saved business shows its shared profile here without opening Video Pages first. Best effort: offline changes nothing.
+  useEffect(() => { void pullSavedClients(userId) }, [userId])
   // The saved business profiles of THIS user (read once, never re-read from the website), for the studio to start a campaign from.
   // Read-only getters: they return plain data, never a handle to storage, and only for the signed-in user.
   const businesses = useMemo(() => outreachBusinessesFor(userId), [userId])
