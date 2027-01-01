@@ -17,7 +17,7 @@ export const TAB_GROUPS = [
   { id: 'audio', label: 'Voice & Audio', hint: 'Give it a voice and sound', items: ['lipsync', 'audio'] },
   { id: 'formats', label: 'Ready-Made Formats', hint: 'Start from a proven format', items: ['marketing', 'zackd', 'microdrama'] },
   { id: 'edit', label: 'Edit', hint: 'Cut and polish', items: ['edit', 'clipping', 'smartchat', 'smartdownloader'] },
-  { id: 'sell', label: 'Sell & Outreach', hint: 'Get it seen and win clients', items: ['smartreports', 'video-outreach', 'smartsocial', 'smartwarmupai', 'agentsdr', 'smartsales'] },
+  { id: 'sell', label: 'Sell & Outreach', hint: 'Get it seen and win clients', items: ['smartreports', 'video-outreach', 'smartwarmupai', 'agentsdr', 'smartsales', 'smartsocial'] },
   { id: 'automate', label: 'Automate', hint: 'Repeat the work at scale', items: ['workflows', 'agents', 'apps'] },
 ];
 
@@ -51,7 +51,7 @@ export const TAB_DESCRIPTIONS = {
   smartreports: 'Audit a local business, scan a market, and export the report as Word, PowerPoint, Excel or video',
   smartsales: 'Practise sales calls with AI customers, get scored coaching and learn in the academy',
   'video-outreach': 'One video, personalized per person, sent from your mailbox',
-  smartsocial: 'Plan, design and approve social posts; Bulk Create personalized videos',
+  smartsocial: 'Plan, write and schedule posts, make bulk personalized videos, and publish through your connected accounts (nothing posts without your approval)',
   workflows: 'A whole production pipeline as one reusable recipe',
   agents: 'Build and chat with AI specialists',
   'muapi-studio': 'A generator for any model in the catalog',
@@ -66,7 +66,7 @@ export const TAB_BADGES = {
   agentsdr: 'Upgrade',
   smartwarmupai: 'Upgrade',
   smartsales: 'Bonus',
-  smartsocial: 'Upgrade', // locked preview for people without full access (app/social/page.tsx)
+  smartsocial: 'Upgrade', // locked preview inside the tab for people without full access
   smartreports: 'Bonus',
   smartchat: 'Bonus',
   smartdownloader: 'Bonus',

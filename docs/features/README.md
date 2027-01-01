@@ -155,7 +155,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
 | SmartReports | studio | beta | Studio menu > Finish > Marketing & Outreach > SmartReports (/studio/smartreports) | 2026-12-16 | [page](studio/smart-reports.md) |
-| SmartSocial menu entry, public page and demo | studio | live | Studio menu > Finish > Publish > SmartSocial; /smartsocial/; /smartsocial-demo/ | 2026-12-26 | [page](studio/smartsocial-menu-and-demo.md) |
+| SmartSocial menu entry, public page and demo | studio | live | Studio menu > Sell & Outreach > SmartSocial (/studio/smartsocial); /social; /smartsocial/; /smartsocial-demo/ | 2026-12-26 | [page](studio/smartsocial-menu-and-demo.md) |
 | SmartSocial MuAPI channels (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X) | studio | beta | Social > SmartSocial composer, calendar, dashboard channels | 2026-12-27 | [page](studio/smartsocial-muapi-channels.md) |
 | SmartWarmupAI feature pages | studio | live | /email-warmup (hub), /email-warmup/<feature>; SmartWarmupAI studio > Features | 2026-12-09 | [page](studio/smartwarmupai-feature-pages.md) |
 | Social Publishing | studio | live | Studio result > Publish | TBD | [page](studio/social-publishing.md) |
