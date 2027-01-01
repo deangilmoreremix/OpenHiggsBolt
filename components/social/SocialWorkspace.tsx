@@ -27,8 +27,9 @@ export default function SocialWorkspace() {
   const [frameUrl, setFrameUrl] = useState<string | null>(null)
   const [message, setMessage] = useState('Opening Social…')
   const [locked, setLocked] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const checkAgain = useCallback(() => { setLocked(false); setMessage('Opening Social…'); setAttempt((n) => n + 1) }, [])
+  const checkAgain = useCallback(() => { setLocked(false); setFailed(false); setMessage('Opening Social…'); setAttempt((n) => n + 1) }, [])
 
   useEffect(() => {
     if (!isLoaded) return
@@ -41,7 +42,7 @@ export default function SocialWorkspace() {
       if (cancelled) return
       if (result.url) setFrameUrl(result.url)
       else if (SOCIAL_LOCKED_ERRORS.has(result.error ?? '')) setLocked(true)
-      else setMessage(POSTMILL_ERROR_LINES[result.error ?? ''] || POSTMILL_GENERIC_ERROR)
+      else { setFailed(true); setMessage(POSTMILL_ERROR_LINES[result.error ?? ''] || POSTMILL_GENERIC_ERROR) }
     })
     return () => { cancelled = true }
     // isPaid: a purchase made in the upgrade modal asks the server again; the server still decides.
@@ -62,5 +63,15 @@ export default function SocialWorkspace() {
     )
   }
   if (locked) return <SocialPreview onUnlock={() => openUpgradeModal('social')} onCheckAgain={isSignedIn ? checkAgain : undefined} />
-  return <p data-social-status="" style={{ margin: 0, padding: 24, color: '#a1a1aa', fontSize: 14 }}>{message}</p>
+  return (
+    <div style={{ margin: 0, padding: 24, color: '#a1a1aa', fontSize: 14 }}>
+      <p data-social-status="" style={{ margin: 0 }}>{message}</p>
+      {/* A failed open (network, server error, or the service did not wake in time) can be retried without reloading the page. */}
+      {failed && (
+        <button type="button" data-social-retry="" onClick={checkAgain} style={{ marginTop: 12, padding: '6px 14px', borderRadius: 6, border: '1px solid #3f3f46', background: '#18181b', color: '#fafafa', cursor: 'pointer' }}>
+          Try again
+        </button>
+      )}
+    </div>
+  )
 }

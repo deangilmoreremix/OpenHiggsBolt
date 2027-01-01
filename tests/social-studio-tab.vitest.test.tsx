@@ -42,7 +42,20 @@ describe('SmartSocial studio tab', () => {
     const root = container.querySelector('[data-social-studio]') as HTMLElement
     expect(root.style.position).toBe('absolute')
     expect(root.style.inset).toBe('0px')
+    expect(root.getAttribute('role')).toBe('region')
+    expect(root.getAttribute('aria-label')).toBe('SmartSocial')
     fireEvent.click(container.querySelector('[data-social-unlock]')!)
     expect(m.access.openUpgradeModal).toHaveBeenCalledWith('social')
+  })
+
+  it('a failed open shows the message with a Try again button that asks the server again', async () => {
+    const fetchMock = vi.fn(async () => { throw new Error('offline') })
+    vi.stubGlobal('fetch', fetchMock)
+    const { container } = render(<SocialStudio />)
+    await waitFor(() => expect(container.querySelector('[data-social-retry]')).not.toBeNull())
+    expect(container.querySelector('[data-social-preview]')).toBeNull()
+    const before = fetchMock.mock.calls.length
+    fireEvent.click(container.querySelector('[data-social-retry]')!)
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(before))
   })
 })
