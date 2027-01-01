@@ -221,7 +221,7 @@ export function StudioCanvasLayerSplitDock({ node }: { node: StudioCanvasNode })
       <h3 className="studio-layer-split-panel__title">Layer separation</h3>
       <div className="studio-layer-split-panel__fields">
         <label>Model
-          <StudioCanvasDropdownPopover ariaLabel="Choose layer separation model" open={modelOpen} onOpenChange={setModelOpen}
+          <StudioCanvasDropdownPopover ariaLabel="Choose layer separation model" modelKind="image" open={modelOpen} onOpenChange={setModelOpen}
             items={models.map((item) => ({ key: item.modelCode, label: item.modelName }))}
             activeKey={selectedCode} onSelect={(value) => {
               if (value === selectedCode) return

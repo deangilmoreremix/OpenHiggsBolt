@@ -1269,7 +1269,7 @@ function PrevizGuidanceSession({ open, saveFeedback, localProjectId, projectTitl
         messageDisabledReason={remote?.role==='VIEWER'?"You have read-only access; you cannot submit generation or edit source":referenceUploading ? "Saving reference image, please wait…" : remoteId && !textModel ? modelError || "Loading available text models…" : undefined}
         captureSelectedTextModelCode={remoteId ? () => textModelRef.current || undefined : undefined}
         composerTools={remoteId ? ({ disabled, skillLocked }) => <div className="pv-conversation-dock__sessions">
-          <Choice label="Scene building text model" value={textModel || "unavailable"}
+          <Choice modelKind="image" label="Scene building text model" value={textModel || "unavailable"}
             disabled={disabled || skillLocked || !textModels.length}
             items={textModels.length ? textModels.map(model=>({key:model.code,label:model.name})) : [{key:"unavailable",label:"No models available"}]}
             onChange={value=>{textModelRef.current=value;setTextModel(value);setModelError("");}} />

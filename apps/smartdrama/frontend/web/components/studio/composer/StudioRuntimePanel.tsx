@@ -277,24 +277,11 @@ export function StudioRuntimePanel({ node, runtime }: { node: StudioCanvasNode; 
               <strong>{member?.name || 'Run console'}</strong>
               {groupModelCount !== null ? <span>This group {groupModelCount}  models; only allowed ones are shown</span> : <span>Results are written to this node's history</span>}
             </header>
-            {muapiPickerKind((member?.models || []).map((item) => item.modelCode)) ? (
-              <MuapiModelPicker className="w-full" key={memberCode} kind={muapiPickerKind(member!.models.map((item) => item.modelCode))!} value={modelCode}
-                options={member!.models.map((item) => ({ code: item.modelCode, name: item.modelName || item.modelCode }))}
+            {member?.models.length ? (
+              <MuapiModelPicker className="w-full" key={memberCode} kind={muapiPickerKind(member.models.map((item) => item.modelCode)) ?? 'image'} value={modelCode}
+                options={member.models.map((item) => ({ code: item.modelCode, name: item.modelName || item.modelCode }))}
                 onSelect={(code) => setModelSelection({ memberCode, modelCode: code })} onClose={() => {}} />
-            ) : (
-            <div className="studio-runtime-workspace__models" role="list" aria-label="Model">
-              {(member?.models || []).map((item) => (
-                <button
-                  key={item.modelCode}
-                  type="button"
-                  role="listitem"
-                  className={modelCode === item.modelCode ? 'is-active' : ''}
-                  onClick={() => setModelSelection({ memberCode, modelCode: item.modelCode })}
-                >{item.modelName || item.modelCode}</button>
-              ))}
-              {!member?.models.length ? <p className="studio-runtime-workspace__empty">Choose a capability first</p> : null}
-            </div>
-            )}
+            ) : <p className="studio-runtime-workspace__empty">Choose a capability first</p>}
             <label className="studio-runtime-workspace__prompt">
               Type here
               <textarea

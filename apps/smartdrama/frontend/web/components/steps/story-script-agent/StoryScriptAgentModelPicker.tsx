@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckOutlined, DownOutlined, RobotOutlined } from '@ant-design/icons'
+import { DownOutlined, RobotOutlined } from '@ant-design/icons'
 import { Popover, Tooltip } from 'antd'
 import { useEffect, useState } from 'react'
 import type { UserSkillModelDefinition } from '~/types/user-skill'
@@ -36,7 +36,7 @@ export function StoryScriptAgentModelPicker({
     return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [open])
 
-  const pickerKind = muapiPickerKind(availableModels.map((model) => model.modelCode))
+  const pickerKind = muapiPickerKind(availableModels.map((model) => model.modelCode)) ?? 'image'
 
   const trigger = (
     <button
@@ -69,44 +69,10 @@ export function StoryScriptAgentModelPicker({
         container: { padding: 0, background: 'transparent' },
         content: { padding: 0 }
       }}
-      content={pickerKind ? (
+      content={
         <MuapiModelPicker kind={pickerKind} value={selectedModelCode} onSelect={onSelect} onClose={() => setOpen(false)}
           options={availableModels.map((model) => ({ code: model.modelCode, name: model.modelName || model.modelCode, providerName: model.providerName || undefined }))} />
-      ) : (
-        <div className="story-agent-model-picker__panel" role="listbox" aria-label="Choose model">
-          <header>Model</header>
-          <div className="story-agent-model-picker__list">
-            {availableModels.map((model) => {
-              const active = model.modelCode === selectedModelCode
-              const logoUrl = model.modelLogo || model.providerLogo
-              return (
-                <button
-                  key={model.modelCode}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  className={`story-agent-model-picker__item${active ? ' is-active' : ''}`}
-                  onClick={() => {
-                    onSelect(model.modelCode)
-                    setOpen(false)
-                  }}
-                >
-                  <span className="story-agent-model-picker__logo">
-                    {/* Catalog logos may be external tenant resources and are not compatible with Next image optimization. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {logoUrl ? <img src={logoUrl} alt="" /> : <RobotOutlined aria-hidden />}
-                  </span>
-                  <span className="story-agent-model-picker__meta">
-                    <strong>{model.modelName || model.modelCode}</strong>
-                    <small>{model.providerName || model.modelCode}</small>
-                  </span>
-                  {active ? <CheckOutlined className="story-agent-model-picker__check" aria-hidden /> : null}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
+      }
     >
       <Tooltip title={open ? undefined : `Model: ${selectedLabel}`} placement="top">
         {trigger}

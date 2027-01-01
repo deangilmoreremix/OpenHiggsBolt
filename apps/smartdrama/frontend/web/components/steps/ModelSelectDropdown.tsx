@@ -6,9 +6,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useCreateEditorPortalStyle } from '~/components/common/CreateEditorViewport'
 import { readCreateEditorElementScale } from '~/utils/createEditorViewport'
-import { DownOutlined, UpOutlined, CheckCircleFilled } from '@ant-design/icons'
+import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import { ModelFreeBadge } from '~/components/common/ModelFreeBadge'
-import { ModelBillingRules } from '~/components/common/ModelBillingRules'
 import { shouldShowModelFreeBadge } from '~/utils/modelFreeStatus'
 import type { ModelOption } from '~/types/modelAgentOptions'
 import { resolveSelectedModelOption } from '~/utils/extractAgentModelSelection'
@@ -62,11 +61,11 @@ export function ModelSelectDropdown({ value: suppliedValue, options, expanded, o
 
   // rendered 控制 DOM 存在（含离场动画期间），transitionClass 复刻 Vue transition 各阶段 class
   const [rendered, setRendered] = useState(false)
-  const [transitionClass, setTransitionClass] = useState('')
+  const [, setTransitionClass] = useState('')
   const renderedRef = useRef(false)
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const pickerKind = muapiPickerKind(options.map((option) => option.id))
+  const pickerKind = muapiPickerKind(options.map((option) => option.id)) ?? 'image'
 
   const optionsListStyle: CSSProperties = {
     ...editorPortalStyle,
@@ -236,14 +235,6 @@ export function ModelSelectDropdown({ value: suppliedValue, options, expanded, o
     .filter(Boolean)
     .join(' ')
 
-  const panelClass = [
-    'options-list',
-    'model-select-dropdown-portal',
-    !openUpward ? 'is-open-down' : 'is-open-up',
-    transitionClass
-  ]
-    .filter(Boolean)
-    .join(' ')
 
   return (
     <div ref={rootRef} className="model-select-dropdown">
@@ -283,78 +274,11 @@ export function ModelSelectDropdown({ value: suppliedValue, options, expanded, o
       {/* 下拉列表：挂到 body + fixed，避免在 overflow 容器内撑高滚动区、把底部按钮顶下去 */}
       {rendered && typeof document !== 'undefined'
         ? createPortal(
-            pickerKind ? <div ref={optionsListRef} style={{ ...optionsListStyle, width: 'auto', maxHeight: 'none', left: panelFixedStyle.left && `min(${panelFixedStyle.left}, max(8px, calc(100vw - 496px)))` }}>
+            <div ref={optionsListRef} style={{ ...optionsListStyle, width: 'auto', maxHeight: 'none', left: panelFixedStyle.left && `min(${panelFixedStyle.left}, max(8px, calc(100vw - 496px)))` }}>
               <MuapiModelPicker kind={pickerKind} value={value.id}
                 options={options.map((option) => ({ code: option.id, name: option.name }))}
                 onSelect={(code) => { const picked = options.find((option) => option.id === code); if (picked) onSelect?.(picked) }}
                 onClose={() => onClose?.()} />
-            </div> : <div ref={optionsListRef} className={panelClass} style={optionsListStyle}>
-              {options.map((option) => (
-                <div
-                  key={option.id}
-                  className={value.id === option.id ? 'option-item selected' : 'option-item'}
-                  onClick={() => onSelect?.(option)}
-                >
-                  <div className="option-left">
-                    <div className="model-icon-wrapper">
-                      {option.icon ? (
-                        <img src={option.icon} alt={option.name} className="model-icon" />
-                      ) : (
-                        <div
-                          className="model-icon placeholder"
-                          style={{ background: option.iconBg || '#10B981' }}
-                        >
-                          {option.name?.slice(0, 1) || '?'}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="option-right">
-                    <div className="option-header">
-                      <div className="option-name-row">
-                        <span className="option-name">{option.name}</span>
-                        {shouldShowModelFreeBadge(option) ? <ModelFreeBadge /> : null}
-                        {option.tag ? (
-                          <span className={`option-tag ${option.tagType || 'default'}`}>
-                            {option.tag}
-                          </span>
-                        ) : null}
-                      </div>
-                      {value.id === option.id ? (
-                        <CheckCircleFilled className="check-icon" />
-                      ) : null}
-                    </div>
-                    {option.desc || option.supportsAudio ? (
-                      <div className="option-meta-row">
-                        {option.desc ? <div className="option-desc">{option.desc}</div> : null}
-                        {option.supportsAudio ? (
-                          <span
-                            className="option-capability option-capability--audio"
-                            title="Supports audio-video sync"
-                          >
-                            <span className="option-capability__waves" aria-hidden="true">
-                              <i />
-                              <i />
-                              <i />
-                            </span>
-                            Audio-video sync
-                          </span>
-                        ) : null}
-                      </div>
-                    ) : null}
-                    {option.prices && option.prices.length > 0 ? (
-                      <div className="option-prices">
-                        {option.prices.map((price, index) => (
-                          <span key={index} className="price-item">
-                            {price.resolution} {price.cost}/img
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-                    <ModelBillingRules billing={option.billing} />
-                  </div>
-                </div>
-              ))}
             </div>,
             document.body
           )

@@ -136,7 +136,7 @@ function TouchEditGenerate({ node, edits, canSubmit, busy, onDemoGenerate }: {
   }
   return <>
     {canvasEdit.active && <StudioCanvasDropdownPopover open={modelOpen} onOpenChange={setModelOpen} placement="top"
-      ariaLabel={'Element editing model'} activeKey={model?.modelCode || ''}
+      ariaLabel={'Element editing model'} modelKind="image" activeKey={model?.modelCode || ''}
       items={selection.models.map((item) => ({ key: item.modelCode, label: item.modelName }))}
       onSelect={setModelCode}
       trigger={<StudioComposerChip label={model?.modelName || 'Choose model'} active={modelOpen} />} />}
