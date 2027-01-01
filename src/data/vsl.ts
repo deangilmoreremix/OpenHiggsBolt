@@ -59,7 +59,8 @@ export const VSL_V37: VslVideo = {
  * are masked everywhere they showed, the white page-load flashes are gone, a visible "&amp;" is
  * covered, the handshake and late-night b-roll clips are replaced (AI artifacts in the old ones),
  * and the last line is complete ("Click the button on this page", it used to stop after "Click
- * the"). Chapters are unchanged (the last second is a held end card). Kept as a separate video:
+ * the"), and the "different business, different logo" line (6:27) is re-voiced because the screen still
+ * shows the first business. Chapters are unchanged (the last second is a held end card). Kept as a separate video:
  * <VslPlayer vsl={VSL_V38} sectionId="vsl-v38" />. Files: public/vsl/smartvideo-go-vsl-v3.8.mp4
  * and .jpg; chapters in vslV38Chapters.json.
  */

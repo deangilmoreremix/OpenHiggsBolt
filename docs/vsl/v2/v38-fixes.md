@@ -9,7 +9,8 @@ Three reviewers each watched one video start to finish through OpenMontage's too
 | Account balance and credit amounts visible: `$1000` header pill (12:22 to 12:33, 13:09 to 13:29, 14:08 to 14:29), `BALANCE $25.124` row (8:37 to 8:44), `BALANCE $19.21` row (11:19 to 11:33), `$18.42` label (14:17 to 14:30), a half-blurred `$1…` (7:57 to 8:06) | Blurred in every window. After the encode I scanned the whole file for the clear pill and row (three header layouts, two row layouts): 0 frames still match, against 165, 25 and 46 in v3.7. |
 | Pure white frame at 9:07, white page-load flashes at 2:57 to 2:58 (1.2 s), 8:10 and 8:48 | Each flash is held on the first real frame after it. |
 | `&amp;` shown on screen at 2:30 and 3:30 ("Slip &amp; Fall") | Covered and drawn as "&". |
-| Audio stops mid-sentence ("Click the", 16:24) | Only "Click the button on this page." is re-voiced (Kokoro, same voice), the end card holds 1.4 s longer. Audio before 16:23 is byte-identical to v3.7. |
+| Audio stops mid-sentence ("Click the", 16:24) | Only "Click the button on this page." is re-voiced (Kokoro, same voice), the end card holds 1.4 s longer. Audio outside the two re-voiced lines (6:27 and 16:24) is unchanged from v3.7. |
+| "A different business, a different logo, different footage" (6:27 to 6:31) over the same Kreindler plane clip as 6:02 to 6:12 | Re-voiced (same Kokoro voice) as "Each one gets its own logo, its own pictures and its own details." The picture no longer contradicts the line. A real second-business recording was tried first (smartvid.app as the site, production, QA account) and dropped: the scan found 1 logo and 1 photo (Quick) or screenshots of the app with red error text (Deep), and the page text said "60 studios". |
 | Handshake b-roll at 0:44: merged hands, sparkle overlay | Replaced by a new MuAPI clip (freelance editor smiles at a phone, then looks overwhelmed). |
 | Late-night b-roll at 1:42: warped wall clock, garbled monitor text, floating lamp glare | Replaced by a new MuAPI clip (tired man, head in hands, dark plain wall). |
 
@@ -17,7 +18,6 @@ New MuAPI spend: $0.72 for four 5 s clips, two used (rows 69 to 72 of `spend.md`
 
 ## Not fixed: needs a new recording or a decision from the owner
 
-- **6:27 to 6:38** "A different business, a different logo, different footage" shows the same Kreindler plane clip as 6:02 to 6:12. Fix: record the same flow on a second website, or re-voice the line.
 - **4:40 to 4:46** "their logo, their pictures, their details dropped right in" shows Logo "Add an image", Headline "Nothing to show". Fix: re-record with the fields filled.
 - **8:58 to 9:06** AI Influencer narration over a "Loken's Bakery" image with garbled sign text. Fix: re-record the character builder.
 - **Template count:** 137 designs (4:56), caption "142 TEMPLATES" (5:32), caption "151 TEMPLATES" (5:34 on), narration says 151. The true number is not verified. Decide the number, then fix the screen or the line.
