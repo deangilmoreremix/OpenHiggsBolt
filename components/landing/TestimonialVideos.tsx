@@ -27,7 +27,9 @@ export default function TestimonialVideos({ testimonials }: { testimonials: Test
               poster={`/testimonials/${t.id}.jpg`}
               src={`/testimonials/${t.id}.mp4`}
               aria-label={`${t.name}: ${t.result}`}
-            />
+            >
+              <track kind="captions" srcLang="en" label="English" src={`/testimonials/${t.id}.vtt`} />
+            </video>
             <figcaption className="p-5">
               <div className="font-bold text-white">{t.name}</div>
               <div className="text-sm text-white/60">{t.result}</div>
