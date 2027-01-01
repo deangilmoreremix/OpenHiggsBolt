@@ -113,7 +113,7 @@ export function StudioTaskList({ limit = 8 }: { limit?: number }) {
       {queuedCanvasTasks.length > 1 ? (
         <Button size="small" icon={<StopOutlined />} loading={stoppingQueued}
           onClick={() => void stopQueuedCanvasTasks()}>
-          Stop queued tasks ({Math.min(queuedCanvasTasks.length, 100)}）
+          Stop queued tasks ({Math.min(queuedCanvasTasks.length, 100)})
         </Button>
       ) : null}
       {tasks.map((task) => {
@@ -124,7 +124,7 @@ export function StudioTaskList({ limit = 8 }: { limit?: number }) {
         const statusLabel = task.canvasOperationId && task.status === 'waiting'
           ? 'Confirming status' : TASK_STATUS_LABEL[task.status]
         return (
-        <article key={task.id} className={`studio-task studio-task--${task.status}`} aria-label={`${task.title}，${statusLabel}`}>
+        <article key={task.id} className={`studio-task studio-task--${task.status}`} aria-label={`${task.title}, ${statusLabel}`}>
           <div className="studio-task__header">
             <strong>{task.title}</strong>
             <span>{remote ? 'Real task' : 'Local demo'} · {statusLabel}</span>

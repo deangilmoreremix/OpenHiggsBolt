@@ -98,7 +98,7 @@ export function useStoryboardReferenceImport(ctx: EditStoryboardImageModalCtx, d
         }
         message.success(`Imported ${newImages.length} reference images`)
       }
-      if (result.failures.length) message.error(result.failures.join('；'))
+      if (result.failures.length) message.error(result.failures.join('; '))
       else if (!newImages.length) message.warning('No new images to import')
     } catch (cause: unknown) {
       const error = cause as { msg?: string; message?: string }

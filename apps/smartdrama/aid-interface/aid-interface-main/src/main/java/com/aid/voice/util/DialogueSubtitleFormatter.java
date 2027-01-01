@@ -160,7 +160,8 @@ public final class DialogueSubtitleFormatter
             return null;
         }
         String displaySpeaker = StrUtil.blankToDefault(speaker, "旁白").trim();
-        return displaySpeaker + "：" + body;
+        // A Latin name takes an ASCII colon; Chinese lines keep the full-width one.
+        return displaySpeaker + (displaySpeaker.codePoints().anyMatch(Character::isIdeographic) ? "：" : ": ") + body;
     }
 
     /**

@@ -21,7 +21,7 @@ export function resolveStoryboardPanelCoverImage(panel: {
   if (fromImages?.url || fromImages?.thumbnail) return fromImages
   const url = (panel?.finalImageUrl ?? '').trim()
   if (!url) return null
-  return { url, thumbnail: url, title: '分镜图' }
+  return { url, thumbnail: url, title: 'Storyboard image' }
 }
 
 /** 同步父组件：主图在前；无主图时不改变候选顺序 */

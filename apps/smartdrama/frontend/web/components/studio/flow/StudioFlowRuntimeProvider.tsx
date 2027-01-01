@@ -392,7 +392,7 @@ export function StudioFlowRuntimeProvider({
         <Result
           status="error"
           title="Failed to load workflow canvas data"
-          subTitle={errors.join('；')}
+          subTitle={errors.join('; ')}
           extra={<Button type="primary" onClick={() => void refresh({ bypassBurst: true })}>Partial retry</Button>}
         />
       </div>
@@ -444,7 +444,7 @@ export function StudioFlowRuntimeProvider({
         {children}
         {errors.length ? (
           <aside className="studio-flow-runtime-errors" role="alert" aria-live="polite">
-            <span>Some workflow data not refreshed: {errors.join('；')}</span>
+            <span>Some workflow data not refreshed: {errors.join('; ')}</span>
             <Button size="small" onClick={() => void refresh({ taskIntent: 'mutate', bypassBurst: true })}>Retry failed sections</Button>
           </aside>
         ) : null}

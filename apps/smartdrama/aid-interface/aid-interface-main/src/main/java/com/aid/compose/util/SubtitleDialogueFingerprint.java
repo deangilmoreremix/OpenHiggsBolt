@@ -20,6 +20,8 @@ public final class SubtitleDialogueFingerprint {
      */
     public static String of(String dialogue) {
         String formatted = DialogueSubtitleFormatter.format(dialogue);
-        return StrUtil.isBlank(formatted) ? null : DigestUtil.sha256Hex(PREFIX + formatted);
+        return StrUtil.isBlank(formatted) ? null : DigestUtil.sha256Hex(PREFIX
+                // Both colon forms hash alike, so fingerprints taken earlier still match.
+                + formatted.replaceAll("(?m)^([^：:\\r\\n]{1,40}): ", "$1："));
     }
 }

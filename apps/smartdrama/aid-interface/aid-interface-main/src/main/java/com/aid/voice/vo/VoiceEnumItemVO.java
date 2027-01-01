@@ -1,5 +1,6 @@
 package com.aid.voice.vo;
 
+import com.aid.common.annotation.DisplayText;
 import lombok.Data;
 
 /**
@@ -14,6 +15,7 @@ public class VoiceEnumItemVO
     private String code;
 
     /** 中文展示 */
+    @DisplayText
     private String name;
 
     public VoiceEnumItemVO() {}

@@ -1,5 +1,6 @@
 package com.aid.step.vo;
 
+import com.aid.common.annotation.DisplayText;
 import java.util.List;
 import lombok.Builder;
 import lombok.Data;
@@ -35,6 +36,7 @@ public class StepStatusVO {
         /**
          * 步骤名称。
          */
+        @DisplayText
         private String name;
 
         /** 状态: completed已完成, current当前, waiting等待 */

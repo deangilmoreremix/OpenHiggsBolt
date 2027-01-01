@@ -6476,3 +6476,82 @@ MiniMax H3 视频提示词增强	MiniMax H3 video prompt enhance
 剧集名称	Episode name
 资产名称	Asset name
 形态名称	Look name
+固定单价	Fixed price
+固定单价，每张按下方价格扣费	Fixed price, charged per image at the price below
+固定单价，每次生成按下方价格扣费	Fixed price, charged per generation at the price below
+Credits/百万Token	Credits per million tokens
+供应商积分	Provider credits
+字符	characters
+次	run
+输出像素单位/张	output pixel units/image
+文本生成模型	Text generation model
+图片生成模型	Image generation model
+视频生成模型	Video generation model
+配音模型	Voice model
+按供应商积分计费	Billed by provider credits
+按Token阶梯计费	Tiered token billing
+按张计费	Billed per image
+按秒计费	Billed per second
+按套餐计费	Billed per package
+按字符计费	Billed per character
+按档位混合计费	Mixed tier billing
+按供应商实际积分用量与配置的人民币单价计费，提交前显示估算金额	Billed by the provider credits actually used at the configured unit price; an estimate is shown before you submit
+按目标输出像素向上取整计算每张价格，再按实际生成张数结算；每单位像素数及价格见下方	Each image is priced by target output pixels, rounded up, then charged for the images generated; pixel units and prices are below
+总费用由输出费用与适用的输入媒体费用组成，具体按下方场景和档位计算	The total is the output cost plus any input media cost, by the scenarios and tiers below
+不同分辨率档位可按次或按秒计费，以每条档位标注的计费方式为准	Resolution tiers may be billed per run or per second, as marked on each tier
+按输入 / 输出 Token 用量计费，根据输入窗口命中对应档位单价结算	Billed by input and output tokens at the tier matching the input window
+按实际生成张数计费，每张单价见下方档位	Billed by images generated; prices per image are in the tiers below
+按生成时长（秒）× 对应分辨率档位的每秒单价计费	Billed as duration in seconds times the per-second price of the resolution tier
+按分辨率 + 时长匹配套餐整包价计费	Billed at the package price matching resolution and duration
+按输入文本字符数 × 每字符单价计费	Billed as input characters times the price per character
+计费配置错误，请联系管理员检查档位计费口径	Billing is misconfigured; ask an administrator to check the tiers
+积分/张	credits/image
+积分/秒	credits/second
+Credits/张	Credits/image
+Credits/秒	Credits/second
+本轮无模型费用	No model cost this round
+免费	Free
+预扣约 {#} 积分	Hold approx. {#} credits
+预计扣除 {#} 积分	Estimated charge {#} credits
+合成文本	Text to speak
+提示词	Prompt
+输出规格	Output size
+画面比例	Aspect ratio
+生成张数	Number of images
+视频时长	Video duration
+生成音频	Generate audio
+背景音乐	Background music
+生成参数	Generation settings
+仅在用户绑定微信公众号并开启推送后发送。	Sent only after you link the WeChat official account and turn on push messages.
+只推送全量批量生成的关键节点：开始、完成、失败或部分失败。	Only key points of full batch generation are pushed: start, completion, failure or partial failure.
+单个生成、只选择部分ID生成、手动上传或普通编辑不会推送。	Single generation, generation for selected items, manual uploads and ordinary edits are not pushed.
+内容提交审核、审核通过、审核驳回、发布成功和审核回撤会推送审核结果通知。	Review submission, approval, rejection, publishing and review withdrawal send a review notice.
+支付订单全额退款成功后会推送退款通知。	A refund notice is sent once a paid order is fully refunded.
+微信消息使用官方标准模板，详细消耗、余额和失败原因请进入系统查看。	WeChat messages use the official templates; open the app for usage, balance and failure details.
+余额提醒需先充值，且单次充值金额大于{}后才获得一次提醒资格。	Balance reminders need a top-up first: a single top-up above {} earns one reminder.
+余额低于阈值或预扣费不足时会尝试提醒，成功一次后消耗本次资格。	A reminder is tried when the balance is below the threshold or a hold fails; one successful reminder uses it up.
+构图方式	Composition
+景别	Shot size
+拍摄角度	Camera angle
+焦距	Focal length
+色调	Color tone
+光线	Lighting
+曝光与虚化	Exposure and blur
+镜头运动	Camera movement
+拍摄技法	Shooting technique
+质量基础词	Quality base words
+负面基础词	Negative base words
+内网IP	Internal network
+请重新登录	Please sign in again
+空间预演引擎尚未接通	The spatial previz engine is not connected yet
+分镜{#}-视频{#}	Shot {#} - Video {#}
+分镜{#}-图片{#}	Shot {#} - Image {#}
+已提交 {#}/{#}	Submitted {#}/{#}
+第{#}镜	Shot {#}
+分镜{#}	Shot {#}
+当前分镜	Current shot
+分镜建议{#}秒，切换模型后按模型支持档位向上调整	Shot suggests {#} s; when you switch models it rounds up to a supported length
+模式默认{#}秒，切换模型后按模型支持档位向上调整	Mode default {#} s; when you switch models it rounds up to a supported length
+当前模式未配置默认秒数	No default duration is set for this mode
+全剧集	All episodes
+余额提醒需先充值，且单次充值金额大于{}积分后才获得一次提醒资格。	Balance reminders need a top-up first: a single top-up above {} credits earns one reminder.

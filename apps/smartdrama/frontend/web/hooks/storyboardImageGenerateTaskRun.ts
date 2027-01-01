@@ -47,7 +47,7 @@ export async function runStoryboardImageGenerateTask(payload: {
       .filter((item) => !item.accepted)
       .map((item) => item.reason)
       .filter(Boolean)
-      .join('；')
+      .join('; ')
     return { ok: false, errorMessage: reason || 'Submission failed: no task ID returned' }
   }
 

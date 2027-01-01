@@ -69,7 +69,7 @@ public class AssetCenterServiceImpl implements IAssetCenterService {
     /** 电影模式的虚拟剧集 ID */
     private static final Long MOVIE_EPISODE_ID = 0L;
     /** 电影模式的虚拟剧集名称 */
-    private static final String MOVIE_EPISODE_NAME = "全剧集";
+    private static final String MOVIE_EPISODE_NAME = "All episodes";
 
     /** 主资产类型：角色 */
     private static final String ASSET_TYPE_CHARACTER = "character";
@@ -606,7 +606,7 @@ public class AssetCenterServiceImpl implements IAssetCenterService {
         List<AssetCenterItemVO> result = new ArrayList<>();
         for (AidStoryboard s : aidStoryboardService.list(w)) {
             String name = StrUtil.isNotBlank(s.getTitle()) ? s.getTitle()
-                    : ("分镜" + (Objects.isNull(s.getSortOrder()) ? "" : s.getSortOrder()));
+                    : ("Shot " + (Objects.isNull(s.getSortOrder()) ? "" : s.getSortOrder()));
             result.add(item(cat, s.getId(), name, null, s.getProjectId(), s.getEpisodeId(), s.getCreateTime()));
         }
         return result;
@@ -640,7 +640,7 @@ public class AssetCenterServiceImpl implements IAssetCenterService {
         w.last(limitOffset(offset, limit));
         List<AssetCenterItemVO> result = new ArrayList<>();
         for (AidGenRecord g : aidGenRecordService.list(w)) {
-            String name = (isVideo ? "分镜视频#" : "分镜图#") + g.getId();
+            String name = (isVideo ? "Shot video #" : "Shot image #") + g.getId();
             result.add(item(cat, g.getId(), name, g.getFileUrl(), g.getProjectId(), g.getEpisodeId(), g.getCreateTime()));
         }
         return result;
@@ -885,7 +885,7 @@ public class AssetCenterServiceImpl implements IAssetCenterService {
         content.put("finalVideoId", s.getFinalVideoId());
         content.put("finalAudioId", s.getFinalAudioId());
         String name = StrUtil.isNotBlank(s.getTitle()) ? s.getTitle()
-                : ("分镜" + (Objects.isNull(s.getSortOrder()) ? "" : s.getSortOrder()));
+                : ("Shot " + (Objects.isNull(s.getSortOrder()) ? "" : s.getSortOrder()));
         return baseDetail(cat, s.getId(), name, s.getProjectId(), s.getEpisodeId(), s.getCreateTime())
                 .content(content).build();
     }
@@ -910,7 +910,7 @@ public class AssetCenterServiceImpl implements IAssetCenterService {
         content.put("costCredits", g.getCostCredits());
         content.put("isSelected", g.getIsSelected());
         content.put("status", g.getStatus());
-        String name = (isVideo ? "分镜视频#" : "分镜图#") + g.getId();
+        String name = (isVideo ? "Shot video #" : "Shot image #") + g.getId();
         AssetCenterDetailVO.AssetCenterDetailVOBuilder builder =
                 baseDetail(cat, g.getId(), name, g.getProjectId(), g.getEpisodeId(), g.getCreateTime()).content(content);
         // 图片落 imageUrl，视频落 videoUrl

@@ -27,11 +27,11 @@ export function beginStudioConversation(goal: string): StudioConversationState {
 }
 
 export function parseStudioDuration(value: string): number | null {
-  const match = value.match(/(\d+(?:\.\d+)?)\s*(分钟|分|秒)/)
+  const match = value.match(/(\d+(?:\.\d+)?)\s*(分钟|分|秒|(?:minutes?|mins?|seconds?|secs?|s)\b)/i)
   if (!match) return null
   const amount = Number(match[1])
   if (!Number.isFinite(amount) || amount <= 0) return null
-  return Math.round(amount * (match[2] === '秒' ? 1 : 60))
+  return Math.round(amount * (/^(秒|s)/i.test(match[2]) ? 1 : 60))
 }
 
 export function answerStudioConversation(

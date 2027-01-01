@@ -187,7 +187,7 @@ export function StudioCanvasPublicationMediaPicker({
         {tab === 'canvas' ? (
           <>
             <p className="studio-publication__hint">
-              Pick a finished one on this canvas: {type === 'VIDEO' ? 'Video' : 'Image'}。
+              Pick a finished one on this canvas: {type === 'VIDEO' ? 'Video' : 'Image'}.
             </p>
             {candidates.length ? (
               <div className="studio-publication-picker__grid">

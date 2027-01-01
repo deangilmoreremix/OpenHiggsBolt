@@ -455,7 +455,7 @@ function mergeDistinctProgressCopy(title: string, message: string): string {
   if (normalizedTitle === normalizedMessage) return title
   if (normalizedTitle.includes(normalizedMessage)) return title
   if (normalizedMessage.includes(normalizedTitle)) return message
-  return `${title}：${message}`
+  return `${title}: ${message}`
 }
 
 export function formatStep3TabTaskProgressText(p: Step3TabTaskProgress): string {
@@ -474,7 +474,7 @@ export function formatStep3TabTaskProgressText(p: Step3TabTaskProgress): string 
     stepIndex != null &&
     stepTotal != null &&
     !containsProgressCount(liveCopy, stepIndex, stepTotal)
-      ? `（${stepIndex}/${stepTotal}）`
+      ? ` (${stepIndex}/${stepTotal})`
       : ''
   return `${percentText}${liveCopy}${stepText}`
 }

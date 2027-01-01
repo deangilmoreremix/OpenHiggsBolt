@@ -265,7 +265,7 @@ export function formatPartialFailedMessage(
   const reasons = [...new Set((data.failedItems ?? [])
     .map((item) => String(item.userMessage || item.errorMessage || item.message || item.reason || '').trim())
     .filter(Boolean))].slice(0, 2)
-  const detail = reasons.length ? `：${reasons.join('；').slice(0, 240)}` : ''
+  const detail = reasons.length ? `: ${reasons.join('; ').slice(0, 240)}` : ''
   if (s != null && f != null && t != null) {
     return `Partial success: ${s}/${t} done, ${f} failed${detail}, ${action}`
   }

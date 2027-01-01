@@ -1,5 +1,6 @@
 package com.aid.asset.vo;
 
+import com.aid.common.annotation.DisplayText;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,6 +19,7 @@ public class UserComicAssetTypeVO {
     private String code;
 
     /** 类型名称 */
+    @DisplayText
     private String name;
 
     /** 类型说明 */

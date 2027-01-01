@@ -225,13 +225,13 @@ async function submitAndFollowStoryboardVideoTask(payload: {
   const acceptedItems = items.filter((item) => item.accepted)
   const rejectedItems = items.filter((item) => !item.accepted)
   if (items.length > 0 && acceptedItems.length === 0) {
-    const reason = rejectedItems.map((item) => item.reason).filter(Boolean).join('；') || 'All failed'
+    const reason = rejectedItems.map((item) => item.reason).filter(Boolean).join('; ') || 'All failed'
     return { ok: false, errorMessage: reason }
   }
 
   const taskId = Number(submitted?.taskId)
   if (!Number.isFinite(taskId) || taskId <= 0) {
-    const reason = rejectedItems.map((item) => item.reason).filter(Boolean).join('；')
+    const reason = rejectedItems.map((item) => item.reason).filter(Boolean).join('; ')
     return { ok: false, errorMessage: reason || 'Submission failed: no task ID returned' }
   }
 

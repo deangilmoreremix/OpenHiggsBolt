@@ -210,7 +210,7 @@ export function StudioCreatorPanel({ skillOnly = false }: { skillOnly?: boolean 
             />
             {validation?.errors?.length ? (
               <div className="studio-creator-workspace__errors" role="alert">
-                {validation.errors.map((item, index) => <div key={`${item.field}-${index}`}>{item.field}：{item.message}</div>)}
+                {validation.errors.map((item, index) => <div key={`${item.field}-${index}`}>{item.field}: {item.message}</div>)}
               </div>
             ) : null}
             <div className="studio-creator-workspace__actions">

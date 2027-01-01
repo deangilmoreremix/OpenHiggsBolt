@@ -9,6 +9,7 @@ import type { SettingSelectOption } from '@/hooks/promptDictionaryVocabulary'
 import type { StudioCameraMarkKind } from '@/utils/studio/studioCameraMark'
 import { StudioComposerChip } from './StudioComposerChip'
 import { StudioDictionaryPreview } from './StudioDictionaryPreview'
+import { promptLibDisplayName } from '@/utils/promptLibDisplay'
 import { useStudioCameraLibrary } from './studioCameraLibraryContext'
 import { useStudioComposerPresentation } from './studioComposerPresentationContext'
 import { StudioSegmentedTabs } from './StudioSegmentedTabs'
@@ -25,7 +26,7 @@ function CameraOptionPreview({ item }: { item: SettingSelectOption }) {
   const placeholder = (text: string) => (
     <i><StudioChromeIcon name="cameraShot" size="1em" fallback={<VideoCameraOutlined />} /><small>{text}</small></i>
   )
-  return <StudioDictionaryPreview key={rawUrl} url={rawUrl} label={`${item.value} preview`}
+  return <StudioDictionaryPreview key={rawUrl} url={rawUrl} label={`${promptLibDisplayName(item.value)} preview`}
     fallback={placeholder('No preview')} errorFallback={placeholder('Preview failed to load')} />
 }
 
@@ -62,8 +63,8 @@ export function StudioCameraMovePanel({ imageOnly = false }: { imageOnly?: boole
       shot_size: shotSizeOptions,
       camera_angle: cameraAngleOptions
     }[tab] ?? []
-    const keyword = query.trim()
-    return source.filter((item) => item.key !== 'none' && (!keyword || item.value.includes(keyword)))
+    const keyword = query.trim().toLowerCase()
+    return source.filter((item) => item.key !== 'none' && (!keyword || item.value.toLowerCase().includes(keyword) || promptLibDisplayName(item.value).toLowerCase().includes(keyword)))
   }, [cameraAngleOptions, cameraMovementOptions, query, shootingTechniqueOptions, shotSizeOptions, tab])
 
   const chooseTab = (next: StudioCameraMarkKind) => {
@@ -73,7 +74,7 @@ export function StudioCameraMovePanel({ imageOnly = false }: { imageOnly?: boole
 
   const pick = (item: SettingSelectOption) => {
     if (!item.description?.trim()) {
-      message.warning('This entry has no Chinese prompt configured; add it in the admin first')
+      message.warning('This entry has no prompt configured; add it in the admin first')
       return
     }
     const mark = { kind: tab, optionKey: item.key, label: item.value, ...(item.description ? { description: item.description } : {}) }
@@ -130,7 +131,7 @@ export function StudioCameraMovePanel({ imageOnly = false }: { imageOnly?: boole
               onClick={() => pick(item)}
             >
               <span className="studio-camera-library__media"><CameraOptionPreview item={item} /></span>
-              <span>{item.value}</span>
+              <span>{promptLibDisplayName(item.value)}</span>
             </button>
           )) : <p>{query.trim() ? 'No matches' : 'No data'}</p>}
         </div>
