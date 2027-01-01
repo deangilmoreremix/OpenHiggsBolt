@@ -53,42 +53,41 @@
       "delivery_promise_honored": true,
       "renderer_family_used": "screen recording with narration, generated b-roll and text cards",
       "render_runtime_used": "ffmpeg",
-      "runtime_swap_detected": true,
-      "runtime_swap_check": "detected - brief locked Remotion; ffmpeg ran; no logged decision approving the swap",
+      "runtime_swap_detected": false,
+      "runtime_swap_check": "The brief locked Remotion and ffmpeg was used; the owner approved ffmpeg in this session and render_runtime_selection decision d-runtime-001 (user_approved true) is logged in docs/vsl/v2/openmontage/decision_log.json.",
       "silent_downgrade_detected": false,
-      "issues": [
-        "Render runtime swap: the approved brief locked Remotion, the final was assembled and encoded with ffmpeg (edit of existing footage plus audio, no motion-graphics composition), and no decision was logged to approve the change. Needs the owner's approval, then a render_runtime_selection decision."
-      ]
+      "issues": []
     },
     "subtitle_check": {
       "subtitles_expected": true,
       "subtitles_present": true,
-      "coverage_ratio": 0.81,
+      "coverage_ratio": 0.97,
       "timing_drift_detected": false,
       "issues": [
-        "English captions now ship as public/vsl/smartvideo-go-vsl-v3.8.vtt (289 cues, off by default, wired through VslVideo.captionsSrc). Cues come from a Whisper pass over this exact audio, with product names corrected by hand (SmartVideo GO, SmartWarmupAI, SmartDownloader, GO Viral, MuAPI, Kreindler), so timing drift is nil by construction; they were not proofread against the script line by line."
+        "English captions ship as public/vsl/smartvideo-go-vsl-v3.8.vtt: 331 cues generated with OpenMontage's subtitle_gen from a Whisper pass over this exact audio, product names and hyphenation corrected, off by default (VslVideo.captionsSrc). Timing comes straight from the audio, so drift is nil by construction; the text was not proofread against the script line by line."
       ]
     }
   },
   "issues_found": [
-    "Render runtime swap: the approved brief locked Remotion, the final was assembled and encoded with ffmpeg (edit of existing footage plus audio, no motion-graphics composition), and no decision was logged to approve the change. Needs the owner's approval, then a render_runtime_selection decision.",
     "Screen content still contradicts or fails the narration in places (details and fixes: docs/vsl/v2/v38-fixes.md): empty Personalize screen at 4:40, bakery image under the AI Influencer line, Cinema astronaut result never shown, black player 4:00 to 4:22, repeated BOSS FIGHT thumbnail and body-swap result, about 90 s of text-only cards.",
     "The personalization demo (about 177-402 s) uses a real law firm (Kreindler & Kreindler LLP, with phone numbers and website) and an A380 clip with legible airline livery; third-party logos appear in several scenes. Owner's call.",
     "Template count is inconsistent on screen (137 designs, '142 TEMPLATES' caption, '151' caption) and the true number is unverified.",
     "No music bed (narration only). Not an error unless music was intended."
   ],
-  "recommended_action": "present_to_user",
+  "recommended_action": "revise_assets",
   "metadata": {
     "reviewed_with": [
       "visual_qa (probe, review, audio_levels)",
       "audio_probe",
       "scene_detect",
       "frame_sampler and transcriber (three full watch-throughs of v3.6, v3.7 and main, earlier)",
-      "source_media_review (193 history clips, earlier)"
+      "source_media_review (193 history clips, earlier)",
+      "subtitle_gen (captions)",
+      "edit_decisions, decision_log, render_report and publish_log artifacts in docs/vsl/v2/openmontage/"
     ],
     "also_ran": "ffmpeg silencedetect, blackdetect, ebur128, per-0.5 s peak scan, template re-scan of the whole file for masked balances, Whisper read-back of the re-voiced windows",
     "not_applicable": "atelier composition checks (not an atelier render)",
     "reviewer_skill": "checks applied by hand from skills/meta/reviewer.md; the reviewer skill itself was not run as an agent",
-    "status_reason": "status stays revise only because of the unapproved runtime swap and the open screen-content items; the technical, audio, caption and b-roll checks pass"
+    "status_reason": "status stays revise only because of the open screen-content items; the runtime swap is resolved by an approved decision, and the technical, audio, caption and b-roll checks pass"
   }
 }

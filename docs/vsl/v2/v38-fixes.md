@@ -12,7 +12,7 @@ Three reviewers each watched one video start to finish through OpenMontage's too
 | Audio stops mid-sentence ("Click the", 16:24) | Only "Click the button on this page." is re-voiced (Kokoro, same voice), the end card holds 1.4 s longer. Audio outside the two re-voiced lines (6:27 and 16:24) is unchanged from v3.7. |
 | "A different business, a different logo, different footage" (6:27 to 6:31) over the same Kreindler plane clip as 6:02 to 6:12 | Re-voiced (same Kokoro voice) as "Each one gets its own logo, its own pictures and its own details." The picture no longer contradicts the line. A real second-business recording was tried first (smartvid.app as the site, production, QA account) and dropped: the scan found 1 logo and 1 photo (Quick) or screenshots of the app with red error text (Deep), and the page text said "60 studios". |
 | AAC peak reached +0.1 dBFS at 163 s (the loudest point in the file, inherited from v3.6 and v3.7) | 3 dB dip over 0.3 s. Sample peak now -1.3 dBFS, true peak -1.0 dBFS; loudness unchanged at -17.3 LUFS. |
-| No caption track on the go.smartvid.app player | English captions (289 cues, `smartvideo-go-vsl-v3.8.vtt`) load in the player's captions menu, off by default. Generated from this exact audio, product names corrected by hand, not proofread line by line. |
+| No caption track on the go.smartvid.app player | English captions (331 cues from OpenMontage `subtitle_gen`, `smartvideo-go-vsl-v3.8.vtt`) load in the player's captions menu, off by default. Generated from this exact audio, product names corrected by hand, not proofread line by line. |
 | Handshake b-roll at 0:44: merged hands, sparkle overlay | Replaced by a new MuAPI clip (freelance editor smiles at a phone, then looks overwhelmed). |
 | Late-night b-roll at 1:42: warped wall clock, garbled monitor text, floating lamp glare | Replaced by a new MuAPI clip (tired man, head in hands, dark plain wall). |
 
@@ -34,7 +34,7 @@ New MuAPI spend: $0.72 for four 5 s clips, two used (rows 69 to 72 of `spend.md`
 Not touched; it has no editable source in this session. Its reviewer found 27 items (6 must fix): narration "Moo API Studio" (9:33) and "Moo API key" (11:19) with a "Muapi Studio" title at 11:28, balances up to `$1000`, the Kreindler contact details, Thumbnail Studio shown under "Marketing studio", and a bruise-like AI artifact in the 1:42 b-roll. The full list is in the scratchpad report and is not in the repo.
 
 ## OpenMontage review of v3.8
-`docs/vsl/v2/openmontage-final-review-v38.json` (valid `final_review` artifact). Status is still **revise**, for two reasons only: the render runtime was ffmpeg where the approved brief said Remotion (the owner has to approve that, then a `render_runtime_selection` decision gets logged), and the open screen-content items above. Probe, frames, audio, captions and b-roll checks pass.
+`docs/vsl/v2/openmontage-final-review-v38.json` (valid `final_review` artifact). Status is still **revise**, for one reason: the open screen-content items above. The render runtime was ffmpeg where the approved brief said Remotion; the owner approved ffmpeg and the `render_runtime_selection` decision is logged (`docs/vsl/v2/openmontage/decision_log.json`). Probe, frames, audio, captions and b-roll checks pass. The pipeline artifacts (`edit_decisions`, `decision_log`, `render_report`, `publish_log`) are in `docs/vsl/v2/openmontage/`; the publish stage is held at its human-approval gate.
 
 ## How v3.8 was checked
 - Silences of 1.5 s or more: 0. Black frames: 0. Length 986.4 s, 45.5 MB.

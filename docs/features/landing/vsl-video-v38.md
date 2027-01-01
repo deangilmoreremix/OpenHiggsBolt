@@ -22,4 +22,4 @@ Not placed anywhere. The landing hero still plays v3.6 (`VSL_V36`), and `/demo` 
 `public/vsl/smartvideo-go-vsl-v3.8.mp4` (45.5 MB), the `.jpg` poster and the `.vtt` captions; chapters in `src/data/vslV38Chapters.json` (0, 41, 123, 177, 403, 871, 958 s, as in v3.6 and v3.7). No API calls, no env vars.
 
 ## How to test
-Unit test: `components/landing/__tests__/VslPlayer.test.tsx` (the v3.8 case). What was fixed, what was not, and why: `docs/vsl/v2/v38-fixes.md`. OpenMontage final review: `docs/vsl/v2/openmontage-final-review-v38.json`.
+Unit test: `components/landing/__tests__/VslPlayer.test.tsx` (the v3.8 case). What was fixed, what was not, and why: `docs/vsl/v2/v38-fixes.md`. OpenMontage final review: `docs/vsl/v2/openmontage-final-review-v38.json`; pipeline artifacts (edit, decisions, render, publish) in `docs/vsl/v2/openmontage/`.

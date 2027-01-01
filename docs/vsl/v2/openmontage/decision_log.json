@@ -1,0 +1,91 @@
+{
+  "version": "1.0",
+  "project_id": "smartvideo-go-vsl-v2",
+  "decisions": [
+    {
+      "decision_id": "d-runtime-001",
+      "stage": "compose",
+      "category": "render_runtime_selection",
+      "subject": "Render runtime for the v3.8 final",
+      "options_considered": [
+        {
+          "option_id": "ffmpeg",
+          "label": "ffmpeg",
+          "score": 0.85,
+          "reason": "Deliverable is an edit of existing narrated screen-recording footage plus audio and a separate caption track, with no generated motion-graphics layer. OpenMontage's compose-director guide says ffmpeg fits a pipeline with no generated support layer."
+        },
+        {
+          "option_id": "remotion",
+          "label": "Remotion (locked in the approved idea brief)",
+          "score": 0.45,
+          "reason": "Composes footage and React overlays in one pass, but this edit has no React support layer.",
+          "rejected_because": "Would re-encode the picture a second time for no visible gain, and takes far longer on 4 CPUs."
+        },
+        {
+          "option_id": "hyperframes",
+          "label": "HyperFrames",
+          "score": 0.25,
+          "reason": "Suited to HTML or GSAP-native animated layers.",
+          "rejected_because": "There are no animated HTML layers in this edit."
+        }
+      ],
+      "selected": "ffmpeg",
+      "reason": "Owner approved ffmpeg as the render runtime for this final in the session (the alternative offered was a Remotion re-render). The earlier silent swap is therefore resolved by this logged, user-approved decision.",
+      "user_visible": true,
+      "user_approved": true,
+      "confidence": 0.85
+    },
+    {
+      "decision_id": "d-music-002",
+      "stage": "compose",
+      "category": "music_source",
+      "subject": "Background music bed",
+      "options_considered": [
+        {
+          "option_id": "none",
+          "label": "None (narration only)",
+          "score": 0.7,
+          "reason": "No music was requested or in the approved brief."
+        },
+        {
+          "option_id": "library",
+          "label": "Library music",
+          "score": 0.3,
+          "reason": "Could add energy.",
+          "rejected_because": "Not requested; would change the mix the owner has been reviewing."
+        }
+      ],
+      "selected": "none",
+      "reason": "Narration-only audio is left as is.",
+      "user_visible": true,
+      "user_approved": false,
+      "confidence": 0.7
+    },
+    {
+      "decision_id": "d-voice-003",
+      "stage": "compose",
+      "category": "voice_selection",
+      "subject": "Voice for the two re-voiced lines",
+      "options_considered": [
+        {
+          "option_id": "kokoro-am_michael",
+          "label": "Kokoro am_michael",
+          "score": 0.9,
+          "reason": "Same voice as the rest of the narration; loudness and pacing matched to neighbouring lines."
+        },
+        {
+          "option_id": "other-tts",
+          "label": "Another TTS provider",
+          "score": 0.3,
+          "reason": "Would need a new voice match.",
+          "rejected_because": "Risk of an audible voice change mid-video."
+        }
+      ],
+      "selected": "kokoro-am_michael",
+      "reason": "Keeps the re-voiced 6:27 and 16:24 lines indistinguishable from the surrounding narration.",
+      "user_visible": true,
+      "user_approved": false,
+      "confidence": 0.9
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "version": "1.0",
+  "entries": [
+    {
+      "platform": "go.smartvid.app landing page",
+      "status": "pending_review",
+      "timestamp": "2027-01-01T00:00:00Z",
+      "export_path": "public/vsl/smartvideo-go-vsl-v3.8.mp4",
+      "visibility": "private",
+      "metadata_used": {
+        "master_output": "public/vsl/smartvideo-go-vsl-v3.8.mp4",
+        "captions": "public/vsl/smartvideo-go-vsl-v3.8.vtt",
+        "poster": "public/vsl/smartvideo-go-vsl-v3.8.jpg",
+        "chapters": [
+          {
+            "title": "The hook",
+            "startSec": 0
+          },
+          {
+            "title": "The problem: a dozen tools, a dozen bills",
+            "startSec": 41
+          },
+          {
+            "title": "The reveal: 30+ studios in one place",
+            "startSec": 123
+          },
+          {
+            "title": "Free personalization, start to finish",
+            "startSec": 177
+          },
+          {
+            "title": "Studio highlights",
+            "startSec": 403
+          },
+          {
+            "title": "Recap and straight answers",
+            "startSec": 871
+          },
+          {
+            "title": "What to do next",
+            "startSec": 958
+          }
+        ],
+        "source_mix_notes": "Source-led: a narrated screen recording of the live app with real MuAPI results, three AI-generated b-roll cutaways (about 12 s of 986 s) and text cards. Not a generated video.",
+        "derivative_outputs": [],
+        "platform_copy_map": {},
+        "placement": "The landing hero still plays v3.6 (VSL_V36); switching it is a one-word change in components/landing/HeroSection.js."
+      }
+    }
+  ],
+  "metadata": {
+    "gate": "publish stage requires human approval; nothing has been published, merged or deployed",
+    "branch": "claude/vsl-studio-scenes-179740276120838"
+  }
+}

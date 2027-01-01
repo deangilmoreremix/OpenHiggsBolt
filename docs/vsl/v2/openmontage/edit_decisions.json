@@ -1,0 +1,98 @@
+{
+  "version": "1.0",
+  "renderer_family": "screen-demo",
+  "render_runtime": "ffmpeg",
+  "composition_mode": "templated",
+  "cuts": [
+    {
+      "id": "anchor-master",
+      "source": "public/vsl/smartvideo-go-vsl-v3.8.mp4",
+      "in_seconds": 0,
+      "out_seconds": 986.36,
+      "layer": "primary",
+      "reason": "Anchor cut: the narrated screen-recording master, already locked in earlier rounds (real MuAPI output, masked balances, re-voiced 6:27 and 16:24 lines). It works on its own before any support layer."
+    }
+  ],
+  "overlays": [
+    {
+      "asset_id": "broll-opening-phone-scroll",
+      "start_seconds": 0.0,
+      "end_seconds": 3.6,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "animation": "dissolve-out"
+    },
+    {
+      "asset_id": "broll-handshake-h38a",
+      "start_seconds": 44.0,
+      "end_seconds": 48.16,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "asset_id": "broll-late-night-t38a",
+      "start_seconds": 102.68,
+      "end_seconds": 106.68,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      }
+    }
+  ],
+  "audio": {
+    "narration": {
+      "segments": [
+        {
+          "asset_id": "kokoro-am_michael-reline-0627",
+          "start_seconds": 387.62,
+          "end_seconds": 391.67
+        },
+        {
+          "asset_id": "kokoro-am_michael-ending-1624",
+          "start_seconds": 984.3,
+          "end_seconds": 985.56
+        }
+      ]
+    }
+  },
+  "subtitles": {
+    "enabled": true,
+    "style": "sentence",
+    "source": "public/vsl/smartvideo-go-vsl-v3.8.vtt"
+  },
+  "metadata": {
+    "anchor_cut_notes": "Master is a narrated screen recording; every scene shows the real app with real MuAPI results or honest cards. Three 4-second b-roll cutaways (AI-generated on MuAPI) illustrate the lines 'STOP SCROLLING', 'You land a client' and 'three clients, five clients, ten'.",
+    "layer_order": [
+      "subtitles (separate WebVTT track, off by default)",
+      "b-roll cutaways",
+      "anchor master"
+    ],
+    "overlay_windows": [
+      [
+        0.0,
+        3.6
+      ],
+      [
+        44.0,
+        48.16
+      ],
+      [
+        102.68,
+        106.68
+      ]
+    ],
+    "variant_edit_rules": "One 16:9 1280x720 master. No vertical or platform variants were requested.",
+    "chapters": "src/data/vslV38Chapters.json (0, 41, 123, 177, 403, 871, 958)",
+    "note": "The b-roll and the two re-voiced lines are baked into the master, so the overlay and narration asset ids are descriptive labels for windows already rendered into the file, not separate assets to re-composite."
+  }
+}
