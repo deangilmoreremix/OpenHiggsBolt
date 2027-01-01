@@ -39,9 +39,16 @@ export const FEATURES = [
 ];
 
 export const TESTIMONIALS = [
-  { quote: 'The landing page needs to feel like the product itself: fast, visual, and impossible to ignore.', name: 'Creative operations lead', role: 'Agency producer' },
-  { quote: 'Every feature should be demoable without a login, but every demo should point toward the full studio.', name: 'Growth marketer', role: 'SaaS launch team' },
-  { quote: 'The best AI tools sell through interaction, not static screenshots.', name: 'Founder', role: 'AI video platform' }
+  { id: 'charles', name: 'Charles Edgerton', result: '$10,480 a month on a 12-month RV company agreement' },
+  { id: 'daniel', name: 'Daniel Isaiah Shalach', result: 'Clients paying $1,497 to $1,997 a month' },
+  { id: 'terri', name: 'Terri Bork', result: '$1,494 a month from six insurance agents' },
+  { id: 'jason', name: 'Jason Prunty', result: 'Almost 1,100 clicks in 2 days' },
+  { id: 'mike', name: 'Mike Larouche', result: 'Two recurring deals at $2,000 a month' },
+  { id: 'mark', name: 'Mark Graff', result: 'Offered $2,000 a month by a financial planning company' },
+  { id: 'maya', name: 'Maya Swamy', result: 'Two orders at $399 each' },
+  { id: 'louie', name: 'Louie Feher-Peiker', result: '$200 plus up to 12 room nights a year' },
+  { id: 'kimberly', name: 'Kimberly Schick-Puddicombe', result: '$5,775 a month in recurring business' },
+  { id: 'adam', name: 'Adam Kopacsy', result: '$179 agreed for a two-week personalization trial' }
 ];
 
 export const PRICING = [
