@@ -33,12 +33,18 @@ export function VideoOutreachFrame({ userId }: { userId: string }) {
     ;(window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach = true
     return () => { delete (window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach }
   }, [])
+  const [pulled, setPulled] = useState(0)
   // A business saved on another device lives on the account; Video Pages pulls it when it opens, so the studio does the same, once, so a prospect
   // whose website matches a saved business shows its shared profile here without opening Video Pages first. Best effort: offline changes nothing.
-  useEffect(() => { void pullSavedClients(userId) }, [userId])
+  useEffect(() => {
+    let live = true
+    void pullSavedClients(userId).then((r) => { if (live && r.changed) setPulled((n) => n + 1) })
+    return () => { live = false }
+  }, [userId])
   // The saved business profiles of THIS user (read once, never re-read from the website), for the studio to start a campaign from.
   // Read-only getters: they return plain data, never a handle to storage, and only for the signed-in user.
-  const businesses = useMemo(() => outreachBusinessesFor(userId), [userId])
+  // `pulled` is bumped when the account pull changed this device's list, so the cached list below is read again.
+  const businesses = useMemo(() => outreachBusinessesFor(userId), [userId, pulled])
   useEffect(() => {
     const w = window as unknown as { __ovSavedBusinesses?: () => unknown; __ovSavedBusiness?: (website: string) => unknown; __ovSharedProfile?: (website: string) => unknown }
     w.__ovSavedBusinesses = () => outreachBusinessesFor(userId)
