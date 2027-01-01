@@ -132,3 +132,21 @@ const phone: ExampleProject = {
 }
 
 export const EXAMPLE_PROJECTS: ExampleProject[] = [biscuit, phone]
+
+/** Every script that can start a project, as the cards of the home page's Example Gallery. */
+export const EXAMPLE_TEMPLATES = EXAMPLE_PROJECTS.flatMap((project) =>
+  project.episodes.flatMap(({ title, poster, template }, index) =>
+    template
+      ? [{
+          id: `${project.id}-${index}`,
+          project,
+          index,
+          title: title === 'Full film' ? project.title : title,
+          poster,
+          template: { ...template, description: project.projectDescription }
+        }]
+      : []
+  )
+)
+
+export type ExampleTemplate = (typeof EXAMPLE_TEMPLATES)[number]

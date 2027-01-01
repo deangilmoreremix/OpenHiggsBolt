@@ -5,6 +5,7 @@ import { SearchOutlined } from '@ant-design/icons'
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import CasePlazaMasonry from '~/components/home/CasePlazaMasonry'
+import ExampleGallery from '~/components/examples/ExampleGallery'
 import HomeComposer from '~/components/home/composer/HomeComposer'
 import { GallerySubmitIcon } from '~/components/home/GallerySubmitIcon'
 import { HomeRecordFooter } from '~/components/home/HomeRecordFooter'
@@ -96,6 +97,7 @@ export default function HomeNewIndexPage() {
         />
 
         <div className="home-page-wrap">
+        <ExampleGallery />
         {isLoggedIn ? <CanvasProjectCollection variant="home" enabled /> : null}
         <section className="gallery-section" aria-labelledby="gallery-section-title">
           <header className="section-header">

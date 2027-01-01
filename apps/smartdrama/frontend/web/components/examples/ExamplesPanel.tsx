@@ -50,11 +50,12 @@ function ExampleCard({ project, onOpen }: { project: ExampleProject; onOpen: () 
   )
 }
 
-function ExampleViewer({ project, onUseTemplate }: {
+export function ExampleViewer({ project, initialIndex = 0, onUseTemplate }: {
   project: ExampleProject
+  initialIndex?: number
   onUseTemplate: (template: { title: string; script: string }) => void
 }) {
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(initialIndex)
   /** YouTube is contacted only after the visitor presses play. */
   const [started, setStarted] = useState(false)
   const stage = useRef<HTMLDivElement>(null)

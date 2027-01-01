@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EXAMPLE_PROJECTS } from './catalog'
+import { EXAMPLE_PROJECTS, EXAMPLE_TEMPLATES } from './catalog'
 
 describe('example catalog', () => {
   it('only embeds or hosts media, never a raw GitHub file', () => {
@@ -17,6 +17,15 @@ describe('example catalog', () => {
       for (const { template } of project.episodes) {
         if (template) expect(template.script).toMatch(/CC BY 4\.0|MIT License/)
       }
+    }
+  })
+
+  it('offers each script once as a credited gallery card', () => {
+    expect(EXAMPLE_TEMPLATES).toHaveLength(11)
+    expect(new Set(EXAMPLE_TEMPLATES.map((item) => item.id)).size).toBe(11)
+    for (const { template, project } of EXAMPLE_TEMPLATES) {
+      expect(template.script).toMatch(/CC BY 4\.0|MIT License/)
+      expect(template.description).toBe(project.projectDescription)
     }
   })
 
