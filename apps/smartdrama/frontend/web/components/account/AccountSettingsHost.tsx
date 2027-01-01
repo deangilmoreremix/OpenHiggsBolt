@@ -98,7 +98,7 @@ export function AccountSettingsHost() {
       <div id="account-settings-captcha-box" className="account-settings__captcha" aria-hidden="true" />
       <div className="account-settings__layout">
         <nav className="account-settings__nav" aria-label="Account settings sections">
-          {NAV_ITEMS.filter((item) => item.key !== 'delete' || !isEmbedded()).map((item) => {
+          {NAV_ITEMS.filter((item) => !isEmbedded() || (item.key !== 'delete' && item.key !== 'muapi')).map((item) => {
             const Icon = item.icon
             return (
               <button

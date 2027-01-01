@@ -1403,7 +1403,7 @@ Skill版本缺少SKILL.md	The Skill version has no SKILL.md
 操作失败，请稍后重试	Something went wrong. Please try again.
 任务执行异常	The task failed to run.
 提示词时间戳须为整数秒	Prompt timestamps must be whole seconds.
-请先在账户设置的“MuAPI 密钥”中添加您的 MuAPI API Key	Add your MuAPI API key under Account settings, MuAPI key, to use this model
+请先在账户设置的“MuAPI 密钥”中添加您的 MuAPI API Key	Add your MuAPI API key in the app's API keys window to use this model
 无法连接 MuAPI	Could not connect to MuAPI
 MuAPI 请求已中断	The MuAPI request was interrupted
 MuAPI 地址必须是 https 链接	The MuAPI address must be an https URL

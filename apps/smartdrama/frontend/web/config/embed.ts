@@ -9,6 +9,10 @@ export const USER_KEY = 'smartdrama:user-info'
 
 export const apiOrigin = () => (process.env.NEXT_PUBLIC_API_ORIGIN || '').replace(/\/+$/, '')
 
+/** Inside the main apps keys live in the host app's own API keys window; this asks the host to open it. */
+export const OPEN_API_KEYS_MESSAGE = 'smartvid:open-api-keys'
+export const askHostForApiKeys = () => window.parent.postMessage({ type: OPEN_API_KEYS_MESSAGE }, window.location.origin)
+
 /** Browser only. */
 export const apiBase = () => `${apiOrigin() || window.location.origin}/aid`
 
