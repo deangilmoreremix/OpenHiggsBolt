@@ -497,12 +497,6 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   }, [pathname, idFromParams, embedded]);
 
   const handleTabChange = (tabId) => {
-    if (tabId === 'smartsocial') {
-      router.push('/social');
-      return;
-    }
-      return;
-    }
     if (tabId === 'brand-studio') {
       if (embedded) { setActiveTab('brand-studio'); return; }
       router.push('/brand-studio');
