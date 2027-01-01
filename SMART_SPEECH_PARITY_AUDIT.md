@@ -217,3 +217,35 @@ Real browser (production `next build` and `next start`, Chromium, `e2e/smart-spe
 Merged `origin/main` (473754fcb) with no conflicts. Real-browser checks (production `next build`, `next start`, Chromium, one at a time): HeadTTS runtime spec re-run after deleting `transformers.min.js` and restoring it with `scripts/copy-headtts-transformers.mjs` (passed on the first attempt, runtime files served by the app, 0 jsdelivr requests, 98 captured requests, no paid host); the batch spec for Kokoro (first attempt hung until stopped, retry passed), Supertonic English and French, Piper, and HeadTTS with cancel then Retry (all first attempt); each run captured requests and the negative control flagged `api.elevenlabs.io`. Firefox and WebKit could not be installed here (download hosts refused), so they were not run, and nothing is claimed for Safari.
 
 Unsupported capabilities: no WebAssembly now gives a clear message before any download (Piper, Supertonic, HeadTTS) and never another or paid engine; the audio decoder also accepts `webkitAudioContext`. No OPFS, no threads/SharedArrayBuffer and no WebGPU already degrade to memory cache, single thread and WebAssembly. Unit tested in `speech-registry.test.ts`.
+
+## Port 2: newest remix Smart Speech work (remix `claude/integ-1` at `37987f521`, compared with the `6b77b578e` this branch last followed)
+
+Remix gained about 7,800 commits; almost all of them are the Timeline Editor, the video analyzer, captions, alignment and browser evidence, none of which has a host here. The Smart Speech source files that changed were compared one by one against this repository.
+
+### Ported
+
+| Remix change | OpenHiggsBolt change | Check |
+|---|---|---|
+| Piper voices fetched from a fixed Hugging Face commit (`840e38a7e26d813bd6221b78cfbaefa3585b3f71`) instead of the moving `main` branch (remix `vits-web.js`, `b3fb854a8`) | `localAI/speech/vendor/piper/vits-web.js` | New `speech/__tests__/speech-pins.test.js` (every voice file address is a 40-character commit, CDN script addresses name a version). The pinned address answers 200 for a Piper voice file. |
+| Scene-by-scene translation (remix `translateScenes`): every blank-line block is translated on its own and joined with the same separators, so scene count, order and blank lines survive | `localAI/translation/LocalTranslationEngine.ts` (`splitScenes`; the engine used to collapse all blank lines) | `__tests__/localTranslation.test.ts` (new cases) |
+| A changed number is never shipped silently: the same number in another grouping (`1,234.50` as `1.234,50`) passes, a different number marks the result not ok so the person reviews it (remix `protectedTokens.hasAmount`) | same file (`lostAmounts`); the Translate panel already shows `lost` entries | same tests |
+
+### Already in this repository (nothing to port)
+Clear batch purging the spoken-sentence cache, Piper stall timeout (`stallWatchdog.js`), HeadTTS runtime checks and Cancel during download, Retry after Cancel, `overlayBatchNaming` ASCII file names, .wav download ("Save audio").
+
+### Skipped, and why
+| Remix item | Reason |
+|---|---|
+| Timeline fit extras (`fixedSpeech`, closing-transition trim, picture hold), `planVideoEndOverrun`, track timing plan, spoken cues, caption overlap fix, timing export, alignment and scene matching | No Timeline Editor, captions layer or clip model here |
+| Video analyzer changes (`analysis/*`, `sceneMatch`, `semanticAssets`, `visualTags`, CLIP `scoreImagesAgainstText`), footage matching, Scrapling owner shapes | OHB has no analyzer or dubbing surface |
+| `speechLocale.localizeNumbers`/`localizeFormats`, `speechTranslate` glossary and memory | Depend on the remix Smart Speech window pipeline; the panel translates through `LocalTranslationEngine` only. Only the scene and number-safety parts above were carried over |
+| Voice library Region filter, `speechVoiceStatus` refresh (every-voice pass) | OHB has provider, language and voice selects, no searchable library and no voice-status table |
+| `batchQa` identity-only leak rule, `projectQa` | OHB has no batch QA module or project QA inputs; recipient isolation is checked in the batch spec |
+| `duckingKeyframes` start and end levels, audio track work | No music ducking in this repository |
+| Kokoro in its own worker (`kokoroSession.worker.js`, phonemizer worker), `heavyGate` log cap, Kokoro Japanese and Mandarin | OHB runs Kokoro through `kokoro-js` and releases it with `releaseEnginesExcept`; the rest is remix-only or not ported by rule |
+| `workerSpeech` idempotency key, Beam worker panel | Paid GPU worker, not part of this product |
+| `WordTiming.confidence`, `speechTimingExport` | Nothing here consumes word confidence or exports timing files |
+| Chatterbox, Qwen3-TTS, Sherpa-ONNX | Out of scope by rule |
+
+### What was run
+See the pull request description for the numbers of this pass.
