@@ -45,6 +45,7 @@ interface HomeNewSidebarProps {
   galleryActive?: boolean
   worksActive?: boolean
   assetsActive?: boolean
+  examplesActive?: boolean
   skeleton?: boolean
   /** 首页壳：品牌与案例广场使用 Link；流程页使用 button */
   useRouterLinks?: boolean
@@ -52,6 +53,7 @@ interface HomeNewSidebarProps {
   onGallery?: () => void
   onWorks?: () => void
   onAssets?: () => void
+  onExamples?: () => void
   onTutorial?: () => void
   onOpenSource?: () => void
   onDiscussionGroup?: () => void
@@ -67,12 +69,14 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
       galleryActive = false,
       worksActive = false,
       assetsActive = false,
+      examplesActive = false,
       skeleton = false,
       useRouterLinks = false,
       onBrand,
       onGallery,
       onWorks,
       onAssets,
+      onExamples,
       onTutorial: _onTutorial,
       onOpenSource,
       onDiscussionGroup,
@@ -314,6 +318,15 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
               >
                 <SidebarNavHoverIcon type="assets" className="home-new-nav-ico" />
                 <span>Asset library</span>
+              </button>
+              <button
+                type="button"
+                className={examplesActive ? 'home-new-nav-item is-active' : 'home-new-nav-item'}
+                aria-current={examplesActive ? 'page' : undefined}
+                onClick={() => onExamples?.()}
+              >
+                <SidebarNavHoverIcon type="examples" className="home-new-nav-ico" />
+                <span>Examples</span>
               </button>
             </nav>
 

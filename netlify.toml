@@ -65,8 +65,8 @@
     # and Google Fonts. Without this the Netlify Essential Next.js plugin's default
     # CSP blocks Clerk's JS/CSS/API and leaves /sign-in, /sign-up and the password-reset
     # pages blank. frame-src lets the SmartSales AI studio embed its hosted workspace: only the pod's stable `latest` address
-    # (Beam keeps it pointing at the newest version), never a wildcard. Without it default-src 'self' blocks the iframe.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net https://clerk.smartvid.app; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com https://clerk.smartvid.app; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com https://clerk.smartvid.app https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud wss://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com https://clerk.smartvid.app; frame-src 'self' https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud;"
+    # (Beam keeps it pointing at the newest version), never a wildcard. youtube-nocookie.com is for the SmartDrama Examples page's click-to-play embeds. Without it default-src 'self' blocks the iframe.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net https://clerk.smartvid.app; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com https://clerk.smartvid.app; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com https://clerk.smartvid.app https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud wss://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com https://clerk.smartvid.app; frame-src 'self' https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud https://www.youtube-nocookie.com;"
 
 # SmartSales AI, Local AI: the ONNX Runtime files (.mjs loader + .wasm engine, about 32 MB) are copied at build time by
 # scripts/copy-smartsales-ort.mjs into /smartsales-ort/<onnxruntime-web version>/ and loaded from there by the model workers instead of
@@ -250,6 +250,12 @@
 [[redirects]]
   from = "/smartdrama-app/discovery"
   to = "/smartdrama-app/discovery/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartdrama-app/examples"
+  to = "/smartdrama-app/examples/index.html"
   status = 200
   force = true
 
