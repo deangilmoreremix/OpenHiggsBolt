@@ -56,6 +56,9 @@ SmartAgentSDR is a separate app (`apps/agentsdr`), so `e2e/marketing-demos/studi
 ## SmartAgentSDR Ink Press video
 `video/agentsdr-shotcraft` is video-shotcraft's Ink Press template reskinned dark for SmartAgentSDR (36 s, sound effects only). `capture.cjs` takes 2x screens from a local demo-mode copy; render with `npx remotion render src/index.ts AiflPromo out/smartagentsdr-inkpress.mp4`. It is published as `public/demos/agentsdr-promo.mp4` in the Product video section of `/demos/agentsdr/`.
 
+## SmartAgentSDR feature videos
+`video/agentsdr-features` renders one 17 s video (sound effects only) for each of the 43 SmartAgentSDR features, in lime (`remix`) and cyan (`ohb`). `features.mjs` builds the list from the tooltip text, `capture.cjs` takes the screens from a local demo-mode copy, and `render.mjs` renders `out/<brand>/` (it skips finished files, so rerun it to resume). The `ohb` files are published in `public/feature-videos/agentsdr/` and shown in the "Every feature, on video" section of `/demos/agentsdr/`.
+
 ## SmartDownloader demo (recorded differently)
 `public/demos/smartdownloader.mp4` (+ `.jpg`, 58 s) is not made by the pipeline above. SmartDownloader is the vendored downloader app, so its walkthrough is a plain screen recording of the real app, with no seeded data: the app downloads a 24 s sample clip of English speech, the real speech model (Whisper tiny) transcribes it and tells the two speakers apart, and every screen shown is live (live progress, transcript search, Adjust speakers, Subscribe, Settings -> Providers). A caption pill and a cursor are drawn into the page, and a short English voice-over (ElevenLabs, voice "Nader Dabit") reads each caption.
 

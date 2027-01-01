@@ -103,3 +103,17 @@ describe('studio demo pages (/demos)', () => {
     expect(html).toContain('Bulk personalized pages');
   });
 });
+
+describe('SmartAgentSDR feature videos', () => {
+  it('appear only on the agentsdr demo page, with every file on disk', () => {
+    const page = getDemoPage('agentsdr');
+    expect(page.featureVideos.length).toBe(43);
+    const html = renderDemoHtml(page, guideCount, getGuideGroups());
+    expect(html).toContain('id="feature-videos"');
+    for (const v of page.featureVideos) {
+      expect(html).toContain(v.videoSrc);
+      for (const f of [v.videoSrc, v.posterSrc]) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), f).toBe(true);
+    }
+    for (const d of demos.filter((x) => x.id !== 'agentsdr')) expect(getDemoPage(d.id).featureVideos, d.id).toEqual([]);
+  });
+});
