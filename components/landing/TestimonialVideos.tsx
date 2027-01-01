@@ -15,7 +15,7 @@ function pauseOthers(event: SyntheticEvent<HTMLDivElement>) {
 export default function TestimonialVideos({ testimonials }: { testimonials: Testimonial[] }) {
   return (
     <div>
-      <h2 className="text-center text-4xl font-black tracking-tight md:text-5xl">How customers made money with personalized video</h2>
+      <h2 className="text-center text-4xl font-black tracking-tight md:text-5xl">What customers reported after using personalized video</h2>
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" onPlayCapture={pauseOthers}>
         {testimonials.map((t) => (
           <figure key={t.id} className="landing-card overflow-hidden rounded-3xl">
