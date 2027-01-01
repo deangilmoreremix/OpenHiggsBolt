@@ -1,6 +1,7 @@
 'use client'
 
-import { isEmbedded, retryColdStart } from '@/config/embed'
+import { askHostForApiKeys, isEmbedded, retryColdStart } from '@/config/embed'
+import { muapiKeyStatus } from '@/utils/business/muapiKey'
 import { useEffect, useState } from 'react'
 import { useUserStore } from '@/stores/user'
 import {
@@ -108,7 +109,10 @@ export function ClerkGate({ children }: { children: React.ReactNode }) {
       // Coming back from the main app: its API key may have changed.
       const resync = () => { if (document.visibilityState === 'visible' && !isSigningOut()) void syncSiteKey() }
       document.addEventListener('visibilitychange', resync)
-      cleanups.push(() => document.removeEventListener('visibilitychange', resync))
+      // The host app's API keys window is on the same page, so coming back from it only moves focus.
+      window.addEventListener('focus', resync)
+      cleanups.push(() => document.removeEventListener('visibilitychange', resync), () => window.removeEventListener('focus', resync))
+      if (isEmbedded()) void muapiKeyStatus().then((key) => { if (!stopped && !key.configured) askHostForApiKeys() }).catch(() => {})
       // An expired AID session (401) clears the token; get a new one, at most every 30s.
       let last = 0
       cleanups.push(useUserStore.subscribe((now, before) => {

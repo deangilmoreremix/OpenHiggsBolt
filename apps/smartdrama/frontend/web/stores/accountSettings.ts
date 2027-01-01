@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { isEmbedded } from '@/config/embed'
 
 export type AccountSettingsSection = 'muapi' | 'sessions' | 'history' | 'delete'
 
@@ -13,7 +14,8 @@ interface AccountSettingsStore {
 export const useAccountSettingsStore = create<AccountSettingsStore>((set) => ({
   open: false,
   section: 'muapi',
-  openPanel: (section = 'muapi') => set({ open: true, section }),
+  // Inside the main apps there is no key section here: the host's API keys window is the only one.
+  openPanel: (section = 'muapi') => set({ open: true, section: section === 'muapi' && isEmbedded() ? 'sessions' : section }),
   closePanel: () => set({ open: false }),
   setSection: (section) => set({ section })
 }))
