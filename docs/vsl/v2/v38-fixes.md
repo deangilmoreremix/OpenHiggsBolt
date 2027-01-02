@@ -19,6 +19,8 @@ Three reviewers each watched one video start to finish through OpenMontage's too
 | "Smartwarmupai" lower third (14:18 to 14:29) | Re-drawn as "SmartWarmupAI". |
 | Passenger Injury Lawyers output (6:00 to 6:39) shows the firm's real phone number 800.331.2782 and Emirates livery on the A380 clip; end card (6:40 to 6:42) shows 8559997970, the firm's web address and handle | Phone number, livery lettering and the whole end-card contact block are blurred. The firm's name and the words "Free Consultation" stay. |
 | AI Influencer result arrives (8:58 to 9:00): a 0.24 s flash of a "Loken's Bakery" history thumbnail before the woman's portrait | The flash frames are held on the portrait result, so the scene goes straight from the character builder to the generated portrait (real `nano-banana-pro` run). |
+| Full Body Recast source player (4:10 to 4:27) showed a black frame | Re-recorded in a browser build that plays the demo clip; the source player now shows the real footage playing. The Live Preview panel to its right still shows a dark frame. |
+| Personalize Step 3 (4:37 to 4:50) under "their logo, their pictures, their details dropped right in" showed Logo "Add an image" and Headline "Nothing to show" | Re-recorded with a business name, a logo and a product photo uploaded in Advanced Editing and the headline and tagline typed in: the screen now shows "Your pictures in the video" with both pictures in the video and the details filled in. The fictional business is "Koaio Paris"; the logo is a simple one drawn for this recording and the photo is a repo example. No website scan, no credits. |
 | Handshake b-roll at 0:44: merged hands, sparkle overlay | Replaced by a new MuAPI clip (freelance editor smiles at a phone, then looks overwhelmed). |
 | Late-night b-roll at 1:42: warped wall clock, garbled monitor text, floating lamp glare | Replaced by a new MuAPI clip (tired man, head in hands, dark plain wall). |
 
@@ -26,10 +28,9 @@ New MuAPI spend: $0.72 for four 5 s clips, two used (rows 69 to 72 of `spend.md`
 
 ## Not fixed: needs a new recording or a decision from the owner
 
-- **4:40 to 4:46** "their logo, their pictures, their details dropped right in" shows Logo "Add an image", Headline "Nothing to show". Fix: re-record with the fields filled.
 - **Template count:** the lower third is neutral ("140+") until the 151 footage, but the chip inside the earlier recording still says 142 and the modal's "Browse all 137 designs" button is a different count. The live number has not been read from production in this pass.
 - **Real firm on screen:** the firm's name, the website address typed into the form and small form-field text are still visible; phone numbers, livery and the end-card contact block are now blurred in the output video only. A fully fictional demo needs a public site to read and a re-recording.
-- **Dead or weak scenes:** recast source player and preview show a dark first frame (4:10 to 4:27; the recording browser cannot decode that clip, so this needs a browser with H.264); empty Logo/Headline fields at 4:40; BOSS FIGHT thumbnail used three times; the same body-swap result at 4:28 and 8:44; AI Clipping source is the "FREE. RIGHT NOW." slate; about 90 s of text-only cards; Video Pages template copy; Layers sample card; sample data in Video Outreach and SmartWarmupAI.
+- **Dead or weak scenes:** Full Body Recast Live Preview panel still dark (4:10 to 4:27); BOSS FIGHT thumbnail used three times; the same body-swap result at 4:28 and 8:44; AI Clipping source is the "FREE. RIGHT NOW." slate; about 90 s of text-only cards; Video Pages template copy; Layers sample card; sample data in Video Outreach and SmartWarmupAI.
 - **Third-party names and logos on screen:** Windows 11 wallpaper with Edge and Chrome, Apple logo on a laptop, "FREE OPUS CLIP ALTERNATIVE" card, Blender open-movie titles and a YouTube link in the downloader, YouTube and social logos in publishing, "Zack D Studio" tab. Owner's call.
 - **"YOUR OWN MUAPI KEY" card (15:00 to 15:10):** says MuAPI. The reviewers saw "MuAPI Studio" and "Media Hub" nowhere in v3.6 or v3.7; main's video does use them (below).
 

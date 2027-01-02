@@ -10,7 +10,7 @@
       "fps": 25,
       "has_audio": true,
       "codec": "h264+aac",
-      "file_size_bytes": 43930395,
+      "file_size_bytes": 43293801,
       "issues": []
     },
     "visual_spotcheck": {
@@ -69,7 +69,7 @@
     }
   },
   "issues_found": [
-    "Screen content still open (details in docs/vsl/v2/v38-fixes.md): the recast source player and live preview show a dark first frame because the recording browser cannot decode the clip (4:10 to 4:27), empty Logo/Headline fields at 4:40, repeated BOSS FIGHT thumbnail and body-swap result, AI Clipping source is a slate, about 90 s of text-only cards, Video Pages template copy, Layers sample card, sample data in Video Outreach and SmartWarmupAI.",
+    "Screen content still open (details in docs/vsl/v2/v38-fixes.md): the recast live-preview panel still shows a dark frame (4:10 to 4:27), repeated BOSS FIGHT thumbnail and body-swap result, AI Clipping source is a slate, about 90 s of text-only cards, Video Pages template copy, Layers sample card, sample data in Video Outreach and SmartWarmupAI.",
     "Firm contact details, website address typed into the form, the firm's name and airline livery are masked in the branded output and end card only; small on-screen text in the Personalize form fields was not scanned (no OCR available). Third-party logos (Windows, Apple, Opus Clip, Blender films, YouTube) still appear as product references.",
     "Template count: the lower third read 142 then 151 because two recordings from different app builds were spliced. It now reads '140+ TEMPLATES' until the 151 footage starts; the 142 chip inside the recording at 5:32 to 5:35 remains.",
     "No music bed (narration only). Not an error unless music was intended."
