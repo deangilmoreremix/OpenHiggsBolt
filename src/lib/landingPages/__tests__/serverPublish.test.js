@@ -239,28 +239,34 @@ describe('reserved words match the real routes (item 5)', () => {
     const NEWER = ['smartchat-demo']  // reserved by 20261224000000_reserve_smartchat_demo_slug.sql
     const OUTCOMES = ['outcomes', 'smartchat', 'smartviddownloader-help']; // reserved by 20261227000000_reserve_outcomes_slug.sql
     const TOP_LEVEL_08 = ['licenses', 'vendor']; // reserved by 20261228020000_reserve_licenses_vendor_slugs.sql
-    const LATER = ['white-label', 'notifications', ...NEWEST, ...NEWER, ...OUTCOMES, ...TOP_LEVEL_08];
+    const LEGAL = ['privacy', 'terms']; // reserved by 20261230000000_reserve_privacy_terms_slugs.sql
+    const LATER = ['white-label', 'notifications', ...NEWEST, ...NEWER, ...OUTCOMES, ...TOP_LEVEL_08, ...LEGAL];
     expect([...words, ...LATER].sort()).toEqual([...RESERVED_SLUGS].sort());
+    // the newest migration carries the full list; the ones before it have no 'privacy' or 'terms'
+    const legalSql = fs.readFileSync(path.join(root, 'supabase/migrations/20261230000000_reserve_privacy_terms_slugs.sql'), 'utf8');
+    const legalBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(legalSql)[1];
+    expect([...legalBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...RESERVED_SLUGS].sort());
+    const BEFORE_LEGAL = RESERVED_SLUGS.filter((w) => !LEGAL.includes(w));
     // the white-label migration carried the list minus 'notifications'; the newest one carries the full list
     const wl = fs.readFileSync(path.join(root, 'supabase/migrations/20261215000000_reserve_white_label_slug.sql'), 'utf8');
     const wlBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(wl)[1];
-    expect([...wlBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(RESERVED_SLUGS.filter((w) => w !== 'notifications' && !NEWEST.includes(w) && !NEWER.includes(w) && !OUTCOMES.includes(w) && !TOP_LEVEL_08.includes(w)).sort());
+    expect([...wlBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(BEFORE_LEGAL.filter((w) => w !== 'notifications' && !NEWEST.includes(w) && !NEWER.includes(w) && !OUTCOMES.includes(w) && !TOP_LEVEL_08.includes(w)).sort());
     const later = fs.readFileSync(path.join(root, 'supabase/migrations/20261217000000_reserve_notifications_slug.sql'), 'utf8');
     const laterBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(later)[1];
-    expect([...laterBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(RESERVED_SLUGS.filter((w) => !NEWEST.includes(w) && !NEWER.includes(w) && !OUTCOMES.includes(w) && !TOP_LEVEL_08.includes(w)).sort());
+    expect([...laterBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(BEFORE_LEGAL.filter((w) => !NEWEST.includes(w) && !NEWER.includes(w) && !OUTCOMES.includes(w) && !TOP_LEVEL_08.includes(w)).sort());
     const prev = fs.readFileSync(path.join(root, 'supabase/migrations/20261218000000_reserve_smartwarmupai_smartsocial_slugs.sql'), 'utf8');
     const prevBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(prev)[1];
-    expect([...prevBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(RESERVED_SLUGS.filter((w) => !NEWER.includes(w) && !OUTCOMES.includes(w) && !TOP_LEVEL_08.includes(w)).sort());
+    expect([...prevBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(BEFORE_LEGAL.filter((w) => !NEWER.includes(w) && !OUTCOMES.includes(w) && !TOP_LEVEL_08.includes(w)).sort());
     // the smartchat-demo migration carries the list minus the outcomes word
     const newest = fs.readFileSync(path.join(root, 'supabase/migrations/20261224000000_reserve_smartchat_demo_slug.sql'), 'utf8');
     const newestBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(newest)[1];
-    expect([...newestBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(RESERVED_SLUGS.filter((w) => !OUTCOMES.includes(w) && !TOP_LEVEL_08.includes(w)).sort());
+    expect([...newestBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(BEFORE_LEGAL.filter((w) => !OUTCOMES.includes(w) && !TOP_LEVEL_08.includes(w)).sort());
     // the outcomes migration carries the list minus the two routes added on main afterwards
     const outcomesSql = fs.readFileSync(path.join(root, 'supabase/migrations/20261227000000_reserve_outcomes_slug.sql'), 'utf8');
     const outcomesBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(outcomesSql)[1];
-    expect([...outcomesBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(RESERVED_SLUGS.filter((w) => !TOP_LEVEL_08.includes(w)).sort());
+    expect([...outcomesBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(BEFORE_LEGAL.filter((w) => !TOP_LEVEL_08.includes(w)).sort());
     // the newest migration carries the full list
-    const last = fs.readFileSync(path.join(root, 'supabase/migrations/20261228020000_reserve_licenses_vendor_slugs.sql'), 'utf8');
+    // the licenses and vendor migration has no legal pages yet
     const lastBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(last)[1];
     expect([...lastBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...RESERVED_SLUGS].sort());
     const backfill = /w\.want <> all \(array\[([\s\S]*?)\]\);/.exec(sql)[1];
