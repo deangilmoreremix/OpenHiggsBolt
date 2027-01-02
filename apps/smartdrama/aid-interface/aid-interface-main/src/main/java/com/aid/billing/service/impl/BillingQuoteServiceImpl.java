@@ -98,11 +98,19 @@ public class BillingQuoteServiceImpl implements BillingQuoteService
             {
                 throw new ServiceException("业务报价数量无效");
             }
-            return businessQuoteAdapters.stream()
+            BillingQuoteVO quote = businessQuoteAdapters.stream()
                     .filter(adapter -> adapter.supports(quoteType))
                     .findFirst()
                     .orElseThrow(() -> new ServiceException("报价类型不支持"))
                     .quote(quoteType, payload, userId);
+            // Only a single model's per-picture quote is priced: a video's length comes from the storyboard,
+            // which this payload does not carry, so anything else stays "unknown".
+            if ("PER_IMAGE".equals(quote.getMeterType()) && (quote.getItems() == null || quote.getItems().isEmpty()))
+            {
+                return priced(quote, payload, userId,
+                        quote.getQuantity() == null ? 1 : quote.getQuantity().intValue());
+            }
+            return quote;
         }
         rejectBatchPayload(payload);
         PreparedMediaBillingInput prepared = switch (quoteType)

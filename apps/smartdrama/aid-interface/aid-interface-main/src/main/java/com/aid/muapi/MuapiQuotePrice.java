@@ -11,7 +11,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** MuAPI's own price for a generation the user is about to start. A price lookup creates and charges nothing. */
@@ -24,22 +26,50 @@ public class MuapiQuotePrice {
 
     /** Text to show, or null when MuAPI cannot price these settings. */
     public String text(String modelCode, Long userId, JsonNode request, int quantity) {
-        if (!MuapiCatalog.has(modelCode)) return null;
         try {
             AiModelConfigVo config = models.selectByModelCodeForUser(modelCode, userId);
             if (config == null) return null;
             MuapiCatalog.Input input = input(request);
-            JsonNode price = api.estimate(config, config.getRealModelCode(), MuapiCatalog.payload(modelCode, input));
+            Map<String, Object> payload = MuapiCatalog.has(modelCode)
+                    ? MuapiCatalog.payload(modelCode, input) : builtIn(config, input);
+            if (payload == null) return null;
+            JsonNode price = api.estimate(config, config.getRealModelCode(), payload);
             return format(MuapiApi.cost(price), quantity);
         } catch (ServiceException | IllegalArgumentException incomplete) {
             return null;
         }
     }
 
+    /**
+     * The first-release models are not in the catalogue; these are the price-relevant settings their provider
+     * clients send. Text is billed by length and upscalers need the source file, so neither is priced.
+     */
+    private static Map<String, Object> builtIn(AiModelConfigVo config, MuapiCatalog.Input input) {
+        String type = config.getModelType();
+        String model = String.valueOf(config.getRealModelCode());
+        if (!("image".equals(type) || "video".equals(type)) || model.contains("upscale") || model.contains("lipsync")) {
+            return null;
+        }
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("prompt", input.prompt);
+        String ratio = input.aspectRatio != null ? input.aspectRatio : config.getDefaultAspectRatio();
+        if (ratio != null) payload.put("aspect_ratio", ratio);
+        if ("video".equals(type)) {
+            Integer duration = input.duration != null ? input.duration : config.getDefaultDurationSeconds();
+            if (duration != null) payload.put("duration", duration);
+        } else {
+            String size = input.size != null ? input.size : config.getDefaultSizeCode();
+            if (size != null) payload.put("resolution", size.toLowerCase(Locale.ROOT));
+        }
+        return payload;
+    }
+
     MuapiCatalog.Input input(JsonNode request) {
         MuapiCatalog.Input input = new MuapiCatalog.Input();
         input.submitting = false;
-        input.prompt = text(request, "prompt");
+        String prompt = text(request, "prompt");
+        // The price does not depend on the wording, and a quote is asked for before the user has typed any.
+        input.prompt = prompt != null ? prompt : "price check";
         input.size = text(request, "size");
         input.aspectRatio = text(request, "aspectRatio");
         JsonNode options = request.path("options");
