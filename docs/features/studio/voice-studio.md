@@ -26,7 +26,9 @@ Studio menu, Voice & Audio: `/studio/voice` (`/studio/voice-studio` also works).
 - `src/lib/voiceStudio/core.mjs` is the same file as `netlify/functions/_shared/voiceStudio.mjs` in remix-new-editor. Change both.
 
 ## Cost and limits
-Only Generate reaches Beam. Progress is read from the database, so an open tab does not keep the GPU awake. Defaults, each changeable with an environment variable: 10,000 characters a script (`VOICE_LIMIT_CHARACTERS`), 2 jobs at once (`VOICE_LIMIT_ACTIVE`), 60,000 characters a day (`VOICE_LIMIT_DAILY`), 40 queued jobs in all (`VOICE_LIMIT_QUEUE`), 200 saved voices (`VOICE_LIMIT_VOICES`). `voice_jobs.gpu_seconds` records what each job used.
+Only Generate reaches Beam. Progress is read from the database, so an open tab does not keep the GPU awake. Defaults, each changeable with an environment variable: 10,000 characters a script (`VOICE_LIMIT_CHARACTERS`), 2 jobs at once (`VOICE_LIMIT_ACTIVE`), 60,000 characters a day (`VOICE_LIMIT_DAILY`), 40 queued jobs in all (`VOICE_LIMIT_QUEUE`), 200 saved voices (`VOICE_LIMIT_VOICES`). `voice_jobs.gpu_seconds` records what each job used. A job that reached the GPU counts towards the day even when it is cancelled or fails.
+
+Recordings that were uploaded but never saved are deleted after a day, at that customer's next upload.
 
 On this site every signed-in account has base access, so those limits are what stands between a free account and the GPU bill.
 
@@ -34,4 +36,4 @@ On this site every signed-in account has base access, so those limits are what s
 Voice conversion, transcription, the preset gallery, dubbing, translation, batch, stories and audiobooks. Takes are not yet offered inside the Timeline, Lip Sync or other studios. Voice photos are not stored.
 
 ## How to test
-`npm i --no-save @electric-sql/pglite && node --test src/lib/voiceStudio/__tests__/core.nodetest.mjs`
+`npm run test:voice-studio`

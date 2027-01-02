@@ -1,4 +1,4 @@
-// node --test src/lib/voiceStudio/__tests__/core.nodetest.mjs        (needs `npm i --no-save @electric-sql/pglite`; skipped without it)
+// npm run test:voice-studio
 import test, { after, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createVoiceStudio, designWords, looksLikeMedia, signature } from '../core.mjs';
 import { fakeSupabase } from './fakeSupabase.mjs';
 
-const { PGlite } = await import(process.env.PGLITE || '@electric-sql/pglite').catch(() => ({}));
+const { PGlite } = await import(process.env.PGLITE || '@electric-sql/pglite').catch((e) => { if (process.env.PGLITE) throw e; return {}; });
 const skip = PGlite ? false : 'PGlite is not installed';
 const SECRET = 'w'.repeat(40);
 const WAV = Buffer.concat([Buffer.from('RIFF\0\0\0\0WAVEfmt '), Buffer.alloc(64)]);
@@ -20,7 +20,7 @@ before(async () => {
   env = { SUPABASE_URL: supa.url, SUPABASE_SERVICE_ROLE_KEY: 'service', VOICESTUDIO_BEAM_URL: `http://127.0.0.1:${beam.address().port}`, VOICESTUDIO_BEAM_TOKEN: 'beam', VOICESTUDIO_WORKER_SECRET: SECRET };
 });
 after(async () => { if (!skip) { beam.close(); await supa.close(); } });
-beforeEach(async () => { queue = []; beamStatus = 200; if (!skip) { await supa.db.exec('truncate voice_jobs, voice_profiles, voice_generations cascade'); supa.files.clear(); } });
+beforeEach(async () => { queue = []; beamStatus = 200; if (!skip) { await supa.db.exec('truncate voice_jobs, voice_profiles, voice_generations cascade'); supa.files.clear(); supa.ages.clear(); supa.broken.clear(); } });
 
 const studio = (app = 'go', extra = {}) => createVoiceStudio({ app, env: { ...env, ...extra } });
 async function call(user, method, path, body, { app = 'go', headers = {}, extra } = {}) {
@@ -124,6 +124,9 @@ test('cancelling stops the worker and saves nothing', { skip }, async () => {
 
 test('a repeated finish saves one take; a dead worker frees the customer; a retry works', { skip }, async () => {
   const { job_id } = await render('user_ann', { text: 'once' }); await work('finish', job_id, { duration: '3' });
+  const twin = (await call('user_ann', 'POST', '/generate', { text: 'twin' })).body.job_id; await work('claim', twin);
+  assert.deepEqual((await Promise.all([work('finish', twin), work('finish', twin)])).map((r) => r.status), [200, 200]);
+  await call('user_ann', 'DELETE', `/history/${twin}`);
   assert.equal((await call('user_ann', 'GET', '/history')).body.length, 1);
   const dead = (await call('user_ann', 'POST', '/generate', { text: 'x' })).body.job_id; await work('claim', dead);
   await supa.db.exec(`update voice_jobs set heartbeat_at = now() - interval '10 minutes' where id='${dead}'`);
@@ -146,4 +149,49 @@ test('reads never reach Beam; another site cannot write; Beam being down is repo
   beamStatus = 500;
   assert.equal((await call('user_ann', 'POST', '/generate', { text: 'x' })).status, 502);
   assert.equal((await supa.db.query('select status from voice_jobs')).rows[0].status, 'failed');
+});
+
+test('cancelling after the GPU started still uses the daily allowance', { skip }, async () => {
+  const extra = { VOICE_LIMIT_DAILY: '10' };
+  const waiting = (await call('user_ann', 'POST', '/generate', { text: 'x'.repeat(8) }, { extra })).body.job_id; await call('user_ann', 'POST', `/jobs/${waiting}/cancel`);
+  const started = (await call('user_ann', 'POST', '/generate', { text: 'x'.repeat(8) }, { extra })).body.job_id; // never started: given back
+  await work('claim', started); await call('user_ann', 'POST', `/jobs/${started}/cancel`);
+  assert.equal((await call('user_ann', 'POST', '/generate', { text: 'x'.repeat(8) }, { extra })).status, 429);
+});
+
+test('a take made from an old description never becomes the sample of the new one', { skip }, async () => {
+  const made = (await call('user_ann', 'POST', '/profiles', { name: 'N', kind: 'design', instruct: 'calm', design_recipe: { description: 'calm', picks: {} } })).body;
+  const id = (await call('user_ann', 'POST', '/generate', { text: 'One', profile_id: made.id })).body.job_id;
+  const { put_url } = (await work('claim', id)).body; await fetch(put_url, { method: 'PUT', body: WAV });
+  await call('user_ann', 'PUT', `/profiles/${made.id}`, { instruct: 'angry' });
+  await work('finish', id, { duration: '2' });
+  assert.equal((await call('user_ann', 'GET', `/profiles/${made.id}`)).body.audio_url, null);
+  assert.equal((await call('user_ann', 'POST', '/generate', { text: 'x', design_recipe: { description: 'x'.repeat(30_000) } })).status, 413);
+});
+
+test('trouble on the way does not lose work', { skip }, async () => {
+  const late = (await call('user_ann', 'POST', '/generate', { text: 'late' })).body.job_id;
+  supa.broken.add('/upload/sign/'); assert.equal((await work('claim', late)).status, 500);
+  const { put_url } = (await work('claim', late)).body; await fetch(put_url, { method: 'PUT', body: WAV }); // the second try works
+  await supa.db.exec(`update voice_jobs set heartbeat_at = now() - interval '10 minutes' where id='${late}'`);
+  assert.equal((await call('user_ann', 'GET', `/jobs/${late}`)).body.status, 'failed');
+  await work('finish', late, { duration: '2' });
+  assert.equal((await call('user_ann', 'GET', `/jobs/${late}`)).body.take.text, 'late');
+  assert.equal((await call('user_ann', 'POST', `/jobs/${late}/cancel`)).body.status, 'done');
+  // Beam took the job, but its answer was lost
+  const lost = createVoiceStudio({ app: 'go', env, fetchImpl: async (url, init) => { if (url !== env.VOICESTUDIO_BEAM_URL) return fetch(url, init); await work('claim', JSON.parse(init.body).job_id); throw new Error('timeout'); } });
+  const res = await lost.customer(new Request('https://site.test/api/voice/generate', { method: 'POST', headers: { 'x-requested-with': 'voicestudio' }, body: '{"text":"hi"}' }), 'user_ann');
+  assert.equal(res.status, 202); assert.equal((await call('user_ann', 'GET', `/jobs/${(await res.json()).job_id}`)).body.status, 'running');
+  // the voice is deleted while its job waits
+  const mine = await voice('user_bob'); const id = (await call('user_bob', 'POST', '/generate', { text: 'x', profile_id: mine.id })).body.job_id;
+  await call('user_bob', 'DELETE', `/profiles/${mine.id}`);
+  assert.equal((await work('claim', id)).body.state, 'stop'); assert.match((await call('user_bob', 'GET', `/jobs/${id}`)).body.error, /deleted/);
+});
+
+test('recordings nobody saved are deleted after a day; saved and new ones stay', { skip }, async () => {
+  const mine = await voice('user_ann'); const [kept] = supa.files.keys(); const old = new Date(Date.now() - 2 * 86_400_000).toISOString();
+  const left = `voice-reference-audio/${(await record('user_ann')).path}`; const fresh = `voice-reference-audio/${(await record('user_ann')).path}`; const other = `voice-reference-audio/${(await record('user_bob')).path}`;
+  for (const f of [kept, left, other]) supa.ages.set(f, old);
+  await call('user_ann', 'POST', '/uploads', { name: 'a.wav', size: 5 });
+  assert.deepEqual([...supa.files.keys()].sort(), [kept, fresh, other].sort()); assert.ok(mine.id);
 });

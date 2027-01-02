@@ -38,6 +38,7 @@
     "test:local-ai": "node --test tests/historyDom.test.js tests/localInferenceDownload.test.js tests/localInferenceWindows.test.js tests/stageLocalAiBinary.test.js tests/wan2gpCatalog.test.js tests/wan2gpLocal.test.js tests/wan2gpMcp.test.js tests/wan2gpOutput.test.js",
     "test:muapi": "tsx --test tests/muapiKeyCrypto.test.js tests/muapi-key-route.test.js",
     "test:unit": "vitest run",
+    "test:voice-studio": "npm install --prefix node_modules/.cache/voice-studio --no-audit --no-fund @electric-sql/pglite@0.6.4 && PGLITE=$PWD/node_modules/.cache/voice-studio/node_modules/@electric-sql/pglite/dist/index.js node --test src/lib/voiceStudio/__tests__/core.nodetest.mjs",
     "audit:tooltips": "vitest run --config vitest.audit.config.ts",
     "test:e2e": "playwright test",
     "test:e2e:rail-3d": "playwright test --config=playwright.rail3d.config.ts",

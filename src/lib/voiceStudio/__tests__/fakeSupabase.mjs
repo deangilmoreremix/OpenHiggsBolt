@@ -16,7 +16,8 @@ export async function fakeSupabase(PGlite, migrationsDir) {
     insert into storage.buckets values ('voice-reference-audio','voice-reference-audio',false),('voice-generated-speech','voice-generated-speech',false);`);
   for (const name of MIGRATIONS) await db.exec(readFileSync(`${migrationsDir}/${name}.sql`, 'utf8'));
   await db.exec(readFileSync(`${migrationsDir}/${MIGRATIONS[2]}.sql`, 'utf8')); // safe to run twice
-  const files = new Map();
+  const files = new Map(); const ages = new Map(); // ages: path -> created_at, when a test needs an old file
+  const broken = new Set(); // path fragments that answer 500 once
 
   const where = (params, values) => {
     const out = [];
@@ -31,7 +32,7 @@ export async function fakeSupabase(PGlite, migrationsDir) {
   };
   const typed = (v) => (v && typeof v === 'object' ? JSON.stringify(v) : v);
 
-  async function rest(method, table, params, body) {
+  async function rest(method, table, params, body, prefer = '') {
     const values = [];
     if (table.startsWith('rpc/')) return (await db.query(`select * from public.${table.slice(4)}(${Object.keys(body).map((k, i) => `${k} => $${i + 1}`).join(', ')})`, Object.values(body).map(typed))).rows;
     if (method === 'GET') {
@@ -41,7 +42,7 @@ export async function fakeSupabase(PGlite, migrationsDir) {
     if (method === 'DELETE') return (await db.query(`delete from ${table}${where(params, values)} returning *`, values)).rows;
     const keys = Object.keys(body);
     values.push(...keys.map((k) => typed(body[k])));
-    if (method === 'POST') return (await db.query(`insert into ${table} (${keys}) values (${keys.map((_, i) => `$${i + 1}`)}) returning *`, values)).rows;
+    if (method === 'POST') return (await db.query(`insert into ${table} (${keys}) values (${keys.map((_, i) => `$${i + 1}`)})${prefer.includes('ignore-duplicates') ? ' on conflict do nothing' : ''} returning *`, values)).rows;
     return (await db.query(`update ${table} set ${keys.map((k, i) => `${k} = $${i + 1}`)}${where(params, values)} returning *`, values)).rows;
   }
 
@@ -53,6 +54,7 @@ export async function fakeSupabase(PGlite, migrationsDir) {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     const send = (status, body, type = 'application/json') => { res.writeHead(status, { ...cors, 'content-type': type }); res.end(Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
     if (req.method === 'OPTIONS') return send(200, {});
+    for (const part of broken) if (url.pathname.includes(part)) { broken.delete(part); return send(500, {}); }
     try {
       const signed = /^\/storage\/v1\/object\/(?:upload\/)?sign\/(.+)$/.exec(url.pathname)?.[1];
       if (url.searchParams.get('token') === 'signed') {
@@ -67,14 +69,15 @@ export async function fakeSupabase(PGlite, migrationsDir) {
       }
       if (req.headers.authorization !== 'Bearer service') return send(401, {});
       const body = raw.length ? JSON.parse(raw) : undefined;
-      if (url.pathname.startsWith('/rest/v1/')) return send(200, await rest(req.method, url.pathname.slice(9), url.searchParams, body));
+      if (url.pathname.startsWith('/rest/v1/')) return send(200, await rest(req.method, url.pathname.slice(9), url.searchParams, body, req.headers.prefer));
       if (url.pathname.includes('/upload/sign/')) return send(200, { url: `/object/upload/sign/${signed}?token=signed` });
       if (signed) return files.has(signed) ? send(200, { signedURL: `/object/sign/${signed}?token=signed` }) : send(400, { error: 'not found' });
+      if (url.pathname.includes('/object/list/')) { const at = `${url.pathname.split('/').pop()}/${body.prefix}/`; return send(200, [...files.keys()].filter((f) => f.startsWith(at)).map((f) => ({ name: f.slice(at.length), created_at: ages.get(f) || new Date().toISOString() }))); }
       if (url.pathname.endsWith('/object/copy')) { files.set(`${body.destinationBucket}/${body.destinationKey}`, files.get(`${body.bucketId}/${body.sourceKey}`)); return send(200, {}); }
       if (req.method === 'DELETE') { const bucket = url.pathname.split('/').pop(); for (const p of body.prefixes) files.delete(`${bucket}/${p}`); return send(200, []); }
       return send(404, {});
     } catch (e) { return send(500, { message: String(e.message) }); }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  return { url: `http://127.0.0.1:${server.address().port}`, db, files, close: async () => { server.close(); await db.close(); } };
+  return { url: `http://127.0.0.1:${server.address().port}`, db, files, ages, broken, close: async () => { server.close(); await db.close(); } };
 }

@@ -51,8 +51,9 @@ begin
         and j.status in ('pending', 'running')) >= p_max_active then
     return query select null::text, 'busy'; return;
   end if;
+  -- Anything that reached the GPU counts, so cancelling part-way does not give the allowance back.
   if (select coalesce(sum(j.characters), 0) from public.voice_jobs j where j.app = p_app and j.clerk_user_id = p_user
-        and j.created_at > now() - interval '1 day' and j.status in ('pending', 'running', 'done')) + p_characters > p_max_daily_characters then
+        and j.created_at > now() - interval '1 day' and (j.status in ('pending', 'running', 'done') or j.started_at is not null)) + p_characters > p_max_daily_characters then
     return query select null::text, 'daily'; return;
   end if;
   if (select count(*) from public.voice_jobs j where j.status in ('pending', 'running')

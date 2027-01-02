@@ -16,6 +16,8 @@ const TAKES = 'voice-generated-speech';
 const ENGINE = 'voxcpm2';
 const LINK_SECONDS = 3600;
 const MAX_REF_BYTES = 30 * 1024 * 1024;
+const MAX_RECIPE = 20_000; // characters of JSON; a real one is well under 2,000
+const UNUSED_MS = 24 * 3_600_000;
 const TYPES = { wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac', webm: 'audio/webm', mp4: 'video/mp4' };
 const ID = /^[0-9a-f-]{36}$/;
 const LIMITS = { characters: 10_000, active: 2, daily: 60_000, queue: 40, voices: 200 };
@@ -58,18 +60,22 @@ function supabase(cfg, fetchImpl) {
     list: (table, query) => send(`/rest/v1/${table}?${query}`),
     one: async (table, query) => (await send(`/rest/v1/${table}?${query}&limit=1`))[0] || null,
     add: async (table, row) => (await send(`/rest/v1/${table}`, { method: 'POST', body: row, headers: back }))[0],
+    addOnce: (table, row) => send(`/rest/v1/${table}`, { method: 'POST', body: row, headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } }),
     set: (table, query, row) => send(`/rest/v1/${table}?${query}`, { method: 'PATCH', body: row, headers: back }),
     drop: (table, query) => send(`/rest/v1/${table}?${query}`, { method: 'DELETE', headers: back }),
     rpc: (name, args) => send(`/rest/v1/rpc/${name}`, { method: 'POST', body: args }),
     link: async (bucket, path, seconds = LINK_SECONDS) => cfg.url + '/storage/v1' + (await send(`/storage/v1/object/sign/${bucket}/${path}`, { method: 'POST', body: { expiresIn: seconds } })).signedURL,
     slot: async (bucket, path) => cfg.url + '/storage/v1' + (await send(`/storage/v1/object/upload/sign/${bucket}/${path}`, { method: 'POST', body: {} })).url,
     copy: (from, path, to, dest) => send('/storage/v1/object/copy', { method: 'POST', body: { bucketId: from, sourceKey: path, destinationBucket: to, destinationKey: dest } }),
+    files: (bucket, prefix) => send(`/storage/v1/object/list/${bucket}`, { method: 'POST', body: { prefix, limit: 1000, sortBy: { column: 'created_at', order: 'asc' } } }),
     remove: (bucket, paths) => (paths.length ? send(`/storage/v1/object/${bucket}`, { method: 'DELETE', body: { prefixes: paths } }) : null),
   };
 }
 
 const text = (value, max) => (typeof value === 'string' ? value.normalize('NFC').trim().slice(0, max) : '');
 const parsed = (value) => { if (value && typeof value === 'object') return value; try { const v = JSON.parse(value); return v && typeof v === 'object' ? v : null; } catch { return null; } };
+/** A design recipe or its details, refused when oversized: the daily limit only counts the script. */
+const details = (value) => { const v = parsed(value); if (v && JSON.stringify(v).length > MAX_RECIPE) throw new Refused(413, 'That voice description is too long.'); return v; };
 const number = (value, low, high) => { const n = Number(value); return value === undefined || value === null || value === '' || !Number.isFinite(n) ? undefined : Math.min(high, Math.max(low, n)); };
 const whole = (value, low, high) => { const n = number(value, low, high); return n === undefined ? undefined : Math.round(n); };
 const seconds = (date) => (date ? new Date(date).getTime() / 1000 : null);
@@ -95,6 +101,9 @@ export const takeOut = (r, limit) => {
     design_recipe: r.design_recipe ? JSON.stringify(r.design_recipe) : null, created_at: seconds(r.created_at),
   };
 };
+
+/** What a saved voice is described as. A take may only become the voice's sample while this is still what it was made from. */
+const voiceWords = (profile) => (profile ? designWords(profile.design_recipe) || profile.instruct || '' : '');
 
 /** The words that describe a designed voice: what the customer typed plus the details they picked. */
 export function designWords(recipe) {
@@ -137,10 +146,21 @@ export function createVoiceStudio({ app, env = process.env, fetchImpl = fetch, n
     return path;
   }
 
+  /** Deletes this customer's recordings that no saved voice uses after a day: uploads they never saved, or a delete that failed. */
+  async function sweep(user) {
+    try {
+      const old = (await db.files(REFS, folder(user))).filter((f) => f.created_at && now() - new Date(f.created_at) > UNUSED_MS).map((f) => `${folder(user)}/${f.name}`);
+      if (!old.length) return;
+      const used = new Set((await db.list('voice_profiles', `${mine(user)}&select=reference_path&limit=1000`)).map((r) => r.reference_path));
+      await db.remove(REFS, old.filter((p) => !used.has(p)));
+    } catch (e) { console.error('[voice-studio] cleanup:', e?.message); } // tried again at the next upload
+  }
+
   async function upload(user, body) {
     const ext = (/\.([a-z0-9]{2,4})$/i.exec(String(body.name || ''))?.[1] || 'wav').toLowerCase();
     if (!TYPES[ext]) throw new Refused(415, 'Use a WAV, MP3, M4A, AAC, OGG, FLAC, WebM or MP4 recording.');
     if (!(Number(body.size) > 0) || Number(body.size) > MAX_REF_BYTES) throw new Refused(413, 'Recordings can be up to 30 MB.');
+    await sweep(user);
     const path = `${folder(user)}/${randomUUID()}.${ext}`;
     return json({ path, url: await db.slot(REFS, path), content_type: TYPES[ext] });
   }
@@ -154,7 +174,7 @@ export function createVoiceStudio({ app, env = process.env, fetchImpl = fetch, n
       if ((await db.list('voice_profiles', `${mine(user)}&select=id&limit=${cfg.limits.voices}`)).length >= cfg.limits.voices) throw new Refused(409, `You can save up to ${cfg.limits.voices} voices. Delete one to add another.`);
       const design = body.kind === 'design';
       const row = { app, clerk_user_id: user, name, kind: design ? 'design' : 'clone', language: text(body.language, 60) || 'Auto', ref_text: text(body.ref_text, 2000), instruct: text(body.instruct, 2000), personality: text(body.personality, 200), seed: whole(body.seed, 0, 2 ** 31 - 1) ?? (design ? 42 : null) };
-      if (design) Object.assign(row, { design_recipe: parsed(body.design_recipe), vd_states: parsed(body.vd_states) || {} });
+      if (design) Object.assign(row, { design_recipe: details(body.design_recipe), vd_states: details(body.vd_states) || {} });
       else Object.assign(row, { reference_path: await checkedRef(user, body.ref_audio, body.consent), reference_name: text(body.ref_audio?.name, 200), consent_at: new Date(now()).toISOString() });
       return json(profileOut(await db.add('voice_profiles', row)));
     }
@@ -182,7 +202,7 @@ export function createVoiceStudio({ app, env = process.env, fetchImpl = fetch, n
       return json({ deleted: true });
     } else if (method !== 'PUT') return fail(405, 'Not allowed.');
     if (!Object.keys(patch).length) throw new Refused(400, 'Nothing to change.');
-    if (row.kind === 'design' && 'instruct' in patch && patch.instruct !== (row.instruct || '')) Object.assign(patch, { design_recipe: patch.instruct ? { description: patch.instruct, picks: {} } : null, reference_path: null });
+    if (row.kind === 'design' && 'instruct' in patch && patch.instruct !== (row.instruct || '')) Object.assign(patch, { design_recipe: patch.instruct ? { description: patch.instruct, picks: {} } : null, vd_states: {}, reference_path: null });
     const [saved] = await db.set('voice_profiles', where, { ...patch, updated_at: new Date(now()).toISOString() });
     if (row.reference_path && 'reference_path' in patch && patch.reference_path !== row.reference_path) await db.remove(REFS, [row.reference_path]);
     return json(profileOut(saved));
@@ -224,12 +244,12 @@ export function createVoiceStudio({ app, env = process.env, fetchImpl = fetch, n
     if (body.engine && body.engine !== ENGINE) throw new Refused(422, 'That voice engine is not available.');
     if (!cfg.beamUrl || !cfg.beamToken || !cfg.workerSecret) throw new Refused(503, 'Voice generation is not switched on yet.');
 
-    const recipe = parsed(body.design_recipe);
+    const recipe = details(body.design_recipe);
     const profile = ID.test(String(body.profile_id || '')) ? await db.one('voice_profiles', `${mine(user)}&id=eq.${body.profile_id}`) : null;
     if (body.profile_id && !profile) throw new Refused(404, 'That voice profile doesn’t exist. It may have been deleted from another tab.');
     // The same rules VoiceStudio uses for a saved voice: what the request says wins, the voice fills the gaps.
     const asked = text(body.instruct, 2000) || designWords(recipe);
-    const stored = profile ? designWords(profile.design_recipe) || profile.instruct || '' : '';
+    const stored = voiceWords(profile);
     const edited = profile?.kind === 'design' && asked && asked !== stored;
     let ref = profile && !edited ? profile.reference_path : null;
     const uploaded = !profile && body.ref_audio ? await checkedRef(user, body.ref_audio, body.consent) : null;
@@ -245,7 +265,7 @@ export function createVoiceStudio({ app, env = process.env, fetchImpl = fetch, n
       effect_preset: /^[a-z0-9_-]{1,40}$/i.test(body.effect_preset || '') ? body.effect_preset : undefined, wav_bits: ['16', '24', '32'].includes(String(body.wav_bits)) ? String(body.wav_bits) : undefined,
       paragraph_gap_ms: whole(body.paragraph_gap_ms, 0, 5000), trim_engine_silence: body.trim_engine_silence === 'true' || undefined,
     };
-    const input = { fields, ref_path: ref, uploaded: Boolean(uploaded), profile_id: edited ? null : profile?.id || null, mode: design ? 'design' : 'clone', design_recipe: recipe, language: auto ? 'Auto' : language };
+    const input = { fields, ref_path: ref, uploaded: Boolean(uploaded), profile_id: edited ? null : profile?.id || null, voice_words: stored, mode: design ? 'design' : 'clone', design_recipe: recipe, language: auto ? 'Auto' : language };
     const [made] = await db.rpc('voice_enqueue_job', {
       p_app: app, p_user: user, p_type: 'generate', p_engine: ENGINE, p_input: input, p_characters: script.length,
       p_max_active: cfg.limits.active, p_max_daily_characters: cfg.limits.daily, p_max_queue: cfg.limits.queue,
@@ -256,24 +276,29 @@ export function createVoiceStudio({ app, env = process.env, fetchImpl = fetch, n
       if (!res.ok) throw new Error(`queue answered ${res.status}`);
     } catch (e) {
       console.error('[voice-studio] could not queue a job:', e?.message);
-      await close(made.job_id, { status: 'failed', error: 'Voice generation could not be started. Try again in a moment.' }, input);
+      // Only a job nobody has claimed: when just the answer was lost, Beam may already be working on it, and it carries on.
+      const ended = await close(made.job_id, { status: 'failed', error: 'Voice generation could not be started. Try again in a moment.' }, input, 'pending');
+      if (!ended) return json({ job_id: made.job_id }, 202);
       throw new Refused(502, 'Voice generation could not be started. Try again in a moment.');
     }
     return json({ job_id: made.job_id }, 202);
   }
 
   /** Ends an unfinished job once (a second call changes nothing) and deletes a one-off recording. */
-  async function close(id, patch, input) {
+  async function close(id, patch, input, from = 'pending,running') {
     const at = new Date(now()).toISOString();
-    const rows = await db.set('voice_jobs', `app=eq.${app}&id=eq.${id}&status=in.(pending,running)`, { ...patch, finished_at: at, updated_at: at });
-    if (rows.length && input?.uploaded && input.ref_path) await db.remove(REFS, [input.ref_path]);
+    const rows = await db.set('voice_jobs', `app=eq.${app}&id=eq.${id}&status=in.(${from})`, { ...patch, finished_at: at, updated_at: at });
+    if (rows.length && input?.uploaded && input.ref_path) await db.remove(REFS, [input.ref_path]).catch((e) => console.error('[voice-studio] recording left for the next cleanup:', e?.message));
     return rows[0] || null;
   }
 
   async function jobs(user, method, id, sub) {
     const row = ID.test(id || '') ? await db.one('voice_jobs', `${mine(user)}&id=eq.${id}`) : null;
     if (!row) throw new Refused(404, 'That job no longer exists.');
-    if (sub === 'cancel' && method === 'POST') { await close(id, { status: 'cancelled' }, row.input); return json({ status: 'cancelled' }); }
+    if (sub === 'cancel' && method === 'POST') {
+      const ended = await close(id, { status: 'cancelled' }, row.input);
+      return json({ status: ended ? 'cancelled' : (await db.one('voice_jobs', `${mine(user)}&id=eq.${id}`))?.status || 'cancelled' });
+    }
     if (sub || method !== 'GET') return fail(405, 'Not allowed.');
     const silent = row.status === 'running' ? now() - new Date(row.heartbeat_at) > 300_000 : row.status === 'pending' && now() - new Date(row.created_at) > 2_700_000;
     if (silent) {
@@ -344,11 +369,20 @@ export function createVoiceStudio({ app, env = process.env, fetchImpl = fetch, n
       const live = `app=eq.${app}&id=eq.${id}`;
 
       if (msg.action === 'claim') {
-        const [job] = await db.set('voice_jobs', `${live}&status=eq.pending`, { status: 'running', started_at: at, heartbeat_at: at, updated_at: at });
+        const job = await db.one('voice_jobs', `${live}&status=eq.pending`);
         if (!job) return json({ state: 'stop' });
-        const out = `${folder(job.clerk_user_id)}/${id}.wav`;
-        return json({ state: 'run', engine: job.engine, fields: job.input.fields, put_url: await db.slot(TAKES, out),
-          ref_url: job.input.ref_path ? await db.link(REFS, job.input.ref_path) : null, ref_name: job.input.ref_path || null });
+        // The links come first: if one fails, the job is still waiting and the worker can ask again.
+        const { fields, ref_path: ref, profile_id: voiceId } = job.input;
+        const put = await db.slot(TAKES, `${folder(job.clerk_user_id)}/${id}.wav`);
+        let refUrl = null;
+        try { if (ref) refUrl = await db.link(REFS, ref); } catch (e) {
+          const voice = voiceId ? await db.one('voice_profiles', `${mine(job.clerk_user_id)}&id=eq.${voiceId}`) : null;
+          if (!voiceId || voice?.reference_path === ref) throw e;
+          await close(id, { status: 'failed', error: 'This voice was changed or deleted before the audio was made. Try again.' }, job.input);
+          return json({ state: 'stop' });
+        }
+        if (!(await db.set('voice_jobs', `${live}&status=eq.pending`, { status: 'running', started_at: at, heartbeat_at: at, updated_at: at })).length) return json({ state: 'stop' });
+        return json({ state: 'run', engine: job.engine, fields, put_url: put, ref_url: refUrl, ref_name: ref || null });
       }
       if (msg.action === 'beat') return json({ state: (await db.set('voice_jobs', `${live}&status=eq.running`, { heartbeat_at: at })).length ? 'run' : 'stop' });
 
@@ -363,22 +397,29 @@ export function createVoiceStudio({ app, env = process.env, fetchImpl = fetch, n
       }
       if (msg.action !== 'finish') return fail(400, 'Unknown action.');
       if (job.status === 'done') return json({ ok: true }); // a repeated message
-      if (job.status !== 'running') { await db.remove(TAKES, [path]); await db.set('voice_jobs', live, { gpu_seconds: gpu }); return json({ ok: true }); }
+      // 'failed' here means the worker was silent too long and then finished after all: the customer still gets the audio.
+      if (!['running', 'failed'].includes(job.status)) { await db.remove(TAKES, [path]); await db.set('voice_jobs', live, { gpu_seconds: gpu }); return json({ ok: true }); }
       const { fields, mode, profile_id: profileId, design_recipe: recipe, language } = job.input;
       const length = number(msg.duration, 0, 86_400) ?? null;
-      const voice = profileId ? await db.one('voice_profiles', `${mine(job.clerk_user_id)}&id=eq.${profileId}`) : null;
+      const voiceNow = async () => (profileId ? await db.one('voice_profiles', `${mine(job.clerk_user_id)}&id=eq.${profileId}`) : null);
+      const before = await voiceNow();
       // The take is saved under the job's own id, so a repeated message cannot save it twice.
-      if (!(await db.one('voice_generations', `app=eq.${app}&id=eq.${id}`))) {
-        await db.add('voice_generations', { id, app, clerk_user_id: job.clerk_user_id, job_id: id, profile_id: voice?.id || null, model: job.engine, text: fields.text, language, instruct: fields.instruct || null, mode, design_recipe: recipe || null, storage_path: path, duration_s: length, duration_ms: length === null ? null : Math.round(length * 1000), gen_time_s: number(msg.gen_time, 0, 86_400) ?? gpu, seed: whole(msg.seed, 0, 2 ** 31 - 1) ?? fields.seed });
+      await db.addOnce('voice_generations', { id, app, clerk_user_id: job.clerk_user_id, job_id: id, profile_id: before?.id || null, model: job.engine, text: fields.text, language, instruct: fields.instruct || null, mode, design_recipe: recipe || null, storage_path: path, duration_s: length, duration_ms: length === null ? null : Math.round(length * 1000), gen_time_s: number(msg.gen_time, 0, 86_400) ?? gpu, seed: whole(msg.seed, 0, 2 ** 31 - 1) ?? fields.seed });
+      if (!(await close(id, { status: 'done', error: null, progress: 100, audio_seconds: length, gpu_seconds: gpu }, job.input, 'pending,running,failed'))) {
+        if ((await db.one('voice_jobs', live))?.status !== 'cancelled') return json({ ok: true }); // the same message, twice at once
+        await db.remove(TAKES, [path]); // cancelled while this was being saved
+        await db.drop('voice_generations', `app=eq.${app}&id=eq.${id}`);
+        await db.set('voice_jobs', live, { gpu_seconds: gpu });
+        return json({ ok: true });
       }
       // A designed voice keeps its first short take as its sample, so it sounds the same every time after that.
-      if (voice?.kind === 'design' && !voice.reference_path && length && length <= 30) {
+      const voice = before?.kind === 'design' ? await voiceNow() : null;
+      if (voice && voiceWords(voice) === job.input.voice_words && !voice.reference_path && length && length <= 30) {
         const sample = `${folder(job.clerk_user_id)}/${randomUUID()}.wav`;
         await db.copy(TAKES, path, REFS, sample);
         const saved = await db.set('voice_profiles', `${mine(job.clerk_user_id)}&id=eq.${voice.id}&reference_path=is.null`, { reference_path: sample, ref_text: fields.text.slice(0, 2000), updated_at: at });
         if (!saved.length) await db.remove(REFS, [sample]);
       }
-      await close(id, { status: 'done', progress: 100, audio_seconds: length, gpu_seconds: gpu }, job.input);
       return json({ ok: true });
     } catch (e) {
       console.error('[voice-studio worker]', e?.message || e);
