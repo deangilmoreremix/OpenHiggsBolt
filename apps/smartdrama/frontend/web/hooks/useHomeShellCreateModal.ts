@@ -138,15 +138,16 @@ function openCreateModal(options?: {
   useHomeShellCreateModalStore.setState(next)
 }
 
-/** The same first-step window, prefilled from an example: a 9:16 film whose script is saved as it is, nothing generated. */
-function openTemplateModal(template: { title: string; script: string; description: string }) {
-  openCreateModal({ worksTab: 'film', hideProjectType: true })
+/** The same first-step window, prefilled from an example: a 9:16 film, or a series split into episodes. The script is saved as it is, nothing generated. */
+function openTemplateModal(template: { title: string; script: string; description: string; kind?: 'series-script' }) {
+  const series = template.kind === 'series-script'
+  openCreateModal({ worksTab: series ? 'series' : 'film', hideProjectType: true })
   const draft = useHomeShellCreateModalStore.getState().creationGlobalSettingDraft
   useHomeShellCreateModalStore.setState({
     creationTitleDraft: template.title,
-    creationProjectTypeDraft: 'movie',
+    creationProjectTypeDraft: series ? 'series' : 'movie',
     creationGlobalSettingDraft: { ...draft, aspectRatio: '9:16', description: template.description },
-    templateInput: { kind: 'single-script', text: template.script }
+    templateInput: { kind: template.kind ?? 'single-script', text: template.script }
   })
 }
 

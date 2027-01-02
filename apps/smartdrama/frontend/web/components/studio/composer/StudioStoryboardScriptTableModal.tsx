@@ -86,7 +86,7 @@ function rowsFromNode(node: StudioCanvasNode): StudioStoryboardTableRow[] {
         id: String(row.id || `row-${index + 1}`),
         shot: String(row.shot || `Shot ${index + 1}`),
         duration: Number(row.duration) > 0 ? Number(row.duration) : 3,
-        description: [row.title, row.description].map((item) => String(item || '').trim()).filter(Boolean).join('：'),
+        description: [row.title, row.description].map((item) => String(item || '').trim()).filter(Boolean).join(': '),
         shotSize: String(row.shotSize || ''),
         lighting: String(row.lighting || ''),
         dialogue: Array.isArray(row.dialogue) ? row.dialogue : [],
@@ -132,7 +132,7 @@ function dialogueFromText(value: string, rowId: string): StudioStoryboardDialogu
     const separator = line.search(/[:：]/)
     const speaker = separator >= 0 ? line.slice(0, separator).trim() : ''
     const content = separator >= 0 ? line.slice(separator + 1).trim() : line
-    return ['旁白', 'Narration'].includes(String(speaker))
+    return ['旁白', 'Narration', 'Narrator'].includes(String(speaker))
       ? { id: `${rowId}-dialogue-${index + 1}`, kind: 'narration' as const, content }
       : { id: `${rowId}-dialogue-${index + 1}`, kind: 'dialogue' as const, speaker: speaker || undefined, content }
   })

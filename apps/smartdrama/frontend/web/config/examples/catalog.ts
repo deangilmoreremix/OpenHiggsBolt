@@ -3,6 +3,7 @@
  * Nothing on the page calls a generation service. Add an item only after checking its licence.
  */
 import content from './content.json'
+import { STARTERS, type StarterGenre } from './starters'
 
 /** Where the CC BY media live (scripts/upload-smartdrama-examples.mjs puts them there). */
 const MEDIA_BASE = (
@@ -133,20 +134,78 @@ const phone: ExampleProject = {
 
 export const EXAMPLE_PROJECTS: ExampleProject[] = [biscuit, phone]
 
-/** Every script that can start a project, as the cards of the home page's Example Gallery. */
-export const EXAMPLE_TEMPLATES = EXAMPLE_PROJECTS.flatMap((project) =>
+export type GalleryGenre = ExampleGenre | StarterGenre
+
+export interface GalleryTemplate {
+  title: string
+  script: string
+  description: string
+  /** 'series-script' makes a series and splits the script at its "Episode N" lines. */
+  kind?: 'series-script'
+}
+
+export interface GalleryCard {
+  id: string
+  title: string
+  genres: GalleryGenre[]
+  author: string
+  /** What View Prompt shows. */
+  prompt: string
+  /** What Create This Style makes. */
+  template: GalleryTemplate
+  /** Third-party cards only: the poster and the videos behind the card. */
+  poster?: string
+  example?: { project: ExampleProject; index: number }
+}
+
+const perScript: GalleryCard[] = EXAMPLE_PROJECTS.flatMap((project) =>
   project.episodes.flatMap(({ title, poster, template }, index) =>
     template
       ? [{
           id: `${project.id}-${index}`,
-          project,
-          index,
           title: title === 'Full film' ? project.title : title,
+          genres: project.genres,
+          author: `${project.creator} · ${project.licence.name}`,
+          prompt: template.script,
+          template: { ...template, description: project.projectDescription },
           poster,
-          template: { ...template, description: project.projectDescription }
+          example: { project, index }
         }]
       : []
   )
 )
 
-export type ExampleTemplate = (typeof EXAMPLE_TEMPLATES)[number]
+/** All ten episodes as one series. Each episode keeps its source and the MIT notice. */
+const series: GalleryCard = {
+  id: `${phone.id}-series`,
+  title: `${phone.title} (series)`,
+  genres: phone.genres,
+  author: `${phone.creator} · ${phone.licence.name}`,
+  prompt: [
+    phone.credit,
+    ...phone.episodes.map((episode, i) =>
+      `=== Episode ${i + 1}: ${episode.title} ===\n\n${content.phone[i].script}\n\n--- Visual prompts ---\n\n${content.phone[i].prompts}`),
+    content.mitLicense
+  ].join('\n\n'),
+  template: {
+    title: 'Phone Receives Tomorrow',
+    // The heading lines are what the server's episode splitter reads.
+    script: phone.episodes.map((episode, i) => `Episode ${i + 1}: ${episode.title}\n${episode.template!.script}`).join('\n\n'),
+    description: phone.projectDescription,
+    kind: 'series-script'
+  },
+  poster: phone.episodes[0].poster,
+  example: { project: phone, index: 0 }
+}
+
+const starters: GalleryCard[] = STARTERS.map(({ title, genres, script }) => ({
+  id: `starter-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+  title,
+  genres,
+  author: 'SmartDrama starter script · no example video',
+  prompt: script,
+  template: { title, script, description: 'SmartDrama starter script. It has no example video; nothing has been generated from it.' }
+}))
+
+/** The cards of the home page's Example Gallery: third-party work first, then our starter scripts. */
+export const GALLERY_CARDS: GalleryCard[] = [...perScript, series, ...starters]

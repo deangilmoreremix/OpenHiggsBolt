@@ -3,14 +3,14 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Modal } from 'antd'
-import { EXAMPLE_TEMPLATES, type ExampleTemplate } from '@/config/examples/catalog'
+import { GALLERY_CARDS, type GalleryCard, type GalleryTemplate } from '@/config/examples/catalog'
 import { useHomeShellCreateModal } from '@/hooks/useHomeShellCreateModal'
 import { useUserStore } from '@/stores/user'
 import { requestSignIn } from '@/utils/signIn'
 import { ExampleViewer } from './ExamplesPanel'
 import './ExampleGallery.css'
 
-const TAGS = [...new Set(EXAMPLE_TEMPLATES.flatMap((item) => item.project.genres))]
+const TAGS = [...new Set(GALLERY_CARDS.flatMap((item) => item.genres))]
 
 /**
  * The Example Gallery under the prompt input, as in the other studios (remix-new-editor
@@ -19,15 +19,15 @@ const TAGS = [...new Set(EXAMPLE_TEMPLATES.flatMap((item) => item.project.genres
 export default function ExampleGallery() {
   const [tag, setTag] = useState('')
   const [sort, setSort] = useState<'default' | 'asc' | 'desc'>('default')
-  const [viewing, setViewing] = useState<ExampleTemplate | null>(null)
-  const [reading, setReading] = useState<ExampleTemplate | null>(null)
+  const [viewing, setViewing] = useState<GalleryCard | null>(null)
+  const [reading, setReading] = useState<GalleryCard | null>(null)
   const { openTemplateModal } = useHomeShellCreateModal()
 
-  const shown = EXAMPLE_TEMPLATES.filter((item) => !tag || item.project.genres.includes(tag as never))
+  const shown = GALLERY_CARDS.filter((item) => !tag || item.genres.includes(tag as never))
   if (sort !== 'default') shown.sort((a, b) => a.title.localeCompare(b.title) * (sort === 'asc' ? 1 : -1))
 
   /** The existing Use This Template flow: the create window with the script, nothing generated. */
-  function create(item: ExampleTemplate, template: { title: string; script: string } = item.template) {
+  function create(item: GalleryCard, template: Omit<GalleryTemplate, 'description'> = item.template) {
     setReading(null)
     if (!useUserStore.getState().token) {
       requestSignIn({ redirect: '/' })
@@ -44,7 +44,7 @@ export default function ExampleGallery() {
           <h2 id="eg-title" className="eg-title">Example Gallery</h2>
           <p className="eg-subtitle">Click any card to view the prompt or create in this style</p>
         </div>
-        <div className="eg-count">{EXAMPLE_TEMPLATES.length} examples · <Link href="/examples">All examples</Link></div>
+        <div className="eg-count">{GALLERY_CARDS.length} examples · <Link href="/examples">All examples</Link></div>
       </div>
       <label className="eg-sort-bar">
         Sort by:
@@ -63,16 +63,23 @@ export default function ExampleGallery() {
       </div>
       <div className="eg-grid">
         {shown.map((item) => (
-          <article key={item.id} className="eg-card" onClick={() => setViewing(item)}>
+          <article key={item.id} className="eg-card" onClick={() => (item.example ? setViewing(item) : setReading(item))}>
             <button type="button" className="eg-media" aria-label={`Open ${item.title}`}>
-              <span className="eg-badge">{item.project.genres[0]}</span>
-              <img src={item.poster} alt="" loading="lazy" referrerPolicy="no-referrer" />
+              <span className="eg-badge">{item.genres[0]}</span>
+              {item.poster ? (
+                <img src={item.poster} alt="" loading="lazy" referrerPolicy="no-referrer" />
+              ) : (
+                <span className="eg-poster" data-genre={item.genres[0]} aria-hidden="true">
+                  <span className="eg-poster-title">{item.title}</span>
+                  <span className="eg-poster-label">Starter script</span>
+                </span>
+              )}
             </button>
             <div className="eg-body">
               <div className="eg-title-text">{item.title}</div>
-              <div className="eg-author">{item.project.creator} · {item.project.licence.name}</div>
+              <div className="eg-author">{item.author}</div>
               <div className="eg-tags">
-                {item.project.genres.map((genre) => <span key={genre} className="eg-tag">{genre.toLowerCase()}</span>)}
+                {item.genres.map((genre) => <span key={genre} className="eg-tag">{genre.toLowerCase()}</span>)}
               </div>
               <div className="eg-actions" onClick={(event) => event.stopPropagation()}>
                 <button type="button" className="eg-btn" onClick={() => setReading(item)}>View Prompt</button>
@@ -85,12 +92,12 @@ export default function ExampleGallery() {
 
       <Modal open={Boolean(reading)} onCancel={() => setReading(null)} title={reading?.title} centered width="min(640px, 94vw)"
         okText="Create This Style" cancelText="Close" onOk={() => reading && create(reading)} destroyOnHidden>
-        <pre className="eg-prompt">{reading?.template.script}</pre>
+        <pre className="eg-prompt">{reading?.prompt}</pre>
       </Modal>
-      <Modal open={Boolean(viewing)} onCancel={() => setViewing(null)} footer={null} title={viewing?.project.title}
+      <Modal open={Boolean(viewing)} onCancel={() => setViewing(null)} footer={null} title={viewing?.example?.project.title}
         width="min(960px, 94vw)" centered destroyOnHidden className="examples-modal">
-        {viewing ? (
-          <ExampleViewer key={viewing.id} project={viewing.project} initialIndex={viewing.index}
+        {viewing?.example ? (
+          <ExampleViewer key={viewing.id} project={viewing.example.project} initialIndex={viewing.example.index}
             onUseTemplate={(template) => create(viewing, template)} />
         ) : null}
       </Modal>

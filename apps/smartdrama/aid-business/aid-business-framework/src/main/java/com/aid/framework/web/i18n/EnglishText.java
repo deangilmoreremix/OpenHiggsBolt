@@ -154,6 +154,12 @@ public final class EnglishText
         return message;
     }
 
+    /** A stored or generated title with no Chinese in it takes an ASCII colon. */
+    public static String englishColon(String title)
+    {
+        return title == null || hasChinese(title) ? title : title.replaceAll("：\\s*", ": ");
+    }
+
     public static boolean hasChinese(String text)
     {
         return HAN.matcher(text).find();
@@ -200,7 +206,8 @@ public final class EnglishText
             {
                 field = gen.getOutputContext().getParent().getCurrentName();
             }
-            gen.writeString(marked || field != null && DISPLAY_FIELDS.contains(field) ? translate(value, "msg".equals(field) ? 0 : FIELD_TEMPLATE_MIN) : value);
+            String text = marked || field != null && DISPLAY_FIELDS.contains(field) ? translate(value, "msg".equals(field) ? 0 : FIELD_TEMPLATE_MIN) : value;
+            gen.writeString(field != null && (field.equals("title") || field.endsWith("Title")) ? englishColon(text) : text);
         }
     }
 }

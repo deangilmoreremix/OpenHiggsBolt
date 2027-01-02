@@ -1746,7 +1746,18 @@ export const useStudioUiStore = create<StudioUiState>((set, get) => guardStudioR
   applyTemplate: (template, offset = { x: 0, y: 0 }) => {
     const state = get()
     if (state.studioMode === 'flow') return
-    set(withRecordedSnapshot(state, applyTemplateToSnapshot(state, template, offset)))
+    const snapshot = applyTemplateToSnapshot(state, template, offset)
+    const scenes: DirectorSceneData[] = []
+    const existing = new Set(state.nodes.map((node) => node.id))
+    const nodes = snapshot.nodes.map((node) => {
+      if (node.data.kind !== 'director' || existing.has(node.id)) return node
+      const scene = createDefaultDirectorScene()
+      scene.name = 'Main scene'
+      scenes.push(scene)
+      return { ...node, data: { ...node.data, directorSceneId: scene.id } }
+    })
+    set(withRecordedSnapshot(state, { ...snapshot, nodes }))
+    scenes.forEach((scene) => get().setDirectorScene(scene))
   },
 
   undo: () => {

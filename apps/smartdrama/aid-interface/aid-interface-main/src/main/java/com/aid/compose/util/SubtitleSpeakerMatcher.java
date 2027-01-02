@@ -40,6 +40,9 @@ public final class SubtitleSpeakerMatcher {
             }
             int chosenIndex = chooseScriptLine(body, scriptLines, cursor);
             String speaker = resolveSpeaker(rawCue.getSpeaker(), scriptLines, chosenIndex);
+            if (DialogueSubtitleFormatter.NARRATOR_ZH.equals(speaker) && body.codePoints().noneMatch(Character::isIdeographic)) {
+                speaker = DialogueSubtitleFormatter.NARRATOR_EN;
+            }
 
             TimedSubtitleCue cue = new TimedSubtitleCue();
             cue.setStartSeconds(start);
