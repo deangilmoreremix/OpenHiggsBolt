@@ -1,5 +1,7 @@
 'use client'
 
+import { toSrt } from '@/utils/srt'
+
 /**
  * 成片预览 / 导出步骤主面板（原 aid-pc/components/steps/VideoPreview.vue）。
  *
@@ -19,6 +21,7 @@ import { Suspense, useContext, useEffect, useRef } from 'react'
 import { Button, Input, Modal, Slider, message } from 'antd'
 import {
   SyncOutlined,
+  DownloadOutlined,
   EyeOutlined,
   SoundOutlined,
   AudioMutedOutlined,
@@ -371,6 +374,20 @@ export function VideoPreview(props: VideoPreviewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clipsFingerprint])
 
+  function downloadSubtitles() {
+    const srt = toSrt(S.subtitleItems.get())
+    if (!srt) {
+      message.warning('There is no subtitle text on the timeline yet')
+      return
+    }
+    const url = URL.createObjectURL(new Blob([srt], { type: 'application/x-subrip;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'subtitles.srt'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   return (
     <div className="video-preview-step">
       <div className="preview-toolbar">
@@ -381,6 +398,11 @@ export function VideoPreview(props: VideoPreviewProps) {
           onClick={() => syncFromPreviousSteps(ctx)}
         >
           Sync from earlier steps to timeline
+        </Button>
+
+        <Button size="small" icon={<DownloadOutlined />} onClick={downloadSubtitles}
+          title="Saves the subtitle track as an SRT file. Nothing is generated.">
+          Download subtitles (.srt)
         </Button>
 
         <input
