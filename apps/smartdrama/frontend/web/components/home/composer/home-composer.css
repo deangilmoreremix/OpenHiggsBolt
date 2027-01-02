@@ -472,3 +472,8 @@
     transition: none;
   }
 }
+
+.home-composer-ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.home-composer-ideas button { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--home-line-strong); background: transparent; color: var(--home-text-2); font-size: 12px; cursor: pointer; }
+.home-composer-ideas button:hover { color: var(--home-text); border-color: var(--brand-fg); }
+.home-composer-ideas button:disabled { opacity: 0.5; cursor: default; }

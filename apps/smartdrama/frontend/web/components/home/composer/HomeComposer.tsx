@@ -59,6 +59,13 @@ const ACTION_CARD_DESCRIPTIONS = {
 
 const HOME_TITLE = 'Create with SmartDrama'
 
+/** The same starter ideas as the other studios. A click only fills the box. */
+const IDEAS = [
+  'A lone astronaut discovers an alien structure on Mars',
+  'A night-shift nurse finds a letter dated ten years from now',
+  'Two rival bakers share one oven'
+]
+
 const RATIO_OPTIONS: AspectRatioOption<HomeComposerRatio>[] = [
   { value: '16:9', label: '16:9' },
   { value: '9:16', label: '9:16' },
@@ -375,6 +382,14 @@ export function HomeComposer({ onTutorial, onRequireLogin, isLoggedIn }: HomeCom
                 flowing={heroFlowing}
                 onFlowingChange={setHeroFlowing}
               />
+            </div>
+
+            <div className="home-composer-ideas" role="group" aria-label="Example ideas">
+              {IDEAS.map((idea) => (
+                <button key={idea} type="button" disabled={boxProps.sending} onClick={() => boxProps.onPromptChange(idea)}>
+                  {idea}
+                </button>
+              ))}
             </div>
 
             <div className="home-composer-actions">

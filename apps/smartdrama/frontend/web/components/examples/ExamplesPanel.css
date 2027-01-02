@@ -37,3 +37,11 @@
 .examples-viewer dl { margin: 0; font-size: 13px; }
 .examples-viewer dt { font-weight: 600; }
 .examples-viewer dd { margin: 0 0 8px; }
+
+.examples-starters { margin-top: 32px; }
+.examples-starters h2 { font-size: 18px; margin: 0 0 4px; }
+.examples-starters h3 { font-size: 14px; margin: 0 0 4px; }
+.examples-starters ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.examples-starters details { margin: 6px 0 10px; font-size: 12px; }
+.examples-starters pre { white-space: pre-wrap; max-height: 200px; overflow: auto; font-size: 11px; }
+.examples-starters__use { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--home-line-strong); background: transparent; color: inherit; font-size: 12px; cursor: pointer; }

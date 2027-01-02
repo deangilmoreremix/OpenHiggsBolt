@@ -2,13 +2,14 @@
 
 import { useRef, useState } from 'react'
 import { Modal } from 'antd'
-import { EXAMPLE_PROJECTS, type ExampleProject } from '@/config/examples/catalog'
+import { EXAMPLE_PROJECTS, GALLERY_CARDS, type ExampleProject, type GalleryTemplate } from '@/config/examples/catalog'
 import { useHomeShellCreateModal } from '@/hooks/useHomeShellCreateModal'
 import { useUserStore } from '@/stores/user'
 import { requestSignIn } from '@/utils/signIn'
 import './ExamplesPanel.css'
 
-const GENRES = [...new Set(EXAMPLE_PROJECTS.flatMap((project) => project.genres))].sort()
+const STARTERS = GALLERY_CARDS.filter((card) => !card.example)
+const GENRES = [...new Set([...EXAMPLE_PROJECTS, ...STARTERS].flatMap((item) => item.genres as string[]))].sort()
 
 function ExampleCard({ project, onOpen }: { project: ExampleProject; onOpen: () => void }) {
   const [previewing, setPreviewing] = useState(false)
@@ -156,14 +157,15 @@ export default function ExamplesPanel() {
   const [open, setOpen] = useState<ExampleProject | null>(null)
   const { openTemplateModal } = useHomeShellCreateModal()
   const shown = EXAMPLE_PROJECTS.filter((project) => !genre || project.genres.includes(genre as never))
+  const starters = STARTERS.filter((card) => !genre || card.genres.includes(genre as never))
 
-  function startFromTemplate(project: ExampleProject, template: { title: string; script: string }) {
+  function startFromTemplate(template: GalleryTemplate) {
     if (!useUserStore.getState().token) {
       requestSignIn({ redirect: '/examples' })
       return
     }
     setOpen(null)
-    openTemplateModal({ ...template, description: project.projectDescription })
+    openTemplateModal(template)
   }
 
   return (
@@ -187,6 +189,29 @@ export default function ExamplesPanel() {
           <ExampleCard key={project.id} project={project} onOpen={() => setOpen(project)} />
         ))}
       </div>
+      {starters.length ? (
+        <section aria-labelledby="examples-starters" className="examples-starters">
+          <h2 id="examples-starters">Starter scripts</h2>
+          <p className="examples-card__meta">Written for SmartDrama. They have no example video and nothing has been generated from them.</p>
+          <ul>
+            {starters.map((card) => (
+              <li key={card.id} className="examples-card">
+                <div className="examples-card__body">
+                  <h3>{card.title}</h3>
+                  <p className="examples-card__meta">{card.genres.join(' · ')}</p>
+                  <details>
+                    <summary>View script</summary>
+                    <pre>{card.prompt}</pre>
+                  </details>
+                  <button type="button" className="examples-starters__use" onClick={() => startFromTemplate(card.template)}>
+                    Use This Template
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <Modal
         open={Boolean(open)}
         onCancel={() => setOpen(null)}
@@ -197,7 +222,7 @@ export default function ExamplesPanel() {
         destroyOnHidden
         className="examples-modal"
       >
-        {open ? <ExampleViewer key={open.id} project={open} onUseTemplate={(template) => startFromTemplate(open, template)} /> : null}
+        {open ? <ExampleViewer key={open.id} project={open} onUseTemplate={(template) => startFromTemplate({ ...template, description: open.projectDescription })} /> : null}
       </Modal>
     </div>
   )

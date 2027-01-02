@@ -1,6 +1,7 @@
 /** 移动端内容首页及创作提示页（与 proxy.ts / RouteGuard 共用）。 */
 export const MOBILE_ONLY_PATH = '/mobile'
 export const MOBILE_DESKTOP_PATH = '/mobile/desktop'
+export const EXAMPLES_PATH = '/examples'
 export const VIRTUAL_CAMERA_PATH = '/studio/virtual-camera'
 
 export function isMobileUserAgent(ua: string): boolean {
@@ -18,10 +19,11 @@ export function isMobileClientEnvironment(): boolean {
 
 /**
  * 是否应对该路径执行移动端拦截。
- * 手机只开放内容首页、电脑端创作提示和虚拟相机控制页。
+ * 手机只开放内容首页、公开示例页、电脑端创作提示和虚拟相机控制页。
  */
 export function shouldForceMobileOnlyPath(pathname: string): boolean {
   if (pathname === MOBILE_ONLY_PATH || pathname === MOBILE_DESKTOP_PATH) return false
+  if (pathname === EXAMPLES_PATH || pathname === `${EXAMPLES_PATH}/`) return false
   if (pathname === VIRTUAL_CAMERA_PATH || pathname.startsWith(`${VIRTUAL_CAMERA_PATH}/`)) return false
   return true
 }
