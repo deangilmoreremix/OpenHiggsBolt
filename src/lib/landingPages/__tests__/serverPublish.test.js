@@ -265,10 +265,10 @@ describe('reserved words match the real routes (item 5)', () => {
     const outcomesSql = fs.readFileSync(path.join(root, 'supabase/migrations/20261227000000_reserve_outcomes_slug.sql'), 'utf8');
     const outcomesBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(outcomesSql)[1];
     expect([...outcomesBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(BEFORE_LEGAL.filter((w) => !TOP_LEVEL_08.includes(w)).sort());
-    // the newest migration carries the full list
     // the licenses and vendor migration has no legal pages yet
+    const last = fs.readFileSync(path.join(root, 'supabase/migrations/20261228020000_reserve_licenses_vendor_slugs.sql'), 'utf8');
     const lastBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(last)[1];
-    expect([...lastBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...RESERVED_SLUGS].sort());
+    expect([...lastBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...BEFORE_LEGAL].sort());
     const backfill = /w\.want <> all \(array\[([\s\S]*?)\]\);/.exec(sql)[1];
     expect([...backfill.matchAll(/'([^']+)'/g)].map((m) => m[1]).concat(LATER).sort()).toEqual([...RESERVED_SLUGS].sort());
   });
