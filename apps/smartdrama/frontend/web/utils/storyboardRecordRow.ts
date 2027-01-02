@@ -27,13 +27,22 @@ export function isOriginalStoryboardVideoRecord(
   return (STORYBOARD_ORIGINAL_VIDEO_GEN_TYPES as readonly string[]).includes(gt)
 }
 
+/** The server names records 分镜{shot}-{图片|视频}{n}; show them in English. */
+function toEnglishRecordName(name: string): string {
+  const match = /^(?:分镜(.*?)-)?(图片|视频)(\d+)$/.exec(name)
+  if (!match) return name
+  const [, shot, kind, index] = match
+  const label = `${kind === '图片' ? 'Image' : 'Video'} ${index}`
+  return shot ? `Shot ${shot} - ${label}` : label
+}
+
 /** list-by-storyboard v2.57.7 服务端 displayName，缺失时回落 fallback */
 export function resolveStoryboardRecordDisplayName(
   row: Pick<StoryboardRecordRow, 'displayName'> | null | undefined,
   fallback?: string
 ): string {
   const fromServer = String(row?.displayName ?? '').trim()
-  if (fromServer) return fromServer
+  if (fromServer) return toEnglishRecordName(fromServer)
   const fb = String(fallback ?? '').trim()
   return fb
 }
