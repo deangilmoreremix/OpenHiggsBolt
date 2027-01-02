@@ -152,14 +152,6 @@
   "needs": "Accepted invitations."
  },
  {
-  "id": "linkedin-jobs",
-  "href": "/linkedin/jobs",
-  "name": "Job history",
-  "what": "Background LinkedIn jobs and how each one went.",
-  "use": "Check this when LinkedIn activity is not happening as expected.",
-  "needs": "LinkedIn jobs that have run."
- },
- {
   "id": "linkedin-webhooks",
   "href": "/linkedin/webhooks",
   "name": "LinkedIn webhooks",

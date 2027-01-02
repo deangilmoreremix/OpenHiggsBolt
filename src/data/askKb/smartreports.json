@@ -135,7 +135,7 @@
       "explanation": "Shows what the audit collected about the business, with where each item came from.",
       "whyToUse": "Check the facts before you make any report.",
       "inputRequired": "A finished free site audit.",
-      "details": "The profile lists name, services, contact details, brand colours, calls to action, social profiles and other facts the site shows, each with its source.",
+      "details": "The profile lists name, services, contact details, brand colours, calls to action, social profiles and other facts the site shows, each with its source. Read it before you make a report, and correct anything wrong with the business itself, because each item is only what the site showed.",
       "restrictions": "Items are marked found, not found or could not be checked; nothing is filled in from outside the audit."
     },
     {
@@ -143,7 +143,7 @@
       "explanation": "Past audits are listed on the Free site audit tab with their score and date.",
       "whyToUse": "Reopen a report without running it again.",
       "inputRequired": "A finished audit.",
-      "details": "Opening a saved report does not run the audit again.",
+      "details": "Opening a saved report does not run the audit again. Use the list on the Free site audit tab to pick an earlier audit by its score and date. Only the signed-in person sees their own history.",
       "restrictions": "History belongs to the signed-in person and is not visible to anyone else."
     },
     {
@@ -159,7 +159,7 @@
       "explanation": "A ranked list of the most important problems, each with how to fix it.",
       "whyToUse": "Know where to start.",
       "inputRequired": "A finished free site audit.",
-      "details": "Use it as the task list for the site and run the audit again afterwards.",
+      "details": "Use it as the task list for the site and run the audit again afterwards. The list ranks the most important problems and says how to fix each one. It covers only what the audit could read from the site.",
       "restrictions": "It covers only what the audit could read."
     },
     {
@@ -167,7 +167,7 @@
       "explanation": "Shows how much of the first screen differs from your previous audit of the same site.",
       "whyToUse": "Spot changes to a site you audit again.",
       "inputRequired": "Two audits of the same site.",
-      "details": "It is a visual comparison only. Read the report itself to judge what the change means.",
+      "details": "It is a visual comparison only. Read the report itself to judge what the change means. It shows how much of the first screen differs from your previous audit of the same site. Moving banners and adverts can appear as changes, and both audits need screenshots.",
       "restrictions": "Moving banners and adverts can show as changes, and it needs screenshots from both audits."
     },
     {
@@ -183,7 +183,7 @@
       "explanation": "An editable proposal with your own prices, Good, Better and Best packages and a return illustration labelled hypothetical.",
       "whyToUse": "Turn findings into something to sell.",
       "inputRequired": "A finished free site audit and your own prices.",
-      "details": "It starts from the services the audit recommended. Sales words (discovery questions, pitch, objection answers, emails) are made only from the audit and your services.",
+      "details": "It starts from the services the audit recommended. Sales words (discovery questions, pitch, objection answers, emails) are made only from the audit and your services. Prices start empty, so type your own. The return illustration is labelled hypothetical and uses only your numbers.",
       "restrictions": "Prices start empty on purpose; the illustration uses only numbers you type."
     },
     {
@@ -191,7 +191,7 @@
       "explanation": "A 30, 60 and 90 day plan, SWOT, proposal packages, post and blog ideas, emails, scripts, picture cards, a brand kit and a QR code made from the audit.",
       "whyToUse": "Get follow-up material without a key.",
       "inputRequired": "A finished free site audit.",
-      "details": "Preview it on screen or download everything as a zip file. Rewrite items for the client before you use them.",
+      "details": "Preview it on screen or download everything as a zip file. Rewrite items for the client before you use them. It holds a 30, 60 and 90 day plan, SWOT, proposal packages, post ideas, emails, scripts and picture cards, all drafted from the audit.",
       "restrictions": "These are drafts built from the audit; check them before use."
     },
     {
@@ -199,7 +199,7 @@
       "explanation": "Pick a town, a kind of business and a radius to see local competitors, empty areas and an opportunity score.",
       "whyToUse": "See how crowded a market is and who has no website.",
       "inputRequired": "A town and a kind of business.",
-      "details": "It adds public figures for US places and a downloadable prospect list, and each prospect links to a free site audit.",
+      "details": "It adds public figures for US places and a downloadable prospect list, and each prospect links to a free site audit. Pick a town, a kind of business and a radius. Scans run in the background and are limited to ten an hour. OpenStreetMap is incomplete, so treat the list as a sample.",
       "restrictions": "Scans run in the background, are limited to 10 an hour per person, and OpenStreetMap is incomplete so the list is a sample."
     },
     {
@@ -207,7 +207,7 @@
       "explanation": "A short video of the audit made in your own browser with Remotion's web renderer.",
       "whyToUse": "Send a prospect a personalised summary.",
       "inputRequired": "A finished free site audit.",
-      "details": "Nothing is stored on the service. The script and captions (SRT and WebVTT) can be downloaded.",
+      "details": "Nothing is stored on the service. The script and captions (SRT and WebVTT) can be downloaded. The video is made in your own browser, so a recent browser with WebCodecs is needed. It is silent unless you add the optional voiceover with your own key.",
       "restrictions": "Needs a recent browser with WebCodecs. The video is silent unless you add the OpenAI voiceover with your own key; a free browser voice and captions are offered."
     },
     {
@@ -215,7 +215,7 @@
       "explanation": "Buttons on a finished audit open the thumbnail designer, Video Pages, SmartSales AI, Personalization or Video Outreach with the business filled in.",
       "whyToUse": "Turn an audit into outreach without retyping.",
       "inputRequired": "A finished audit opened inside SmartVideo.",
-      "details": "Each studio keeps its own access checks and you decide what happens there.",
+      "details": "Each studio keeps its own access checks and you decide what happens there. The buttons on a finished audit open the thumbnail designer, Video Pages, SmartSales AI, Personalization or Video Outreach with the business filled in. Nothing is created or sent by the buttons.",
       "restrictions": "Nothing is created, published or sent by the buttons. Video Outreach is offered only when the site published an email address."
     },
     {
@@ -223,7 +223,7 @@
       "explanation": "Recent audits lists your free site audits with a Delete button for each finished one.",
       "whyToUse": "Remove audits you no longer need.",
       "inputRequired": "A finished, failed or canceled audit.",
-      "details": "Delete removes that audit and its screenshots. Only your own audits are listed. Download any report first if you might want it later.",
+      "details": "Delete removes that audit and its screenshots. Only your own audits are listed. Download any report first if you might want it later. Audits are kept for 60 days, and a deleted one cannot be restored here.",
       "restrictions": "Audits are kept for 60 days. A deleted audit cannot be restored here."
     }
   ],

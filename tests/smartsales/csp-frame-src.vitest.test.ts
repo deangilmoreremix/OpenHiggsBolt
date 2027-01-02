@@ -24,9 +24,9 @@ describe('netlify.toml: the site-wide CSP lets the studio embed the SmartSales p
     expect(frame).toContain(POD)
   })
 
-  it('allows only that one external frame origin: no wildcard, no http, no per-version address', () => {
+  it('allows only the pod and the SmartDrama examples player (youtube-nocookie) as external frames: no wildcard, no http, no per-version address', () => {
     const origins = directive('frame-src').split(/\s+/).slice(1).filter((o) => o !== "'self'")
-    expect(origins).toEqual([POD])
+    expect(origins).toEqual([POD, 'https://www.youtube-nocookie.com'])
     expect(directive('frame-src')).not.toMatch(/\*|http:\/\//)
     // a per-version address (a stub uuid) changes on every Beam deploy and would silently stop matching the real pod
     expect(directive('frame-src').split(/\s+/).filter((o) => o !== POD).join(' ')).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}.*smartsales|smartvideo-smartsales-ai-[0-9a-f]{8}-/)

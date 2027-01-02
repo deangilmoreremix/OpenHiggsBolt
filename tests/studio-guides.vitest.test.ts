@@ -94,9 +94,8 @@ describe('studio guides (public /studios pages)', () => {
     }
   });
 
-  // SmartAgentSDR has no recorded walkthrough or screenshot yet (it is an add-on shown as a locked preview), so its guide has no video.
-  // Remove it from this list once a tour is recorded.
-  const NO_TOUR_YET = new Set<string>(['smartsales', 'microdrama', 'smartchat', 'smartreports']); // these have a demo but no narrated how-to yet
+  // Studios without a narrated how-to yet. Add one here only until its tour is recorded.
+  const NO_TOUR_YET = new Set<string>([]);
 
   it("plays the studio's own how-to video on every guide, with a real image, all existing in public/", () => {
     for (const g of guides) {

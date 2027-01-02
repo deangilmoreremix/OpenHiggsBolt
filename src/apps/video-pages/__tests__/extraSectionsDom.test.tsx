@@ -15,7 +15,7 @@ import { ImageGallery, FaqSection, ProfileCards } from '@/src/lib/landingPages/p
 import { SectionsPanel } from '../SectionsPanels'
 import { FaqsReview } from '../ProfileFactsReview'
 import { TEMPLATES } from '@/src/lib/landingPages/templates.js'
-import { reviewed, IMG } from '@/src/lib/landingPages/__tests__/helpers/task07Fixture.js'
+import { reviewed, IMG, NOWMS } from '@/src/lib/landingPages/__tests__/helpers/task07Fixture.js'
 import { readMarker } from '@/src/lib/landingPages/enhance/catalogItems.js'
 
 const q = (s: string) => document.querySelector(s) as HTMLElement | null
@@ -27,7 +27,8 @@ const setValue = (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
   act(() => { Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, v); el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true })) })
 }
 const mount = (el: React.ReactElement) => { const h = document.createElement('div'); document.body.appendChild(h); act(() => { createRoot(h).render(el) }); return h }
-beforeEach(() => { document.body.innerHTML = ''; vi.restoreAllMocks() })
+// The fixture's offers have real dates (one ends 2026-12-31) and the code reads the clock, so the clock is set to the fixture's day.
+beforeEach(() => { document.body.innerHTML = ''; vi.restoreAllMocks(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOWMS) })
 
 const images = (n: number, extra: any = {}) => Array.from({ length: n }, (_, i) => ({ src: `${IMG}p${i}.jpg`, alt: `Picture ${i}`, caption: i === 0 ? 'First caption' : '', ...extra }))
 

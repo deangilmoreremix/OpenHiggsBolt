@@ -42,7 +42,9 @@ describe('resolveLevels: the full Unicode bidi algorithm (final18)', () => {
   })
   it('matches the reference implementation (bidi-js) on random strings, when it is installed', async () => {
     let ref: { getEmbeddingLevels: (t: string, d: 'ltr' | 'rtl') => { levels: Uint8Array | number[] } } | null = null
-    try { ref = ((await import(/* @vite-ignore */ 'bidi-js')) as { default: () => typeof ref }).default() as typeof ref } catch { ref = null }
+    // A variable, so Vite does not try to resolve the optional package when it loads this file.
+    const optional = 'bidi-js'
+    try { ref = ((await import(/* @vite-ignore */ optional)) as { default: () => typeof ref }).default() as typeof ref } catch { ref = null }
     const bidi = ref as { getEmbeddingLevels: (t: string, d: 'ltr' | 'rtl') => { levels: Uint8Array | number[] } } | null
     if (!bidi) return
     const alphabet = ['a', 'b', 'x', AR, 'ب', 'א', '1', '2', '٣', ' ', ' ', '(', ')', '[', ']', '<', '>', '«', '»', ',', '.', '-', '+', '$', '%', '≤', '∈', LRE, RLE, PDF, LRO, RLO, LRI, RLI, FSI, PDI, PDI, PDF, LRM, RLM]

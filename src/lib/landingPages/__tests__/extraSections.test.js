@@ -1,6 +1,6 @@
 // VP-019 Automatic Business Galleries, VP-020 Automatic FAQ Sections, VP-021 Automatic Offer Sections: candidates, order, caps, pin-first, rows, markers,
 // creation, apply / undo / refresh, FAQPage data and the offer window. Real normalizeDiscovery / approveProfile; nothing is mocked.
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { addFaq, editFaq, removeItem, editOffer, PROFILE_LIMITS } from '../enhance/businessProfile.js';
 import { approvedView } from '../enhance/approvedView.js';
 import { approvedExtra, selectExtra, buildExtra, extraTarget, extraOverview, applyExtra, undoExtra, refreshExtra, faqJsonLd, rowsSig, extraStillAuto, EXTRA_CAPS } from '../enhance/extraSections.js';
@@ -14,6 +14,10 @@ import { applyOfferWindows } from '../enhance/offerWindow.js';
 import { defaultConfig, sanitizeConfig, sanitizePuck, TEMPLATES } from '../templates.js';
 
 import { NOW, NOWMS, IMG, pics, RAW, reviewed } from './helpers/task07Fixture.js';
+
+// The fixture's offers have real dates (one ends 2026-12-31) and the code reads the clock, so the clock is set to the fixture's day.
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOWMS); });
+afterAll(() => { vi.useRealTimers(); });
 const view = (p) => approvedView(p);
 const find = (puck, id) => findComponent(puck, id);
 const sectionOf = (puck, type) => componentsOf(puck).filter((c) => c.type === type);

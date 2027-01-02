@@ -269,42 +269,34 @@
         "app/(brand-studio)/campaign/[id]/page.tsx",
         "src/types/brand.ts",
         "src/lib/assetGenerator.ts",
-        "src/lib/brandStudio"
+        "src/lib/brandStudio",
+        "src/components/brandStudio",
+        "app/(brand-studio)/asset/[id]/edit/page.tsx"
       ],
       "labels": [
-        "Add...",
         "Analyze",
         "Analyzing brand identity...",
         "Brand Awareness",
         "Brand DNA",
-        "Brand Name",
         "Brand Studio",
         "Brands",
         "Colors",
         "Concepts",
-        "Core Identity",
         "Done",
         "Email Header",
         "Engagement",
         "Facebook Ad",
-        "Failed:",
         "Fetching website...",
         "Fonts",
-        "Generate 4 Concepts",
-        "Generated Assets",
-        "Generating...",
-        "Imagery Style",
         "Industry",
         "Instagram Feed",
         "Instagram Story",
-        "Key Messages",
         "Lead Generation",
         "LinkedIn",
         "Logo",
         "New Brand",
         "New Campaign",
         "No brands yet. Paste a website URL to create your first Brand DNA.",
-        "Optional creative direction...",
         "Payment required to analyze brands",
         "Personality",
         "Personalize",
@@ -312,26 +304,41 @@
         "Platforms",
         "Primary",
         "Product Launch",
-        "Queued...",
         "Save",
         "Saved",
         "Saving brand DNA...",
         "Secondary",
         "SmartVideo GO",
         "Tagline",
-        "Target Audience",
         "Thought Leadership",
-        "Tone of Voice",
         "Tools",
-        "Value Proposition",
-        "Voice & Personality",
         "Web Banner",
         "X / Twitter",
         "YouTube Thumbnail",
         "Your existing brands are in the menu on the left. New brands you create appear there too.",
         "https://your-brand.com",
         "Direct sales",
-        "Generate 4 Concepts"
+        "Brand name",
+        "Identity",
+        "Voice",
+        "Add and press Enter",
+        "Add a key message",
+        "Key messages",
+        "Palette",
+        "Tone of voice",
+        "Brand personality",
+        "Value proposition",
+        "Target audience",
+        "Imagery style",
+        "Save DNA",
+        "Generate campaign →",
+        "Generate 4 concepts",
+        "Custom direction (optional)",
+        "Generate assets →",
+        "Generated assets",
+        "rendering…",
+        "Swap image",
+        "Clean background"
       ]
     },
     "cinema": {
@@ -988,7 +995,9 @@
         "app/(brand-studio)/layout.tsx",
         "src/lib/brandStudio/photoPresets.ts",
         "src/types/brand.ts",
-        "supabase/functions/photo-studio/index.ts"
+        "supabase/functions/photo-studio/index.ts",
+        "src/components/brandStudio/PhotoStudio.tsx",
+        "src/lib/brandStudio/ui.ts"
       ],
       "labels": [
         "Active Sports",
@@ -1036,9 +1045,12 @@
         "Tech & Electronics",
         "Tools",
         "Urban Street",
-        "Product image URL",
-        "Generate photoshoot",
-        "studio-grade scenes"
+        "Product photography",
+        "Upload product",
+        "…or paste an image URL",
+        "Upload a product first",
+        "Results",
+        "Per style"
       ]
     },
     "recast": {
@@ -1697,7 +1709,9 @@
     },
     "microdrama": {
       "files": [
-        "src/apps/microdrama/MicroDramaStudio.jsx"
+        "src/apps/microdrama/MicroDramaStudio.jsx",
+        "src/apps/microdrama/options.js",
+        "src/apps/microdrama/History.jsx"
       ],
       "labels": [
         "Idea to Video",
@@ -1720,7 +1734,9 @@
     "smartreports": {
       "files": [
         "src/apps/smartreports/SmartReports.jsx",
-        "apps/smartreports-brand/free-audit/src/ui/app.js"
+        "apps/smartreports-brand/free-audit/src/ui/app.js",
+        "apps/smartreports-brand/studio/audit.js",
+        "apps/smartreports-brand/studio/core.js"
       ],
       "labels": [
         "Unlock SmartReports",

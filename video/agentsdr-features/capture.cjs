@@ -5,24 +5,34 @@ const fs = require('node:fs');
 const path = require('node:path');
 const base = process.argv[2] || 'http://localhost:3999';
 const features = require('./src/features.json');
-const only = process.argv[3];
+const only = process.argv[3]?.split(',');
 
 (async () => {
   const browser = await chromium.launch();
-  const layout = {};
+  const layout = only ? require('./src/layout.json') : {};
   for (const brand of ['remix', 'ohb']) {
     const out = path.join(__dirname, 'public/shots', brand);
     fs.mkdirSync(out, { recursive: true });
     const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2, colorScheme: 'light' } /* app theme is set to dark below; an OS dark preference would let upstream's blue override the brand colours */);
     await ctx.addCookies([{ name: 'agentsdr-brand', value: brand, url: base }]);
+    // Published videos must not show the recording machine's address or the upstream vendor's names.
     await ctx.addInitScript(() => {
+      const fix = (t) => t.replace(/http:\/\/localhost:\d+/g, 'https://agentsdr.smartvid.app').replace(/kandid\.ai/gi, 'example.com').replace(/(?<!Smart)AgentSDR/g, 'SmartAgentSDR');
+      setInterval(() => {
+        const w = document.createTreeWalker(document.body || document, NodeFilter.SHOW_TEXT);
+        for (let n; (n = w.nextNode());) {
+          if (/Running on localhost|for local development/.test(n.data)) { let e = n.parentElement.closest('li') || n.parentElement; while (e.tagName !== 'LI' && e.parentElement && !e.querySelector('svg')) e = e.parentElement; e.style.display = 'none'; continue; }
+          const v = fix(n.data); if (v !== n.data) n.data = v;
+        }
+        for (const i of document.querySelectorAll('input, textarea')) { const v = fix(i.value); if (v !== i.value) i.value = v; const h = fix(i.placeholder || ''); if (h !== (i.placeholder || '')) i.placeholder = h; }
+      }, 50);
       localStorage.setItem('theme', 'dark');
       setInterval(() => { for (const e of document.querySelectorAll('a,button')) if (/Self-host it free/.test(e.textContent)) { let n = e; while (n.parentElement && n.parentElement.offsetHeight < 60) n = n.parentElement; n.style.display = 'none'; } }, 50);
     });
     const p = await ctx.newPage();
     await p.goto(base + '/demo'); await p.waitForTimeout(3000);
     for (const f of features) {
-      if (only && f.id !== only) continue;
+      if (only && !only.includes(f.id)) continue;
       await p.goto(base + f.href, { waitUntil: 'load' }); await p.waitForTimeout(3500); await p.waitForFunction(() => !/No organization/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => console.log('still loading', f.id));
       await p.mouse.move(1900, 1070);
       const info = await p.evaluate(() => {

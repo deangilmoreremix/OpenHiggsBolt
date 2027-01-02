@@ -107,7 +107,7 @@ describe('studio demo pages (/demos)', () => {
 describe('SmartAgentSDR feature videos', () => {
   it('appear only on the agentsdr demo page, with every file on disk', () => {
     const page = getDemoPage('agentsdr');
-    expect(page.featureVideos.length).toBe(43);
+    expect(page.featureVideos.length).toBe(42);
     const html = renderDemoHtml(page, guideCount, getGuideGroups());
     expect(html).toContain('id="feature-videos"');
     for (const v of page.featureVideos) {

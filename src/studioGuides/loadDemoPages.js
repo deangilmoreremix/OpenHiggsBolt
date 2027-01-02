@@ -20,7 +20,7 @@ const deepDiveFor = (demo) => STUDIO_DEEP_DIVES.find((v) => v.id === (DEMO_TO_DE
 const PROMOS = { agentsdr: { videoSrc: '/demos/agentsdr-promo.mp4', posterSrc: '/demos/agentsdr-promo.jpg', seconds: 36 } };
 
 /** One short video per feature of a studio (video/agentsdr-features). */
-const FEATURE_VIDEOS = { agentsdr: agentsdrVideos.map((f) => ({ name: f.name, what: f.what, videoSrc: `/feature-videos/agentsdr/${f.id}.mp4`, posterSrc: `/feature-videos/agentsdr/${f.id}.jpg` })) };
+const FEATURE_VIDEOS = { agentsdr: agentsdrVideos.map((f) => ({ name: f.name, what: f.what, videoSrc: `/demos/agentsdr-features/${f.id}.mp4`, posterSrc: `/demos/agentsdr-features/${f.id}.jpg` })) };
 
 export const getDemoPage = (id) => {
   const demo = STUDIO_DEMOS.find((d) => d.id === id);

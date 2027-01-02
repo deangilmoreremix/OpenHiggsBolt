@@ -4,6 +4,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ClippingStudio from './ClippingStudio.jsx';
 import { SocialPublishProvider } from '@/components/SocialPublishProvider';
+import { AiAssistantProvider } from '@/components/AiAssistantProvider';
 
 beforeAll(() => {
   if (!globalThis.t) globalThis.t = (k) => k;
@@ -43,9 +44,11 @@ describe('ClippingStudio clip fullscreen preview', () => {
     mounted = { container, root };
     act(() => {
       root.render(
-        <SocialPublishProvider>
-          <ClippingStudio apiKey="fake-key" />
-        </SocialPublishProvider>,
+        <AiAssistantProvider>
+          <SocialPublishProvider>
+            <ClippingStudio apiKey="fake-key" />
+          </SocialPublishProvider>
+        </AiAssistantProvider>,
       );
     });
     await flush();

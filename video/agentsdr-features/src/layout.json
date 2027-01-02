@@ -7,7 +7,7 @@
     "w": 257.359375,
     "h": 36
    },
-   "focusText": "Last 7 days\u00b7 26 Dec \u2013 1 Jan",
+   "focusText": "Last 7 days· 26 Dec – 1 Jan",
    "path": "/analytics",
    "dark": true,
    "brand": "remix",
@@ -26,7 +26,7 @@
     "w": 257.359375,
     "h": 36
    },
-   "focusText": "Last 7 days\u00b7 26 Dec \u2013 1 Jan",
+   "focusText": "Last 7 days· 26 Dec – 1 Jan",
    "path": "/analytics",
    "dark": true,
    "brand": "ohb",
@@ -171,7 +171,7 @@
    "path": "/crm/meetings",
    "dark": true,
    "brand": "remix",
-   "text": 587,
+   "text": 1174,
    "help": {
     "x": 1604,
     "y": 798,
@@ -190,7 +190,7 @@
    "path": "/crm/meetings",
    "dark": true,
    "brand": "ohb",
-   "text": 587,
+   "text": 1174,
    "help": {
     "x": 1604,
     "y": 798,
@@ -756,36 +756,6 @@
     "y": 846,
     "w": 300,
     "h": 106
-   }
-  }
- },
- "linkedin-jobs": {
-  "remix": {
-   "focus": null,
-   "focusText": "",
-   "path": "/linkedin/jobs",
-   "dark": true,
-   "brand": "remix",
-   "text": 86,
-   "help": {
-    "x": 1604,
-    "y": 830,
-    "w": 300,
-    "h": 122
-   }
-  },
-  "ohb": {
-   "focus": null,
-   "focusText": "",
-   "path": "/linkedin/jobs",
-   "dark": true,
-   "brand": "ohb",
-   "text": 86,
-   "help": {
-    "x": 1604,
-    "y": 830,
-    "w": 300,
-    "h": 122
    }
   }
  },
@@ -1441,7 +1411,7 @@
    "path": "/settings/knowledge",
    "dark": true,
    "brand": "remix",
-   "text": 3235,
+   "text": 3240,
    "help": {
     "x": 1604,
     "y": 830,
@@ -1460,7 +1430,7 @@
    "path": "/settings/knowledge",
    "dark": true,
    "brand": "ohb",
-   "text": 3235,
+   "text": 3240,
    "help": {
     "x": 1604,
     "y": 830,
@@ -1553,7 +1523,7 @@
   "remix": {
    "focus": {
     "x": 1525.078125,
-    "y": 848.34375,
+    "y": 722,
     "w": 110.921875,
     "h": 32
    },
@@ -1561,7 +1531,7 @@
    "path": "/settings/meetings",
    "dark": true,
    "brand": "remix",
-   "text": 1808,
+   "text": 1490,
    "help": {
     "x": 1604,
     "y": 830,
@@ -1572,7 +1542,7 @@
   "ohb": {
    "focus": {
     "x": 784,
-    "y": 752.34375,
+    "y": 626,
     "w": 56.828125,
     "h": 36
    },
@@ -1580,7 +1550,7 @@
    "path": "/settings/meetings",
    "dark": true,
    "brand": "ohb",
-   "text": 1808,
+   "text": 1490,
    "help": {
     "x": 1604,
     "y": 830,
@@ -1641,7 +1611,7 @@
    "path": "/settings/deal-fields",
    "dark": true,
    "brand": "remix",
-   "text": 813,
+   "text": 868,
    "help": {
     "x": 1604,
     "y": 834,
@@ -1660,7 +1630,7 @@
    "path": "/settings/deal-fields",
    "dark": true,
    "brand": "ohb",
-   "text": 807,
+   "text": 868,
    "help": {
     "x": 1604,
     "y": 834,

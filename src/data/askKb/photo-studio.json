@@ -3,136 +3,135 @@
   "name": "Photo Studio",
   "route": "/photo-studio",
   "description": "Place your own product image into one of 30 studio-style scenes (6 categories with 5 styles each) and optionally save the result under one of your brands.",
-  "shortDescription": "Pick a category and a style, add a product image, and generate a styled product photo.",
-  "fullDescription": "Photo Studio makes product photography from your own product picture. The page is titled 'Photo Studio' with the line 'Place your product in 30 studio-grade scenes — 6 categories × 5 styles'. You choose one of six categories: General, Beauty, Fashion, Food & Beverage, Home & Living or Tech & Hardware. Then you choose one of five style buttons in that category.\n\nNext, supply a product image. You can paste its address in the 'Product image URL' box or click 'Upload'. Then click 'Generate photoshoot'. The studio creates one image, shows it in a panel headed with the style and category, and lists it under 'Recent photoshoots'.\n\nA brand drop-down at the top right (it starts on 'No brand') attaches the photo to a brand. The brand's colors, imagery style and logo guide the scene. Photo Studio lives inside the Brand Studio frame with the same left menu. Generating needs sign-in with SmartVideo GO access and a MuAPI key saved in Settings.",
+  "shortDescription": "Add a product image, pick one or more styles and generate styled product photos.",
+  "fullDescription": "Photo Studio makes product photography from your own product picture. The page is headed 'Product photography'. First supply a product image: click 'Upload product' or paste an address. Then choose one of six categories (General, Beauty, Fashion, Food & Beverage, Home & Living or Tech & Hardware) and tick one or more of its five styles. Styles stay ticked when you switch category.\n\nClick the generate button, which reads 'Generate N shots'. Each shot appears under 'Results' while it renders, two at a time.\n\nA brand drop-down at the top right (it starts on 'No brand') attaches photos to a brand, whose colors, imagery style and logo guide the scene. Photo Studio lives inside the Brand Studio frame with the same left menu. Generating needs sign-in with SmartVideo GO access and a MuAPI key saved in Settings.",
   "keyFeatures": [
-    "Six category buttons with five style buttons each (30 styles in total, counted from the code); each style button shows its default aspect ratio",
-    "Required product photo: 'Product image URL' box or 'Upload' button (PNG, JPEG or WebP)",
+    "Six category buttons with five styles each (30 styles in total); several styles can be ticked at once, across categories",
+    "Required product photo: 'Upload product' or paste an image address",
     "Brand drop-down starting on 'No brand'; a brand's colors, imagery style and logo guide the scene",
     "Pick an image found on the brand's website when the brand has some",
-    "Aspect (preset or 1:1, 4:5, 16:9, 9:16) and Resolution (1k, 2k, 4k) controls and an optional 'Extra direction (optional)' box",
-    "'Generate photoshoot' button; result panel with 'Open' and 'Animate'",
-    "'Recent photoshoots' grid saved per brand (or for photos with no brand)",
-    "'Personalize' button when a photo exists",
-    "Shortcut from a brand's menu ('Photo Studio' link) with the brand pre-selected"
+    "Resolution (1k, 2k, 4k), Aspect (per style or 1:1, 4:5, 16:9, 9:16) and an optional direction box",
+    "'Generate N shots' button; each shot appears under 'Results' with an 'Animate' link",
+    "Results saved per brand (or for photos with no brand)",
+    "'Personalize' and video page buttons for the newest photo",
+    "A brand-only Photo Studio from the Brand DNA page"
   ],
-  "howToUse": "Open /photo-studio, choose a category and a style, add a product image (address or upload), then click 'Generate photoshoot'.",
+  "howToUse": "Open /photo-studio, upload or link a product image, tick one or more styles, then click 'Generate N shots'.",
   "howToSteps": [
-    "Open Photo Studio at /photo-studio (it opens inside the Brand Studio frame; click 'Photo Studio' under 'Tools' in the left menu, or 'Photo Studio' under a brand). The page is titled 'Photo Studio'. Save your MuAPI key in Settings first.",
-    "Optional: use the drop-down at the top right (it starts on 'No brand') to pick one of your brands. Picking a brand attaches your result to that brand, uses its colors, imagery style and logo to guide the scene, and shows that brand's earlier photos under 'Recent photoshoots'. 'No brand' shows the photos saved without a brand.",
-    "Click a category button: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware. General is selected at first. Each category shows its own five style buttons and a one-line description.",
-    "Click one style button. Each shows its default aspect ratio (1:1, 4:5 or 16:9). You must choose a style: 'Generate photoshoot' stays disabled until you do, and changing the category clears your style.",
-    "Under 'Product photo', paste the web address of your product picture into 'Product image URL', or click 'Upload' and choose a PNG, JPEG or WebP file. A product image is required. If the selected brand's website had pictures, a row of thumbnails ('Or pick an image found on the brand's site') lets you click one to use it.",
-    "Optional: choose 'Aspect' (it starts on 'Preset' followed by the style's default; or 1:1, 4:5, 16:9, 9:16) and 'Resolution' (1k, 2k or 4k; 2k at first), and type anything extra in 'Extra direction (optional)'.",
-    "Click 'Generate photoshoot'. The button shows a spinner while the photo is made. If your access is not active, an upgrade window opens instead.",
-    "When it is ready, a panel headed '<style> · <category>' shows the photo. Click 'Open' to open the full image in a new browser tab and save it from there, or 'Animate' to turn it into a short clip.",
-    "Scroll to 'Recent photoshoots' to see earlier photos with their style and category; each has an 'Animate' link.",
-    "Optional: click 'Personalize' next to the brand drop-down (it appears once there is a photo) to send the newest photo to the personalization window."
+    "Open Photo Studio at /photo-studio (it opens inside the Brand Studio frame; click 'Photo Studio' under 'Tools' in the left menu, or under a brand). The page is headed 'Product photography'. Save your MuAPI key in Settings first.",
+    "Optional: use the drop-down at the top right (it starts on 'No brand') to pick one of your brands. Its colors, imagery style and logo guide the scene, and its earlier shots appear under 'Results'.",
+    "Under 'Product image', click 'Upload product' and choose a picture, or paste its address in the '…or paste an image URL' box. If the brand's website had pictures, you can click one under 'Or pick an image found on the brand's site'.",
+    "Click a category button: General, Beauty, Fashion, Food & Beverage, Home & Living or Tech & Hardware. General is selected at first. Each shows its own five styles.",
+    "Click one or more style cards. Each shows its description and default aspect ratio. Click again to untick. Ticks are kept when you change category.",
+    "Optional: type in the direction box (for example 'autumn tones, single product, no humans'), choose a 'Resolution' (2k at first) and an 'Aspect' ('Per style' at first).",
+    "Click 'Generate N shots'. The button reads 'Upload a product first' until there is a product image. If your access is not active, an upgrade window opens instead.",
+    "Each shot shows 'rendering…' under 'Results', two at a time. A failed one shows 'error' with the reason.",
+    "Click a finished photo to open the full image in a new tab and save it from there, or click 'Animate' to turn it into a short clip.",
+    "Optional: click 'Personalize' or the video page button next to the generate button to use the newest photo."
   ],
   "gettingStarted": [
     "Save your MuAPI key in Settings and open /photo-studio.",
-    "Click a category such as General.",
-    "Click a style such as Studio white.",
-    "Paste a product image address or click 'Upload'.",
-    "Click 'Generate photoshoot' and then 'Open'."
+    "Click 'Upload product' or paste an image address.",
+    "Tick a style such as Studio white.",
+    "Click 'Generate 1 shot'.",
+    "Click the result to open it."
   ],
   "tips": [
-    "Choose the category first: the style buttons change with it.",
+    "Tick several styles to compare looks in one run; each ticked style is a separate generation.",
     "Use a clear, well-lit product picture on a plain background; the scene is built around the product from your image.",
     "Make sure a pasted address opens the image directly and publicly.",
     "Pick a brand if you want its palette and logo to influence the backdrop, and to find the photo again later.",
-    "Try several styles of the same product to compare looks.",
-    "Leave 'Aspect' on the preset for the style's intended shape, or choose another when you need a specific format."
+    "Leave 'Aspect' on 'Per style' for each style's intended shape."
   ],
   "bestPractices": [
-    "Use one category per product type so the style buttons fit.",
-    "Use PNG, JPEG or WebP product images; other formats cannot be uploaded and some linked formats are rejected.",
-    "Open and save results straight away from the result panel.",
+    "Start with one or two styles before ticking many.",
+    "Use PNG, JPEG or WebP product images.",
+    "Open and save results you want to keep.",
     "Keep the product link public: private or login-protected links cannot be read."
   ],
   "inputs": [
     "Brand (drop-down)",
-    "Category",
-    "Style",
     "Product image (address or upload)",
-    "Aspect",
+    "Category",
+    "Styles",
+    "Direction",
     "Resolution",
-    "Extra direction"
+    "Aspect"
   ],
   "requiredInputs": [
-    "Style",
+    "At least one style",
     "Product image (address or upload)",
     "MuAPI key saved in Settings"
   ],
   "optionalInputs": [
     "Brand (drop-down)",
     "Category (General is preselected)",
-    "Aspect",
+    "Direction",
     "Resolution",
-    "Extra direction (optional)"
+    "Aspect"
   ],
   "inputDetails": [
     {
       "name": "Brand (drop-down)",
       "description": "A drop-down at the top right that starts on 'No brand' and lists your brands.",
       "required": false,
-      "whenToUse": "To save the result under a brand, guide the scene with its palette, imagery style and logo, and see that brand's history.",
-      "restrictions": "The logo is used as an extra reference only if it is a PNG, JPG or WebP address; if the logo cannot be read, the photo is made from the product image alone."
+      "whenToUse": "To save shots under a brand and guide the scene.",
+      "restrictions": "Not shown on a brand's own Photo Studio, where the brand is fixed."
     },
     {
       "name": "Category",
       "description": "Six buttons: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware.",
       "required": false,
-      "whenToUse": "To choose the type of product shot.",
-      "restrictions": "Changing the category clears the selected style and aspect."
+      "whenToUse": "To choose which styles are shown.",
+      "restrictions": "Changing it keeps the styles already ticked."
     },
     {
       "name": "Style",
       "description": "Each category has five style buttons. General: Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. Beauty: Marble clean, Water splash, Ingredient flat lay, Soft pastel and Magazine editorial.\n\nFashion: Editorial studio, Urban street, Minimalist void, Golden hour and Monochrome. Food & Beverage: Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated and Bright studio. Home & Living: Scandi living, Warm kitchen, Plant-filled, Gallery white and Cozy evening. Tech & Hardware: White studio iso, Dark techy, In-use lifestyle, Minimalist desk and Blueprint.",
       "required": true,
       "whenToUse": "Always",
-      "restrictions": "'Generate photoshoot' is disabled until a style is selected."
+      "restrictions": "The generate button is disabled until a style is ticked."
     },
     {
       "name": "Product image",
-      "description": "A URL box with the placeholder 'Product image URL' and an 'Upload' button (PNG, JPEG or WebP).",
+      "description": "An 'Upload product' button (it reads 'Replace' once there is an image) and a box with the placeholder '…or paste an image URL'.",
       "required": true,
       "whenToUse": "Always: the photo is built around this product.",
-      "restrictions": "Needs a web address that can be opened publicly, or an uploaded file. 'Upload' needs a MuAPI key."
+      "restrictions": "A pasted address must be publicly reachable. Upload needs a MuAPI key."
     },
     {
-      "name": "Aspect",
-      "description": "A drop-down: 'Preset' followed by the style's default ratio, or 1:1, 4:5, 16:9, 9:16.",
+      "name": "Direction",
+      "description": "A text box for optional direction, such as props or mood.",
       "required": false,
-      "whenToUse": "To override the style's default shape.",
-      "restrictions": "Resets to the preset when you change category or style."
+      "whenToUse": "To add your own wishes to every ticked style.",
+      "restrictions": "None shown."
     },
     {
       "name": "Resolution",
-      "description": "A drop-down with 1k, 2k (default) and 4k.",
+      "description": "Buttons for 1k, 2k (default) and 4k.",
       "required": false,
       "whenToUse": "To trade detail against cost or speed.",
-      "restrictions": "What each size costs is set by MuAPI and is not shown here."
+      "restrictions": "What each size costs is set by MuAPI."
     },
     {
-      "name": "Extra direction",
-      "description": "A text box with the placeholder 'Extra direction (optional)'.",
+      "name": "Aspect",
+      "description": "A drop-down: 'Per style', 1:1, 4:5, 16:9 or 9:16.",
       "required": false,
-      "whenToUse": "To add a request to the scene, such as props or mood.",
-      "restrictions": "None shown."
+      "whenToUse": "To force one shape on every shot.",
+      "restrictions": "'Per style' uses each style's own ratio."
     }
   ],
   "generationModes": [
-    "Product photo generation (category + style + product image)"
+    "Product photo generation (styles + product image)"
   ],
   "modeExplanations": [
     {
       "mode": "Product photo generation",
-      "description": "Builds a prompt from the chosen style preset, your optional extra direction and, when a brand is selected, its palette and imagery style. It sends that with your product image (and the brand logo when it can be used) and returns one image in the chosen aspect and resolution. The prompt tells the model to keep the product's shape, color, materials and proportions and to add no text, watermarks or model faces."
+      "description": "For each ticked style, builds a prompt from the style preset, your optional direction and, when a brand is selected, its palette and imagery style. It sends that with your product image (and the brand logo when it can be used) and returns one image."
     }
   ],
   "modelCapabilities": "Photo Studio has no model selector. In the code it uses the nano-banana-2-edit image-edit model through your MuAPI key, with the product image (and a usable brand logo) as references.",
-  "modelExplanations": "There is nothing to choose: the studio always uses nano-banana-2-edit and requests a single PNG image. You control the style, aspect (1:1, 4:5, 16:9 or 9:16) and resolution (1k, 2k, 4k).",
+  "modelExplanations": "There is nothing to choose: the studio always uses nano-banana-2-edit and requests a PNG image. You control the styles, aspect (per style, 1:1, 4:5, 16:9 or 9:16) and resolution (1k, 2k, 4k).",
   "advancedFeatures": [
     "Brand-guided scenes",
     "Recent photoshoots",
@@ -146,28 +145,28 @@
       "explanation": "With a brand selected, its primary colors and imagery style are added to the prompt. They influence the backdrop and props, not the product itself. The brand's logo is sent as a second reference when it is a PNG, JPG or WebP address.",
       "useCase": "On-brand product photos.",
       "restrictions": "If the logo cannot be read, the shot is retried with only the product image.",
-      "inputRequired": "A brand picked in the drop-down, a product image (a public link, or a PNG, JPG or WebP upload), a style, and your MuAPI key. A PNG, JPG or WebP logo address on the brand is used as a second reference."
+      "inputRequired": "A brand picked in the drop-down, a product image, at least one style and your MuAPI key."
     },
     {
       "feature": "Recent photoshoots",
-      "explanation": "Earlier photos for the selected brand (or those saved without a brand when 'No brand' is selected), each with its style and category and an 'Animate' link.",
+      "explanation": "Earlier photos for the selected brand (or those saved without a brand), shown under 'Results' with their style, category and an 'Animate' link.",
       "useCase": "Finding a previous photo.",
-      "restrictions": "The list shows the records the store returns, newest first; at most 200 are fetched.",
-      "inputRequired": "At least one saved photo under the brand you chose in the drop-down, or under 'No brand'. Photos saved under a different brand will not show."
+      "restrictions": "Up to 24 are shown, newest first.",
+      "inputRequired": "At least one saved photo under the chosen brand, or under 'No brand'."
     },
     {
       "feature": "Animate",
-      "explanation": "The 'Animate' button or link opens the Animate page with that photo selected, to make a short clip.",
+      "explanation": "The 'Animate' link under a result opens the Animate page with that photo selected.",
       "useCase": "Motion versions of a product photo.",
-      "restrictions": "Needs a MuAPI key; clips are 3 to 12 seconds.",
-      "inputRequired": "A saved photoshoot (from Recent photoshoots, or a new result that was saved) and your MuAPI key. On the Animate page the photo is already selected."
+      "restrictions": "Needs a MuAPI key; clips are 5 or 10 seconds.",
+      "inputRequired": "A saved result and your MuAPI key."
     },
     {
       "feature": "Personalize",
-      "explanation": "A 'Personalize' button next to the brand drop-down that sends the newest photo (this session's result, or the latest from history) to the shared personalization window.",
+      "explanation": "A 'Personalize' button next to the generate button sends the newest photo to the shared personalization window.",
       "useCase": "Personalizing a product photo.",
-      "restrictions": "Appears only when there is a photo.",
-      "inputRequired": "A photo to send: a result you just made, or the latest one in Recent photoshoots. Make or open a photo first."
+      "restrictions": "Uses the newest finished photo.",
+      "inputRequired": "A finished photo under 'Results'."
     },
     {
       "feature": "Brand shortcut",
@@ -181,91 +180,91 @@
     {
       "feature": "Category buttons",
       "explanation": "Choose one of six categories.",
-      "whyToUse": "Filters the style buttons.",
+      "whyToUse": "Shows the styles for that kind of product.",
       "inputRequired": "None (General preselected)",
-      "restrictions": "Changing it clears the style.",
-      "details": "Six category buttons sit at the top of the controls: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware. General is selected at first. Each category shows its own five style buttons and a one-line description.\n\nUse the category to choose the type of product shot. It filters the style buttons so only styles that fit your product are shown. You do not have to pick one, because General is preselected. Changing the category clears the style you chose, so click a style again afterwards. It also resets Aspect to 'Preset'."
+      "restrictions": "Ticked styles are kept when you switch.",
+      "details": "Six category buttons sit above the styles: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware. General is selected at first, and each category shows a one-line description and its own five styles.\n\nUse the category to find styles that fit your product. Switching category does not untick anything, so one run can mix styles from several categories."
     },
     {
       "feature": "Style buttons",
-      "explanation": "Five styles for the chosen category, each with its default aspect ratio.",
-      "whyToUse": "Sets the look of the photo.",
-      "inputRequired": "One style",
+      "explanation": "Five style cards per category; tick one or several.",
+      "whyToUse": "Sets the look of each photo.",
+      "inputRequired": "At least one style",
       "restrictions": "Required.",
-      "details": "Each category has five style buttons. Each shows its default aspect ratio, which is 1:1, 4:5 or 16:9. For example, General offers Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. You click one style to select it.\n\nThe style sets the look of the photo. A style is required. 'Generate photoshoot' stays disabled until you click one. If you change the category, your style is cleared. Try several styles on the same product to compare looks."
+      "details": "Each category has five style cards, each with its name, a short description and its default aspect ratio (1:1, 4:5 or 16:9). Click a card to tick it and click again to untick it.\n\nThe style sets the look of the photo. You can tick several, even across categories, and every ticked style produces its own shot. The generate button stays disabled until at least one style is ticked and a product image is set."
     },
     {
       "feature": "Product photo",
-      "explanation": "The picture your product is taken from: a pasted address or an uploaded file, or an image found on the brand's website.",
+      "explanation": "The picture your product is taken from: an upload, a pasted address or an image from the brand's website.",
       "whyToUse": "The photo is built around your real product.",
       "inputRequired": "A product image",
       "restrictions": "Required.",
-      "details": "The product photo is the picture your product is taken from. Under 'Product photo', you paste a web address into 'Product image URL' or click 'Upload' and choose a PNG, JPEG or WebP file. If a selected brand's website had pictures, you can also click one found on the brand's site.\n\nThe photo is built around your real product, so the image is required. Use a clear, well-lit picture on a plain background. A pasted address must open the image directly and publicly. Private or login-protected links cannot be read. 'Upload' needs a MuAPI key."
+      "details": "Under 'Product image', click 'Upload product' and choose a picture, or paste a web address into the URL box. If a selected brand's website had pictures, you can also click one of those.\n\nThe photo is built around your real product, so the image is required. Use a clear, well-lit picture on a plain background. A pasted address must open the image directly and publicly. Upload needs a MuAPI key."
     },
     {
       "feature": "Result panel",
-      "explanation": "Shows the new photo under a heading with its style and category; 'Open' shows the image in a new tab and 'Animate' opens the Animate page.",
-      "whyToUse": "Check and keep the photo.",
-      "inputRequired": "A finished generation",
-      "restrictions": "There is no download button; save the image from the new tab with your browser.",
-      "details": "After a photo is made, a panel headed with the style and category shows it. The heading reads '<style> · <category>'. 'Open' shows the full image in a new browser tab. 'Animate' opens the Animate page with that photo selected.\n\nUse it to check and keep the photo. You need a finished generation. There is no download button. To save the image, click 'Open' and save it from the new tab with your browser. The photo is also listed under 'Recent photoshoots'."
+      "explanation": "The 'Results' grid shows each shot with its style and category.",
+      "whyToUse": "Check and keep your photos.",
+      "inputRequired": "A generation",
+      "restrictions": "There is no download button; open the image and save it with your browser.",
+      "details": "Under 'Results', each shot is a card with its style and category. While it is being made it shows 'rendering…', and a failed one shows 'error' with the reason. Click a finished photo to open the full image in a new tab.\n\nUse it to check and keep your photos. There is no download button, so save from the new tab with your browser. Saved shots also offer an 'Animate' link."
     },
     {
       "feature": "Aspect ratio and Resolution",
-      "explanation": "Under the product picture box, two drop-downs set the shape and the size of the photo. \"Aspect\" starts on \"Preset\" followed by the chosen style's own ratio, for example \"Preset (4:5)\", and also offers 1:1, 4:5, 16:9 and 9:16. \"Resolution\" offers 1k, 2k and 4k.",
-      "whyToUse": "Get the photo in the shape and size you need for your shop, feed or banner.",
-      "inputRequired": "Nothing is required. A style makes the \"Preset\" label show its ratio.",
-      "restrictions": "Resolution starts on 2k. \"Aspect\" goes back to \"Preset\" whenever you change category or style. Before you pick a style, the Preset label shows a dash.",
-      "details": "Under the product picture box, two drop-downs set the shape and size of the photo. 'Aspect' starts on 'Preset' followed by the chosen style's own ratio, for example 'Preset (4:5)'. It also offers 1:1, 4:5, 16:9 and 9:16. 'Resolution' offers 1k, 2k and 4k, and starts on 2k.\n\nUse them to get the photo in the shape and size you need for your shop, feed or banner. You do not have to change anything. 'Aspect' goes back to 'Preset' whenever you change category or style. Before you pick a style, the Preset label shows a dash. MuAPI sets what each size costs."
+      "explanation": "'Resolution' offers 1k, 2k and 4k; 'Aspect' offers 'Per style', 1:1, 4:5, 16:9 and 9:16.",
+      "whyToUse": "Get photos in the shape and size you need.",
+      "inputRequired": "Nothing is required.",
+      "restrictions": "Resolution starts on 2k and Aspect on 'Per style'. The setting applies to every ticked style.",
+      "details": "Below the direction box are the 'Resolution' buttons (1k, 2k, 4k) and the 'Aspect' drop-down. Resolution starts on 2k. Aspect starts on 'Per style', which gives each style its own ratio; you can force 1:1, 4:5, 16:9 or 9:16 instead.\n\nUse them to get photos in the shape and size you need for a shop, feed or banner. Whatever you choose applies to every ticked style. MuAPI sets what each size costs."
     },
     {
       "feature": "Extra direction",
-      "explanation": "A text box labeled \"Extra direction (optional)\" next to Aspect and Resolution. Whatever you type is added to the scene instructions as additional direction.",
-      "whyToUse": "Add your own wishes, such as props, colors or mood, on top of the chosen style.",
+      "explanation": "An optional text box whose words are added to the scene instructions.",
+      "whyToUse": "Add your own wishes, such as props, colors or mood.",
       "inputRequired": "Nothing; it is optional.",
-      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
-      "details": "'Extra direction (optional)' is a text box next to Aspect and Resolution. Whatever you type is added to the scene instructions as additional direction. You can ask for props, colors or mood.\n\nUse it to put your own wishes on top of the chosen style. It is optional, so you can leave it empty. Keep the request short and clear, because the prompt also tells the model to keep the product's shape, color, materials and proportions."
+      "restrictions": "Applies to every ticked style.",
+      "details": "The direction box sits below the styles, with the hint 'Optional direction (e.g. ‘autumn tones, single product, no humans’)'. Whatever you type is added to the scene instructions for every ticked style.\n\nUse it to put your own wishes on top of the styles. It is optional. Keep the request short and clear, because the prompt also tells the model to keep the product's shape, color, materials and proportions."
     },
     {
       "feature": "Brand drop-down",
-      "explanation": "A drop-down at the top right of the page, starting on \"No brand\", lists your brands by name (or address). Picking one adds that brand's colors, imagery style and logo to the scene, saves new photos under it and shows its own \"Recent photoshoots\". A line under the controls says which brand guides the scene.",
-      "whyToUse": "Make product photos match one of your brands and keep each brand's photos together.",
-      "inputRequired": "A brand created earlier in Brand Studio (otherwise leave \"No brand\").",
-      "restrictions": "Switching brand clears the photo currently shown in the result panel. With \"No brand\" the history shows only photos saved without a brand. Opening Photo Studio from a brand's menu pre-selects that brand.",
-      "details": "The drop-down at the top right starts on 'No brand'. It lists your brands by name, or by address. Picking one adds that brand's colors, imagery style and logo to the scene. New photos are saved under it, and its own 'Recent photoshoots' show. A line under the controls says which brand guides the scene.\n\nUse it to match product photos to a brand and keep each brand's photos together. You need a brand created earlier in Brand Studio. Otherwise leave 'No brand'. Switching brand clears the photo in the result panel. Opening Photo Studio from a brand's menu pre-selects that brand."
+      "explanation": "A drop-down at the top right, starting on 'No brand', lists your brands.",
+      "whyToUse": "Make product photos match a brand and keep each brand's photos together.",
+      "inputRequired": "A brand created earlier in Brand Studio, or leave 'No brand'.",
+      "restrictions": "With 'No brand' the results show only photos saved without a brand.",
+      "details": "The drop-down at the top right starts on 'No brand' and lists your brands by name or address. Picking one adds that brand's colors, imagery style and logo to the scene, saves new photos under it and shows its earlier shots. A line under the heading names the brand context.\n\nUse it to match product photos to a brand and keep each brand's photos together. Opening Photo Studio from a brand's left-menu link pre-selects that brand."
     },
     {
       "feature": "Pick an image from the brand's site",
-      "explanation": "When the selected brand's website had usable pictures, a row of small thumbnails appears under the upload box with the line \"Or pick an image found on the brand's site\". Clicking one fills the product image address.",
-      "whyToUse": "Use a picture of your product that is already on your website without uploading it again.",
+      "explanation": "Thumbnails of pictures found on the selected brand's website.",
+      "whyToUse": "Use a product picture already on your website.",
       "inputRequired": "A selected brand whose analysis found site images.",
-      "restrictions": "Up to 12 thumbnails are shown. Only PNG, JPEG or WebP pictures are listed; other formats such as SVG, GIF or ICO are left out. The row is hidden when there are none.",
-      "details": "When the selected brand's website had usable pictures, a row of small thumbnails appears under the upload box. The line above it reads 'Or pick an image found on the brand's site'. Click a thumbnail to fill the product image address.\n\nUse it to use a product picture already on your website without uploading it again. You need a selected brand whose analysis found site images. Up to 12 thumbnails are shown. Only PNG, JPEG or WebP pictures are listed. SVG, GIF and ICO files are left out. The row is hidden when there are none."
+      "restrictions": "Up to 12 thumbnails; the row is hidden when there are none.",
+      "details": "When the selected brand's website had usable pictures, a row of thumbnails appears under the upload controls with the line 'Or pick an image found on the brand's site'. Click a thumbnail to use it as the product image.\n\nThis saves uploading a picture that is already on your website. Up to 12 thumbnails are shown, and the row is hidden when the brand has none."
     },
     {
       "feature": "Generate photoshoot button",
-      "explanation": "The main button under the controls creates one photo from your style and product picture. A spinner shows while it works. If something is missing, the button stays disabled. Errors appear in a red box under it.",
-      "whyToUse": "Start the photo once everything is set.",
-      "inputRequired": "A style, a product image, a MuAPI key in Settings and an active plan.",
-      "restrictions": "Disabled until a style and a product image are set and a key is saved; without a key the page shows \"Add your MuAPI key in Settings to generate.\" If your access is not active, an upgrade window opens instead. One photo is made per click.",
-      "details": "'Generate photoshoot' is the main button under the controls. It creates one photo from your style and product picture. A spinner shows while it works. Errors appear in a red box under it.\n\nUse it once everything is set. You need a style, a product image, a MuAPI key in Settings and an active plan. The button stays disabled until a style and product image are set and a key is saved. Without a key the page shows 'Add your MuAPI key in Settings to generate.' If your access is not active, an upgrade window opens. One photo is made per click."
+      "explanation": "The main button creates one photo per ticked style. It reads 'Generate N shots', or 'Upload a product first'.",
+      "whyToUse": "Start the photos once everything is set.",
+      "inputRequired": "At least one style, a product image, a MuAPI key and an active plan.",
+      "restrictions": "Without a key the page shows 'Add your MuAPI key in Settings to generate.' Two shots run at a time.",
+      "details": "The main button reads 'Upload a product first' until there is a product image, then 'Generate N shots' with the number of ticked styles, and 'Generating…' while working. It makes one photo per ticked style, two at a time.\n\nYou need at least one style, a product image, a MuAPI key in Settings and an active plan. If your access is not active, an upgrade window opens instead."
     },
     {
       "feature": "Brand Studio menu around Photo Studio",
-      "explanation": "Photo Studio opens inside the Brand Studio frame. A left menu has \"New Brand\", your brands (each with Brand DNA, New Campaign and Photo Studio links when open) and a \"Tools\" group with \"Photo Studio\" and \"Animate\". On a phone it is a row of buttons. A \"SmartVideo GO\" button at the top right goes back to the studios.",
-      "whyToUse": "Move between Photo Studio, your brands and the other Brand Studio screens.",
+      "explanation": "Photo Studio opens inside the Brand Studio frame with its left menu.",
+      "whyToUse": "Move between Photo Studio, your brands and the other screens.",
       "inputRequired": "Nothing; it is always shown.",
-      "restrictions": "The brand list shows the brands the app returns for you; with none, the menu says to paste a website address to create the first Brand DNA.",
+      "restrictions": "On a phone the menu is a row of buttons.",
       "details": "Photo Studio opens inside the Brand Studio frame. A left menu has 'New Brand' and your brands. Each open brand shows Brand DNA, New Campaign and Photo Studio links. A 'Tools' group has 'Photo Studio' and 'Animate'. On a phone, the menu is a row of buttons. A 'SmartVideo GO' button at the top right goes back to the studios.\n\nUse it to move between Photo Studio, your brands and the other Brand Studio screens. It is always shown. The brand list shows the brands the app returns for you. With none, the menu tells you to paste a website address to create the first Brand DNA."
     }
   ],
   "outputs": [
-    "One product photo per click, in the aspect and resolution you chose"
+    "One product photo per ticked style, in the aspect and resolution you chose"
   ],
   "outputDetails": [
     {
       "outputType": "Product photo",
-      "description": "Shown in a result panel and listed under 'Recent photoshoots'. Saved with its style, category, product address and image address.",
+      "description": "Shown under 'Results' and saved with its style, category, product address and image address.",
       "postGenerationActions": [
         "Open",
         "Animate",
@@ -275,17 +274,17 @@
   ],
   "limitations": [
     "Needs sign-in with SmartVideo GO access to generate.",
-    "Needs your own MuAPI key saved in Settings; without it 'Generate photoshoot' and 'Upload' are disabled.",
+    "Needs your own MuAPI key saved in Settings; without it generating and uploading are disabled.",
     "A product image is required; there is no text-only mode.",
-    "One image per click; no model choice.",
-    "The product image link must be publicly accessible and a PNG, JPG or WebP picture for best results.",
+    "No model choice.",
+    "The product image link must be publicly accessible.",
     "Photos are saved to the history only if saving succeeds; a failed save does not stop the photo from being shown.",
-    "There is no download button; use 'Open' and save from the browser tab."
+    "There is no download button; open the image and save it from the browser tab."
   ],
   "limitationDetails": [
     {
       "limitation": "Access required",
-      "impact": "Without SmartVideo GO access an upgrade window opens when you click 'Generate photoshoot'.",
+      "impact": "Without SmartVideo GO access an upgrade window opens when you click the generate button.",
       "workaround": "Sign in with an account that has access."
     },
     {
@@ -305,27 +304,26 @@
     }
   ],
   "troubleshooting": [
-    "'Generate photoshoot' disabled: choose a style, add a product image and make sure your MuAPI key is saved.",
+    "Generate button disabled: tick a style, add a product image and make sure your MuAPI key is saved.",
     "'Add your MuAPI key in Settings to generate.': save your MuAPI key in Settings.",
-    "A red message under the button: read it, then click 'Generate photoshoot' again or try a different product image.",
-    "Nothing under 'Recent photoshoots': pick the brand the photos were saved under, or 'No brand'."
+    "A shot shows 'error': read the reason, then try again or use a different product image.",
+    "Nothing under 'Results': pick the brand the photos were saved under, or 'No brand'."
   ],
   "troubleshootingSteps": [
     {
-      "issue": "'Generate photoshoot' is grayed out.",
+      "issue": "The generate button is grayed out.",
       "steps": [
-        "Click one style button.",
-        "Paste a product image address or click 'Upload'.",
-        "Check your MuAPI key is saved in Settings.",
-        "Remember that changing the category clears the style."
+        "Tick at least one style.",
+        "Upload or paste a product image.",
+        "Check your MuAPI key is saved in Settings."
       ]
     },
     {
-      "issue": "A red error message appears after 'Generate photoshoot'",
+      "issue": "A shot shows 'error'.",
       "steps": [
         "Read the message; it comes from the generation service.",
         "Check your MuAPI key.",
-        "Click 'Generate photoshoot' again, or use a different product image."
+        "Tick the style again and generate, or use a different product image."
       ]
     },
     {
@@ -336,138 +334,107 @@
       ]
     },
     {
-      "issue": "Recent photoshoots is empty.",
+      "issue": "Results is empty.",
       "steps": [
-        "Select the brand in the drop-down at the top right, or 'No brand' for photos saved without a brand.",
-        "Photos only appear once they have been saved."
+        "Select the brand in the drop-down, or 'No brand'.",
+        "Photos only appear later once they have been saved."
       ]
     },
     {
       "issue": "The product does not look like my picture.",
       "steps": [
-        "Check that the link opens the image directly in a browser without login.",
+        "Check that the link opens the image directly without login.",
         "Use a clear, well-lit image on a plain background."
       ]
     }
   ],
   "commonProblems": [
     {
-      "problem": "Style buttons changed and my choice vanished.",
-      "whyItHappens": "Changing the category clears the style.",
-      "howToFix": "Click a style again."
+      "problem": "The button says 'Upload a product first'.",
+      "whyItHappens": "No product image is set.",
+      "howToFix": "Upload one or paste its address."
     },
     {
       "problem": "Photos from another brand do not show.",
-      "whyItHappens": "Recent photoshoots lists only the selected brand's photos, or those with no brand.",
-      "howToFix": "Choose the matching brand in the drop-down."
-    },
-    {
-      "problem": "No download button.",
-      "whyItHappens": "The result panel offers 'Open' and 'Animate'.",
-      "howToFix": "Click 'Open' and save the image from the new tab."
+      "whyItHappens": "Results list only the selected brand's photos, or those with no brand.",
+      "howToFix": "Pick that brand in the drop-down."
     }
   ],
   "exampleWorkflows": [
     {
-      "title": "Quick product shot",
+      "title": "Compare several looks",
       "steps": [
-        "Open /photo-studio.",
-        "Keep General and click Studio white.",
-        "Paste your product image address.",
-        "Click 'Generate photoshoot'.",
-        "Click 'Open' and save the image."
+        "Upload a product image.",
+        "Tick Studio white, Dark dramatic and Paper set.",
+        "Click 'Generate 3 shots'.",
+        "Open the one you like and save it."
       ]
     },
     {
-      "title": "Photo from an uploaded product image",
+      "title": "Brand product photos",
       "steps": [
-        "Choose Fashion and then Golden hour.",
-        "Click 'Upload' and choose your PNG, JPEG or WebP file.",
-        "Click 'Generate photoshoot'."
-      ]
-    },
-    {
-      "title": "Photos for a brand",
-      "steps": [
-        "Open Brand Studio and click your brand.",
-        "Click 'Photo Studio' under the brand.",
-        "Pick a category and style, add the product image or click one found on the brand's site, and click 'Generate photoshoot'.",
-        "Find earlier photos under 'Recent photoshoots'."
+        "Pick your brand in the drop-down.",
+        "Use a picture from the brand's site or upload one.",
+        "Tick a style and generate."
       ]
     },
     {
       "title": "Turn a photo into a clip",
       "steps": [
-        "Generate a photo.",
-        "Click 'Animate' in the result panel.",
-        "Set the length and resolution on the Animate page and click 'Animate'."
+        "Generate a shot.",
+        "Click 'Animate' under it.",
+        "Click 'Animate' on the Animate page."
       ]
     }
   ],
   "useCases": [
     {
-      "title": "Online store listings",
-      "description": "Clean product images for a shop.",
+      "title": "Online shop listing",
+      "description": "Clean studio shots of a product.",
       "steps": [
-        "Pick General.",
-        "Choose Studio white or Paper set.",
+        "Upload the product.",
+        "Tick Studio white.",
         "Generate and save."
       ]
     },
     {
-      "title": "Food and drink visuals",
-      "description": "Plated or rustic shots.",
+      "title": "Social campaign",
+      "description": "Lifestyle shots in several shapes.",
       "steps": [
-        "Pick Food & Beverage.",
-        "Choose a style such as Rustic wood.",
-        "Generate."
-      ]
-    },
-    {
-      "title": "Beauty and fashion",
-      "description": "Editorial looks.",
-      "steps": [
-        "Pick Beauty and then Magazine editorial, or Fashion and then Editorial studio.",
-        "Generate."
+        "Pick your brand.",
+        "Tick a few styles.",
+        "Set an aspect and generate."
       ]
     }
   ],
   "faqs": [
     {
-      "question": "What categories are available?",
-      "answer": "General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware."
-    },
-    {
-      "question": "How many styles does each category have?",
-      "answer": "Five. General: Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. Beauty: Marble clean, Water splash, Ingredient flat lay, Soft pastel and Magazine editorial.\n\nFashion: Editorial studio, Urban street, Minimalist void, Golden hour and Monochrome. Food & Beverage: Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated and Bright studio. Home & Living: Scandi living, Warm kitchen, Plant-filled, Gallery white and Cozy evening. Tech & Hardware: White studio iso, Dark techy, In-use lifestyle, Minimalist desk and Blueprint."
-    },
-    {
-      "question": "Do I have to choose a style?",
-      "answer": "Yes. 'Generate photoshoot' stays disabled until you click a style."
+      "question": "How many photos does one click make?",
+      "answer": "One for each ticked style, two at a time."
     },
     {
       "question": "Do I need a product image?",
-      "answer": "Yes. Paste its address in 'Product image URL', click 'Upload', or pick an image from the brand's site."
+      "answer": "Yes. There is no text-only mode."
     },
     {
-      "question": "What size is the photo?",
-      "answer": "The style's default shape (1:1, 4:5 or 16:9), or the one you choose in 'Aspect' (1:1, 4:5, 16:9 or 9:16), at 1k, 2k (default) or 4k."
+      "question": "Which styles are there?",
+      "answer": "Thirty, five in each of six categories."
     },
     {
-      "question": "Why is Recent photoshoots empty?",
-      "answer": "It lists the selected brand's photos, or those saved without a brand when 'No brand' is selected."
+      "question": "Where are my earlier photos?",
+      "answer": "Under 'Results', for the selected brand or for photos saved without a brand."
     },
     {
-      "question": "Does the brand change the photo?",
-      "answer": "Yes. The brand's primary colors and imagery style are added to the prompt and its logo is used as a reference when it is a PNG, JPG or WebP address."
+      "question": "Can I download a photo?",
+      "answer": "There is no download button. Click the photo to open it in a new tab and save it from there."
     },
     {
-      "question": "How do I save the photo?",
-      "answer": "Click 'Open' in the result panel; the image opens in a new tab where you can save it."
+      "question": "Which key is used?",
+      "answer": "Your MuAPI key, saved in the app's Settings."
     },
     {
-      "question": "Why did an upgrade window open?",
-      "answer": "Generating needs SmartVideo GO access."
+      "question": "Can I animate a photo?",
+      "answer": "Yes: click 'Animate' under a saved result. Clips are 5 or 10 seconds."
     }
   ],
   "whenToUse": [
@@ -520,10 +487,9 @@
     }
   ],
   "glossary": {
-    "Category": "The type of product shot (six options).",
-    "Style": "One of five looks per category.",
-    "Product image": "The picture of your product the photo is built around.",
-    "Recent photoshoots": "Earlier photos for the selected brand (or with no brand)."
+    "Style": "A preset scene with a default aspect ratio.",
+    "Shot": "One generated product photo.",
+    "Brand": "A Brand DNA profile from Brand Studio."
   },
   "sourceFiles": [
     "app/(brand-studio)/photo-studio/page.tsx",
@@ -536,12 +502,15 @@
     "src/lib/brandStudio/client.ts",
     "src/lib/brandStudio/brandRows.ts",
     "app/api/brand-studio/route.ts",
-    "app/api/brand-studio/store/route.ts"
+    "app/api/brand-studio/store/route.ts",
+    "src/components/brandStudio/PhotoStudio.tsx",
+    "src/components/brandStudio/PhotoStudioActions.tsx",
+    "src/lib/brandStudio/ui.ts"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the Photo Studio page, the Brand Studio layout, the photo presets, pipeline, prompt builder, MuAPI helper, image-reference check, client and store route. Corrected the categories and style names, the required product image, the model (nano-banana-2-edit), the aspect and resolution controls, the button and panel labels and the brand's role in the prompt.",
-    "verifiedAt": "2026-12-08",
+    "evidence": "Re-read PhotoStudio.tsx, PhotoStudioActions.tsx, the two photo-studio pages, the pipeline and MuAPI helper after the Open-Pomelli parity rebuild and rewrote the controls, multi-style generation and results. Not run live.",
+    "verifiedAt": "2027-01-02",
     "verifiedBy": "Code review (LLM-assisted)"
   },
   "notConfirmed": [
@@ -557,131 +526,93 @@
       "feature": "Category buttons",
       "steps": [
         "Open Photo Studio.",
-        "Look at the row of category buttons: General, Beauty, Fashion, Food & Beverage, Home & Living, and Tech & Hardware.",
-        "Click the category that fits your product.",
-        "The style buttons under it change to that category's styles."
+        "Click a category.",
+        "Look through its five styles."
       ],
-      "tip": "Hover over a category button to see a short description of it.",
-      "notConfirmed": [
-        "The knowledge file says E-commerce is preselected, but the code preselects \"General\" (the first category). The steps follow the code."
-      ]
+      "tip": "Shows the styles for that kind of product.",
+      "notConfirmed": []
     },
     {
       "feature": "Style buttons",
       "steps": [
-        "Click a category first.",
-        "Under the category, click one of its five style buttons, such as \"Studio white\".",
-        "Add a product photo: type a \"Product image URL\", click \"Upload\", or pick an image from the brand's site.",
-        "Optionally set \"Aspect\", \"Resolution\" and \"Extra direction (optional)\".",
-        "Click \"Generate photoshoot\"."
+        "Pick a category.",
+        "Click a style card to tick it.",
+        "Tick more if you want several looks."
       ],
-      "tip": "Pick a brand in the brand dropdown (or \"No brand\") first, since the brand's palette and logo guide the scene.",
-      "notConfirmed": [
-        "\"Generate photoshoot\" stays grayed out until a style and a product image are chosen. If no MuAPI key is saved, the page asks you to add one in Settings."
-      ]
+      "tip": "Sets the look of each photo.",
+      "notConfirmed": []
     },
     {
       "feature": "Product photo",
       "steps": [
-        "Open \"Photo Studio\" from the left menu.",
-        "Optional: pick a brand in the drop-down at the top, or keep \"No brand\".",
-        "Under \"Product photo\", either paste a link into the \"Product image URL\" box, or click \"Upload\" and choose a PNG, JPG or WebP file.",
-        "Optional: if the brand has pictures from its site, click one under \"Or pick an image found on the brand's site\".",
-        "Choose a category and a style, then click \"Generate photoshoot\"."
+        "Click 'Upload product', or paste an image address.",
+        "Check the preview."
       ],
-      "tip": "\"Upload\" stays grayed out until a MuAPI key is saved in Settings, and a product image is required before you can generate.",
-      "notConfirmed": [
-        "How site pictures are collected for a brand (not traced).",
-        "The upload size limit (only the file types were checked).",
-        "Where the MuAPI key is entered in Settings (the Settings window was not read)."
-      ]
+      "tip": "The photo is built around your real product.",
+      "notConfirmed": []
     },
     {
       "feature": "Result panel",
       "steps": [
-        "Click \"Generate photoshoot\" and wait until the button stops spinning.",
-        "Find the result under the Generate button, with a heading such as \"Studio white · General\" (style, then category).",
-        "Click \"Open\" to view the full image in a new browser tab.",
-        "To keep the image, save it from that tab using your browser's save option.",
-        "Click \"Animate\" to open the Animate page with this photo already selected."
+        "Generate.",
+        "Watch the cards under 'Results'.",
+        "Click a photo to open it."
       ],
-      "tip": "The result panel has no download button, so save the image from the new tab.",
-      "notConfirmed": [
-        "The Animate page was checked in code only: it reads the photo from the link and selects it, but the page was not run.",
-        "How long the generated image's address stays valid."
-      ]
+      "tip": "Check and keep your photos.",
+      "notConfirmed": []
     },
     {
       "feature": "Aspect ratio and Resolution",
       "steps": [
-        "Pick a category and a style first.",
-        "Open \"Aspect\" and keep \"Preset\" or choose 1:1, 4:5, 16:9 or 9:16.",
-        "Open \"Resolution\" and choose 1k, 2k or 4k.",
-        "Click \"Generate photoshoot\"."
+        "Choose a 'Resolution'.",
+        "Choose an 'Aspect', or leave 'Per style'."
       ],
-      "tip": "Check the small ratio printed on each style button: leave \"Preset\" unless you need a different shape.",
-      "notConfirmed": [
-        "What each resolution costs or how long it takes (the code shows neither)."
-      ]
+      "tip": "Get photos in the shape and size you need.",
+      "notConfirmed": []
     },
     {
       "feature": "Extra direction",
       "steps": [
-        "Pick a category and a style.",
-        "Click in \"Extra direction (optional)\".",
-        "Type a short wish, for example the surface or the light you want.",
-        "Click \"Generate photoshoot\"."
+        "Type your wishes in the direction box.",
+        "Generate."
       ],
-      "tip": "Keep it short and about the scene, not the product: the product comes from your picture.",
-      "notConfirmed": [
-        "How strictly the image model follows the extra text."
-      ]
+      "tip": "Add your own wishes, such as props, colors or mood.",
+      "notConfirmed": []
     },
     {
       "feature": "Brand drop-down",
       "steps": [
         "Open the drop-down at the top right.",
-        "Choose a brand, or stay on \"No brand\".",
-        "Look for the line \"Brand palette and logo of ... guide the scene.\" under the controls.",
-        "Generate your photo; it is saved under that brand."
+        "Pick a brand or 'No brand'."
       ],
-      "tip": "Switch brands to compare each brand's history: the list under the result changes with the brand.",
+      "tip": "Make product photos match a brand and keep each brand's photos together.",
       "notConfirmed": []
     },
     {
       "feature": "Pick an image from the brand's site",
       "steps": [
-        "Choose a brand in the top-right drop-down.",
-        "Look under \"Product image URL\" for the row of thumbnails.",
-        "Click the picture that shows your product; it gets a highlighted border.",
-        "Choose a style and click \"Generate photoshoot\"."
+        "Pick your brand.",
+        "Click a thumbnail."
       ],
-      "tip": "If the row is missing, the brand has no usable site pictures: paste an address or click \"Upload\" instead.",
+      "tip": "Use a product picture already on your website.",
       "notConfirmed": []
     },
     {
       "feature": "Generate photoshoot button",
       "steps": [
-        "Choose a category and a style.",
-        "Add the product picture by address, \"Upload\" or a site thumbnail.",
-        "Set Aspect, Resolution and any extra direction.",
-        "Click \"Generate photoshoot\" and wait for the spinner to stop.",
-        "Check the result panel and \"Recent photoshoots\"."
+        "Add a product image.",
+        "Tick styles.",
+        "Click 'Generate N shots'."
       ],
-      "tip": "If the button is gray, check the three needs in order: style, product picture, then the key message above it.",
-      "notConfirmed": [
-        "How long a photo takes to be made."
-      ]
+      "tip": "Start the photos once everything is set.",
+      "notConfirmed": []
     },
     {
       "feature": "Brand Studio menu around Photo Studio",
       "steps": [
-        "Look at the left menu (or the row at the top on a phone).",
-        "Under \"Tools\", click \"Photo Studio\" for the plain page.",
-        "Click a brand, then its \"Photo Studio\" link, to open it with that brand chosen.",
-        "Click \"SmartVideo GO\" at the top right to leave."
+        "Use the left menu to move between screens."
       ],
-      "tip": "Open Photo Studio from a brand's menu rather than from Tools, so the brand is already chosen.",
+      "tip": "Move between Photo Studio, your brands and the other screens.",
       "notConfirmed": []
     }
   ],
@@ -689,11 +620,9 @@
     {
       "feature": "Brand-guided scenes",
       "steps": [
-        "Pick a brand in the drop-down at the top of Photo Studio, or keep “No brand”.",
-        "Click “Upload” and choose your product photo.",
-        "Choose a category and a style.",
-        "Click “Generate photoshoot”.",
-        "Check the result. The brand colors and imagery style shape the backdrop and props, not the product itself."
+        "Pick a brand.",
+        "Add a product image and tick a style.",
+        "Generate."
       ],
       "tip": "Brand colors and imagery style are used only when a brand is selected.",
       "notConfirmed": []
@@ -701,43 +630,35 @@
     {
       "feature": "Recent photoshoots",
       "steps": [
-        "Open Photo Studio.",
-        "Choose the brand in the drop-down, or “No brand”. The list follows this choice.",
-        "Scroll to “Recent photoshoots”.",
-        "Find the photo by its style and category."
+        "Pick a brand or 'No brand'.",
+        "Scroll to 'Results'."
       ],
-      "tip": "The list shows the newest saved photos first, at most 200.",
+      "tip": "Finding a previous photo.",
       "notConfirmed": []
     },
     {
       "feature": "Animate",
       "steps": [
-        "Under a photo in “Recent photoshoots”, click “Animate”, or click “Animate” under a new result.",
-        "On the Animate page, check which photo is selected.",
-        "Choose a duration from 3 to 12 seconds and a resolution of 480p, 720p or 1080p.",
-        "Click “Animate”."
+        "Click 'Animate' under a result.",
+        "Click 'Animate' on the next page."
       ],
       "tip": "The Animate button stays disabled until you add your MuAPI key in Settings.",
-      "notConfirmed": [
-        "The Animate page is not traced here, so it is not confirmed that the photo is selected automatically; the link does pass the photo ID."
-      ]
+      "notConfirmed": []
     },
     {
       "feature": "Personalize",
       "steps": [
-        "Make a photoshoot, or open Photo Studio when it already has a photo in its history.",
-        "Click “Personalize” next to the brand drop-down.",
-        "Continue in the personalization window that opens."
+        "Generate a photo.",
+        "Click 'Personalize'."
       ],
-      "tip": "The button appears only when there is a photo to send.",
+      "tip": "Personalizing a product photo.",
       "notConfirmed": []
     },
     {
       "feature": "Brand shortcut",
       "steps": [
-        "Open the brand page, or open the Brand Studio menu.",
-        "Click “Photo Studio” under the brand.",
-        "Photo Studio opens with that brand already selected."
+        "Open Brand Studio.",
+        "Click 'Photo Studio' under a brand."
       ],
       "tip": "The brand page also has a “Photo Studio” button in its header.",
       "notConfirmed": []

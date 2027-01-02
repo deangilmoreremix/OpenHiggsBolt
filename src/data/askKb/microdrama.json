@@ -135,10 +135,11 @@
     },
     {
       "feature": "Cost estimate before each paid step",
-      "explanation": "Cost estimate before each paid step",
-      "whyToUse": "Part of the drama workflow.",
+      "explanation": "In a step by step project, the first click on a paid step only shows the estimated cost; nothing is charged until you confirm.",
+      "whyToUse": "See what a step will cost before spending MuAPI credit.",
       "inputRequired": "An idea or script.",
-      "restrictions": "An estimate only; one-click dramas show none."
+      "restrictions": "An estimate only, and it can be unknown for some items; one-click dramas show none.",
+      "details": "In a step by step project, paid actions ask for a price first. The first click shows an estimate such as 'About $X for N items', or says the cost is unknown. Nothing is charged until you click 'Confirm', and 'Cancel' closes it without running anything.\n\nUse it to check what a step will cost on your MuAPI key before you run it. It is only an estimate. The one-click path starts the whole drama without showing one."
     },
     {
       "feature": "Export one MP4 with an SRT subtitle file",

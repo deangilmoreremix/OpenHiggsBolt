@@ -5,6 +5,9 @@ import MediaDownloader from '../src/apps/smartdownloader/MediaDownloader.jsx'
 import SmartDownloader from '../src/apps/smartdownloader/SmartDownloader.jsx'
 import { MediaDownloadError, mediaDownload, parseTimestamp, formatDuration, formatBytes, watchJob, describeError } from '../src/apps/smartdownloader/mediaDownloadClient.js'
 
+// What a finished download can do (viewer, Personalize, video page) is covered by SmartDownloaderActions.test.tsx; it needs app providers.
+vi.mock('../src/apps/smartdownloader/useDownloadActions.jsx', () => ({ useDownloadActions: () => ({ run: vi.fn(), view: null }) }))
+
 const info = { title: 'Big Buck Bunny', platform: 'Vimeo', channel: 'Blender', duration: 600, heights: [720, 360], thumbnail: 'https://img.test/t.jpg', exceeds_limits: false, is_playlist: false }
 const running = { id: 'job-r', status: 'downloading', stage: 'downloading', percent: 10, speed: '2MiB/s', eta: '00:10', kind: 'video', title: 'Busy', source_platform: 'Vimeo', options: {} }
 

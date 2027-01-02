@@ -76,6 +76,13 @@ const MODAL_SHAPE_RE =
  */
 const STANDALONE_DEMO_OVERLAY_RE = /^src[\\/]shared[\\/]personalization[\\/](rail|practice)[\\/]/;
 const STANDALONE_DEMO_OVERLAY_Z = 2147483000;
+/**
+ * The 2D scene-transition shade is not a modal: it darkens one scene inside the video preview (a transformed parent, so its own
+ * stacking context) and must sit above every overlay in that scene (see sceneTransitionShade.test.tsx). Only this file, value
+ * and a click-through shade are allowed.
+ */
+const SCENE_SHADE_RE = /^src[\\/]shared[\\/]personalization[\\/]preview[\\/]SceneTransition\.tsx$/;
+const SCENE_SHADE_Z = 1000000;
 
 /** Toasts are intentionally topmost. */
 const TOAST_RE = /toast/i;
@@ -153,6 +160,7 @@ export function findLayeringOffenders(files) {
       if (value === 300 && UPGRADE_GATE_RE.test(file.path)) return;
       // The landing-page demo overlays, at their exact value.
       if (value === STANDALONE_DEMO_OVERLAY_Z && STANDALONE_DEMO_OVERLAY_RE.test(file.path)) return;
+      if (value === SCENE_SHADE_Z && SCENE_SHADE_RE.test(file.path) && /pointerEvents:\s*['"]none['"]/.test(line)) return;
 
       offenders.push({ file: file.path, line: idx + 1, value, text: line.trim() });
     });
@@ -226,6 +234,15 @@ describe('z-index ceiling — no modal may layer at or above z-[250] except the 
     expect(findLayeringOffenders([{ path: 'src/shared/personalization/practice/practiceMount.jsx', text: src(2147483000) }])).toEqual([]);
     expect(findLayeringOffenders([{ path: 'src/shared/personalization/rail/personalizeRail.js', text: src(2147483001) }])).toHaveLength(1);
     expect(findLayeringOffenders([{ path: 'src/apps/example/SomeModal.tsx', text: src(2147483000) }])).toHaveLength(1);
+  });
+
+  it('allows the scene-transition shade only as a click-through layer at its exact value and file', () => {
+    const path = 'src/shared/personalization/preview/SceneTransition.tsx';
+    const shade = (z, extra = "pointerEvents: 'none', ") => `<div style={{ position: 'absolute', inset: 0, ${extra}zIndex: ${z} }} />`;
+    expect(findLayeringOffenders([{ path, text: shade(1000000) }])).toEqual([]);
+    expect(findLayeringOffenders([{ path, text: shade(1000001) }])).toHaveLength(1);
+    expect(findLayeringOffenders([{ path, text: shade(1000000, '') }])).toHaveLength(1);
+    expect(findLayeringOffenders([{ path: 'src/shared/Other.tsx', text: shade(1000000) }])).toHaveLength(1);
   });
 
   it('detects a synthetic Tailwind modal at z-[300] that is not the upgrade gate', () => {
