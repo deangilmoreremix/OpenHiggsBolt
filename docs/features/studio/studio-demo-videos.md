@@ -48,6 +48,7 @@ Not user-facing. Run it locally; the videos are marketing assets.
 5. The combined tour: `node scripts/build-tour.mjs`, render the `tour` composition, `node scripts/publish-demos.mjs --tour`; web versions of the walkthroughs: `node scripts/publish-demos.mjs [id ...]`.
 
 ## AI Micro Drama, SmartChat and SmartReports demos (their own capture)
+The AI Micro Drama demo was replaced on 2027-01-02 by a recording of SmartDrama on production; do not re-render or publish the older `microdrama` capture over it.
 `e2e/marketing-demos/studios/smart-captures.cjs` records these three into `video/studio-demos/public/studios/<id>/`; `render-all.mjs <id> --force` (without it an existing render is skipped) and `publish-demos.mjs <id>` then work as usual. AI Micro Drama is the real studio with `/api/microdrama` mocked and a sample video. SmartChat is `apps/openchatcut` run locally, its model replaced by the scripted `smart-fake-model.cjs` (the tab itself still says it is not available until the editor is hosted). SmartReports is `apps/smartreports` with the branding patch and theme, holding one made-up audit (`smart-seed-report.cjs`). Narration is Kokoro `am_michael`. If a render fails with "disk space is low" near the end, render in `--frames` chunks and join them.
 
 ## SmartAgentSDR demo (its own capture)

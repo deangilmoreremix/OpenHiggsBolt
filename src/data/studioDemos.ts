@@ -94,9 +94,9 @@ const DRAFTS: readonly Draft[] = [
 
   {
     id: 'microdrama', name: 'AI Micro Drama', category: 'Create', href: '/studio/microdrama',
-    tagline: 'One story idea, one short drama',
-    summary: 'Type a story idea, or paste a scene script, and it writes the script, plans the shots, generates frames and clips and joins them into one short drama. It runs on your own MuAPI key and uses paid credits.',
-    steps: ['Type your story idea', 'Pick a visual style and video shape', 'Generate, then play and download the drama'],
+    tagline: 'From one idea to a film or series',
+    summary: 'SmartDrama turns an idea or script into a film or series: script, characters and scenes, storyboard, video, voices and preview, or work freely on a canvas. It runs on your own MuAPI key and uses paid credits.',
+    steps: ['Start a film or series and pick a style', 'Write or import your script', 'Work through assets, storyboard and video'],
   },
 
   // ── Edit & transform ───────────────────────────────────────────────────────
