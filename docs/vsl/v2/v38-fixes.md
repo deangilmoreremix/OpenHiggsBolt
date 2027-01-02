@@ -50,3 +50,12 @@ Not touched; it has no editable source in this session. Its reviewer found 27 it
 - Silences of 1.5 s or more: 0. Length 986.4 s, 43.0 MB. Black frames: one, the dark "Page saved" dialog at 13:46 (0.2 s, it has readable content on it); none elsewhere.
 - Fifth rebuild (production Layers and AI Clipping): audio byte-identical to the earlier v3.8, true peak -1.0 dBFS, loudness -17.3 LUFS, a 0.2 s black page-transition at 9:33 was found and cut. Frames checked at every changed window; the balance fix was also re-scanned over the full file. Third rebuild: untouched windows measure 50 to 58 dB PSNR against the previous v3.8, the audio stream is byte-identical, silences of 1.5 s or more: 0, black frames: 0, true peak -1.0 dBFS.
 - Not done: a fresh full watch of v3.8 by the reviewers, listening at the cut joins, testing the chapter chips in a browser.
+
+## Video Outreach and SmartWarmupAI on production (checked, not re-recorded)
+
+Checked on go.smartvid.app as the QA account, free steps only, nothing generated and no MuAPI spend.
+
+- **SmartWarmupAI:** production opens a built-in demo workspace ("Sunrise Labs", sandbox user, `.test` mailboxes). That is how the app itself starts for an account with no mailbox connected, so the scene already shows the real production screen. Showing anything else means connecting a real mailbox, which sends email and needs the owner's OK. The narration ("a full cold email workspace") is accurate; the on-screen data is the app's own demo data.
+- **Video Outreach:** production starts empty (0 campaigns, 0 contacts). The real free flow works: Create Dynamic Video, Multiple variables, "Test with our sample video", then the AI intro step with script, merge-tag buttons (First name, Company, Job title, Last name), voice choice and a preview using fallbacks. The Page step needs a landing page chosen from the picker and saved (this saves a draft page to the account), and the Continue button to the Prospects step stayed disabled afterwards, even with a booking link filled in. Getting to the list import probably needs the page published, which would create a public link. Not done without the owner's OK.
+- **Cleanup:** the three draft pages these runs saved ("Spring launch", unpublished) were deleted from the QA account. Nothing else was saved. The saved sign-in was deleted.
+- **Script:** the helper used for these checks is in the scratchpad only; it follows the same routing approach as `prod_bridge.js`.
