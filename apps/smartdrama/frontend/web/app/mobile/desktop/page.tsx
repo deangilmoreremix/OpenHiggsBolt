@@ -7,7 +7,7 @@ import { message } from 'antd'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import logoMod from '~/assets/img/home/logo-new.svg'
-import picMod from '~/assets/img/icon/pic.svg'
+import picMod from '~/assets/img/home/movie.png'
 import { assetUrl } from '~/utils/assetUrl'
 import styles from '../mobile-page.module.css'
 
@@ -44,7 +44,7 @@ export default function MobileDesktopPage() {
       <div className={styles.panel}>
         <img src={logoUrl} alt="SmartDrama" className={styles.logo} />
         <div className={styles.hero}>
-          <img src={picUrl} alt="Redefining short drama creation with AI" className={styles.heroImage} />
+          <img src={picUrl} alt="" className={styles.heroImage} />
         </div>
         <div className={styles.tip}>
           <p className={styles.tipTitle}>Please open this page on a computer</p>
