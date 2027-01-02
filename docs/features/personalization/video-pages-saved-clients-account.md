@@ -16,6 +16,8 @@ code:
 ## What it does
 A business you approve and save from Video Pages is also kept in your own account (the existing saved-businesses store), so another device offers it with no new website read, and the Personalization Modal's saved-client picker lists it. Only what you approved is shared, only with your own account. A profile made on one device before you were known is labelled "saved on this device" until you press Claim; uploading it does not claim it. Without the account everything stays on this device.
 
+Video Outreach does the same pull once when it opens, so a prospect whose website matches a saved business shows its shared profile in Personalize on a new device without opening Video Pages first (checked live on go.smartvid.app before the change: the profile only appeared after Video Pages had been opened once).
+
 ## Where in the app
 Video Pages Business profile and the page picker's "Use saved profile" offer; Personalization Modal client picker.
 
