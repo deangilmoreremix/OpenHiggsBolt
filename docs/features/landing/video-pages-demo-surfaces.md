@@ -18,7 +18,7 @@ code:
 Shows the new Video Pages features on both public demo surfaces, only what exists in the code.
 
 - **Studio demo `/demos/video-pages`** (built from the Video Pages guide): steps, four example workflows, tips and FAQs for website-to-page with approved profile review, the featured item and video picker, automatic branding, personal links and bulk personalized pages (retry, cancel, resume), lead form after-submit rules, booking versus purchase clicks, analytics headline numbers, the share card and QR, and save conflict handling. Four screenshots come from the browser tests on stand-in data and say so in their captions.
-- **Free demo `/demo`**: a "From a found brand to a Video Page" section explains approval, branding and personalization and links to the Video Pages studio. It calls no paid service and generates nothing.
+- **Free demo `/demo`**: a "From a found brand to a Video Page" section explains approval, branding and personalization and ends with a link that says "Open the studio and press Video page". Video Pages has no page of its own: it opens as a window from the **Video page** button in the studio, so the link goes to the studio (`/studio/image`) and the button there opens it. It calls no paid service and generates nothing.
 
 ## Where in the app
 Public pages `/demos/video-pages/` and `/demo`.
