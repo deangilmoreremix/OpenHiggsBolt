@@ -94,3 +94,18 @@
 | 72 | t38b: weary man leaning back at night; quoted $0.18; not used (looks up, not tired enough, nearly the same as the next shot) | seedance-lite-t2v | $0.18 |
 
 - v3.8 round total: $0.72 (balance $15.89 before). Two of four clips used. Kokoro narration and the ffmpeg edits cost nothing.
+
+## v3.8 production re-record round (Layers Studio and AI Clipping on go.smartvid.app)
+
+| # | What | Model | Billed |
+|---|---|---|---|
+| 73 | KOAIO PARIS perfume poster (1:1) used as the Layers source; quoted $0.03 | nano-banana | $0.03 |
+| 74 to 78 | Layers Studio on production, five runs of the same poster (two were script retakes, the fifth is the one used); quoted $0.045 each | bytedance-seedream-5.0-pro-layer | $0.225 |
+| 79 | AI Clipping, first take with a 90 s excerpt of the VSL as source; quoted $0.25; not used (the excerpt contained the law firm's screens and the clips were cropped text cards) | ai-clipping | $0.25 |
+| 80 | AI Clipping, 73 s b-roll source, normal mode, first take; quoted $0.20; not used (unpaced) | ai-clipping | $0.20 |
+| 81 | AI Clipping, same source, Coordinates Only, first take; quoted $0.20; not used (no highlight clicked) | ai-clipping | $0.20 |
+| 82 | AI Clipping, same source, normal mode, paced retake; quoted $0.20; used | ai-clipping | $0.20 |
+| 83 | AI Clipping, same source, Coordinates Only, paced retake; quoted $0.20; used | ai-clipping | $0.20 |
+
+- This round: $1.305 (balance $15.165 to $13.860), which matches rows 73 to 83. Every run was quoted with `estimate-cost` first and capped in the recorder (0.30 to 0.60 per call).
+- The generations the production site saved to the QA account's history (48 rows) were deleted afterwards.
