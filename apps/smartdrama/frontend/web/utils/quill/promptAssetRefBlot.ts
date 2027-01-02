@@ -42,7 +42,8 @@ function renderNode(node: HTMLElement, v: PromptAssetRefValue) {
 
   const label = document.createElement('span')
   label.className = 'scp-prompt-asset-ref__label'
-  label.textContent = v.label || `@${v.name}`
+  // Shown in English; data-name and data-label keep the reference token as it is.
+  label.textContent = (v.label || `@${v.name}`).replace('分镜宫格图', 'Storyboard grid').replace('分镜图', 'Storyboard image')
   node.appendChild(label)
 }
 

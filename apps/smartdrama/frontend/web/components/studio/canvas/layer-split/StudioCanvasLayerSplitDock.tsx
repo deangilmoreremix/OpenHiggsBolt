@@ -60,7 +60,7 @@ export function StudioCanvasLayerSplitDock({ node }: { node: StudioCanvasNode })
   const selectionInstruction = regions.map((region, index) => {
     const { x, y, w, h } = region.rect
     return `Selection ${index + 1}: top-left (${Math.round(x * 100)}%,${Math.round(y * 100)}%), size (${Math.round(w * 100)}%,${Math.round(h * 100)}%)`
-  }).join('；')
+  }).join('; ')
   const requestPrompt = selectionInstruction ? `${prompt.trim()}. Focus on separating the boxed objects: ${selectionInstruction}` : prompt.trim()
 
   useEffect(() => {

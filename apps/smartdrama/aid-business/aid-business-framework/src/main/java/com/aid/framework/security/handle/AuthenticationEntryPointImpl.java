@@ -1,5 +1,6 @@
 package com.aid.framework.security.handle;
 
+import com.aid.framework.web.i18n.EnglishText;
 import com.alibaba.fastjson2.JSON;
 import com.aid.common.constant.HttpStatus;
 import com.aid.common.core.domain.AjaxResult;
@@ -36,6 +37,6 @@ public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint, S
         log.error("请求访问：{}，认证失败，无法访问系统资源，错误信息：{}", request.getRequestURI(), e.getMessage());
         // 返回前端美化信息
         String msg = "请重新登录";
-        ServletUtils.renderString(response, JSON.toJSONString(AjaxResult.error(code, msg)));
+        ServletUtils.renderString(response, JSON.toJSONString(AjaxResult.error(code, EnglishText.translate(msg))));
     }
 }

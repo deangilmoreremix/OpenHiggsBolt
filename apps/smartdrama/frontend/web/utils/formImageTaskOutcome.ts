@@ -54,7 +54,7 @@ export function uniqueFailMessages(messages: Array<string | null | undefined>): 
 /** 去重后用分隔符拼接失败文案 */
 export function uniqueJoinFailMessages(
   messages: Array<string | null | undefined>,
-  separator = '；'
+  separator = '; '
 ): string {
   return uniqueFailMessages(messages).join(separator)
 }

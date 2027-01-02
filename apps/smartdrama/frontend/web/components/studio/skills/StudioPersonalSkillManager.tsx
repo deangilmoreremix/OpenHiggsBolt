@@ -757,7 +757,7 @@ function PersonalSkillWorkspace({
                   {[...(validation.errors || []), ...(validation.warnings || [])].map(
                     (issue, i) => (
                       <p key={i}>
-                        {issue.field}：{issue.message}
+                        {issue.field}: {issue.message}
                       </p>
                     )
                   )}

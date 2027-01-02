@@ -15,9 +15,13 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.aid.common.annotation.DisplayText;
 import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.BeanProperty;
+import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.ser.ContextualSerializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.StdScalarSerializer;
 
@@ -34,7 +38,9 @@ public final class EnglishText
             "stageName", "stageLabel", "stepTitle", "label", "categoryLabel", "typeName", "typeLabel", "modeName",
             "displayName", "desc", "description", "tip", "tips", "hint", "warning", "warnings", "reason",
             "safeSummary", "userMessage", "title", "columnLabel", "unit", "unitLabel", "billingModeName",
-            "actionName", "actionLabel", "skuName");
+            "actionName", "actionLabel", "skuName", "automaticTextFailure", "safeMessage", "planningUnavailableReason",
+            "executionUnavailableReason", "engineUnavailableReason", "renewBlockReason", "executionSummary",
+            "recommendedDurationDescription");
 
     /**
      * Outside the response message, a {} entry needs this much fixed text before it applies: a short one
@@ -63,7 +69,7 @@ public final class EnglishText
                 }
                 String source = line.substring(0, tab);
                 String target = line.substring(tab + 1);
-                if (source.contains("{}"))
+                if (source.contains("{}") || source.contains("{#}"))
                 {
                     templates.add(new String[] {source, target});
                 }
@@ -77,28 +83,31 @@ public final class EnglishText
         {
             throw new UncheckedIOException(e);
         }
-        templates.sort(Comparator.comparingInt((String[] entry) -> entry[0].replace("{}", "").length()).reversed());
+        templates.sort(Comparator.comparingInt((String[] entry) -> entry[0].replace("{}", "").replace("{#}", "").length()).reversed());
         for (String[] entry : templates)
         {
             StringBuilder regex = new StringBuilder();
-            String[] parts = entry[0].split("\\{\\}", -1);
+            // {#} stands for numbers only, so such an entry is safe in any field however short it is.
+            boolean numeric = entry[0].contains("{#}");
+            String source = entry[0].replace("{#}", "{}");
+            String[] parts = source.split("\\{\\}", -1);
             for (int i = 0; i < parts.length; i++)
             {
                 if (i > 0)
                 {
-                    regex.append("(.*?)");
+                    regex.append(numeric ? "([\\d.]+)" : "(.*?)");
                 }
                 if (!parts[i].isEmpty())
                 {
                     regex.append(Pattern.quote(parts[i]));
                 }
             }
-            TEMPLATES.add(new Template(Pattern.compile(regex.toString(), Pattern.DOTALL), entry[1],
-                    entry[0].replace("{}", "").length()));
+            TEMPLATES.add(new Template(Pattern.compile(regex.toString(), Pattern.DOTALL),
+                    entry[1].replace("{#}", "{}"), source.replace("{}", "").length(), numeric));
         }
     }
 
-    private record Template(Pattern pattern, String english, int fixed)
+    private record Template(Pattern pattern, String english, int fixed, boolean numeric)
     {
     }
 
@@ -125,9 +134,9 @@ public final class EnglishText
         }
         for (Template template : TEMPLATES)
         {
-            if (template.fixed() < minFixed)
+            if (template.fixed() < minFixed && !template.numeric())
             {
-                break;
+                continue;
             }
             Matcher matcher = template.pattern().matcher(message);
             if (matcher.matches())
@@ -145,6 +154,12 @@ public final class EnglishText
         return message;
     }
 
+    /** A stored or generated title with no Chinese in it takes an ASCII colon. */
+    public static String englishColon(String title)
+    {
+        return title == null || hasChinese(title) ? title : title.replaceAll("：\\s*", ": ");
+    }
+
     public static boolean hasChinese(String text)
     {
         return HAN.matcher(text).find();
@@ -159,10 +174,27 @@ public final class EnglishText
     }
 
     private static final class DisplayStringSerializer extends StdScalarSerializer<String>
+            implements ContextualSerializer
     {
+        /** Set for a property marked with {@link DisplayText}, whatever its name. */
+        private final boolean marked;
+
         private DisplayStringSerializer()
         {
+            this(false);
+        }
+
+        private DisplayStringSerializer(boolean marked)
+        {
             super(String.class, false);
+            this.marked = marked;
+        }
+
+        @Override
+        public JsonSerializer<?> createContextual(SerializerProvider provider, BeanProperty property)
+        {
+            boolean display = property != null && property.getAnnotation(DisplayText.class) != null;
+            return display == marked ? this : new DisplayStringSerializer(display);
         }
 
         @Override
@@ -174,7 +206,8 @@ public final class EnglishText
             {
                 field = gen.getOutputContext().getParent().getCurrentName();
             }
-            gen.writeString(field != null && DISPLAY_FIELDS.contains(field) ? translate(value, "msg".equals(field) ? 0 : FIELD_TEMPLATE_MIN) : value);
+            String text = marked || field != null && DISPLAY_FIELDS.contains(field) ? translate(value, "msg".equals(field) ? 0 : FIELD_TEMPLATE_MIN) : value;
+            gen.writeString(field != null && (field.equals("title") || field.endsWith("Title")) ? englishColon(text) : text);
         }
     }
 }

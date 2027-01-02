@@ -655,7 +655,7 @@ function CameraCapturesPanel({
       ) : null}
       <section className="director-control-section director-control-section--flat">
         <div className="director-section-title">
-          <strong>Camera captures ({captures.length}）</strong>
+          <strong>Camera captures ({captures.length})</strong>
           {captures.length > 0 ? <Button size="small" type="text" danger onClick={() => onChange(touchScene({ ...scene, captures: [] }))}>Clear all</Button> : null}
         </div>
         {captures.length > 0 ? (

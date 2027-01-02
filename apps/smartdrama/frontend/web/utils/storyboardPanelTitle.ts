@@ -27,20 +27,20 @@ export function extractStoryboardTitleSuffix(title?: string | null): string {
 export function formatStoryboardScriptTitle(index: number, suffix?: string | null): string {
   const num = storyboardIndexLabel(index)
   const s = (suffix ?? '').trim()
-  return s ? `${SCRIPT_PREFIX}${num}：${s}` : `${SCRIPT_PREFIX}${num}`
+  return s ? `${SCRIPT_PREFIX}${num}: ${s}` : `${SCRIPT_PREFIX}${num}`
 }
 
 export function formatStoryboardVideoTitle(index: number, suffix?: string | null): string {
   const num = storyboardIndexLabel(index)
   const s = (suffix ?? '').trim()
-  return s ? `${VIDEO_PREFIX}${num}：${s}` : `${VIDEO_PREFIX}${num}`
+  return s ? `${VIDEO_PREFIX}${num}: ${s}` : `${VIDEO_PREFIX}${num}`
 }
 
 export function formatStoryboardDubbingTitle(index: number, suffix?: string | null): string {
   const num = storyboardIndexLabel(index)
   const n = index + 1
   const s = (suffix ?? '').trim() || `Shots ${n}-${n}`
-  return `${DUBBING_PREFIX}${num}：${s}`
+  return `${DUBBING_PREFIX}${num}: ${s}`
 }
 
 /** 列表展示用标题（优先 panel.title，否则按类型与下标生成） */

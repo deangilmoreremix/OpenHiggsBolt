@@ -105,7 +105,7 @@ function CanvasAgentSelect({
       ariaLabel={ariaLabel}
       getPopupContainer={getStudioComposerPopupContainer}
       trigger={iconOnly ? (
-        <StudioCanvasTooltip title={title || `${ariaLabel}：${label}`} placement="top">
+        <StudioCanvasTooltip title={title || `${ariaLabel}: ${label}`} placement="top">
           <StudioComposerChip
             className="canvas-agent-tool-select is-icon-only"
             icon={icon}
@@ -496,7 +496,7 @@ export function StudioCanvasConversationPanel({
     <div className="canvas-agent-turn__reply"><small>Canvas assistant</small><p>{turn.replyText || (turn.status.startsWith('CHAT_') ? turn.chatTaskStatus === 'QUEUED' ? 'Chat task queued…' : 'Understanding the goal…' : turn.errorMessage || '')}</p></div>
     {turn.status === 'PLAN_READY' || turn.status === 'AWAITING_STEP' || turn.status.startsWith('ACTION_') || turn.status === 'PAUSED_RESULT' || turn.status === 'DONE' ? <section className="canvas-agent-plan">
       <strong>Creative plan · version {turn.planVersion}  </strong>
-      {turn.references?.length ? <div className="canvas-agent-plan__meta">Source node: {turn.references.map((ref) => ref.objectId).join('、')}</div> : <div className="canvas-agent-plan__meta">Source: this text description</div>}
+      {turn.references?.length ? <div className="canvas-agent-plan__meta">Source node: {turn.references.map((ref) => ref.objectId).join(', ')}</div> : <div className="canvas-agent-plan__meta">Source: this text description</div>}
       <label>Task input<textarea value={turn.id === latest?.id ? planPrompt : turn.planPrompt || ''} disabled={turn.status !== 'PLAN_READY' || busy} onChange={(event) => setPlanDraft({ key: planKey, prompt: event.target.value, model: planModel })} /></label>
       <div>Model <StudioCanvasDropdownPopover ariaLabel="Plan model" modelKind="image" activeKey={turn.id === latest?.id ? planModel : turn.planModel || ''}
         items={turn.status !== 'PLAN_READY' || busy ? [] : models.map((model) => ({ key: model.modelCode, label: model.modelName }))}

@@ -1,5 +1,6 @@
 package com.aid.notify.wechat.vo;
 
+import com.aid.common.annotation.DisplayText;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ public class WechatNotifyPublicVO
 
     /** 用户可见说明 */
     @Builder.Default
+    @DisplayText
     private List<String> rules = new ArrayList<>();
 
     /** 当前登录用户个人推送开关；未登录时不返回。 */

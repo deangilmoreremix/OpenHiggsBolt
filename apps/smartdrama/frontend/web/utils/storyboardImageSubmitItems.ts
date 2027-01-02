@@ -15,5 +15,5 @@ export function formatStoryboardImageSubmitRejections(
       return reason ? `Shot ${sid}: ${reason}` : `Shot ${sid} not accepted`
     })
     .filter(Boolean)
-  return reasons.length ? reasons.join('；') : null
+  return reasons.length ? reasons.join('; ') : null
 }

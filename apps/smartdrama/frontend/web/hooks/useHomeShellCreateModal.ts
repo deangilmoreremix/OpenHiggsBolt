@@ -21,6 +21,8 @@ interface HomeShellCreateModalState {
   /** 首页「制作大片 / 制作连续剧」入口：隐藏作品类型，仅按入口默认电影或剧集 */
   hideProjectType: boolean
   postCreateDestination: 'steps' | 'choose'
+  /** An example's script, saved into the project once it is created */
+  templateInput?: HomeScreenplayInput
   creationTitleDraft: string
   creationProjectTypeDraft: 'movie' | 'series'
   creationGlobalSettingDraft: GlobalSettingData
@@ -112,6 +114,7 @@ function openCreateModal(options?: {
   const next: Partial<HomeShellCreateModalState> = {
     creationTitleDraft: 'Untitled work',
     hideProjectType: Boolean(options?.hideProjectType),
+    templateInput: undefined,
     postCreateDestination: options?.postCreateDestination ?? 'steps',
     creationGlobalSettingDraft: {
       ...base,
@@ -133,6 +136,19 @@ function openCreateModal(options?: {
   }
   next.showCreateFirstStepModal = true
   useHomeShellCreateModalStore.setState(next)
+}
+
+/** The same first-step window, prefilled from an example: a 9:16 film, or a series split into episodes. The script is saved as it is, nothing generated. */
+function openTemplateModal(template: { title: string; script: string; description: string; kind?: 'series-script' }) {
+  const series = template.kind === 'series-script'
+  openCreateModal({ worksTab: series ? 'series' : 'film', hideProjectType: true })
+  const draft = useHomeShellCreateModalStore.getState().creationGlobalSettingDraft
+  useHomeShellCreateModalStore.setState({
+    creationTitleDraft: template.title,
+    creationProjectTypeDraft: series ? 'series' : 'movie',
+    creationGlobalSettingDraft: { ...draft, aspectRatio: '9:16', description: template.description },
+    templateInput: { kind: template.kind ?? 'single-script', text: template.script }
+  })
 }
 
 async function runCreateConfirm(
@@ -267,12 +283,14 @@ export function useHomeShellCreateModal() {
     patchGlobalSettingDraftStyle,
     updateGlobalSettingDraftField,
     openCreateModal,
-    handleCreateConfirm: () => runCreateConfirm(router),
+    openTemplateModal,
+    handleCreateConfirm: () => runCreateConfirm(router, { input: state.templateInput }),
     createFromComposer: (payload: {
       input: HomeScreenplayInput
       globalSetting: GlobalSettingData
     }) => {
       if (useHomeShellCreateModalStore.getState().createConfirmLoading) return
+      useHomeShellCreateModalStore.setState({ templateInput: undefined })
       applyComposerDraft(payload)
       return runCreateConfirm(router, { input: payload.input })
     }

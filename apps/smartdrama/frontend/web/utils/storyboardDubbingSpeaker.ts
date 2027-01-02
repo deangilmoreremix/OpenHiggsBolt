@@ -4,7 +4,7 @@ export function formatStoryboardSpeakerRoles(roles: string[] | null | undefined)
   const list = (Array.isArray(roles) ? roles : [])
     .map((r) => String(r ?? '').trim())
     .filter(Boolean)
-  return list.length ? list.join('、') : 'None yet'
+  return list.length ? list.join(', ') : 'None yet'
 }
 
 /** 批量配音弹窗：优先取已绑定音色的角色段（与素材准备绑定口径一致） */

@@ -1,5 +1,6 @@
 package com.aid.prompt.vo;
 
+import com.aid.common.annotation.DisplayText;
 import com.aid.common.aid.oss.annotation.MediaUrl;
 import lombok.Builder;
 import lombok.Data;
@@ -20,6 +21,7 @@ public class OfficialPromptItemVO {
     private String categoryCode;
 
     /** 分类中文名称 */
+    @DisplayText
     private String categoryName;
 
     /** 词条名称（对应 prompt_name） */

@@ -185,7 +185,7 @@ export function StudioNodeImageEmotionDock({
           ariaLabel={'Emotion model'} modelKind="image" activeKey={model?.modelCode || ''}
           items={canvasSelection.models.map((item) => ({ key: item.modelCode, label: item.modelName }))}
           onSelect={setCanvasModelCode}
-          trigger={<StudioComposerChip label={model?.modelName || '\u9009\u62e9\u6a21\u578b'} active={modelOpen} />} />}
+          trigger={<StudioComposerChip label={model?.modelName || 'Choose model'} active={modelOpen} />} />}
         <StudioCanvasDropdownPopover open={qualityOpen} onOpenChange={setQualityOpen} placement="top"
           ariaLabel={'Resolution'} activeKey={quality}
           items={params.qualityOptions.map((item) => ({ key: item.value, label: item.label }))}
@@ -193,9 +193,9 @@ export function StudioNodeImageEmotionDock({
           trigger={<StudioComposerChip label={quality} active={qualityOpen} />} />
         <StudioCanvasDropdownPopover open={countOpen} onOpenChange={setCountOpen} placement="top"
           ariaLabel={'Images'} activeKey={String(count)}
-          items={countOptions.map((item) => ({ key: String(item.value), label: `${item.value}\u5f20` }))}
+          items={countOptions.map((item) => ({ key: String(item.value), label: `${item.value} ${item.value === 1 ? 'image' : 'images'}` }))}
           onSelect={(value) => patch(session.id, { count: Number(value) })}
-          trigger={<StudioComposerChip label={`${count}\u5f20`} active={countOpen} />} />
+          trigger={<StudioComposerChip label={`${count} ${count === 1 ? 'image' : 'images'}`} active={countOpen} />} />
         <StudioCreditSendButton
           credits={credits}
           isFree={canvasEdit.active ? canvasQuote.quote?.isFree === true : quotedCredits === 0}

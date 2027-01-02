@@ -1,5 +1,6 @@
 package com.aid.asset.center.vo;
 
+import com.aid.common.annotation.DisplayText;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -24,6 +25,7 @@ public class AssetCenterItemVO {
     private String categoryCode;
 
     /** 分类中文名称 */
+    @DisplayText
     private String categoryName;
 
     /** 资产名称（无独立名称的分类按规则生成展示名） */

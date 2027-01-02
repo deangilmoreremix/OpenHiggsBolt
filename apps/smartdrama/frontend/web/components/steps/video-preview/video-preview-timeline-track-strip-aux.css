@@ -186,7 +186,7 @@
 }
 
 .video-preview-step .track-clip-video.track-clip-selected::after {
-  content: '当前分镜';
+  content: 'Current shot';
   position: absolute;
   right: 6px;
   top: 6px;

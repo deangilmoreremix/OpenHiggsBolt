@@ -1,5 +1,6 @@
 package com.aid.notify.wechat.vo;
 
+import com.aid.common.annotation.DisplayText;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,5 +35,6 @@ public class WechatNotifyStatusVO
 
     private List<String> missingItems = new ArrayList<>();
 
+    @DisplayText
     private List<String> rules = new ArrayList<>();
 }

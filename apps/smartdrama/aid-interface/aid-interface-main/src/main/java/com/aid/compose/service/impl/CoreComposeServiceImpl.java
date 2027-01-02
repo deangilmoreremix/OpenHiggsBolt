@@ -443,7 +443,7 @@ public class CoreComposeServiceImpl implements CoreComposeService {
         }
         List<String> screens = new ArrayList<>();
         for (String line : formatted.split("\\R")) {
-            int separator = line.indexOf('：');
+            int separator = line.indexOf('：') >= 0 ? line.indexOf('：') : line.indexOf(':');
             String body = separator > 0 ? line.substring(separator + 1) : line;
             // 说话人仅用于内部识别匹配，成片字幕不再重复展示人物名称。
             for (String bodyScreen : SubtitleScreenSplitter.split(body, maxChars)) {

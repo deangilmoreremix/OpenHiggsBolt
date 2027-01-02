@@ -335,7 +335,7 @@ export function validateSubmitItems(submitted: StoryboardGenerateImageData): str
   const accepted = items.filter((item) => item.accepted)
   const rejected = items.filter((item) => !item.accepted)
   if (accepted.length === 0) {
-    return rejected.map((item) => item.reason).filter(Boolean).join('；') || 'All failed'
+    return rejected.map((item) => item.reason).filter(Boolean).join('; ') || 'All failed'
   }
   return null
 }
@@ -377,7 +377,7 @@ export async function submitAndFollowStoryboardImageBatchTask(payload: {
       .filter((item) => !item.accepted)
       .map((item) => item.reason)
       .filter(Boolean)
-      .join('；')
+      .join('; ')
     return { ok: false, errorMessage: reason || 'Submission failed: no task ID returned' }
   }
 

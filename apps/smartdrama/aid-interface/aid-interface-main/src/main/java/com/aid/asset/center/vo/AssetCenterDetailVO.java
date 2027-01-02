@@ -1,5 +1,6 @@
 package com.aid.asset.center.vo;
 
+import com.aid.common.annotation.DisplayText;
 import java.util.Date;
 import java.util.Map;
 
@@ -26,6 +27,7 @@ public class AssetCenterDetailVO {
     private String categoryCode;
 
     /** 分类中文名称 */
+    @DisplayText
     private String categoryName;
 
     /** 资产名称 / 展示名 */

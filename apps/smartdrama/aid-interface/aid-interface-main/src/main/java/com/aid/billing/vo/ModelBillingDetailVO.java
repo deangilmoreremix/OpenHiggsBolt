@@ -1,5 +1,6 @@
 package com.aid.billing.vo;
 
+import com.aid.common.annotation.DisplayText;
 import lombok.Data;
 
 import java.io.Serial;
@@ -38,6 +39,7 @@ public class ModelBillingDetailVO implements Serializable
     private String modelType;
 
     /** 模型大类中文名：文本生成模型 / 图片生成模型 / 视频生成模型 / 配音模型 */
+    @DisplayText
     private String modelTypeName;
 
     /** 生成模式细分（text / text_to_image / image_to_video / audio 等） */
@@ -53,9 +55,11 @@ public class ModelBillingDetailVO implements Serializable
     private String meterType;
 
     /** 计费口径中文名：按Token阶梯计费 / 按张计费 / 按秒计费 / 按套餐计费 / 固定单价 */
+    @DisplayText
     private String meterTypeName;
 
     /** 计费整体说明（按计费口径自动生成的可读文案，用于表格上方一句话说明） */
+    @DisplayText
     private String billingDesc;
 
     /** 计费单位名称（Credits），与价格列配合展示 */

@@ -75,7 +75,7 @@ export function DirectorDocumentLoader({ nodeId, children }: {
         const recovered = choice === 'canvas' ? active.canvasWithModeling : active.record?.scene
         if (recovered) setLoaded({ ...active, recovered, conflict: false })
       }}>
-      <p className="director-recovery-intro">Local and canvas scenes differ. The local copy was saved on  {active.record.savedAt.replace('T', ' ').slice(0, 19)}。</p>
+      <p className="director-recovery-intro">Local and canvas scenes differ. The local copy was saved on {active.record.savedAt.replace('T', ' ').slice(0, 19)}.</p>
       <Radio.Group className="director-recovery-options" aria-label="Scene recovery source" value={choice} onChange={event => setChoice(event.target.value)}>
         <Radio value="local"><strong>Full local project</strong><small>Keep using the local scene, modeling and storyboard.</small></Radio>
         {active.canvasWithModeling ? <Radio value="canvas"><strong>Canvas scene</strong><small>{source?.modeling ? 'Use the full scene, modeling and storyboard saved on canvas.' : 'Use the canvas scene and keep compatible local modeling and storyboard.'}</small></Radio> : null}

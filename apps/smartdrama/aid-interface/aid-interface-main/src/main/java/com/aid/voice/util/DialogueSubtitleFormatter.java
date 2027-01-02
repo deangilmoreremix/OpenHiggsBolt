@@ -44,6 +44,10 @@ public final class DialogueSubtitleFormatter
     /** 台词结构化解析器（无状态、纯文本解析，可安全静态复用） */
     private static final StoryboardAudioReferenceResolver RESOLVER = new StoryboardAudioReferenceResolver();
 
+    /** Default subtitle speaker. SubtitleDialogueFingerprint hashes both names alike. */
+    public static final String NARRATOR_ZH = "旁白";
+    public static final String NARRATOR_EN = "Narrator";
+
     /** 已格式化的“人物：正文”结构。 */
     private static final Pattern DISPLAY_LINE = Pattern.compile("^([^：:\\r\\n]{1,40})[：:](.+)$");
 
@@ -130,7 +134,7 @@ public final class DialogueSubtitleFormatter
                 {
                     line = display.matches()
                             ? formatCue(display.group(1), display.group(2))
-                            : formatCue("旁白", segmentText);
+                            : formatCue(NARRATOR_ZH, segmentText);
                 }
                 if (StrUtil.isNotBlank(line))
                 {
@@ -159,8 +163,14 @@ public final class DialogueSubtitleFormatter
         {
             return null;
         }
-        String displaySpeaker = StrUtil.blankToDefault(speaker, "旁白").trim();
-        return displaySpeaker + "：" + body;
+        String displaySpeaker = StrUtil.blankToDefault(speaker, NARRATOR_ZH).trim();
+        // The narrator is named in the language of the line, so English subtitles carry no Chinese.
+        if (NARRATOR_ZH.equals(displaySpeaker) && body.codePoints().noneMatch(Character::isIdeographic))
+        {
+            displaySpeaker = NARRATOR_EN;
+        }
+        // A Latin name takes an ASCII colon; Chinese lines keep the full-width one.
+        return displaySpeaker + (displaySpeaker.codePoints().anyMatch(Character::isIdeographic) ? "：" : ": ") + body;
     }
 
     /**

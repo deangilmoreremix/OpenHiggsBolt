@@ -41,7 +41,7 @@ export function StudioSmartEditInspector({ item, disabled, command, videoIndex, 
       {number('Font size', item.fontSize, (fontSize) => command({ type: 'updateText', clipId: item.id, patch: { fontSize } }), 8, 200, 1)}
       <label>Text color<input type="color" aria-label="Text color" value={item.color} disabled={disabled} onChange={(event) => command({ type: 'updateText', clipId: item.id, patch: { color: event.target.value } })} /></label>
       <SmartEditSelect ariaLabel={'Text animation'} value={item.animation} disabled={disabled}
-        options={[[ 'none', '\u65e0'], ['fade', 'Fade'], ['slide', 'Offset']]}
+        options={[[ 'none', 'None'], ['fade', 'Fade'], ['slide', 'Offset']]}
         onChange={(value) => command({ type: 'updateText', clipId: item.id, patch: { animation: value as SmartEditTextAnim } })} />
     </> : null}
     <button type="button" disabled={disabled} className="studio-smart-edit-inspector__delete" onClick={() => command({ type: 'removeClip', clipId: item.id })}>Delete clip</button>

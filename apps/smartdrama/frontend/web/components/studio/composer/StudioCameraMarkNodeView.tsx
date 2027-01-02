@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- 运镜封面来自词库运行时地址。 */
 import type { MouseEvent } from 'react'
+import { promptLibDisplayName } from '@/utils/promptLibDisplay'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import { usePromptDictionary } from '@/hooks/usePromptDictionary'
 import type { StudioCameraMark } from '@/utils/studio/studioCameraMark'
@@ -41,8 +42,8 @@ export function StudioCameraMarkNodeView(props: NodeViewProps) {
         options.onCameraMarkClick?.(mark)
       }}
     >
-      <StudioDictionaryPreview key={rawUrl} url={rawUrl} label={`${mark.label} preview`} fallback={<i aria-hidden />} />
-      <span className="studio-composer-mention__label">{mark.label}</span>
+      <StudioDictionaryPreview key={rawUrl} url={rawUrl} label={`${promptLibDisplayName(mark.label)} preview`} fallback={<i aria-hidden />} />
+      <span className="studio-composer-mention__label">{promptLibDisplayName(mark.label)}</span>
     </NodeViewWrapper>
   )
 }
