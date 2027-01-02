@@ -120,7 +120,10 @@ export function splitScenes(text: string): { blocks: string[]; seps: string[] } 
 const digitsOnly = (s: string): string => s.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
 const AMOUNT = /\d[\d.,\u00a0\u202f]*\d|\d/g
 /** True when the text holds the number as written, or the same number in another grouping ("1,234.50" as "1.234,50"): every digit is still there in order. */
-const hasAmount = (text: string, a: string): boolean => text.includes(a) || (text.match(AMOUNT) ?? []).some((t) => digitsOnly(t) === digitsOnly(a))
+// French and others also group thousands with a plain space ("2 500"): read those as one number in the translation (the model wrote "2 500 dollars" for "2,500 dollars").
+const SPACE_GROUPED = /\d{1,3}(?: \d{3})+(?:[.,]\d+)?/g
+const hasAmount = (text: string, a: string): boolean =>
+  text.includes(a) || [...(text.match(AMOUNT) ?? []), ...(text.match(SPACE_GROUPED) ?? [])].some((t) => digitsOnly(t) === digitsOnly(a))
 /** A message for every number of the source that is not in the translation any more (a changed price or date must never ship unnoticed). */
 export const lostAmounts = (source: string, translated: string): string[] =>
   [...new Set(source.match(AMOUNT) ?? [])].filter((a) => !hasAmount(translated, a)).map((a) => `the number ${a} was changed`)

@@ -149,6 +149,8 @@ describe('scene by scene translation', () => {
   it('flags a changed number but accepts the same number grouped the local way', () => {
     expect(lostAmounts('Pay $1,234.50 by 2027', 'Pague 1.234,50 $ antes de 2027')).toEqual([])
     expect(lostAmounts('Pay $99 today', 'Pague $90 hoy')).toEqual(['the number 99 was changed'])
+    expect(lostAmounts('Orders over 2,500 dollars', 'Commandes de plus de 2 500 dollars')).toEqual([]) // a plain space as the thousands separator is the same number
+    expect(lostAmounts('Orders over 2,500 dollars', 'Commandes de plus de 2 400 dollars')).toEqual(['the number 2,500 was changed'])
   })
   it('marks a translation that changed a price as not ok so it is reviewed, never shipped silently', async () => {
     const { loader } = loaderWith(() => 'Pague 90 hoy.')
