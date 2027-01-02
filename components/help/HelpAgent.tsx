@@ -46,6 +46,7 @@ export const STUDIO_SUGGESTIONS: Record<string, string[]> = {
   cinema: ['How do I control the camera in Cinema Studio?', 'How do I keep shots consistent?', 'Which lessons teach filmmaking?'],
   storyboard: ['How do I build a storyboard?', 'How do I turn a storyboard into video?', 'Which lessons cover storyboarding?'],
   zackd: ['How do I render a video from a template?', 'How do I change the text and media in a template?', 'Which lessons cover content production?'],
+  voice: ['How do I clone my voice?', 'How do I design a new voice?', 'Which lessons cover voices and dialogue?'],
   microdrama: ['How do I turn an idea into a short drama?', 'Can I use my own script?', 'Which lessons cover story and shots?'],
   marketing: ['How do I make a product ad?', 'How do I create several ad variations?', 'Which lessons cover selling ads to clients?'],
   'motion-director': ['How does the AI director build a film?', 'How do I use my own footage and brand?', 'Which lessons cover shots and editing?'],

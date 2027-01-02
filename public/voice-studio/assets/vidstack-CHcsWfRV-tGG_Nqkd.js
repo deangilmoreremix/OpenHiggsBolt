@@ -1,0 +1,1 @@
+import{_ as e,et as t,g as n}from"./media-player-C9uBIzbv.js";var r=class extends e{$$PROVIDER_TYPE=`AUDIO`;get type(){return`audio`}airPlay;constructor(e,r){super(e,r),t(()=>{this.airPlay=new n(this.media,r)},this.scope)}setup(){super.setup(),this.type===`audio`&&this.ctx.notify(`provider-setup`,this)}get audio(){return this.media}};export{r as AudioProvider};

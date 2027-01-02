@@ -90,6 +90,10 @@ The ISC license requires this notice to be kept with copies of the covered mater
 
 `apps/smartreports/` contains PhantomReach from https://github.com/calesthio/PhantomReach, licensed under the GNU Affero General Public License v3.0 (copy in `apps/smartreports/LICENSE`). It is vendored unmodified; see `apps/smartreports/UPSTREAM.md`. Because the licence is AGPL-3.0, the source of the running service is this repository's `apps/smartreports` folder, and the SmartReports tab links to it. The name and a few visible strings are changed only at image build time (`apps/smartreports-brand/patches/`), never in the vendored files.
 
+## Voice Studio (VoiceStudio)
+
+`public/voice-studio/` is the web interface of VoiceStudio (https://github.com/debpalash/VoiceStudio), licensed under the GNU Affero General Public License v3.0 (copy in `public/voice-studio/LICENSE.txt`). It is built from our fork's `smartvideo/hosted` branch; `public/voice-studio/SOURCE.json` names the exact commit, and the studio links to it, which is the licence's network-use source offer. It is a separate program shown in a frame and reached over HTTP: this repository's own code stays under its own licence. The voice model it uses, VoxCPM2, is Apache-2.0.
+
 ## Embedded caption and brand fonts
 
 The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts from Fontsource packages as data inside the app, so previews and exports make no font request. Each font keeps its own licence (SIL Open Font License 1.1, except Permanent Marker, Apache-2.0), named in the first line of its file in `src/shared/captionStudio/fonts/data/`. Added in this release with `scripts/build-caption-fonts.mjs`: Lora, Manrope, Figtree, Fraunces, Lexend, Nunito, Onest, DM Sans, Newsreader, Work Sans, Caveat, Fredoka, Baloo 2, Be Vietnam Pro, Cormorant Garamond, DM Serif Display and Patrick Hand. A website's own font files are never downloaded or reused: a website's font only decides which embedded font is nearest.

@@ -1,0 +1,1 @@
+function e(e){return`${Math.floor(e/60)}:${String(e%60).padStart(2,`0`)}`}export{e as t};
