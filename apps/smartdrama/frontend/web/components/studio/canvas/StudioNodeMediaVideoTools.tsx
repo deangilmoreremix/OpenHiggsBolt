@@ -37,6 +37,7 @@ import { SUBJECT_MODES, subjectEditPrompt, subjectEditRefs } from '@/utils/studi
 import { useStudioVideoOperation } from '@/hooks/studio/useStudioVideoOperation'
 import { useCanvasProjectRuntime } from '@/components/studio/free/CanvasProjectRuntimeContext'
 import { runCanvasVideoAudioSeparation } from '@/hooks/studio/runCanvasVideoAudioSeparation'
+import { useUnconnectedVideoTools } from '@/hooks/studio/useUnconnectedVideoTools'
 import { confirmCanvasVideoToolQuote } from '@/hooks/studio/quoteCanvasVideoToolSelection'
 import { canvasResourceMatchesNodeMedia } from '@/utils/canvas/canvasCurrentResultResource'
 
@@ -59,6 +60,9 @@ export function StudioNodeMediaVideoTools({ node }: { node: StudioCanvasNode }) 
   const [menuOpen, setMenuOpen] = useState<VideoToolMenu | null>(null)
   const videoOperation = useStudioVideoOperation()
   const canvasRuntime = useCanvasProjectRuntime()
+  const unconnected = useUnconnectedVideoTools()
+  const marked = (missing: boolean, item: StudioCanvasDropdownItem): StudioCanvasDropdownItem =>
+    missing ? { ...item, label: `${item.label} (no model connected)`, disabled: true } : item
   const [subjectSession, setSubjectSession] = useState<{ source: StudioCanvasNode; mode: StudioVideoSubjectMode } | null>(null)
   const userId = useUserStore((state) => state.user?.id)
   const [introFor, setIntroFor] = useState<{ nodeId: string; userId: typeof userId } | null>(null)
@@ -307,8 +311,8 @@ export function StudioNodeMediaVideoTools({ node }: { node: StudioCanvasNode }) 
         'Smart erase',
         <StudioChromeIcon name="subtitleRemove" fallback={<ClearOutlined aria-hidden />} />,
         [
-          { key: 'auto', label: 'Smart subtitle removal', icon: <StudioChromeIcon name="subtitleRemove" fallback={<ClearOutlined />} /> },
-          { key: 'region', label: 'Box subtitle removal', icon: <StudioChromeIcon name="subtitleRegion" fallback={<BorderOutlined />} /> }
+          marked(unconnected.subtitles, { key: 'auto', label: 'Smart subtitle removal', icon: <StudioChromeIcon name="subtitleRemove" fallback={<ClearOutlined />} /> }),
+          marked(unconnected.subtitles, { key: 'region', label: 'Box subtitle removal', icon: <StudioChromeIcon name="subtitleRegion" fallback={<BorderOutlined />} /> })
         ],
         (key) => startSubtitleRemoval(key as StudioVideoSubtitleMode)
       )}
@@ -317,7 +321,7 @@ export function StudioNodeMediaVideoTools({ node }: { node: StudioCanvasNode }) 
         'Motion capture',
         <StudioChromeIcon name="videoDepth" fallback={<BorderOutlined aria-hidden />} />,
         [
-          {
+          marked(unconnected.depth, {
             key: 'deep', label: 'Depth motion capture', icon: <StudioChromeIcon name="videoDepth" fallback={<BorderOutlined />} />, disabled: !node.data.mediaUrl, keepOpenOnSelect: true,
             renderTrigger: (button) => (
               <StudioVideoDepthIntro key={`${userId ?? 'anonymous'}:${node.id}:${introOpen}`} open={introOpen}
@@ -332,7 +336,7 @@ export function StudioNodeMediaVideoTools({ node }: { node: StudioCanvasNode }) 
                   createDerivedNode(createStudioDepthNodeData(current))
                 }}>{button}</StudioVideoDepthIntro>
             )
-          },
+          }),
           { key: 'trim', label: 'Video trim', icon: <StudioChromeIcon name="videoTrim" fallback={<ScissorOutlined />} /> },
           { key: 'crop', label: 'Frame crop', icon: <StudioChromeIcon name="videoCrop" fallback={<BorderOutlined />} /> }
         ],
@@ -365,8 +369,8 @@ export function StudioNodeMediaVideoTools({ node }: { node: StudioCanvasNode }) 
         <StudioChromeIcon name="audioVideoSeparate" fallback={<ToolOutlined aria-hidden />} />,
         [
           { key: 'separate', label: 'Separate audio/video', icon: <StudioChromeIcon name="audioVideoSeparate" fallback={<ToolOutlined />} /> },
-          { key: 'extract_vocals', label: 'Extract vocals', icon: <StudioChromeIcon name="vocals" fallback={<AudioOutlined />} /> },
-          { key: 'extract_background_audio', label: 'Extract background', icon: <StudioChromeIcon name="backgroundAudio" fallback={<SoundOutlined />} /> }
+          marked(unconnected.voices, { key: 'extract_vocals', label: 'Extract vocals', icon: <StudioChromeIcon name="vocals" fallback={<AudioOutlined />} /> }),
+          marked(unconnected.voices, { key: 'extract_background_audio', label: 'Extract background', icon: <StudioChromeIcon name="backgroundAudio" fallback={<SoundOutlined />} /> })
         ],
         (key) => startVideoAudioTool(key as StudioVideoAudioTool)
       )}
@@ -375,12 +379,12 @@ export function StudioNodeMediaVideoTools({ node }: { node: StudioCanvasNode }) 
         'Reshoot segment',
         <StudioChromeIcon name="reshoot" fallback={<ScissorOutlined aria-hidden />} />,
         [
-          { key: 'reshoot', label: 'Reshoot segment', icon: <StudioChromeIcon name="reshoot" fallback={<ScissorOutlined />} /> },
-          { key: 'continuation', label: 'Smart extend', icon: <StudioChromeIcon name="continuation" fallback={<ScissorOutlined />} /> }
+          marked(unconnected.reshoot, { key: 'reshoot', label: 'Reshoot segment', icon: <StudioChromeIcon name="reshoot" fallback={<ScissorOutlined />} /> }),
+          marked(unconnected.extend, { key: 'continuation', label: 'Smart extend', icon: <StudioChromeIcon name="continuation" fallback={<ScissorOutlined />} /> })
         ],
         (key) => key === 'continuation' ? startContinuation() : startReshoot()
       )}
-      {toolPopover('subject', 'Edit subject', <StudioChromeIcon name="subjectEdit" fallback={<HighlightOutlined />} />, Object.entries(SUBJECT_MODES).map(([key, value]) => ({ key, label: value.label, icon: <StudioChromeIcon name={SUBJECT_ICONS[key as StudioVideoSubjectMode]} fallback={<HighlightOutlined />} />, disabled: !node.data.mediaUrl })), (key) => {
+      {toolPopover('subject', 'Edit subject', <StudioChromeIcon name="subjectEdit" fallback={<HighlightOutlined />} />, Object.entries(SUBJECT_MODES).map(([key, value]) => marked(key === 'matting' ? unconnected.portrait : unconnected.subject, { key, label: value.label, icon: <StudioChromeIcon name={SUBJECT_ICONS[key as StudioVideoSubjectMode]} fallback={<HighlightOutlined />} />, disabled: !node.data.mediaUrl })), (key) => {
         const current = useStudioUiStore.getState().nodes.find((item) => item.id === node.id)
         if (!current?.data.mediaUrl) return
         setMenuOpen(null)
