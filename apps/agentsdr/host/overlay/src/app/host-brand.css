@@ -4,10 +4,11 @@
  *   remix (default)  lime on near-black, outline-only buttons, like the studios on smartvid.app
  *   ohb              cyan on near-black, filled cyan buttons with dark text, like OpenHiggsBolt
  *
+ * The two :not()s outrank upstream's own `:root:not(…):not(…)` rule for computers set to dark mode.
  * <html data-brand> is set before first paint from the agentsdr-brand cookie (ThemeProvider init script); the cookie is
  * set by the sign-in exchange from the site that opened the app. Nothing here is a security control.
  */
-html.dark {
+html.dark:not(.light):not([data-theme="light"]) {
   /* Surfaces and borders shared by both sites (the hosts' own tokens: #050505 app, #0a0a0a panel, #141414 card, #27272a border). */
   --color-bg-white-0: #050505;
   --color-bg-weak-25: #0a0a0a;
@@ -28,7 +29,7 @@ html.dark {
   --color-primary-alpha-10: rgba(217, 255, 0, 0.1);
 }
 
-html.dark[data-brand="ohb"] {
+html.dark[data-brand="ohb"]:not(.light):not([data-theme="light"]) {
   --color-primary-dark: #06b6d4;
   --color-primary-darker: #06b6d4;
   --color-primary-base: #22d3ee;
