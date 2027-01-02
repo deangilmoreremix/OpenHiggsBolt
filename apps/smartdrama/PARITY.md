@@ -26,11 +26,14 @@ Evidence: *E2E* = clicked in the browser for this document; *prior* = the named 
 | Asset library | broken | loads, but category names are Chinese (database content) and sample style images are 404 until the sample media is installed |
 | Model picker (the studios' own) with the MuAPI catalogue | works | E2E: assistant, canvas image node, generation settings, asset image, chat drawing and upscale, storyboard video, video dubbing. Run console, plan and skill model menus were not clicked (see below) |
 | Billing / model price list | broken | loads, mostly Chinese (database content) |
-| FAQ | unverified | loads; seeded test entries |
+| FAQ | unverified | loads |
 | Showcase and discovery (submit, review, detail) | unverified | empty showcase loads; `/case` and `/discovery` need an ID |
 | Invite rebates, buying credits, payment callbacks | unverified | no payment provider |
 | Notices, notifications, WeChat notify | unverified | |
-| Mobile pages | unverified | `/mobile` redirected home in a desktop browser |
+| Mobile pages | works (home, examples) | E2E at 390px: phones get the gallery home and `/examples`; every other page sends them to "open on a computer", by design |
+| Examples page with starter scripts | works | E2E: the 38 starter scripts are listed with View script and Use This Template |
+| Example idea buttons on home | works | E2E: a click fills the prompt box; nothing is sent |
+| One-click "Make my drama" | not built | the older built-in Micro Drama studio has it. Here it would chain several paid steps that cannot be verified without a real key |
 
 ## Script to film
 
@@ -45,7 +48,9 @@ Evidence: *E2E* = clicked in the browser for this document; *prior* = the named 
 | Image upscale, video upscale | works | prior `08552dbbc` |
 | Voice list and previews | works | prior `16ba74402`; Chinese-recorded voices are off |
 | Soundtrack and audio generation | works | music and speech earlier; video dubbing runs `heygen-video-translate` on the user's key (language choice, source up to 120s; API E2E, picker shown in the storyboard window). Canvas audio-node dubbing not clicked |
-| Preview and export (server compose, segment ZIP) | unverified | |
+| Preview and full export | works | E2E: 1080p MP4 with sound composed by the server's FFmpeg. Needs the "Resource access URL" (from `AID_PUBLIC_URL`). Segment ZIP not run |
+| Subtitle download (SRT) | works | E2E: the timeline's subtitle track, with its times |
+| Cost before generating | partly | MuAPI's own estimate for single-model media quotes and per-picture business quotes; "MuAPI price unknown" for text, upscalers, batches and other business quotes. Never shown as free. Estimate tested against the fake provider only |
 
 ## Text agents
 
@@ -75,7 +80,7 @@ DeepSeek has no platform key. Existing installations run it by hand. It removes 
 | Canvas element edit, lighting, multi-angle, emotion, portrait, style, whole redraw | works | API E2E for element edit, lighting, angle, emotion, redraw. General instruction-edit models (Qwen 2.1, Nano Banana 2 / Pro, Seedream 4.5, GPT Image 2, Flux Kontext) given the tool's own prompt, not dedicated tool models. Picture quality unproven |
 | Canvas layer split | works | API E2E. Dedicated Seedream layer models; that the first output is the background is unverified |
 | Canvas HD | works | API E2E with `ai-image-upscaler`; SeedVR2 and Topaz are listed |
-| Depth, portrait cut-out, subtitle erase, voice separation, video continue / reshoot / subject edit, canvas audio generate pool | broken | no MuAPI model connected, so their lists are empty |
+| Depth, portrait cut-out, subtitle erase, voice separation, video continue / reshoot / subject edit, canvas audio generate pool | broken | no MuAPI model connected, so their lists are empty. The video menu now marks them "(no model connected)" and disables them (type check only, menu not clicked) |
 
 ## Admin console
 
@@ -99,8 +104,14 @@ Lists show only models that can run: MuAPI, providers that have a platform key, 
 server's address). MuAPI must be able to fetch that address, and reference pictures are refused when it resolves
 to a private or loopback address, so a real public address is needed.
 
+## Export engine
+
+`sql/zz-muapi.sql` switches the untouched upstream default (Tencent MPS, off, no key) to the local FFmpeg. An install
+where an admin chose or enabled an engine is left alone. Existing installations run the file again.
+
 ## Other gaps
 
+- Upscale and grid split of an asset picture refuse a local or seeded picture address; not verified with a public address here.
 - Installations that ran an earlier `zz-muapi-catalog.sql` keep the layer models in the general image-edit lists.
 
 - Some assistant step titles and errors still show in Chinese.
