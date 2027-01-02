@@ -77,7 +77,7 @@ export function StudioVideoDepthPanel({ node }: { node: StudioCanvasNode }) {
       {!enabled ? <small role="status">Depth extraction service not enabled yet</small>
         : !source?.data.mediaUrl ? <small role="status">Source video invalid, recreate the node</small> : null}
       {canvasRuntime ? <small className="studio-video-depth-panel__price" role="status">
-        {quotedCredits != null && !quoteError ? quote.quote?.isFree ? 'Free this time' : `Est. ${quotedCredits} credits` : '\u00a0'}
+        {quotedCredits != null && !quoteError ? quote.quote?.isFree ? 'No credits' : `Est. ${quotedCredits} credits` : '\u00a0'}
       </small> : null}
       <StudioCanvasTooltip title={quoteError ? 'This feature is unavailable' : !source?.data.mediaUrl ? 'Choose a usable source video first' : undefined}>
       <span className="studio-video-depth-panel__action">

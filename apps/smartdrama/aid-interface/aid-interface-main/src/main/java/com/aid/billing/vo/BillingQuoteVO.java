@@ -14,6 +14,8 @@ public class BillingQuoteVO
     private String quoteType;
     private String modelCode;
     private Boolean isFree;
+    /** The user's own provider account is billed (MuAPI): no SmartDrama credits, but not free. */
+    private Boolean ownKey;
     private Boolean matched;
     private String skuCode;
     private String skuName;

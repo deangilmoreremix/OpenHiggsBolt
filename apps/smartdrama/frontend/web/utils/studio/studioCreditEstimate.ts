@@ -26,8 +26,8 @@ export function studioCreditPresentation(
 ): { visible: string; ariaLabel: string } {
   if (options?.isFree) {
     return {
-      visible: 'Free',
-      ariaLabel: 'This model is free'
+      visible: 'No credits',
+      ariaLabel: 'No SmartDrama credits'
     }
   }
   const amount = new Intl.NumberFormat('en-US', {

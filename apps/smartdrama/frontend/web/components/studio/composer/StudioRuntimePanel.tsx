@@ -294,7 +294,7 @@ export function StudioRuntimePanel({ node, runtime }: { node: StudioCanvasNode; 
             </label>
             {member && model ? <p className="studio-runtime-workspace__quote" role="status">
               {quotedCredits != null && !quoteError
-                ? `${member.memberType === 'AGENT' ? 'Estimated per model call' : 'Estimate for this model call'}: ${billing.quote?.isFree ? 'Free' : `${quotedCredits} credits`}${member.memberType === 'AGENT' ? '; multi-step runs may cost extra' : ''}` : '\u00a0'}
+                ? `${member.memberType === 'AGENT' ? 'Estimated per model call' : 'Estimate for this model call'}: ${billing.quote?.isFree ? 'No credits' : `${quotedCredits} credits`}${member.memberType === 'AGENT' ? '; multi-step runs may cost extra' : ''}` : '\u00a0'}
             </p> : null}
             <button
               type="button"

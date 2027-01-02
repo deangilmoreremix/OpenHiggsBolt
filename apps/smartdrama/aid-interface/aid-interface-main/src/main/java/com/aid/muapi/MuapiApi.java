@@ -106,6 +106,16 @@ public class MuapiApi {
         }
     }
 
+    /** The number in MuAPI's estimate answer, or null. Nothing is guessed. */
+    public static String cost(JsonNode price) {
+        if (price == null) return null;
+        if (price.isValueNode()) return price.isNull() ? null : price.asText();
+        for (String name : List.of("cost", "estimated_cost", "estimate", "price", "amount", "total", "usd")) {
+            if (price.hasNonNull(name) && price.get(name).isValueNode()) return price.get(name).asText();
+        }
+        return price.has("data") ? cost(price.get("data")) : null;
+    }
+
     public Prediction poll(AiModelConfigVo config, String requestId) {
         try {
             HttpRequest request = authorized(config, "predictions/" + segment(requestId) + "/result")

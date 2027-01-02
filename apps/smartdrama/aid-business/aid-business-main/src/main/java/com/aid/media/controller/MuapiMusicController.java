@@ -68,7 +68,7 @@ public class MuapiMusicController extends BaseController {
         Muapi.requireKey(config);
         JsonNode price = config == null ? null : api.estimate(config, config.getRealModelCode(), payload(input.getModelCode(), options));
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("cost", cost(price));
+        data.put("cost", MuapiApi.cost(price));
         return AjaxResult.success(data);
     }
 
@@ -105,15 +105,5 @@ public class MuapiMusicController extends BaseController {
         MuapiCatalog.Input request = new MuapiCatalog.Input();
         request.options = options;
         return MuapiCatalog.payload(modelCode, request);
-    }
-
-    /** Same field names the studios read from MuAPI's estimate. */
-    private static String cost(JsonNode price) {
-        if (price == null) return null;
-        if (price.isValueNode()) return price.asText();
-        for (String name : List.of("cost", "estimated_cost", "estimate", "price", "amount", "total", "usd")) {
-            if (price.hasNonNull(name) && price.get(name).isValueNode()) return price.get(name).asText();
-        }
-        return price.has("data") ? cost(price.get("data")) : null;
     }
 }

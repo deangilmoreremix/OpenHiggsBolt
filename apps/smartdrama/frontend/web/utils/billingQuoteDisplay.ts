@@ -19,7 +19,8 @@ export function billingQuoteAmountForDisplay(quote: BillingQuoteVO | null | unde
 /** 保留服务端预估/预扣语义，并统一金额文字、Tooltip 与无障碍提示的展示精度。 */
 export function billingQuoteTextForDisplay(quote: BillingQuoteVO | null | undefined): string {
   if (!quote) return ''
-  if (quote.isFree) return 'Free'
+  if (quote.ownKey) return String(quote.displayText || '').trim()
+  if (quote.isFree) return 'No credits'
   const text = String(quote.displayText || '').trim()
   const amount = billingQuoteAmountForDisplay(quote)
   if (amount == null) return text

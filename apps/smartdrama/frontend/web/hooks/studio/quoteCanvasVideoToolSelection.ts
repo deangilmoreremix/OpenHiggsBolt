@@ -61,7 +61,7 @@ export async function confirmCanvasVideoToolQuote(
   return new Promise((resolve) => {
     Modal.confirm({
       title: `Confirm ${input.label}`,
-      content: `${priced.modelName} · estimated ${credits === 0 ? 'Free' : `use ${credits} credits`}. Actual cost per task settlement.`,
+      content: `${priced.modelName} · estimated ${credits === 0 ? 'no SmartDrama credits (your provider account may bill)' : `use ${credits} credits`}. Actual cost per task settlement.`,
       okText: 'Confirm processing', cancelText: 'Back',
       onOk: () => resolve(priced.modelCode),
       onCancel: () => resolve(null)

@@ -126,7 +126,7 @@ function NodeGeneratorControlsInner({ nodeId, compact }: { nodeId: string; compa
         ) : null}
       </div>
       <div className="studio-generator__actions">
-        <span>{task ? task.stage : isFree ? 'Free' : `Local estimate about ${credits} credits`}</span>
+        <span>{task ? task.stage : isFree ? 'No credits' : `Local estimate about ${credits} credits`}</span>
         {task ? (
           <span>Cancel via the backend in the task area</span>
         ) : (

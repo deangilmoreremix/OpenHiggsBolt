@@ -31,6 +31,7 @@ import com.aid.media.service.MediaBillingQuotePreparer;
 import com.aid.media.provider.ReferenceImageLimiter;
 import com.aid.media.util.ModelCapabilityValidator;
 import com.aid.media.util.ModelInputCapabilityValidator;
+import com.aid.muapi.MuapiQuotePrice;
 import com.aid.billing.util.BillingInputExtractor;
 import com.aid.project.service.IUserProjectBusinessService;
 import com.aid.service.IAiModelConfigService;
@@ -63,6 +64,7 @@ public class BillingQuoteServiceImpl implements BillingQuoteService
     private final IUserProjectBusinessService userProjectBusinessService;
     private final List<BusinessBillingQuoteAdapter> businessQuoteAdapters;
     private final Validator validator;
+    private final MuapiQuotePrice muapiQuotePrice;
 
     @Override
     public BillingQuoteVO quote(BillingQuoteRequest request, Long userId)
@@ -118,7 +120,21 @@ public class BillingQuoteServiceImpl implements BillingQuoteService
             throw new ServiceException(result == null ? "计费规则缺失" : result.getErrorMessage());
         }
         int quantity = request.getQuantity() == null ? 1 : request.getQuantity();
-        return billingQuoteAssembler.single(quoteType, prepared.modelConfig(), result, quantity);
+        return priced(billingQuoteAssembler.single(quoteType, prepared.modelConfig(), result, quantity),
+                payload, userId, quantity);
+    }
+
+    private BillingQuoteVO priced(BillingQuoteVO quote, JsonNode payload, Long userId, int quantity)
+    {
+        if (Boolean.TRUE.equals(quote.getOwnKey()))
+        {
+            String price = muapiQuotePrice.text(quote.getModelCode(), userId, payload, quantity);
+            if (price != null)
+            {
+                quote.setDisplayText(price);
+            }
+        }
+        return quote;
     }
 
     private PreparedMediaBillingInput prepareImage(JsonNode payload, Long userId)
@@ -161,7 +177,8 @@ public class BillingQuoteServiceImpl implements BillingQuoteService
         {
             throw new ServiceException("暂无法预估");
         }
-        return billingQuoteAssembler.single(TYPE_IMAGE_PRICING, modelConfig, result, 1);
+        return priced(billingQuoteAssembler.single(TYPE_IMAGE_PRICING, modelConfig, result, 1),
+                payload, userId, Math.max(1, media.getExpectedImageCount() == null ? 1 : media.getExpectedImageCount()));
     }
 
     private MediaImageGenerateRequest buildPricingImageRequest(ImagePricingQuotePayload pricing,

@@ -13,6 +13,7 @@ import com.aid.billing.util.BillingSettlementPolicy;
 import com.aid.billing.vo.BillingQuoteVO;
 import com.aid.common.exception.ServiceException;
 import com.aid.domain.vo.AiModelConfigVo;
+import com.aid.muapi.Muapi;
 
 /** 报价展示语义的唯一组装实现。 */
 @Service
@@ -46,6 +47,11 @@ public class BillingQuoteAssemblerImpl implements BillingQuoteAssembler
         vo.setEstimated(estimated && !free);
         vo.setDetermined(!estimated || free);
         vo.setDisplayText(displayText(free, estimated, amount));
+        if (Muapi.isMuapi(modelConfig.getProviderCode()))
+        {
+            vo.setOwnKey(Boolean.TRUE);
+            vo.setDisplayText(Muapi.UNKNOWN_PRICE_TEXT);
+        }
         return vo;
     }
 
@@ -72,6 +78,11 @@ public class BillingQuoteAssemblerImpl implements BillingQuoteAssembler
         vo.setEstimated(estimated && !free);
         vo.setDetermined(!estimated || free);
         vo.setDisplayText(displayText(free, estimated, total));
+        if (free && items.stream().anyMatch(item -> Boolean.TRUE.equals(item.getOwnKey())))
+        {
+            vo.setOwnKey(Boolean.TRUE);
+            vo.setDisplayText(Muapi.UNKNOWN_PRICE_TEXT);
+        }
         vo.setItems(items);
         return vo;
     }

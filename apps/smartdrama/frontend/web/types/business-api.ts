@@ -4009,6 +4009,8 @@ export interface BillingQuoteRequest {
 
 /** 数值展示域；Canvas HTTP 金额经严格 wire 校验后才进入此类型。 */
 export interface BillingQuoteVO {
+  /** The user's own provider account is billed: show displayText, never "Free". */
+  ownKey?: boolean | null
   quoteType?: string | null
   modelCode?: string | null
   isFree?: boolean | null

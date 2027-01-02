@@ -14,6 +14,8 @@ public final class Muapi {
     public static final String NO_KEY_MESSAGE =
             "请先在账户设置的“MuAPI 密钥”中添加您的 MuAPI API Key";
 
+    public static final String UNKNOWN_PRICE_TEXT = "MuAPI price unknown";
+
     private Muapi() { }
 
     public static boolean isMuapi(String providerCode) {

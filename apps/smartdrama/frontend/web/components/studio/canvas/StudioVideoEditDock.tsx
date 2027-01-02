@@ -323,7 +323,7 @@ function StudioVideoSubtitleToolbar({ session }: { session: StudioVideoEditSessi
         </>
       ) : null}
       <span className="studio-video-subtitle-toolbar__cost">
-        {(!canvasRuntime || quotedCredits != null && !quoteError) ? <><StudioCreditMark /> {canvasRuntime ? quote.quote?.isFree ? 'Free' : `Est. ${quotedCredits} credits` : 'Quoted per model'}</> : '\u00a0'}
+        {(!canvasRuntime || quotedCredits != null && !quoteError) ? <><StudioCreditMark /> {canvasRuntime ? quote.quote?.isFree ? 'No credits' : `Est. ${quotedCredits} credits` : 'Quoted per model'}</> : '\u00a0'}
       </span>
       <StudioCanvasTooltip title={session.mode === 'region' && !session.regions.length ? 'Box the subtitle area first' : quoteError ? 'This feature is unavailable' : 'Remove subtitles from the video'}>
         <button

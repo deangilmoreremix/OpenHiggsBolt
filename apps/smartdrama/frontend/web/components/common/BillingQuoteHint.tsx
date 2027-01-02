@@ -43,16 +43,24 @@ export function BillingQuoteHint({
     )
   }
 
+  if (quote?.ownKey) {
+    return (
+      <div className={`${classes} is-estimated`} role="status" aria-live="polite" title={serverText}>
+        <span>{serverText}</span>
+      </div>
+    )
+  }
+
   if (quote?.isFree) {
     return (
       <div
         className={`${classes} is-free`}
         role="status"
         aria-live="polite"
-        title={serverText || 'Free'}
+        title={serverText || 'No credits'}
       >
         <img className="billing-quote-hint__coin" src={starlightCoinUrl} alt="" aria-hidden="true" />
-        <span>Free</span>
+        <span>No credits</span>
       </div>
     )
   }
