@@ -1,0 +1,1 @@
+var e=[`assistants`,`coding`,`frameworks`,`llm`,`comms`,`automation`,`agents`,`mcp`,`developer`,`data`,`productivity`];function t(t){return e.includes(t)}function n(e){return e&&t(e)?`integrationCatalog.category.${e}`:`integrationCatalog.category.other`}export{n,e as t};

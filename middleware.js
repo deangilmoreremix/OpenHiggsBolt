@@ -217,6 +217,7 @@ export const config = {
     '/api/app/:path*',
     '/api/vfx/:path*',
     '/api/v1/:path*',
+    '/api/voice/:path*', // audio addresses end in .wav, which the pattern below skips
     // smartdrama-app is the static SmartDrama web app (public/), which signs in with the host session itself.
     '/((?!_next|smartdrama-app|.*\\..*).*)',
     // Smartvid Downloader: export downloads (/vidbee/exports/<id>/<file>.srt) and protocol URLs (/vidbee/protocol/…/<file>.jpg) carry file

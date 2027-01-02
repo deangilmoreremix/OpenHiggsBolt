@@ -186,4 +186,5 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Pages - Create from website | studio | beta | Video Pages > Choose a landing page > Create from website | 2026-12-11 | [page](studio/video-pages-create-from-website.md) |
 | Video Pages button on the Video Outreach hub | studio | live | /studio/video-outreach > Videos | 2026-12-29 | [page](studio/outreach-hub-video-pages.md) |
 | Video Pages visual cue editor | studio | beta | Video Pages > My pages > open a page > select a section with a video > Interactive moments | 2026-12-16 | [page](studio/video-page-cue-editor.md) |
+| Voice Studio | studio | beta | Studio > Voice Studio | 2027-01-02 | [page](studio/voice-studio.md) |
 | Zack D Studio | studio | live | Studio > Zack D Studio | 2026-11-11 | [page](studio/zack-d-studio.md) |

@@ -17,7 +17,7 @@ export const STUDIO_ICONS = {
   'brand-studio': Palette, storyboard: Clapperboard, 'design-agent': MessageSquare, 'go-ai-viral': TrendingUp,
   image: ImageIcon, 'ai-influencer': UserRound, layers: Layers,
   video: Video, cinema: Film, 'vfx-studio': Wand2, marketing: Megaphone, zackd: Zap, microdrama: Images,
-  'motion-director': Sparkles, 'motion-control': Move, recast: PersonStanding, lipsync: Mic, audio: AudioLines,
+  'motion-director': Sparkles, 'motion-control': Move, recast: PersonStanding, lipsync: Mic, audio: AudioLines, voice: Mic,
   smartdownloader: Download, clipping: Scissors, edit: Pencil, smartchat: MessageSquare,
   'thumbnail-studio': ImageIcon, smartwarmupai: Mail, 'video-outreach': Send, smartreports: ChartColumn,
   agentsdr: Users, smartsales: Phone, smartsocial: Share2,

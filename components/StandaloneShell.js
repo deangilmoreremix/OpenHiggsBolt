@@ -80,6 +80,7 @@ const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/Mo
 const Storyboard = dynamic(() => import('../src/apps/storyboard/StoryboardFrame'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
 const SmartDramaStudio = dynamic(() => import('./SmartDramaStudio'), { ssr: false });
+const VoiceStudio = dynamic(() => import('./VoiceStudio'), { ssr: false });
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
 const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
@@ -187,6 +188,7 @@ const TABS = [
   { id: 'muapi-studio', label: 'GO AI Studio' },
   { id: 'edit',    label: 'Edit Studio' },
   { id: 'audio',   label: 'Audio Studio' },
+  { id: 'voice',   label: 'Voice Studio' },
   { id: 'clipping', label: 'AI Clipping' },
   { id: 'motion-control', label: 'Motion Control' },
   { id: 'lipsync', label: 'Lip Sync' },
@@ -240,7 +242,7 @@ function SignOutButtonAuthed() {
 
 // Maps every landing-page studio slug to the studio tab that renders it.
 const SLUG_TO_TAB = {
-  image: 'image', 'brand-studio': 'brand-studio', video: 'video', edit: 'edit', audio: 'audio', clipping: 'clipping',
+  image: 'image', 'brand-studio': 'brand-studio', video: 'video', edit: 'edit', audio: 'audio', voice: 'voice', 'voice-studio': 'voice', clipping: 'clipping',
   'vibe-motion': 'motion-control', 'motion-control': 'motion-control', lipsync: 'lipsync', cinema: 'cinema',
   storyboard: 'storyboard', zackd: 'zackd', microdrama: 'microdrama', 'microdrama-studio': 'microdrama', marketing: 'marketing', 'motion-studio': 'motion-director', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
@@ -273,7 +275,7 @@ const studioPath = (tabId) => `/studio/${TAB_SLUG[tabId] || tabId}`;
 // keep their mount-on-active behaviour.
 const PERSISTENT_STUDIO_TABS = [
   'image', 'video', 'clipping', 'motion-control', 'lipsync', 'cinema',
-  'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'microdrama', 'edit',
+  'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'microdrama', 'voice', 'edit',
 ];
 
 const NOTIFICATIONS_STORAGE_KEY = 'open_gen_notifications_v1';
@@ -1171,6 +1173,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
+         {persistentStudio('voice', () => <div className="relative h-full w-full"><VoiceStudio /></div>)}
          {persistentStudio('microdrama', () => <div className="relative h-full w-full"><SmartDramaStudio onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))} /></div>)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}

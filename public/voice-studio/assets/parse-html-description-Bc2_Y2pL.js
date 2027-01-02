@@ -1,0 +1,1 @@
+import{Qn as e,Zn as t}from"./scalar-api-reference-BDP66Wq-.js";var n=n=>{let r=t(n,{removeTags:[`img`,`picture`]});return e(r)};export{n as parseHtmlDescription};

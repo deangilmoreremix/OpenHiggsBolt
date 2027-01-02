@@ -1,0 +1,1 @@
+export{G as default,K as interface_content_folder_exports,q as render}from"./scalar-api-reference-BDP66Wq-.js";

@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Gd as t}from"./index-ByyExjGx.js";var n=e(t(),1);function r(e,t=!1){let[r,i]=(0,n.useState)(()=>{try{let n=localStorage.getItem(e);return n===null?t:n===`1`}catch{return t}});return[r,()=>{i(!r);try{localStorage.setItem(e,r?`0`:`1`)}catch{}}]}export{r as t};
