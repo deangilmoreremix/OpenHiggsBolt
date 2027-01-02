@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import type { ApiEnvelope, AuthCryptoPublicConfig } from '@/types/business-api'
 import { buildUserApiAuthHeaders, handleSseErrorRecharge, redirectToLogin, request, resolveClientApiUrl } from '@/utils/api'
 import { maybeDecryptApiPayload, prepareEncryptedRequestForPublicConfig } from '@/utils/apiCrypto'
@@ -15,12 +16,12 @@ export const CANVAS_AUTH_CHANGED_EVENT = 'aid:canvas-auth-changed'
 
 /** Canvas is part of the system: API routing never creates a second login identity. */
 export function hasCanvasGatewaySession(mainToken: string): boolean {
-  return typeof window !== 'undefined' && Boolean(mainToken) && localStorage.getItem('token') === mainToken
+  return typeof window !== 'undefined' && Boolean(mainToken) && localStorage.getItem(TOKEN_KEY) === mainToken
 }
 
 function requestCanvasAuthentication(expectedToken?: string): boolean {
   if (typeof window === 'undefined') return false
-  const currentToken = localStorage.getItem('token') || ''
+  const currentToken = localStorage.getItem(TOKEN_KEY) || ''
   // An old request must not sign out an account that logged in after it was dispatched.
   if (expectedToken && currentToken !== expectedToken) return false
   redirectToLogin()
@@ -65,7 +66,7 @@ export function resolveCanvasApiUrl(path: string): string {
 /** Shared by independent read callers; identity is rechecked before dispatch and delivery. */
 export function canvasApiReadPost<T>(path: string, data: unknown = {}): Promise<ApiEnvelope<T>> {
   const identity = () => {
-    const mainToken = typeof window === 'undefined' ? '' : localStorage.getItem('token') || ''
+    const mainToken = typeof window === 'undefined' ? '' : localStorage.getItem(TOKEN_KEY) || ''
     return JSON.stringify([canvasApiBaseUrl(), mainToken])
   }
   return runStudioReadSingleFlight(identity, path, data,

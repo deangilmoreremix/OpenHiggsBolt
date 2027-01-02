@@ -63,10 +63,10 @@ export function AssistantRunBudgetEditor({ scope, policy, preferredMode = 'MANUA
     <details className="assistant-budget-details"><summary>{policy ? 'Settled ' + policy.settled + ' credits · view usage and authorization scope' : 'View this authorization scope'}</summary>
       <div className="assistant-budget-scope">
         {policy ? <p>Settled {policy.settled}, reserved  {policy.reserved}; used  {policy.usedIterations}  turns, {policy.usedOperations}  actions. Updating authorization does not reset history.</p> : null}
-        <p>Model: {scope.allowedModelCodes.join('、') || 'None'}</p><p>Tool: {scope.allowedToolCodes.join('、') || 'None'}</p>
-        <p>Capabilities: {scope.allowedCapabilityCodes.join('、') || 'None'}; media types: {scope.allowedMediaTypes.join('、') || 'None'}</p>
+        <p>Model: {scope.allowedModelCodes.join(', ') || 'None'}</p><p>Tool: {scope.allowedToolCodes.join(', ') || 'None'}</p>
+        <p>Capabilities: {scope.allowedCapabilityCodes.join(', ') || 'None'}; media types: {scope.allowedMediaTypes.join(', ') || 'None'}</p>
         {scope.targetRefs.length ? scope.targetRefs.map((ref, index) => <p key={index}>Target: {ref.kind} · {ref.objectId || ref.entityId || ref.scriptId || ref.resourceId || ref.workspaceId || ref.projectId}{ref.version ? ' · version ' + ref.version : ''}{ref.reason ? ' · ' + ref.reason : ''}</p>) : <p>No write target</p>}
-        <p>Still confirmed separately: {scope.automaticForbiddenOperationKinds.join('、') || 'no extra categories'}. Adopting artifacts and external publishing are never authorized by auto mode.</p>
+        <p>Still confirmed separately: {scope.automaticForbiddenOperationKinds.join(', ') || 'no extra categories'}. Adopting artifacts and external publishing are never authorized by auto mode.</p>
       </div>
     </details>
     {values.mode === 'AUTO' ? <label className="assistant-budget-consent"><input type="checkbox" checked={values.automaticConsent} disabled={disabled} onChange={event => update('automaticConsent', event.target.checked)} /><span>Allow automatic execution within the quota, count, period and scope above; anything beyond needs new confirmation.</span></label> : null}

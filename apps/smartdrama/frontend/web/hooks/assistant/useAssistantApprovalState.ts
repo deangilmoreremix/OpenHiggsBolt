@@ -99,7 +99,7 @@ export function useAssistantApprovalState({ snapshot, capabilities, store, busy,
       else { setBudget(null); if (budgetResult.status === 'fulfilled') errors.push('Fee state changed, resync this chat.')
         else if (assistantErrorCode(budgetResult.reason) !== 'RUN_BUDGET_NOT_FOUND' && !assistantContextChangeSignal(budgetResult.reason)) errors.push(assistantErrorMessage(budgetResult.reason))
         if (budgetResult.status === 'rejected' && assistantContextChangeSignal(budgetResult.reason)) store.reportContextConflict(budgetResult.reason) }
-      setError(errors.length ? [...new Set(errors)].join('；') : null); setClock(Date.now()); setLoadedKey(readKey)
+      setError(errors.length ? [...new Set(errors)].join('; ') : null); setClock(Date.now()); setLoadedKey(readKey)
     })
     return () => { current = false }
   }, [store, runId, shouldLoad, readKey, loadedKey, receipt, busy, mainApprovalScope, canReadMainApproval, readSessionId, readSessionRevision, readEventSeq, readRunRevision, planningRevision, readBudget])

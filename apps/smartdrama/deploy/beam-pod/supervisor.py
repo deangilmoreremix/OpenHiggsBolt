@@ -8,6 +8,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import threading
 import time
 import urllib.request
@@ -302,6 +303,49 @@ def keep_warm(root):
         busy = bool(jobs)
 
 
+# aid-studio's official style and asset pictures (used with the publisher's permission), as import-sample-media.sh.
+SAMPLE_MEDIA_URL = ("https://atomgit.com/shijue-aid/aid-studio/releases/download/v3.0.0/"
+                    "aid-official-assets_1.0.0-beta.2.tar.gz")
+SAMPLE_MEDIA_SHA256 = "92467930753bf8c3958908b71a4474b9705f3181d8c36810e0f40e894c3713d8"
+
+
+def install_sample_media():
+    """Downloads once into the durable disk. A failure only leaves pictures missing; the next start retries."""
+    marker = DATA / "config" / "sample-media"
+    if marker.exists() and marker.read_text() == SAMPLE_MEDIA_SHA256:
+        return
+    archive = DATA / "sample-media.tar.gz"
+    try:
+        log("sample media: downloading (about 650 MB, once)")
+        digest = hashlib.sha256()
+        with urllib.request.urlopen(SAMPLE_MEDIA_URL, timeout=120) as response, open(archive, "wb") as out:
+            while chunk := response.read(1 << 20):
+                digest.update(chunk)
+                out.write(chunk)
+        if digest.hexdigest() != SAMPLE_MEDIA_SHA256:
+            raise ValueError("checksum mismatch")
+        count = 0
+        with tarfile.open(archive, "r|gz") as bundle:
+            for member in bundle:
+                _, found, name = member.name.partition("/files/aid/")
+                # Chinese voice clips are left out.
+                if not found or not member.isfile() or ".." in name.split("/") or name.endswith(".mp3"):
+                    continue
+                target = DATA / "uploadPath" / "aid" / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with bundle.extractfile(member) as source, open(target, "wb") as out:
+                    shutil.copyfileobj(source, out)
+                count += 1
+        if not count:
+            raise ValueError("no files in the archive")
+        marker.write_text(SAMPLE_MEDIA_SHA256)
+        log(f"sample media: {count} files installed")
+    except Exception as error:  # never stop the app over sample pictures
+        log(f"sample media: not installed ({error})")
+    finally:
+        archive.unlink(missing_ok=True)
+
+
 def main():
     signal.signal(signal.SIGTERM, lambda *_: stopping.set())
     signal.signal(signal.SIGINT, lambda *_: stopping.set())
@@ -364,6 +408,7 @@ def main():
     if not os.environ.get("AID_CLERK_INSTANCES"):
         log("nobody can sign in: AID_CLERK_INSTANCES is empty")
     threading.Thread(target=keep_warm, args=(root,), daemon=True).start()
+    threading.Thread(target=install_sample_media, daemon=True).start()
 
     while not stopping.wait(2):
         for name, process in list(children.items()):

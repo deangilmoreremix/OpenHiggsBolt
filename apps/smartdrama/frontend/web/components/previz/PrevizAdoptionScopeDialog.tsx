@@ -25,7 +25,7 @@ export function PrevizAdoptionScopeDialog({objects,scene,editorVersion,targetNod
     <div className="pv-adoption-objects">{choices.map(object=><label key={object.id} style={{paddingLeft:12+Math.min(object.depth,8)*12}}>
       <input type="checkbox" checked={selected.includes(object.id)} onChange={event=>setSelected(current=>event.target.checked?[...current,object.id]:current.filter(id=>id!==object.id))}/><span>{object.name}</span>
     </label>)}</div>
-    {matches.length>limit?<Button onClick={()=>setLimit(value=>value+150)}>Show more objects ({choices.length}/{matches.length}）</Button>:null}
+    {matches.length>limit?<Button onClick={()=>setLimit(value=>value+150)}>Show more objects ({choices.length}/{matches.length})</Button>:null}
     <p className="pv-muted">Selected  {selected.length}  objects. Selected groups move as a whole and can be expanded to edit parts.</p>
     <div className="pv-adoption-actions">
       <Button type="primary" disabled={!selected.length} onClick={()=>choose("ADD")}>Add selected objects</Button>

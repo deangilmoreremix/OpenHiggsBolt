@@ -58,7 +58,7 @@ export function PrevizGlbObjectInspector({ node, asset, update, selectedId, onSe
   };
   return <>
     {model.clips.length ? <details className="pv-glb-object-editor">
-      <summary>Model animations ({model.clips.length}）</summary>
+      <summary>Model animations ({model.clips.length})</summary>
       <Choice showLabel label="Model animation clip" disabled={node.locked} value={node.assetPlayback?.clipIndex === undefined ? 'all' : String(node.assetPlayback.clipIndex)}
         items={[{key:'all',label:'Blend all clips (legacy compatible)'},...model.clips.map(clip=>({key:String(clip.index),label:clip.name}))]} onChange={value => {
           const clip = model.clips.find(item => String(item.index) === value);
@@ -71,7 +71,7 @@ export function PrevizGlbObjectInspector({ node, asset, update, selectedId, onSe
       <p className="pv-muted">Follows the timeline below. A single clip with loop off stops at its last frame; switching does not alter the original animation.</p>
     </details> : null}
     <details className="pv-glb-object-editor" open={Boolean(selectedId)}>
-    <summary>Inner objects ({model.parts.length}）</summary>
+    <summary>Inner objects ({model.parts.length})</summary>
     {model.error ? <p role="alert">{model.error}</p> : !model.parts.length ? <p>No stable object IDs in this model; you can still edit it as a whole.</p> : <>
       <Choice showLabel label="Inner model object" value={part?.id || ''} disabled={node.locked}
         items={[{key:'',label:'Whole model'},...model.parts.map(item=>({key:item.id,label:item.name}))]}

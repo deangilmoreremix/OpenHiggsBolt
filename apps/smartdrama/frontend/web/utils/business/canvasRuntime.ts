@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import type { CanvasId } from '@/types/canvas-api'
 import type {
   CanvasRuntimeGroup,
@@ -29,7 +30,7 @@ let runtimeMainToken: string | undefined
 let runtimeSessionGeneration = 0
 
 function runtimeReadKey(path: string, data: unknown): string {
-  const mainToken = typeof window === 'undefined' ? '' : window.localStorage.getItem('token') || ''
+  const mainToken = typeof window === 'undefined' ? '' : window.localStorage.getItem(TOKEN_KEY) || ''
   if (mainToken !== runtimeMainToken) {
     runtimeMainToken = mainToken
     runtimeSessionGeneration += 1

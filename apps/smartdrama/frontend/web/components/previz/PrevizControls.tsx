@@ -70,6 +70,7 @@ export function Choice({
   items,
   onChange,
   disabled = false,
+  modelKind,
   showLabel = false,
 }: {
   label: string;
@@ -77,6 +78,7 @@ export function Choice({
   items: { key: string; label: string; description?: string }[];
   onChange: (key: string) => void;
   disabled?: boolean;
+  modelKind?: 'image';
   showLabel?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -88,6 +90,7 @@ export function Choice({
       onSelect={onChange}
       items={items}
       ariaLabel={label}
+      modelKind={modelKind}
       placement="bottomLeft"
       trigger={
         <button

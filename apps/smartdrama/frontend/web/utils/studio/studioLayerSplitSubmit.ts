@@ -35,7 +35,7 @@ export function applyLayerSplitSuccess(input: {
       layerSeparation,
       canvasResourceIds: resourceIds,
       ...(input.data.backgroundResourceId ? { canvasPrimaryResourceId: input.data.backgroundResourceId } : {}),
-      resultSummary: '\u56fe\u5c42\u5206\u79bb',
+      resultSummary: 'Layer split',
       errorMessage: undefined
     }
   }

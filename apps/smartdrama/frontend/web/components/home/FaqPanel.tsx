@@ -248,7 +248,7 @@ export default function FaqPanel() {
                   {categoryItems.map((item, index) => (
                     <article key={item.id} className="help-center-page__qa-item">
                       <h2 className="help-center-page__qa-question">
-                        {index + 1}、{item.title}
+                        {index + 1}. {item.title}
                       </h2>
                       <div
                         className="help-center-page__qa-answer"

@@ -1,5 +1,6 @@
 package com.aid.billing.vo;
 
+import com.aid.common.annotation.DisplayText;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.List;
@@ -18,6 +19,7 @@ public class BillingQuoteVO
     private String skuName;
     private String meterType;
     private String unit;
+    @DisplayText
     private String unitName;
     private Map<String, Object> matchConditions;
     private Integer quantity;
@@ -25,6 +27,7 @@ public class BillingQuoteVO
     private BigDecimal preHoldAmount;
     private Boolean determined;
     private Boolean estimated;
+    @DisplayText
     private String displayText;
 
     /** 多模型/多调用业务报价明细；直接媒体报价为空。 */

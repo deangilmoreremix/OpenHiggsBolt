@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import type { BillingQuoteRequest } from '~/types/business-api'
 import { userTaskResume } from '~/utils/businessApi'
 import { parseTaskResultPayload } from '~/utils/taskChainOutcome'
@@ -264,7 +265,7 @@ export function formatPartialFailedMessage(
   const reasons = [...new Set((data.failedItems ?? [])
     .map((item) => String(item.userMessage || item.errorMessage || item.message || item.reason || '').trim())
     .filter(Boolean))].slice(0, 2)
-  const detail = reasons.length ? `：${reasons.join('；').slice(0, 240)}` : ''
+  const detail = reasons.length ? `: ${reasons.join('; ').slice(0, 240)}` : ''
   if (s != null && f != null && t != null) {
     return `Partial success: ${s}/${t} done, ${f} failed${detail}, ${action}`
   }
@@ -296,7 +297,7 @@ export async function resumeUserTask(
   if (!isPartialFailedResumableTaskType(n)) {
     throw new Error('Task type can\'t be resumed')
   }
-  const session = typeof window === 'undefined' ? '' : window.localStorage.getItem('token') || ''
+  const session = typeof window === 'undefined' ? '' : window.localStorage.getItem(TOKEN_KEY) || ''
   const key = `${session}:${taskId}`
   const existing = taskResumeInflight.get(key)
   if (existing) return existing

@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 /** AI 模型与智能体域：模型列表、按功能编码查询可用模型、智能体分组列表。 */
 import { request } from '~/utils/api'
 import { canvasApiPost } from '~/utils/canvas/canvasApiClient'
@@ -35,7 +36,7 @@ const aidAgentListBurst: ListBurstSlot<AgentListGroupVO[]> = { current: null }
 let modelSessionToken: string | undefined
 let modelSessionGeneration = 0
 function modelRequestKey(body: unknown): string {
-  const token = typeof window === 'undefined' ? '' : window.localStorage.getItem('token') || ''
+  const token = typeof window === 'undefined' ? '' : window.localStorage.getItem(TOKEN_KEY) || ''
   if (token !== modelSessionToken) {
     modelSessionToken = token
     modelSessionGeneration++

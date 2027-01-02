@@ -25,7 +25,7 @@ export function canvasImageUpscaleSettings(model: UserModelListItem, width: numb
   const presentation = findModelCapability(model, 'image_upscale')?.presentation
   const supportsText = presentation?.supportsTextInput ?? projected.supportsTextInput
   const prompt = supportsText === false || projected.capability?.promptOptional === true
-    ? `Upscale the source image ${scale}x, improving sharpness while keeping its content, composition and aspect ratio.` : `将原图放大${scale}倍，增强清晰度并保持原图内容、构图和比例。`
+    ? `Upscale the source image ${scale}x, improving sharpness while keeping its content, composition and aspect ratio.` : `Upscale the source image ${scale}x, improving sharpness while keeping its content, composition and aspect ratio.`
   const parameters = factorPath === 'options.parameters.upscale_factor' ? { parameters: { upscale_factor: scale } }
     : factorPath ? { upscale_factor: scale } : undefined
   const hasSize = projected.parameterSchema?.some(parameter => parameter.name === 'size')

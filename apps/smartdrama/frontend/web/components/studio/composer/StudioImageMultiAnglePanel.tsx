@@ -286,11 +286,11 @@ export function StudioImageMultiAnglePanel({
           open={canvasModelOpen}
           onOpenChange={setCanvasModelOpen}
           placement="top"
-          ariaLabel={'Multi-angle model'}
+          ariaLabel={'Multi-angle model'} modelKind="image"
           activeKey={canvasModel?.modelCode || ''}
           items={canvasSelection.models.map((item) => ({ key: item.modelCode, label: item.modelName }))}
           onSelect={setCanvasModelCode}
-          trigger={<StudioComposerChip label={canvasModel?.modelName || '\u9009\u62e9\u6a21\u578b'} active={canvasModelOpen} />}
+          trigger={<StudioComposerChip label={canvasModel?.modelName || 'Choose model'} active={canvasModelOpen} />}
         />}
         <StudioCreditSendButton
               credits={quoteCredits}

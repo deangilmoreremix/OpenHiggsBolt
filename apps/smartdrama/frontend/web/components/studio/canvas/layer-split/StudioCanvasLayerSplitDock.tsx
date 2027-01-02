@@ -60,7 +60,7 @@ export function StudioCanvasLayerSplitDock({ node }: { node: StudioCanvasNode })
   const selectionInstruction = regions.map((region, index) => {
     const { x, y, w, h } = region.rect
     return `Selection ${index + 1}: top-left (${Math.round(x * 100)}%,${Math.round(y * 100)}%), size (${Math.round(w * 100)}%,${Math.round(h * 100)}%)`
-  }).join('；')
+  }).join('; ')
   const requestPrompt = selectionInstruction ? `${prompt.trim()}. Focus on separating the boxed objects: ${selectionInstruction}` : prompt.trim()
 
   useEffect(() => {
@@ -221,7 +221,7 @@ export function StudioCanvasLayerSplitDock({ node }: { node: StudioCanvasNode })
       <h3 className="studio-layer-split-panel__title">Layer separation</h3>
       <div className="studio-layer-split-panel__fields">
         <label>Model
-          <StudioCanvasDropdownPopover ariaLabel="Choose layer separation model" open={modelOpen} onOpenChange={setModelOpen}
+          <StudioCanvasDropdownPopover ariaLabel="Choose layer separation model" modelKind="image" open={modelOpen} onOpenChange={setModelOpen}
             items={models.map((item) => ({ key: item.modelCode, label: item.modelName }))}
             activeKey={selectedCode} onSelect={(value) => {
               if (value === selectedCode) return

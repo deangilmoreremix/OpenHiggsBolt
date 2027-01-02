@@ -32,7 +32,6 @@ import { getCommonCopy } from '../lib/locales';
 import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage';
 import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
 import { TAB_GROUPS, groupItemIds } from './studioMenuGroups';
-import { smartdramaUrl } from '../lib/smartdramaUrl';
 import { Maximize2, Menu } from 'lucide-react';
 import StudioSidebar from './StudioSidebar';
 import { useStudioFocus } from './studioFocus';
@@ -80,7 +79,7 @@ const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralS
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
 const Storyboard = dynamic(() => import('../src/apps/storyboard/StoryboardFrame'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
-const MicroDramaStudio = dynamic(() => import('../src/apps/microdrama/MicroDramaStudio'), { ssr: false });
+const SmartDramaStudio = dynamic(() => import('./SmartDramaStudio'), { ssr: false });
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
 const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
@@ -498,11 +497,6 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   }, [pathname, idFromParams, embedded]);
 
   const handleTabChange = (tabId) => {
-    // Standalone SmartDrama: a full navigation, so the sign-in carries.
-    if (tabId === 'microdrama' && !embedded && smartdramaUrl()) {
-      window.location.assign(smartdramaUrl());
-      return;
-    }
     if (tabId === 'brand-studio') {
       if (embedded) { setActiveTab('brand-studio'); return; }
       router.push('/brand-studio');
@@ -1177,7 +1171,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
-         {persistentStudio('microdrama', () => <MicroDramaStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} />)}
+         {persistentStudio('microdrama', () => <div className="relative h-full w-full"><SmartDramaStudio onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))} /></div>)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}

@@ -73,11 +73,11 @@ export function createVideoModalReferenceCore(ctx: VideoModalCtx) {
             id: img.id || `sb-ref-${idx}-${j}-${img.url || img.thumbnail || j}`
           }))
         const shortName = cleanStoryboardScriptTabLabel(panel.title, idx).replace(
-          /^分镜脚本\d+[：:]\s*/i,
+          /^(?:分镜脚本|Storyboard script)\s*\d+[：:]\s*/i,
           ''
         )
         return {
-          label: `分镜脚本${idx + 1}: ${shortName || 'Untitled'}`,
+          label: `Storyboard script ${idx + 1}: ${shortName || 'Untitled'}`,
           images
         }
       })
@@ -111,8 +111,8 @@ export function createVideoModalReferenceCore(ctx: VideoModalCtx) {
       id: rawId != null && String(rawId).trim() ? String(rawId) : `storyboard-cover-${Date.now()}`,
       url,
       thumbnail: String(cover?.thumbnail || cover?.url || url),
-      title: cover?.title || cover?.name || '分镜图',
-      name: cover?.name || cover?.title || '分镜图',
+      title: cover?.title || cover?.name || 'Storyboard image',
+      name: cover?.name || cover?.title || 'Storyboard image',
       ...(cover?._fromServer ? { _fromServer: true, _serverRow: cover._serverRow } : {}),
       ...(cover?.isSelected != null ? { isSelected: cover.isSelected } : {})
     }

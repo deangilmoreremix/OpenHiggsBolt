@@ -2385,3 +2385,10 @@ UPDATE `aid_config` SET `config_value` = '' WHERE `category` = 'basic' AND `conf
  AND (`config_value` LIKE '%gzxxaitdb.feishu.cn%' OR `config_value` LIKE '%gzxx-2025/aid-studio%');
 UPDATE `aid_config` SET `config_value` = '' WHERE `category` = 'basic' AND `config_name` = 'exchange_image_url'
  AND `config_value` = '/profile/aid/2026/07/21/adc6942b6f0c4ffcb663961cb63e9adf.jpg';
+
+-- SmartDrama: assistant descriptions and the seeded help category (display only).
+UPDATE `aid_runtime_agent` SET `description` = 'Builds or changes 3D scenes on the canvas using compute resources' WHERE `agent_code` = 'previz_3dbox_agent' AND `description` LIKE '使用计算资源%';
+UPDATE `aid_runtime_agent` SET `description` = 'All-round canvas assistant: shapes ideas, organises material, reads the canvas references you allow, and creates or edits nodes on request.' WHERE `agent_code` = 'universal_canvas_agent' AND `description` LIKE '你是全能画布助手%';
+UPDATE `aid_runtime_agent` SET `description` = 'Script workbench assistant: writes original stories and adapts authorised source text into outlines, scenes and scripts.' WHERE `agent_code` = 'story_script_agent' AND `description` LIKE '你是剧本工作台助手%';
+UPDATE `aid_runtime_agent` SET `description` = 'Plans shots from your text: layout, blocking, camera position, framing, movement and transitions. Text output only.' WHERE `agent_code` = 'spatial_previs_agent' AND `description` LIKE '你负责文字空间镜头预演%';
+UPDATE `aid_faq` SET `category` = 'Account' WHERE `category` = '账号';

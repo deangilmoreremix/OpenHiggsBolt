@@ -47,9 +47,9 @@ function handleConversationPlanning(content: string): boolean {
       role: 'assistant',
       content: 'I\'ll plan the whole pipeline first. How long should the final video be? Custom duration is fine.',
       quickReplies: [
-        { label: '15 s', value: '15秒' },
-        { label: '30 s', value: '30秒' },
-        { label: '1 min', value: '1分钟' }
+        { label: '15 s', value: '15 seconds' },
+        { label: '30 s', value: '30 seconds' },
+        { label: '1 min', value: '1 minute' }
       ],
       quickReplyField: 'durationSeconds'
     })
@@ -65,9 +65,9 @@ function handleConversationPlanning(content: string): boolean {
       role: 'assistant',
       content: 'Give a clear duration, e.g. "45 seconds" or "2 minutes".',
       quickReplies: [
-        { label: '15 s', value: '15秒' },
-        { label: '30 s', value: '30秒' },
-        { label: '1 min', value: '1分钟' }
+        { label: '15 s', value: '15 seconds' },
+        { label: '30 s', value: '30 seconds' },
+        { label: '1 min', value: '1 minute' }
       ],
       quickReplyField: 'durationSeconds'
     })

@@ -453,7 +453,7 @@ function StudioImageMaskBottomToolbarInner({
           open={modelOpen}
           onOpenChange={setModelOpen}
           placement="top"
-          ariaLabel="Image editing model"
+          ariaLabel="Image editing model" modelKind="image"
           activeKey={canvasModel?.modelCode}
           items={compatibleModels.map((item) => ({ key: item.modelCode, label: `${item.modelName}${item.providerName ? ` · ${item.providerName}` : ''}` }))}
           onSelect={(key) => patchOptions({ modelCode: key })}

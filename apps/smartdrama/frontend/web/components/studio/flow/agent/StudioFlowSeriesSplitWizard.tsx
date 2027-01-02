@@ -165,7 +165,7 @@ export function StudioFlowSeriesSplitWizard({
       onOk={() => void (previewData ? onConfirmSplit() : onPreviewSplit())}
     >
       <div className="studio-flow-series-split">
-        <p>Upload a UTF-8 TXT script. Text before the first heading stays in episode 1; existing series append from the next episode. Each episode heading is on its own line, e.g. "第一集：初遇", with the body starting on the next line.</p>
+        <p>Upload a UTF-8 TXT script. Text before the first heading stays in episode 1; existing series append from the next episode. Each episode heading is on its own line, e.g. "Episode 1: First meeting", with the body starting on the next line.</p>
         <p>{limits ? 'Up to ' + limits.seriesMaxChars.toLocaleString('en-US') + ' characters total, per episode up to ' + limits.episodeMaxChars.toLocaleString('en-US') + ' characters.' : 'Getting script length limit. If it doesn\'t show, close and retry.'}</p>
         <input
           ref={fileInputRef}

@@ -49,7 +49,7 @@ export function PrevizBuildResult({ projectId, artifact }: { projectId: string; 
       <p>View the loaded result in the current project; a successful build does not mean the preview was accepted.</p>
       <div className="pv-reference-images"><button type="button" disabled={downloading} onClick={()=>void download()}>{downloading?"Verifying download…":"Download this GLB"}</button></div>
       {downloadError?<p role="alert">{downloadError}</p>:null}
-      {manifest.warnings.length ? <details><summary>Export compatibility notes ({manifest.warnings.length}）</summary>
+      {manifest.warnings.length ? <details><summary>Export compatibility notes ({manifest.warnings.length})</summary>
         <ul>{manifest.warnings.map((warning, index) => <li key={index}>{warning.code === "LIGHT_NOT_EXPORTED"
           ? `${warning.type === "AREA" ? "Area light" : warning.type === "HemisphereLight" ? "Hemisphere light" : warning.type} cannot be exported to GLB; it stays in the source${manifest.nativeArtifacts?.length ? " and native project" : ""}.`
           : `Export note: ${warning.code}`}</li>)}</ul></details> : null}

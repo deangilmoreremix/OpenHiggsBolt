@@ -1,3 +1,4 @@
+import { TOKEN_KEY, USER_KEY } from '@/config/embed'
 import type {
 AxiosInstance,
 AxiosRequestConfig,
@@ -5,6 +6,7 @@ AxiosResponse,
 InternalAxiosRequestConfig
 } from 'axios'
 import axios from 'axios'
+import { apiBase } from '@/config/embed'
 import {
 applyEncryptedPayloadToAxiosConfig,
 ensureApiCryptoConfigReady,
@@ -60,8 +62,7 @@ export function resolveClientApiUrl(path: string): string {
     return `${API_BASE_DEVELOPMENT.replace(/\/$/, '')}${p}`
   }
   if ((typeof window !== 'undefined')) {
-    const base = `${window.location.protocol}//${window.location.host}/aid`
-    return `${base.replace(/\/$/, '')}${p}`
+    return `${apiBase()}${p}`
   }
   return `${API_BASE_DEVELOPMENT.replace(/\/$/, '')}${p}`
 }
@@ -73,7 +74,7 @@ export function resolveClientApiUrl(path: string): string {
 function resolveApiBaseURL(): string {
   if ((process.env.NODE_ENV === 'development')) return API_BASE_DEVELOPMENT
   if ((typeof window !== 'undefined')) {
-    return `${window.location.protocol}//${window.location.host}/aid`
+    return apiBase()
   }
   return API_BASE_DEVELOPMENT
 }
@@ -104,15 +105,15 @@ function isLoginRequiredApi(url?: string): boolean {
 export function redirectToLogin(): void {
   if (!(typeof window !== 'undefined')) return
   try {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user-info')
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
   } catch {
     /* ignore */
   }
   const path = window.location.pathname || '/'
   if (path.startsWith('/login')) return
   void import('@/stores/user').then(({ useUserStore }) => {
-    if (!localStorage.getItem('token')) useUserStore.getState().logout()
+    if (!localStorage.getItem(TOKEN_KEY)) useUserStore.getState().logout()
   })
   /**
    * 只清登录态，不自动弹登录窗。
@@ -132,7 +133,7 @@ function isApiCryptoExpiredResponse(data: unknown): boolean {
   const payload = data as { code?: unknown; msg?: unknown; message?: unknown }
   const code = Number(payload.code)
   const message = String(payload.msg ?? payload.message ?? '').trim()
-  return code === 400 && message === '请求已过期'
+  return code === 400 && (message === '请求已过期' || message === 'Request expired')
 }
 
 function removeApiCryptoHeaders(config: InternalAxiosRequestConfig) {
@@ -170,7 +171,7 @@ export function buildUserApiAuthHeaders(): Record<string, string> {
   if (!(typeof window !== 'undefined')) {
     return { 'X-Requested-With': 'XMLHttpRequest' }
   }
-  const token = localStorage.getItem('token') || ''
+  const token = localStorage.getItem(TOKEN_KEY) || ''
   const h: Record<string, string> = {
     'X-Requested-With': 'XMLHttpRequest'
   }
@@ -276,7 +277,7 @@ async function retryExpiredEncryptedRequest(
 api.interceptors.request.use(
   async (config) => {
     // 添加认证信息
-    const token = (typeof window !== 'undefined') ? localStorage.getItem('token') : ''
+    const token = (typeof window !== 'undefined') ? localStorage.getItem(TOKEN_KEY) : ''
     const loginRequired = isLoginRequiredApi(config.url)
     if (!token && loginRequired) {
       if (!isDiagnosticUrl(config.url)) redirectToLogin()

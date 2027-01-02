@@ -1,3 +1,4 @@
+import { withAppBasePath } from '@/utils/appBasePath'
 import type { UserGenerationKind } from '@/types/generation-api'
 
 export type StudioDesktopNotificationPermission = NotificationPermission | 'unsupported'
@@ -17,7 +18,7 @@ export type StudioGenerationNoticeTask = {
   operation?: 'generate' | 'upscale'
 }
 
-export const STUDIO_DESKTOP_NOTIFICATION_ICON_PATH = '/media/studio/notification-icon.png'
+export const STUDIO_DESKTOP_NOTIFICATION_ICON_PATH = withAppBasePath('/media/studio/notification-icon.png')
 
 export function shouldShowStudioDesktopNotification(state: StudioDesktopNotificationPageState): boolean {
   return state.permission === 'granted' && (!state.visible || !state.focused)
@@ -46,7 +47,7 @@ export function studioGenerationCompleteNotice(task: StudioGenerationNoticeTask)
   const spatial = task.kind === 'director_space' || task.kind === 'previz_scene'
   const project = clipNoticeText(task.projectName || '', 20) || (task.kind === 'director_space' ? '3D previz' : task.kind === 'previz_scene' ? '3D previz' : 'Free canvas')
   const nodeTitle = clipNoticeText(task.nodeTitle || '', 24)
-  const named = nodeTitle ? `「${nodeTitle}」` : ''
+  const named = nodeTitle ? `"${nodeTitle}"` : ''
   const prompt = clipNoticeText(task.prompt || '', 80)
   const headline = `${project} · ${label}${spatial ? '' : 'Node'}${named}`
   return {

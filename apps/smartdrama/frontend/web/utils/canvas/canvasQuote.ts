@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import type { BillingQuoteVO, BillingQuoteWire } from '@/types/business-api'
 import { canvasAssistantTransport } from './canvasAssistantTransport'
 import { hasCanvasGatewaySession } from './canvasApiClient'
@@ -8,7 +9,7 @@ export const CANVAS_QUOTE_TIMEOUT_MS = 30_000
 export function canvasQuoteIdentity(): string { return canvasAssistantTransport.identityKey() }
 
 export function canvasQuoteConnected(): boolean {
-  return typeof window !== 'undefined' && hasCanvasGatewaySession(localStorage.getItem('token') || '')
+  return typeof window !== 'undefined' && hasCanvasGatewaySession(localStorage.getItem(TOKEN_KEY) || '')
 }
 
 function canonical(value: unknown): unknown {

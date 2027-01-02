@@ -83,7 +83,7 @@ export function StudioSmartEditShell({ title, preview, children, onKeyDown }: { 
               if (next !== null) { event.preventDefault(); resize(next) }
             }}><VerticalAlignMiddleOutlined /><span>Drag to resize height</span></span>
           <Button size="small" aria-label="Decrease editor height" disabled={dockHeight <= bounds.min} onClick={() => resize(dockHeight - 48)}>−</Button>
-          <Button size="small" aria-label="Increase editor height" disabled={dockHeight >= bounds.max} onClick={() => resize(dockHeight + 48)}>＋</Button>
+          <Button size="small" aria-label="Increase editor height" disabled={dockHeight >= bounds.max} onClick={() => resize(dockHeight + 48)}>+</Button>
         </div> : null}
         <div className="studio-smart-edit-editor__group">
           <Button size="small" aria-label={chrome === 'expanded' ? 'Shrink to canvas' : 'Maximize'} icon={chrome === 'expanded' ? <CompressOutlined /> : <ArrowsAltOutlined />}

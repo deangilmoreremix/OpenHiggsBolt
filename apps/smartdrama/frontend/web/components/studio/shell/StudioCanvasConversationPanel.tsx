@@ -50,7 +50,6 @@ import {
   type CanvasConversationTurn
 } from '@/utils/business/canvasConversation'
 import './studio-canvas-conversation.css'
-import { muapiPickerKind } from '@/components/model-picker/MuapiModelPicker'
 
 type Starter = {
   id: string
@@ -106,7 +105,7 @@ function CanvasAgentSelect({
       ariaLabel={ariaLabel}
       getPopupContainer={getStudioComposerPopupContainer}
       trigger={iconOnly ? (
-        <StudioCanvasTooltip title={title || `${ariaLabel}：${label}`} placement="top">
+        <StudioCanvasTooltip title={title || `${ariaLabel}: ${label}`} placement="top">
           <StudioComposerChip
             className="canvas-agent-tool-select is-icon-only"
             icon={icon}
@@ -497,13 +496,12 @@ export function StudioCanvasConversationPanel({
     <div className="canvas-agent-turn__reply"><small>Canvas assistant</small><p>{turn.replyText || (turn.status.startsWith('CHAT_') ? turn.chatTaskStatus === 'QUEUED' ? 'Chat task queued…' : 'Understanding the goal…' : turn.errorMessage || '')}</p></div>
     {turn.status === 'PLAN_READY' || turn.status === 'AWAITING_STEP' || turn.status.startsWith('ACTION_') || turn.status === 'PAUSED_RESULT' || turn.status === 'DONE' ? <section className="canvas-agent-plan">
       <strong>Creative plan · version {turn.planVersion}  </strong>
-      {turn.references?.length ? <div className="canvas-agent-plan__meta">Source node: {turn.references.map((ref) => ref.objectId).join('、')}</div> : <div className="canvas-agent-plan__meta">Source: this text description</div>}
+      {turn.references?.length ? <div className="canvas-agent-plan__meta">Source node: {turn.references.map((ref) => ref.objectId).join(', ')}</div> : <div className="canvas-agent-plan__meta">Source: this text description</div>}
       <label>Task input<textarea value={turn.id === latest?.id ? planPrompt : turn.planPrompt || ''} disabled={turn.status !== 'PLAN_READY' || busy} onChange={(event) => setPlanDraft({ key: planKey, prompt: event.target.value, model: planModel })} /></label>
-      {muapiPickerKind(models.map((model) => model.modelCode)) ? <div>Model <StudioCanvasDropdownPopover ariaLabel="Plan model" activeKey={turn.id === latest?.id ? planModel : turn.planModel || ''}
+      <div>Model <StudioCanvasDropdownPopover ariaLabel="Plan model" modelKind="image" activeKey={turn.id === latest?.id ? planModel : turn.planModel || ''}
         items={turn.status !== 'PLAN_READY' || busy ? [] : models.map((model) => ({ key: model.modelCode, label: model.modelName }))}
         onSelect={(model) => setPlanDraft({ key: planKey, prompt: planPrompt, model })}
         trigger={<Button size="small" disabled={turn.status !== 'PLAN_READY' || busy}>{models.find((model) => model.modelCode === (turn.id === latest?.id ? planModel : turn.planModel))?.modelName || 'Choose model'}</Button>} /></div>
-      : <label>Model<select value={turn.id === latest?.id ? planModel : turn.planModel || ''} disabled={turn.status !== 'PLAN_READY' || busy} onChange={(event) => setPlanDraft({ key: planKey, prompt: planPrompt, model: event.target.value })}>{models.map((model) => <option key={model.modelCode} value={model.modelCode}>{model.modelName}</option>)}</select></label>}
       <div className="canvas-agent-plan__meta">Text storyboard node · single task</div>
       {turn.errorMessage ? <div role="alert" className="canvas-agent-turn__error">{turn.errorMessage}</div> : null}
       {turn.status === 'PLAN_READY' && turn.id === latest?.id ? <div className="canvas-agent-plan__actions"><Button size="small" onClick={() => void savePlan()} disabled={busy || !planPrompt.trim()}>Save changes</Button><Button size="small" type="primary" onClick={() => void confirmPlan()}>Confirm plan</Button></div> : null}
@@ -682,7 +680,7 @@ export function StudioCanvasConversationPanel({
             icon={mode === 'AUTO' ? <GenerationModeIcon auto /> : <GenerationModeIcon />}
             ariaLabel="Choose generation mode"
             iconOnly
-            title={`生成模式 · ${mode === 'AUTO' ? 'Auto generate' : 'Manual generate'}`}
+            title={`Generation mode · ${mode === 'AUTO' ? 'Auto generate' : 'Manual generate'}`}
             disabled={busy || Boolean(latest && !['PLAN_READY', 'DONE', 'FAILED', 'CANCELLED'].includes(latest.status))}
             onSelect={(key) => setMode(key as 'MANUAL' | 'AUTO')}
           />

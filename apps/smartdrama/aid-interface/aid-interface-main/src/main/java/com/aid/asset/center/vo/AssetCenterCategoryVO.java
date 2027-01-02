@@ -1,5 +1,6 @@
 package com.aid.asset.center.vo;
 
+import com.aid.common.annotation.DisplayText;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -16,5 +17,6 @@ public class AssetCenterCategoryVO {
     private String categoryCode;
 
     /** 分类中文名称 */
+    @DisplayText
     private String categoryName;
 }

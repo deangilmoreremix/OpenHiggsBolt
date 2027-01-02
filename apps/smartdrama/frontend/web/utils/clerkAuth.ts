@@ -1,3 +1,6 @@
+import { withAppBasePath } from '@/utils/appBasePath'
+import { isEmbedded } from '@/config/embed'
+import { TOKEN_KEY } from '@/config/embed'
 /**
  * Sign-in through the main apps' Clerk. Enabled by the backend (GET /auth/clerk/config);
  * when off, every function here leaves the built-in sign-in as it was.
@@ -102,14 +105,18 @@ export function goToSignIn(returnPath?: string | null): boolean {
   if (!active) return false
   if (Date.now() - Number(sessionStorage.getItem(REDIRECT_KEY) || 0) < 15_000) return false
   sessionStorage.setItem(REDIRECT_KEY, String(Date.now()))
-  const returnTo = returnPath ? new URL(returnPath, window.location.origin).toString() : window.location.href
-  window.location.assign(signInHref(active.instance.signInUrl, returnTo))
+  // Framed: the whole page signs in and comes back to the host's studio page, never to the frame.
+  const page = isEmbedded() ? window.top! : window
+  const returnTo = returnPath && !isEmbedded()
+    ? new URL(withAppBasePath(returnPath), window.location.origin).toString()
+    : page.location.href
+  page.location.assign(signInHref(active.instance.signInUrl, returnTo))
   return true
 }
 
 /** True when the stored AID token belongs to this Clerk user and is not due for renewal. */
 export function hasFreshSession(clerkUserId: string): boolean {
-  if (!active || !localStorage.getItem('token')) return false
+  if (!active || !localStorage.getItem(TOKEN_KEY)) return false
   try {
     const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}') as { userId?: string; at?: number }
     return saved.userId === clerkUserId && Date.now() - Number(saved.at) < active.maxAgeMs
@@ -152,6 +159,7 @@ export function clearAidSession() {
 
 /** Delete the AID account, confirmed by a fresh Clerk token, then end the Clerk session. */
 export async function deleteClerkAccount(): Promise<void> {
+  if (isEmbedded()) throw new Error('Manage your account in the main app')
   const clerk = active?.clerk
   const clerkToken = await clerk?.session?.getToken({ skipCache: true })
   if (!active || !clerkToken) throw new Error('No sign-in session')
@@ -170,6 +178,11 @@ export async function deleteClerkAccount(): Promise<void> {
 export function signOutUser() {
   if (!active) {
     useUserStore.getState().logout()
+    return
+  }
+  // The Clerk session belongs to the host app: only renew the studio's own.
+  if (isEmbedded()) {
+    void authLogout().catch(() => {}).finally(clearAidSession)
     return
   }
   signingOut = true

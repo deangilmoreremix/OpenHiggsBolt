@@ -1,5 +1,6 @@
 package com.aid.billing.vo;
 
+import com.aid.common.annotation.DisplayText;
 import lombok.Data;
 
 import java.io.Serial;
@@ -28,6 +29,7 @@ public class BillingRuleItemVO implements Serializable
     private String meterType;
 
     /** 本档位计费口径中文名 */
+    @DisplayText
     private String meterTypeName;
 
     /** SKU 原始命中条件；与拆分字段并存，供报价选择器直接复用。 */
@@ -37,6 +39,7 @@ public class BillingRuleItemVO implements Serializable
     private String unit;
 
     /** 用户侧计费单位名称。 */
+    @DisplayText
     private String unitName;
 
     /** 最终金额是否依赖任务完成后的上游真实用量。 */

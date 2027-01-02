@@ -10,6 +10,7 @@ import { RightOutlined } from '@ant-design/icons'
 import { PromptReferenceImage } from './PromptReferenceImage'
 import { toLayoutPx } from '~/utils/viewportZoom'
 import type { SettingSelectOption } from '~/composables/usePromptDictionary'
+import { promptLibDisplayName } from '~/utils/promptLibDisplay'
 import './SettingSelectField.css'
 
 // 保持原导入路径兼容：类型契约暂由 hooks/usePromptDictionary 承载，这里 re-export
@@ -71,7 +72,7 @@ export function SettingSelectField({
 
   const panelStyle: CSSProperties = { ...panelFixedStyle, ...editorPortalStyle }
 
-  const triggerLabel = !options.length ? 'No data' : modelValue ? modelValue.value : placeholder
+  const triggerLabel = !options.length ? 'No data' : modelValue ? promptLibDisplayName(modelValue.value) : placeholder
 
   function updatePlacement() {
     if (!openRef.current || !triggerRef.current) return
@@ -266,16 +267,16 @@ export function SettingSelectField({
                     >
                       <div className="setting-select-option-thumb">
                         {opt.image ? (
-                          <PromptReferenceImage key={`${opt.key}-${opt.image}`} src={opt.image} label={opt.value} />
+                          <PromptReferenceImage key={`${opt.key}-${opt.image}`} src={opt.image} label={promptLibDisplayName(opt.value)} />
                         ) : opt.key === 'none' ? (
-                          <span className="option-icon-none">／</span>
+                          <span className="option-icon-none">/</span>
                         ) : (
                           <span className="option-icon-placeholder">
-                            {(opt.value || '').charAt(0)}
+                            {promptLibDisplayName(opt.value || '').charAt(0)}
                           </span>
                         )}
                       </div>
-                      <span className="setting-select-option-label">{opt.value}</span>
+                      <span className="setting-select-option-label">{promptLibDisplayName(opt.value)}</span>
                     </button>
                   ))}
                 </div>

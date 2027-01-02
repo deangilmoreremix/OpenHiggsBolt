@@ -1,3 +1,4 @@
+import { stripBasePath } from '@/config/embed'
 import { create } from 'zustand'
 import { getOnboardingProgress } from '~/composables/useOnboardingProgress'
 import {
@@ -53,7 +54,7 @@ export function isGlobalOnboardingBusy() {
 
 function getPath(): string {
   if (typeof window === 'undefined') return '/'
-  return window.location.pathname
+  return stripBasePath(window.location.pathname)
 }
 
 function isLoggedIn(): boolean {

@@ -599,7 +599,7 @@ export function mergeAspectRatioLabels(
   const labelMap = new Map(enumLabels.map((o) => [o.value, o.label]))
   return values.map((value) => ({
     value,
-    label: labelMap.get(value) ? `${value}（${labelMap.get(value)}）` : value
+    label: labelMap.get(value) ? `${value} (${labelMap.get(value)})` : value
   }))
 }
 

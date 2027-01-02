@@ -170,7 +170,7 @@ async function performPendingSync(token: string): Promise<void> {
     if (useUserStore.getState().token !== token) return
     // Older deployments can have a narrower enabled Tour whitelist than this Web build.
     // A single rejected row must not keep the whole local progress batch failing on every login.
-    if (apiErrorMessage(err) === '参数错误') {
+    if (['参数错误', 'Invalid parameter'].includes(apiErrorMessage(err))) {
       for (const tour of tours) {
         if (useUserStore.getState().token !== token) return
         try { await userOnboardingProgressReport(tour) }

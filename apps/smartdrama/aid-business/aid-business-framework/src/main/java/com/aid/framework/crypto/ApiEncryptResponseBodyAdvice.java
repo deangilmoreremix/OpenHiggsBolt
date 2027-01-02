@@ -1,5 +1,6 @@
 package com.aid.framework.crypto;
 
+import com.aid.framework.web.i18n.EnglishText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.MethodParameter;
@@ -39,10 +40,12 @@ public class ApiEncryptResponseBodyAdvice implements ResponseBodyAdvice<Object> 
 
     private final EnvelopeCryptoTemplate cryptoTemplate;
     private final ObjectMapper objectMapper;
+    private final ObjectMapper displayMapper;
 
     public ApiEncryptResponseBodyAdvice(EnvelopeCryptoTemplate cryptoTemplate, ObjectMapper objectMapper) {
         this.cryptoTemplate = cryptoTemplate;
         this.objectMapper = objectMapper;
+        this.displayMapper = EnglishText.translating(objectMapper);
     }
 
     /**
@@ -78,7 +81,7 @@ public class ApiEncryptResponseBodyAdvice implements ResponseBodyAdvice<Object> 
             // 1. 把响应对象序列化为 JSON 字节
             byte[] plain = (body == null)
                     ? new byte[0]
-                    : objectMapper.writeValueAsBytes(body);
+                    : displayMapper.writeValueAsBytes(body);
             // 2. AES-GCM 加密（按需 GZIP）
             EnvelopeCryptoTemplate.EncryptedResult result = cryptoTemplate.encryptResponse(plain, aesKey);
             // 3. 统一返回加密包体；content-type 保持 application/json

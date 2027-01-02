@@ -1,5 +1,6 @@
 'use client'
 
+import { isEmbedded, showsCredits } from '@/config/embed'
 import {
 BellOutlined,
 DollarCircleOutlined,
@@ -255,15 +256,17 @@ const UserMenuDropdown = forwardRef<FloatingPanelHandle, UserMenuDropdownProps>(
             <SettingOutlined aria-hidden />
             <span>Account settings</span>
           </button>
-          <button
-            type="button"
-            className="user-menu-dropdown__item"
-            role="menuitem"
-            onClick={() => onRecharge?.()}
-          >
-            <WalletOutlined />
-            <span>Buy credits</span>
-          </button>
+          {showsCredits() ? (
+            <button
+              type="button"
+              className="user-menu-dropdown__item"
+              role="menuitem"
+              onClick={() => onRecharge?.()}
+            >
+              <WalletOutlined />
+              <span>Buy credits</span>
+            </button>
+          ) : null}
           <button
             type="button"
             className="user-menu-dropdown__item"
@@ -308,15 +311,17 @@ const UserMenuDropdown = forwardRef<FloatingPanelHandle, UserMenuDropdownProps>(
               <span>Don't show the guide again</span>
             </button>
           ) : null}
-          <button
-            type="button"
-            className="user-menu-dropdown__item user-menu-dropdown__item--danger"
-            role="menuitem"
-            onClick={() => onLogout?.()}
-          >
-            <LogoutOutlined />
-            <span>Sign out</span>
-          </button>
+          {isEmbedded() ? null : (
+            <button
+              type="button"
+              className="user-menu-dropdown__item user-menu-dropdown__item--danger"
+              role="menuitem"
+              onClick={() => onLogout?.()}
+            >
+              <LogoutOutlined />
+              <span>Sign out</span>
+            </button>
+          )}
         </div>
       </div>,
       portalRoot

@@ -35,7 +35,7 @@ function mapFinalImageToPanelImages(row: UserStoryboardListRow): StoryboardPanel
       id: imageId != null ? String(imageId) : `final-image-${row.id}`,
       url,
       thumbnail: url,
-      title: '分镜图',
+      title: 'Storyboard image',
       isSelected: true,
       _fromServer: true,
       _serverRow: { id: imageId ?? undefined, isSelected: 1 }

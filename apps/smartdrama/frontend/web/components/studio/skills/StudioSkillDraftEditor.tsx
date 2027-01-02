@@ -220,7 +220,7 @@ export function StudioSkillDraftEditor({
             <label>
               Default model
               <StudioCanvasDropdownPopover
-                ariaLabel="Default model"
+                ariaLabel="Default model" modelKind="image"
                 open={modelOpen && !disabled}
                 onOpenChange={setModelOpen}
                 placement="bottomLeft"

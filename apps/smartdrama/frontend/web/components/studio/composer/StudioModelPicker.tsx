@@ -1,10 +1,8 @@
 'use client'
 
 import { StudioCanvasPopover } from '@/components/studio/canvas/StudioCanvasPopover'
-import { StudioCanvasDropdownPopover } from '@/components/studio/canvas/StudioCanvasDropdownMenu'
 import { StudioCanvasTooltip } from '@/components/studio/canvas/StudioCanvasTooltip'
 import { useEffect, useRef, useState } from 'react'
-import { StudioModelMenuOption } from './StudioModelMenuOption'
 import { StudioModelMenuState } from './StudioModelMenuState'
 import { useStudioModels } from '@/hooks/studio/useStudioCatalog'
 import { useStudioPreferredModelCode } from '@/hooks/studio/useStudioPreferredModelCode'
@@ -113,65 +111,27 @@ export function StudioModelPicker({
     onChangeRef.current(next.modelCode, next)
   }, [options, preferredModelCode, savedModelName, savedIsFree, savedCostCredits, hasSavedModelMeta, preserveInvalidSelection, syncDefaults, value])
 
-  const pickerKind = muapiPickerKind(options.map((item) => item.modelCode))
-
-  if (popupPlacement && !pickerKind) return (
-    <StudioCanvasDropdownPopover
-      open={!disabled && open}
-      onOpenChange={next => setOpen(!disabled && next)}
-      placement={popupPlacement}
-      autoAdjustOverflow
-      align={{ overflow: { adjustX: true, adjustY: true, shiftX: true } }}
-      getPopupContainer={getStudioComposerPopupContainer}
-      ariaLabel={ariaLabel}
-      activeKey={selectedValue}
-      items={options.map(item => ({
-        key: item.modelCode,
-        label: item.modelName,
-        description: item.providerName || item.modelCode,
-        showSelectionCheck: false,
-        icon: <StudioModelProviderIcon logo={resolveUserModelProviderLogo(item)} name={item.modelName} />
-      }))}
-      onSelect={code => {
-        const item = options.find(model => model.modelCode === code)
-        if (!disabled && item) onChange(code, item)
-      }}
-      trigger={(
-        <StudioCanvasTooltip title={disabled ? 'Optimizing prompt; can\'t switch models' : label} open={open ? false : undefined}>
-          <StudioComposerChip className="studio-composer-chip--model" icon={providerIcon} label={label}
-            aria-label={ariaLabel} aria-haspopup="menu" aria-expanded={!disabled && open}
-            disabled={disabled || loading || !options.length} />
-        </StudioCanvasTooltip>
-      )}
-    />
-  )
+  const pickerKind = muapiPickerKind(options.map((item) => item.modelCode)) ?? (mediaKind === 'video' ? 'video' : 'image')
 
   return (
     <StudioCanvasPopover
-      open={open}
+      open={!disabled && open}
       onOpenChange={next => setOpen(!disabled && next)}
       trigger="click"
       placement={popupPlacement ?? (variant === 'panel' ? 'topRight' : undefined)}
       nodePlacement={variant !== 'panel' && !popupPlacement}
       arrow={false}
+      autoAdjustOverflow
+      align={popupPlacement ? { overflow: { adjustX: true, adjustY: true, shiftX: true } } : undefined}
       getPopupContainer={getStudioComposerPopupContainer}
       classNames={{ root: 'studio-composer-popover studio-composer-popover--canvas studio-canvas-dropdown-popover' }}
-      content={pickerKind ? (
+      content={<>
+        <StudioModelMenuState loading={loading} error={error} hasModels={Boolean(options.length)} hasMatches retry={reload} />
         <MuapiModelPicker kind={pickerKind} value={selectedValue}
           options={options.map((item) => ({ code: item.modelCode, name: item.modelName, providerName: item.providerName ?? undefined }))}
           onSelect={(code) => { const item = options.find((model) => model.modelCode === code); if (!disabled && item) onChange(code, item) }}
           onClose={() => setOpen(false)} />
-      ) : (
-        <div className="studio-model-menu studio-model-menu--fixed">
-          <StudioModelMenuState loading={loading} error={error} hasModels={Boolean(options.length)} hasMatches retry={reload} />
-          <div className="studio-model-menu__list studio-canvas-popover-scroll" role="listbox" aria-busy={loading} aria-label={ariaLabel}>
-            {options.map((item) => (
-              <StudioModelMenuOption key={item.modelCode} item={item} selected={item.modelCode === selectedValue}
-                onSelect={() => { onChange(item.modelCode, item); setOpen(false) }} />
-            ))}
-          </div>
-        </div>
-      )}
+      </>}
     >
       {variant === 'panel' ? (
         <span className="studio-canvas-dropdown-popover__trigger">
@@ -191,7 +151,8 @@ export function StudioModelPicker({
             label={label}
             aria-label={ariaLabel}
             aria-haspopup="listbox"
-            aria-expanded={open}
+            aria-expanded={!disabled && open}
+            disabled={Boolean(popupPlacement) && (disabled || loading || !options.length)}
           />
         </StudioCanvasTooltip>
       )}

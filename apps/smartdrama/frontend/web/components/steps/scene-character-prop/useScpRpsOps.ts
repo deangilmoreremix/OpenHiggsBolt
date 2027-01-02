@@ -319,7 +319,7 @@ export function useScpRpsOps(ctx: ScpCtx): ScpRpsOpsApi {
       if (!Number.isFinite(si)) continue
       let sanitized = sanitizeSceneImageList(next[si] ?? [])
       if (sanitized.length > 1) {
-        const nonGenericTitle = sanitized.filter((x: any) => String(x?.title ?? '').trim() !== '主图')
+        const nonGenericTitle = sanitized.filter((x: any) => !['主图', 'Main image'].includes(String(x?.title ?? '').trim()))
         if (nonGenericTitle.length > 0) sanitized = nonGenericTitle
       }
       if (sanitized.length !== (next[si]?.length ?? 0)) {

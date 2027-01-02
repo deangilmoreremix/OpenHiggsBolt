@@ -40,7 +40,7 @@ public class CanvasPublicationService {
         return value;
     }
     public Map<String,Object> channels() {
-        return Map.of("items",List.of(Map.of("code","CANVAS","name","画布","enabled",ports.getIfAvailable()!=null&&media.ready(),
+        return Map.of("items",List.of(Map.of("code","CANVAS","name","Canvas","enabled",ports.getIfAvailable()!=null&&media.ready(),
                 "listApi","/api/public/canvas/list","detailApi","/api/public/canvas/detail")));
     }
     public Map<String,Object> submit(Submit request,Long userId) {

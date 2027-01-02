@@ -334,7 +334,7 @@ export function formatAudioApiPlaceholder(audioIndex: number, name: string): str
 
 export function formatVideoApiPlaceholder(videoIndex: number, name: string): string {
   const n = Math.max(1, Math.floor(Number(videoIndex) || 1))
-  const safeName = normalizePromptAssetPlaceholderName(name, '未命名视频')
+  const safeName = normalizePromptAssetPlaceholderName(name, 'Untitled video')
   return `@视频${n}[${safeName}]`
 }
 
@@ -353,7 +353,7 @@ export function collectPromptAudioAssetsFromMedia(
   ;(audios || []).forEach((a, i) => {
     const nameRaw = normalizePromptAssetPlaceholderName(
       a?.name || a?.title,
-      `未命名${i + 1}`
+      `Untitled ${i + 1}`
     )
     const name = nameRaw.startsWith('音频-') ? nameRaw : `音频-${nameRaw}`
     list.push({
@@ -561,7 +561,7 @@ export function promptAssetItemToRefValue(item: PromptAssetItem): PromptAssetRef
     item.assetType === 'audio'
       ? 'Audio-untitled'
       : item.assetType === 'video'
-        ? '未命名视频'
+        ? 'Untitled video'
         : 'Reference images'
   const name = normalizePromptAssetPlaceholderName(item.name || item.label, fallbackName)
   const labelName = normalizePromptAssetPlaceholderName(item.label || name, name)

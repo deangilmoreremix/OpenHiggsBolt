@@ -1,5 +1,6 @@
 package com.aid.auth.domain.vo;
 
+import com.aid.common.annotation.DisplayText;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +19,7 @@ public class AccountSessionVO {
     private String sessionId;
     private boolean current;
     private String ipaddr;
+    @DisplayText
     private String loginLocation;
     private String browser;
     private String os;

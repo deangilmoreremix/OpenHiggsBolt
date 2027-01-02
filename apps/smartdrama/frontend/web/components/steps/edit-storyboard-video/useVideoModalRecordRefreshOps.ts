@@ -23,7 +23,7 @@ export function useVideoModalRecordRefreshOps(ctx: VideoModalCtx) {
       id: String(r.id ?? ''),
       url,
       thumbnail: url,
-      title: '分镜图',
+      title: 'Storyboard image',
       source: 'History',
       importDate: r.createTime || undefined,
       _fromServer: true,

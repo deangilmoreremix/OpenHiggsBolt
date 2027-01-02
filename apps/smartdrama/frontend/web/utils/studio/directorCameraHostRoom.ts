@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import { createRandomUuid } from '@/utils/clientId'
 import { canvasApiBaseUrl } from '@/utils/canvas/canvasApiClient'
 import { directorCameraApi, DirectorCameraError, type DirectorCameraRoom, type DirectorScope } from './directorCameraApi'
@@ -55,7 +56,7 @@ function roomGone(error: unknown) {
 
 export function directorHostRooms(actorId: string, token: string | null) {
   const key = `aid-vcam-host:${canvasApiBaseUrl()}:${actorId}`
-  const sameLogin = () => token === localStorage.getItem('token')
+  const sameLogin = () => token === localStorage.getItem(TOKEN_KEY)
   const forget = (intent: HostRoomIntent) => {
     if (readIntent(key)?.requestId === intent.requestId) writeIntent(key)
   }

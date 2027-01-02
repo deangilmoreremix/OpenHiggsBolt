@@ -155,7 +155,7 @@ export function useScpGenerateActions(ctx: ScpCtx): ScpGenerateActionsApi {
           const displayName =
             targetFormIds.length === 1
               ? sceneName
-              : `${sceneName}（${i + 1}/${targetFormIds.length}）`
+              : `${sceneName} (${i + 1}/${targetFormIds.length})`
           const createdImageId = await runFormImageGenerate({
             formId,
             formName: displayName,
@@ -269,7 +269,7 @@ export function useScpGenerateActions(ctx: ScpCtx): ScpGenerateActionsApi {
         .map((f) => String(f?.reason || '').trim())
         .filter(Boolean)
         .slice(0, 2)
-        .join('；')
+        .join('; ')
       if (failCount > 0 && successIds.length > 0) {
         message.warning(
           failDetail

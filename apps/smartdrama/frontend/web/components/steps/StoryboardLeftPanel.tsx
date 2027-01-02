@@ -178,7 +178,7 @@ export function StoryboardLeftPanel() {
           className={`sb-left-tab${activeTab === 'grid' ? ' active' : ''}`}
           onClick={() => setActiveTab('grid')}
         >
-          九宫格
+          3×3 grid
         </button>
       </div>
 

@@ -153,6 +153,8 @@ export function AppSidebar({ flow = false, navigate }: {
         onGallery={openGallery}
         onWorks={() => go('/works', true)}
         onAssets={() => go('/assets', true)}
+        examplesActive={pathname.startsWith('/examples')}
+        onExamples={() => go('/examples')}
         onRecharge={openRecharge}
         onLogin={flow ? () => requestSignIn() : goToLogin}
         onToggleUserMenu={toggleMenu}

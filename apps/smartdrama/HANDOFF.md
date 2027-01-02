@@ -8,7 +8,7 @@
 | Beam VM install from this repository | `apps/smartdrama/deploy/beam-vm-install.sh`, `deploy/BEAM_VM.md` |
 | Sign-in set-up | `deploy/CLERK_SIGN_IN.md` |
 | Feature status, feature by feature | `PARITY.md` |
-| Menu link to the standalone app (off unless the env var is an https address) | OpenHiggsBolt: `NEXT_PUBLIC_SMARTDRAMA_URL`, `lib/smartdramaUrl.js`. remix-new-editor: `VITE_SMARTDRAMA_URL`, `src/lib/smartDramaUrl.js` |
+| The studio inside both apps (AI Micro Drama entry) | Web export `scripts/build-smartdrama-app.mjs` (OpenHiggsBolt, served at `/smartdrama-app`), framed by `components/SmartDramaStudio.jsx`; remix-new-editor proxies `/smartdrama-app` to go.smartvid.app |
 | Built-in step-by-step studio and its gateway | OpenHiggsBolt `src/apps/microdrama/`, `apps/microdrama/` (`STUDIO_API.md`); remix `src/components/studios/MicroDramaStudio/` |
 
 Naming: the built-in studio is "AI Micro Drama" in OpenHiggsBolt and "SmartDrama" in remix-new-editor. The standalone app is SmartDrama.

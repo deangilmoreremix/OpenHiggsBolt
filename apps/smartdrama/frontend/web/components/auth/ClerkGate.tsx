@@ -1,5 +1,7 @@
 'use client'
 
+import { askHostForApiKeys, isEmbedded, retryColdStart } from '@/config/embed'
+import { muapiKeyStatus } from '@/utils/business/muapiKey'
 import { useEffect, useState } from 'react'
 import { useUserStore } from '@/stores/user'
 import {
@@ -18,7 +20,7 @@ import {
 } from '~/utils/clerkAuth'
 
 type State =
-  | { kind: 'loading' }
+  | { kind: 'loading'; waking?: boolean }
   | { kind: 'ready' }
   | { kind: 'signed-out' }
   | { kind: 'error'; message: string; upgradeUrl?: string; canSignOut?: boolean }
@@ -50,7 +52,7 @@ export function ClerkGate({ children }: { children: React.ReactNode }) {
     const toSignIn = () => show(goToSignIn() ? { kind: 'loading' } : { kind: 'signed-out' })
 
     async function start() {
-      const config = await fetchClerkConfig()
+      const config = await retryColdStart(fetchClerkConfig, () => show({ kind: 'loading', waking: true }))
       if (!config?.enabled) return show({ kind: 'error', message: NOT_CONFIGURED })
       const instance: ClerkInstanceConfig | undefined = selectInstance(config.instances, window.location.origin)
       if (!instance) return show({ kind: 'error', message: NOT_CONFIGURED })
@@ -107,7 +109,10 @@ export function ClerkGate({ children }: { children: React.ReactNode }) {
       // Coming back from the main app: its API key may have changed.
       const resync = () => { if (document.visibilityState === 'visible' && !isSigningOut()) void syncSiteKey() }
       document.addEventListener('visibilitychange', resync)
-      cleanups.push(() => document.removeEventListener('visibilitychange', resync))
+      // The host app's API keys window is on the same page, so coming back from it only moves focus.
+      window.addEventListener('focus', resync)
+      cleanups.push(() => document.removeEventListener('visibilitychange', resync), () => window.removeEventListener('focus', resync))
+      if (isEmbedded()) void muapiKeyStatus().then((key) => { if (!stopped && !key.configured) askHostForApiKeys() }).catch(() => {})
       // An expired AID session (401) clears the token; get a new one, at most every 30s.
       let last = 0
       cleanups.push(useUserStore.subscribe((now, before) => {
@@ -128,7 +133,7 @@ export function ClerkGate({ children }: { children: React.ReactNode }) {
   if (state.kind === 'ready') return <>{children}</>
   return (
     <div role="status" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center' }}>
-      {state.kind === 'loading' && <p>Signing you in…</p>}
+      {state.kind === 'loading' && <p>{state.waking ? 'Starting the studio. This can take a few minutes…' : 'Signing you in…'}</p>}
       {state.kind === 'signed-out' && (
         <>
           <p>Your sign-in did not reach this app.</p>
@@ -138,9 +143,9 @@ export function ClerkGate({ children }: { children: React.ReactNode }) {
       {state.kind === 'error' && (
         <>
           <p>{state.message}</p>
-          {state.upgradeUrl ? <a href={state.upgradeUrl}>Get access</a> : null}
+          {state.upgradeUrl ? <a href={state.upgradeUrl} target="_top">Get access</a> : null}
           <button type="button" onClick={() => window.location.reload()}>Try again</button>
-          {state.canSignOut ? <button type="button" onClick={signOutUser}>Sign out</button> : null}
+          {state.canSignOut && !isEmbedded() ? <button type="button" onClick={signOutUser}>Sign out</button> : null}
         </>
       )}
     </div>

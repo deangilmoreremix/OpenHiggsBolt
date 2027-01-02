@@ -70,7 +70,7 @@ export function DirectorAssetLibraryPanel({ scene, onChange, onSelectObject, chi
         <DirectorBuiltinModelLibrary scene={scene} onChange={onChange} onSelectObject={onSelectObject} scrollRoot={scrollRoot} />
       </section>
       <section className="director-tool-section">
-        <h3>Project models ({assets.length}）</h3>
+        <h3>Project models ({assets.length})</h3>
         {assets.length ? (
           <div className="director-project-models">
             {assets.map((asset) => (

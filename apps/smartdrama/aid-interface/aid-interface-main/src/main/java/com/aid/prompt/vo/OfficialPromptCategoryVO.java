@@ -1,5 +1,6 @@
 package com.aid.prompt.vo;
 
+import com.aid.common.annotation.DisplayText;
 import lombok.Builder;
 import lombok.Data;
 
@@ -16,6 +17,7 @@ public class OfficialPromptCategoryVO {
     private String categoryCode;
 
     /** 分类中文名称 */
+    @DisplayText
     private String categoryName;
 
     /** 分类下官方词条数量 */

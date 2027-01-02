@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import type { AssistantMode, AssistantModelSelection } from '@/types/assistant-api'
 import type { CanvasAssistantAttachment } from './canvasAssistantAttachment'
 import { assistantCommandId } from '@/utils/assistant/assistantRequestCoordinator'
@@ -38,7 +39,7 @@ interface LaunchFiles {
 
 function accountId() {
   try {
-    const token = localStorage.getItem('token') || ''
+    const token = localStorage.getItem(TOKEN_KEY) || ''
     // Non-secret session fingerprint prevents a draft crossing a logout/login boundary.
     if (!token) return ''
     let fingerprint = 2166136261

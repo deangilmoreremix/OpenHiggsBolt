@@ -441,7 +441,7 @@ function appendTimingText(text: string, timingText: string): string {
   if (!timingText || text.includes(timingText) || /(?:预计|耗时超出常规区间|Est\.|longer than usual)/u.test(text)) {
     return text
   }
-  return text ? `${text}，${timingText}` : timingText
+  return text ? `${text}, ${timingText}` : timingText
 }
 
 /**

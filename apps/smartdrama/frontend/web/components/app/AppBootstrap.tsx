@@ -1,5 +1,6 @@
 'use client'
 
+import { TOKEN_KEY, USER_KEY } from '@/config/embed'
 import { bootstrapAuthPublicConfig } from '@/hooks/useAuthPublicConfig'
 import { useUserStore } from '@/stores/user'
 import { installAidAntdStaticTheme } from './AntdThemeProvider'
@@ -26,14 +27,14 @@ export function AppBootstrap() {
     userStore.hydrateFromStorage()
     const token = useUserStore.getState().token
     if (token) {
-      localStorage.setItem('token', token)
+      localStorage.setItem(TOKEN_KEY, token)
       void useUserStore.getState().fetchProfile()
     }
 
     // 新窗口共享 localStorage，但每个窗口的 Zustand 状态独立。
     // 监听其他窗口登录/登出，让已打开的首页和画布同步同一主站身份。
     const syncAuthFromStorage = (event: StorageEvent) => {
-      if (event.key !== null && event.key !== 'token' && event.key !== 'user-info') return
+      if (event.key !== null && event.key !== TOKEN_KEY && event.key !== USER_KEY) return
       useUserStore.getState().hydrateFromStorage()
     }
     window.addEventListener('storage', syncAuthFromStorage)

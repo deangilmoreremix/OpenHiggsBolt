@@ -312,7 +312,7 @@ export function ImportSceneImageModal({
               </button>
             </div>
             <span className="import-tab-bar__count">
-              {countLabel}：{scenesList.length} items
+              {countLabel}: {scenesList.length} items
             </span>
           </div>
 

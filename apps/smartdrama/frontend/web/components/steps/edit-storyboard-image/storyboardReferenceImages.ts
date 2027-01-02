@@ -95,7 +95,7 @@ async function importImages(scope: ProjectScope, picks: StoryboardReferencePick[
       images.push(referenceImage(String(imageId), source.name, row?.name || name, source.url))
     } catch (cause: unknown) {
       const error = cause as { msg?: string; message?: string }
-      failures.push(source.name + '：' + (error?.msg || error?.message || 'Import failed'))
+      failures.push(source.name + ': ' + (error?.msg || error?.message || 'Import failed'))
     }
   }
   return { images, failures }
@@ -168,7 +168,7 @@ export async function registerStoryboardImageBindings(
   const { images, failures } = await importStoryboardReferenceImages(scope,
     pending.map(reference => ({ url: reference.sourceUrl, title: reference.name })), isCurrent)
   if (!isCurrent()) return references
-  if (failures.length) throw new Error(failures.join('；'))
+  if (failures.length) throw new Error(failures.join('; '))
 
   const byUrl = new Map(images.map(image => [storyboardReferenceImageKey(image.url), image.id]))
   return references.map(reference => {

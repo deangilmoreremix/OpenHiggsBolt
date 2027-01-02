@@ -52,7 +52,7 @@ function displayCueText(cue: TimedSubtitleCue): string {
   const body = String(cue.text || '').trim()
   if (!body) return ''
   const speaker = String(cue.speaker || '').trim()
-  return speaker ? `${speaker}：${body}` : body
+  return speaker ? `${speaker}: ${body}` : body
 }
 
 function parseDisplayCueText(text: string): { speaker: string | null; body: string } {

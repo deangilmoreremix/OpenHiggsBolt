@@ -148,7 +148,7 @@ export function useStudioCommands() {
         stage: 'Generation failed',
         errorMessage: detail
       })
-      message.error(`${node.data.title}：${detail}`)
+      message.error(`${node.data.title}: ${detail}`)
       return false
     } finally {
       taskControllers.delete(task.id)

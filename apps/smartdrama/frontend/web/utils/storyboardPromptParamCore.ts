@@ -1,3 +1,4 @@
+import { promptLibDisplayName } from './promptLibDisplay'
 /** 分镜图描述框内 @构图 / @景别 等参数引用（无缩略图，可点击切换） */
 
 import { PROMPT_TYPE } from '~/composables/usePromptDictionary'
@@ -182,7 +183,9 @@ export function promptParamRefSpanHtml(v: PromptParamRefValue): string {
     `data-key="${escapeAttr(v.key)}"`,
     `data-label="${escapeAttr(label)}"`
   ].join(' ')
-  return `<span ${attrs}><span class="scp-prompt-param-ref__label">${escapeHtml(label)}</span></span>`
+  const shown = promptLibDisplayName(label)
+  const display = shown === label ? '' : ` data-display="${escapeAttr(shown)}"`
+  return `<span ${attrs}><span class="scp-prompt-param-ref__label"${display}>${escapeHtml(label)}</span></span>`
 }
 
 function escapeHtml(s: string): string {

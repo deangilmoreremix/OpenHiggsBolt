@@ -68,6 +68,13 @@ const ViduIcon = ({ className }: { className?: string }) => (
 )
 
 const DEFAULT_SHOT_DENSITY = '标准模式'
+
+/** Card titles only; the dictionary value is what gets submitted. */
+const SHOT_DENSITY_NAMES: Record<string, string> = {
+  精简模式: 'Concise',
+  标准模式: 'Standard',
+  细拆模式: 'Detailed'
+}
 const VALID_RESOLUTION = new Set<string>(['720p', '1080p'])
 const VALID_SOUND = new Set<string>(['none', 'with-sound'])
 const STATIC_RESOLUTION_OPTIONS = [
@@ -160,7 +167,7 @@ export function StoryboardGenerateModal({
 
   const shotDensityOptionsResolved = storyboardShotDensityEnumOptions.map((r) => ({
     value: r.value,
-    label: r.value,
+    label: SHOT_DENSITY_NAMES[r.value] ?? r.value,
     desc: r.label
   }))
 

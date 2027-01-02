@@ -163,7 +163,7 @@ export async function loadStudioFlowProject(
   }
   const errors = settled.flatMap((result, index) => {
     if (result.status === 'fulfilled') return []
-    return [`${SOURCE_LABELS[index]}：${errorMessage(result.reason)}`]
+    return [`${SOURCE_LABELS[index]}: ${errorMessage(result.reason)}`]
   })
   if (episodeScopeMismatch) errors.push('Episode: not part of this work')
   const failedSteps = Array.from(new Set(settled.flatMap((result, index) =>

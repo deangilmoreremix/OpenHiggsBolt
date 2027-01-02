@@ -1,3 +1,4 @@
+import { TOKEN_KEY } from '@/config/embed'
 import type { ApiEnvelope } from '~/types/business-api'
 import { request } from '~/utils/api'
 import { runListDedupe, type ListBurstSlot, unwrap } from '~/utils/business/shared'
@@ -27,7 +28,7 @@ const statusReads = new Map<string, Promise<StyleAnalysisStatus>>()
 const statusBurst: ListBurstSlot<StyleAnalysisStatus> = { current: null }
 
 function authKey() {
-  return typeof window === 'undefined' ? '' : window.localStorage.getItem('token') || ''
+  return typeof window === 'undefined' ? '' : window.localStorage.getItem(TOKEN_KEY) || ''
 }
 
 export async function submitStyleAnalysis(imageUrl: string, requestId: string) {

@@ -437,7 +437,7 @@ export function StoryboardScriptModal({
                 }
                 return [...selected.values()].map((reference, index) => ({ ...reference, index: index + 1 }))
               })
-              if (result.failures.length) message.error(result.failures.join('；'))
+              if (result.failures.length) message.error(result.failures.join('; '))
             } catch (cause) {
               if (referenceScope.current === scope) message.error(cause instanceof Error ? cause.message : 'Reference import failed')
             } finally {

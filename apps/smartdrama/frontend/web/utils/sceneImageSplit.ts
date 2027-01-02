@@ -1,3 +1,4 @@
+import { apiBase, apiOrigin } from '@/config/embed'
 import { diagnosticFetch } from '~/utils/errorDiagnostics'
 import { withAppBasePath } from '~/utils/appBasePath'
 
@@ -166,7 +167,7 @@ async function fetchImageBlobDirect(imageUrl: string): Promise<Blob> {
  */
 async function fetchImageBlobViaSameOriginProxy(imageUrl: string): Promise<Blob> {
   const params = new URLSearchParams({ url: resolveAbsoluteImageUrl(imageUrl) })
-  const proxyUrl = `${resolveSameOriginApiUrl('/api/image-proxy')}?${params.toString()}`
+  const proxyUrl = `${apiOrigin() ? `${apiBase()}/api/image-proxy` : resolveSameOriginApiUrl('/api/image-proxy')}?${params.toString()}`
   const res = await diagnosticFetch(proxyUrl, {
     credentials: 'same-origin',
     referrerPolicy: 'no-referrer'

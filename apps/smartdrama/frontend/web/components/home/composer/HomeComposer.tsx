@@ -467,7 +467,7 @@ function ActionCard({
       aria-busy={busy}
       onClick={onClick}
       className={`home-composer-action-card home-spot${comingSoon ? ' home-composer-action-card--coming-soon' : ''}`}
-      aria-label={comingSoon && comingSoonLabel ? `${title}，${comingSoonLabel}` : busy ? `${title}, creating` : title}
+      aria-label={comingSoon && comingSoonLabel ? `${title}, ${comingSoonLabel}` : busy ? `${title}, creating` : title}
     >
       <span className="home-composer-action-card__label">
         <strong>{comingSoon ? comingSoonLabel : busy ? 'Creating…' : title}</strong>

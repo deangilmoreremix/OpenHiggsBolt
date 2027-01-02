@@ -1,5 +1,6 @@
 'use client'
 
+import { withAppBasePath } from '@/utils/appBasePath'
 import { StudioCanvasPopover } from '@/components/studio/canvas/StudioCanvasPopover'
 import { StudioComposerReferenceMentionButton } from './StudioComposerReferenceMentionButton'
 import {
@@ -62,7 +63,7 @@ export function StudioComposerReferenceCard({
           {audio ? (
             // The cover is presentation only. The reference keeps its original audio URL.
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="studio-composer-reference-card__cover" src="/studio/audio-reference-cover.webp"
+            <img className="studio-composer-reference-card__cover" src={withAppBasePath('/studio/audio-reference-cover.webp')}
               alt="" width={44} height={44} draggable={false} />
           ) : <i aria-hidden>{iconFor(mediaKind)}</i>}
         </button>

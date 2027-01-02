@@ -1,3 +1,4 @@
+import { TOKEN_KEY, USER_KEY } from '@/config/embed'
 import { createRandomUuid } from '@/utils/clientId'
 import { assistantOperationReferenceCurrent, assistantOperationReferenceSource, assistantOperationReferenceFromError, assistantOperationReferenceRecords, assistantOperationReferenceAdd, assistantOperationReferenceObserve, type AssistantOperationReferenceChallenge } from './assistantOperationQuote'
 import { assistantOperationConfirmationAvailable } from './assistantExecution'
@@ -445,10 +446,10 @@ export class AssistantSessionStore {
       else void this.load()
     }
     if (this.api.transport.identityKey?.() !== this.authIdentity) this.clearPrivateRecovery()
-    else if (this.api.transport.kind === 'MAIN' && (event.key === 'token' || event.key === 'user-info')) {
+    else if (this.api.transport.kind === 'MAIN' && (event.key === TOKEN_KEY || event.key === USER_KEY)) {
       // Auth transport rejects stale identities; erase this actor's private recovery on logout/switch.
-      const user = (() => { try { return JSON.parse(localStorage.getItem('user-info') || '{}') } catch { return {} } })()
-      if (!localStorage.getItem('token') || String(user.id || '') !== this.actorId) this.clearPrivateRecovery()
+      const user = (() => { try { return JSON.parse(localStorage.getItem(USER_KEY) || '{}') } catch { return {} } })()
+      if (!localStorage.getItem(TOKEN_KEY) || String(user.id || '') !== this.actorId) this.clearPrivateRecovery()
     }
   }
 
