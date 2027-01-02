@@ -132,3 +132,13 @@ WHERE m.`model_code`='muapi-minimax-speech-2.6-hd' AND NOT EXISTS (SELECT 1 FROM
 INSERT INTO `aid_ai_voice_library` (`provider_id`,`model_id`,`voice_code`,`voice_name`,`language`,`gender`,`supports_emotion`,`supports_speed`,`supports_pitch`,`audio_format`,`sort_order`,`create_by`,`create_time`)
 SELECT m.`provider_id`,m.`id`,'English_PlayfulGirl','Playful girl','en-US','female',1,1,1,'mp3',91,'installation',NOW() FROM `aid_ai_model` m
 WHERE m.`model_code`='muapi-minimax-speech-2.6-hd' AND NOT EXISTS (SELECT 1 FROM `aid_ai_voice_library` v WHERE v.`model_id`=m.`id` AND v.`voice_code`='English_PlayfulGirl');
+
+-- Video export. The upstream default is Tencent MPS, switched off and without credentials, so export could not run.
+-- Compose with the server's own FFmpeg instead (every deploy image installs it). Only that untouched default is
+-- changed: an admin who set up or switched on a cloud engine keeps it. Safe to run again.
+UPDATE `aid_config` m
+  JOIN `aid_config` e ON e.category = 'mps' AND e.config_name = 'enabled' AND e.config_value = 'false'
+  JOIN `aid_config` k ON k.category = 'mps' AND k.config_name = 'tencentSecretId' AND IFNULL(k.config_value, '') = ''
+   SET m.config_value = 'local-ffmpeg', m.update_time = NOW(),
+       e.config_value = 'true', e.update_time = NOW()
+ WHERE m.category = 'mps' AND m.config_name = 'processMode' AND m.config_value = 'tencent-mps';
