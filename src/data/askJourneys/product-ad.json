@@ -15,10 +15,10 @@
       "n": 1,
       "studio": "photo-studio",
       "action": "Turn your product picture into a styled product photo (optional if your picture already looks good).",
-      "buttons": ["Product image URL", "Upload", "Generate photoshoot", "Open"],
-      "details": "Open Photo Studio at /photo-studio. Click a category (for example General), then one of its five style buttons (for example Studio white). You must pick a style, or Generate photoshoot stays greyed out. Paste your picture address into Product image URL, or click Upload and choose a PNG, JPEG or WebP file. Click Generate photoshoot and wait for the spinner to stop. If a red message appears, check your MuAPI key and that the picture link is public, then try again.",
-      "result": "One product photo shown in a panel under the button and listed under Recent photoshoots. There is no download button.",
-      "handoff": "Click Open under the photo. It opens in a new browser tab, where you save it to your computer with your browser. You will upload that file in the next step."
+      "buttons": ["Upload product", "Generate N shots"],
+      "details": "Open Photo Studio at /photo-studio. Under Product image, click Upload product and choose your picture, or paste its address in the box showing …or paste an image URL. Click a category (for example General), then tick one or more of its five styles (for example Studio white). Click Generate N shots (N is the number of ticked styles). The button reads Upload a product first until there is a product image. Each shot shows rendering… under Results. If a shot shows error, check your MuAPI key and that the picture link is public, then try again.",
+      "result": "One product photo per ticked style under Results. There is no download button.",
+      "handoff": "Click the finished photo. It opens in a new browser tab, where you save it to your computer with your browser. You will upload that file in the next step."
     },
     {
       "n": 2,
@@ -56,8 +56,8 @@
   ],
   "troubleshooting": [
     {
-      "problem": "Generate photoshoot is greyed out.",
-      "fix": "Click one style button, add a product image (paste an address or click Upload), and check your MuAPI key is saved in Settings. Changing the category clears the style, so click a style again."
+      "problem": "Generate N shots is greyed out, or reads Upload a product first.",
+      "fix": "Add a product image (click Upload product or paste an address), tick at least one style, and check your MuAPI key is saved in Settings."
     },
     {
       "problem": "The product in the photo does not look like mine.",
@@ -83,6 +83,7 @@
     "src/data/askKb/audio.json",
     "src/data/askKb/edit.json",
     "app/(brand-studio)/photo-studio/page.tsx",
+    "src/components/brandStudio/PhotoStudio.tsx",
     "packages/studio/src/components/MarketingStudio.jsx",
     "packages/studio/src/messages/en/marketingStudio.json",
     "packages/studio/src/messages/en/audioStudio.json",
@@ -95,7 +96,7 @@
     "packages/studio/src/models.js"
   ],
   "notConfirmed": [
-    "Photo Studio results are not saved to the shared Saved library by the code I read, so the Open then save then upload route is the only confirmed way to carry the photo into Marketing Studio.",
+    "Photo Studio results are not saved to the shared Saved library by the code I read, so the open, save and upload route is the only confirmed way to carry the photo into Marketing Studio.",
     "Whether the ad made by Marketing Studio already contains sound or speech. Its request sends only a script, images and an optional video, with no audio file.",
     "Whether the mp3 from Audio Studio becomes the actual soundtrack of the video in Edit Studio. The AI Video Editor model data describes an audio input as a reference that guides audio generation, not a mix-in, and I did not run it.",
     "Whether the Audio box appears for every model in the AI Video Editor card. It appears only for models that declare an audio input; Seedance 2.5 Video Edit (the card's default) does in its model data.",

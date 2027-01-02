@@ -360,10 +360,10 @@
     "Full analysis, concept generation and asset generation need your MuAPI key saved in Settings; without it the generate button for assets is disabled and Animate, Swap image, Clean background and Upload cannot be used.",
     "Without a key, 'Analyze' only fills Brand Name and Tagline (from the site name or title and the description); other Brand DNA fields start empty for you to fill in.",
     "Campaign concepts are limited to four per campaign.",
-    "Two platforms are generated at a time.",
+    "Three platforms are generated at a time.",
     "Brand entries created on the older path are held in the app server's memory and can disappear after a restart.",
     "The left menu loads brands through a paged list whose default page size is 20.",
-    "Asset cards on the campaign page have no download button; open the asset editor and use 'Open'.",
+    "Asset cards on the campaign page and the asset editor have no download button; right-click the picture on its card and save it from your browser.",
     "The competitor and social report needs sign-in and shows only public information."
   ],
   "limitationDetails": [

@@ -22,16 +22,16 @@
       "action": "Create your brand and campaign pictures in Brand Studio.",
       "buttons": [
         "Analyze",
-        "Save",
-        "New Campaign",
-        "Generate 4 Concepts",
-        "Generate N asset(s)",
-        "Edit",
-        "Open"
+        "Save DNA",
+        "Generate campaign",
+        "Generate 4 concepts",
+        "Generate assets",
+        "Generate N",
+        "Edit"
       ],
-      "details": "Brand Studio is one application at /brand-studio (it also holds Photo Studio and Animate, which you do not need here). Paste your website in the box showing https://your-brand.com and click Analyze. Review the Brand DNA and click Save. Click New Campaign, choose a goal card, then Generate 4 Concepts. Pick a concept, tick the platforms and click the Generate button. Click a finished card's Edit to change the text. If you see 'Payment required to analyze brands', your access is not active.",
-      "result": "A saved brand profile, up to four concepts and a set of platform pictures under Generated Assets.",
-      "handoff": "Open a picture in the asset editor and click Open, which shows the image in a new browser tab, then save it from there to your device. Cards have no download button. You can use this picture as your product image in the next step."
+      "details": "Brand Studio is one application at /brand-studio (it also holds Photo Studio and Animate, which you do not need here). Paste your website in the box showing https://your-brand.com and click Analyze. Review the Brand DNA and click Save DNA. Click Generate campaign, choose a goal card, then Generate 4 concepts. On a concept card click Generate assets, tick the platforms and click Generate N (N is the number ticked). Click a finished card's Edit to change the text. If you see 'Payment required to analyze brands', your access is not active.",
+      "result": "A saved brand profile, up to four concepts and a set of platform pictures under Generated assets.",
+      "handoff": "There is no download button. Right-click the picture on its card under Generated assets and save it to your device from your browser. The saved picture does not include the text laid over it in the editor. You can use this picture as your product image in the next step."
     },
     {
       "n": 2,
@@ -79,7 +79,7 @@
     }
   ],
   "checkpoints": [
-    "After step 1, the Brand DNA shows your real name, colours and logo, and you clicked Save.",
+    "After step 1, the Brand DNA shows your real name, colours and logo, and you clicked Save DNA.",
     "After step 2, the ad plays and has been downloaded or is in the gallery.",
     "After step 3, the thumbnail matches the size of the platform you will post to.",
     "Before publishing, Review & Publish shows no Fix this before publishing list and the right media is in Preview."
@@ -91,7 +91,7 @@
     },
     {
       "problem": "Brand Studio asset cards have no download button.",
-      "fix": "Click Edit on the card, then Open, and save the picture from the new tab."
+      "fix": "Right-click the picture on the card and save it from your browser."
     },
     {
       "problem": "Launch says 'Please upload a product image.' or 'Please enter an ad script.'",
@@ -113,6 +113,7 @@
     "src/data/askKb/thumbnail-studio.json",
     "src/data/askKb/social-publishing.json",
     "app/(brand-studio)/asset/[id]/edit/page.tsx",
+    "src/components/brandStudio/ConceptCard.tsx",
     "app/(brand-studio)/animate/page.tsx",
     "packages/studio/src/components/MarketingStudio.jsx",
     "packages/studio/src/components/AssetLibraryButton.jsx",
@@ -125,7 +126,7 @@
     "components/StandaloneShell.js"
   ],
   "notConfirmed": [
-    "Whether pictures made in Brand Studio ever appear in the shared Library or Saved list. No code saving them there was found, so this journey uses Open and save.",
+    "Whether pictures made in Brand Studio ever appear in the shared Library or Saved list. No code saving them there was found, so this journey saves the picture from the browser.",
     "No automatic hand-off exists from Marketing Studio or Thumbnail Studio into the Publish window other than the Post to social button; whether a Thumbnail Studio image can be attached directly as the cover of the video post was not found (the window's Thumbnail step generates its own cover and needs your OpenAI key).",
     "Credit or price cost of Analyze, concepts, assets, the ad, thumbnails and publishing (the window shows only an estimate).",
     "Which plan is needed for Marketing Studio and Thumbnail Studio beyond the SmartVideo GO access check.",

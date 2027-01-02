@@ -660,7 +660,7 @@
         "Open Brand Studio.",
         "Click 'Photo Studio' under a brand."
       ],
-      "tip": "The brand page also has a “Photo Studio” button in its header.",
+      "tip": "The brand page also has a “Photo Studio” button in its bottom bar.",
       "notConfirmed": []
     }
   ]
