@@ -13,6 +13,12 @@ Three reviewers each watched one video start to finish through OpenMontage's too
 | "A different business, a different logo, different footage" (6:27 to 6:31) over the same Kreindler plane clip as 6:02 to 6:12 | Re-voiced (same Kokoro voice) as "Each one gets its own logo, its own pictures and its own details." The picture no longer contradicts the line. A real second-business recording was tried first (smartvid.app as the site, production, QA account) and dropped: the scan found 1 logo and 1 photo (Quick) or screenshots of the app with red error text (Deep), and the page text said "60 studios". |
 | AAC peak reached +0.1 dBFS at 163 s (the loudest point in the file, inherited from v3.6 and v3.7) | 3 dB dip over 0.3 s. Sample peak now -1.3 dBFS, true peak -1.0 dBFS; loudness unchanged at -17.3 LUFS. |
 | No caption track on the go.smartvid.app player | English captions (331 cues from OpenMontage `subtitle_gen`, `smartvideo-go-vsl-v3.8.vtt`) load in the player's captions menu, off by default. Generated from this exact audio, product names corrected by hand, not proofread line by line. |
+| Cinema Studio never showed the astronaut result (7:35 to 7:37): the scene jumped from the prompt to the camera picker | A real Cinema result from the run made for this video (astronaut in a neon rainy street, with the studio's own "Generation complete" toast) is shown from 7:35.6 to 7:37.4. Balance pill covered. |
+| Lip Sync showed only a still portrait (8:16 to 8:19) under "your portrait talks" | The real `sync-lipsync` result from the account's history, playing with its controls, replaces it for 2.8 s. It is shown in the GO AI Studio gallery, not the Lip Sync Studio page. Balance label covered. |
+| Lower third "142 TEMPLATES" at 5:33, then "151 TEMPLATES" two seconds later (two recordings from different app builds) | Reads "140+ TEMPLATES" until the 151 footage starts, which is true for both. The 142 chip inside the first recording remains. |
+| "Smartwarmupai" lower third (14:18 to 14:29) | Re-drawn as "SmartWarmupAI". |
+| Passenger Injury Lawyers output (6:00 to 6:39) shows the firm's real phone number 800.331.2782 and Emirates livery on the A380 clip; end card (6:40 to 6:42) shows 8559997970, the firm's web address and handle | Phone number, livery lettering and the whole end-card contact block are blurred. The firm's name and the words "Free Consultation" stay. |
+| AI Influencer result arrives (8:58 to 9:00): a 0.24 s flash of a "Loken's Bakery" history thumbnail before the woman's portrait | The flash frames are held on the portrait result, so the scene goes straight from the character builder to the generated portrait (real `nano-banana-pro` run). |
 | Handshake b-roll at 0:44: merged hands, sparkle overlay | Replaced by a new MuAPI clip (freelance editor smiles at a phone, then looks overwhelmed). |
 | Late-night b-roll at 1:42: warped wall clock, garbled monitor text, floating lamp glare | Replaced by a new MuAPI clip (tired man, head in hands, dark plain wall). |
 
@@ -21,12 +27,10 @@ New MuAPI spend: $0.72 for four 5 s clips, two used (rows 69 to 72 of `spend.md`
 ## Not fixed: needs a new recording or a decision from the owner
 
 - **4:40 to 4:46** "their logo, their pictures, their details dropped right in" shows Logo "Add an image", Headline "Nothing to show". Fix: re-record with the fields filled.
-- **8:58 to 9:06** AI Influencer narration over a "Loken's Bakery" image with garbled sign text. Fix: re-record the character builder.
-- **Template count:** 137 designs (4:56), caption "142 TEMPLATES" (5:32), caption "151 TEMPLATES" (5:34 on), narration says 151. The true number is not verified. Decide the number, then fix the screen or the line.
-- **Real firm on screen:** Kreindler & Kreindler LLP, two different phone numbers, its website, @kreindlerlaw, and Emirates livery on the A380 clip (6:02 to 6:12, 6:36 to 6:38). Fix: swap in a fictional business and an unbranded aircraft, which means re-recording the personalization demo.
-- **Dead or weak scenes:** black video player 4:00 to 4:22; Cinema Studio never shows the astronaut result (7:30 to 7:46); BOSS FIGHT thumbnail used three times; the same body-swap result at 4:28 and 8:44; AI Clipping source is the "FREE. RIGHT NOW." slate; Lip Sync shows only a still portrait (8:16 to 8:26); Video Outreach and SmartWarmupAI show sample data (example.com, sandbox account); about 90 s of text-only cards (14:28 to 16:06); garbled text in the baker, paper and laptop b-roll.
+- **Template count:** the lower third is neutral ("140+") until the 151 footage, but the chip inside the earlier recording still says 142 and the modal's "Browse all 137 designs" button is a different count. The live number has not been read from production in this pass.
+- **Real firm on screen:** the firm's name, the website address typed into the form and small form-field text are still visible; phone numbers, livery and the end-card contact block are now blurred in the output video only. A fully fictional demo needs a public site to read and a re-recording.
+- **Dead or weak scenes:** recast source player and preview show a dark first frame (4:10 to 4:27; the recording browser cannot decode that clip, so this needs a browser with H.264); empty Logo/Headline fields at 4:40; BOSS FIGHT thumbnail used three times; the same body-swap result at 4:28 and 8:44; AI Clipping source is the "FREE. RIGHT NOW." slate; about 90 s of text-only cards; Video Pages template copy; Layers sample card; sample data in Video Outreach and SmartWarmupAI.
 - **Third-party names and logos on screen:** Windows 11 wallpaper with Edge and Chrome, Apple logo on a laptop, "FREE OPUS CLIP ALTERNATIVE" card, Blender open-movie titles and a YouTube link in the downloader, YouTube and social logos in publishing, "Zack D Studio" tab. Owner's call.
-- **Caption casing:** "Smartwarmupai" (should read SmartWarmupAI). Left as is; the caption cannot be edited without re-rendering the overlay.
 - **"YOUR OWN MUAPI KEY" card (15:00 to 15:10):** says MuAPI. The reviewers saw "MuAPI Studio" and "Media Hub" nowhere in v3.6 or v3.7; main's video does use them (below).
 
 ## Main's own 12:44 video (`public/vsl/smartvideo-go-vsl.mp4`, another session's build)
@@ -38,5 +42,5 @@ Not touched; it has no editable source in this session. Its reviewer found 27 it
 
 ## How v3.8 was checked
 - Silences of 1.5 s or more: 0. Black frames: 0. Length 986.4 s, 45.5 MB.
-- Frames checked at every changed window; the balance fix was also re-scanned over the full file.
+- Frames checked at every changed window; the balance fix was also re-scanned over the full file. Third rebuild: untouched windows measure 50 to 58 dB PSNR against the previous v3.8, the audio stream is byte-identical, silences of 1.5 s or more: 0, black frames: 0, true peak -1.0 dBFS.
 - Not done: a fresh full watch of v3.8 by the reviewers, listening at the cut joins, testing the chapter chips in a browser.
