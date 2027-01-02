@@ -6,6 +6,7 @@ import { BatchPersonalizationQueue, idbQueueStore, type BatchJob, type BatchReco
 import { idbBlobStore, speechProcessor, type SpeechJobResult } from '../localAI/batch/speechBatch'
 import { KOKORO_VOICES } from '../localAI/voice/LocalVoiceEngine'
 import { PROVIDER_IDS, providerDef, voicesFor, checkChoice, modelStatus, languageName } from '../localAI/speech/speechRegistry'
+import { clearVoicedSentences } from '../localAI/speech/speakLine'
 import { piperVoiceDownloaded } from '../localAI/speech/piperSpeech'
 import { supertonicDownloaded } from '../localAI/speech/supertonicSpeech'
 import { headDownloaded } from '../localAI/speech/headSpeech'
@@ -105,7 +106,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
     const e = await ensure()
     if (prov === 'kokoro') await e.prepare(); else if (!askDownload(prov, saved.voice)) { setError('The voice was not downloaded, so the batch was not resumed.'); return }
     const q = makeQueue(saved.batchId, saved.script, saved.voice, e, prov, lang)
-    if (!(await q.restore())) { writeSaved(null); setRecovered(null); setError('The previous batch could not be restored.'); return }
+    if (!(await q.restore())) { clearVoicedSentences() /* SEC-005: spoken sentences carry recipient names; nothing of a cleared batch stays in memory */; writeSaved(null); setRecovered(null); setError('The previous batch could not be restored.'); return }
     setScript(saved.script); setProvider(prov); setLanguage(lang); setVoice(saved.voice); setRecovered(null)
     attach(q); q.resume()
   })

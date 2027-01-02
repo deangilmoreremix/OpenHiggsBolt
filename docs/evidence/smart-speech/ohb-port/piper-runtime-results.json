@@ -1,0 +1,37 @@
+{
+  "base": "http://127.0.0.1:3501",
+  "results": [
+    {
+      "label": "fresh-1",
+      "seconds": 8.648,
+      "summary": "Finished · 2 of 2 done",
+      "runtimeRequests": [
+        "http://127.0.0.1:3501/_next/static/media/piper_phonemize.06eda409.wasm",
+        "http://127.0.0.1:3501/_next/static/media/piper_phonemize.6ef46c37.data"
+      ],
+      "jsdelivr": [],
+      "runtimeResponses": [
+        {
+          "url": "http://127.0.0.1:3501/_next/static/media/piper_phonemize.06eda409.wasm",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:3501/_next/static/media/piper_phonemize.6ef46c37.data",
+          "status": 200
+        }
+      ],
+      "failed": [],
+      "requestCheck": {
+        "captured": 55,
+        "paid": [],
+        "hosts": [
+          "127.0.0.1:3501",
+          "clerk.example.com",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co"
+        ]
+      }
+    }
+  ]
+}

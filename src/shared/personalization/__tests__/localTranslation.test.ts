@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
-  normalizeQuotes, LocalTranslationEngine, TranslationError, protectVariables, restoreVariables, splitSentences, verifiedPairs, findPair, isEntityVariable, type TranslationLoader,
+  normalizeQuotes, LocalTranslationEngine, TranslationError, protectVariables, restoreVariables, splitSentences, splitScenes, lostAmounts, verifiedPairs, findPair, isEntityVariable, type TranslationLoader,
 } from '../localAI/translation/LocalTranslationEngine'
 import { profileFromLead } from '../registry/variableRegistry'
 
@@ -130,5 +130,32 @@ describe('translation pair registry', () => {
   it('splits scripts into sentences', () => {
     expect(splitSentences('Hi there. How are you? Fine!')).toEqual(['Hi there.', 'How are you?', 'Fine!'])
     expect(splitSentences('Only $99.99 today. Save 12.5% now.')).toEqual(['Only $99.99 today.', 'Save 12.5% now.'])
+  })
+})
+
+describe('scene by scene translation', () => {
+  it('splits a script into blank-line blocks and keeps the exact separators', () => {
+    const { blocks, seps } = splitScenes('Scene one.\n\nScene two.\n  \n\nScene three.')
+    expect(blocks).toEqual(['Scene one.', 'Scene two.', 'Scene three.'])
+    expect(seps).toHaveLength(2)
+    expect(blocks.map((b, i) => b + (seps[i] ?? '')).join('')).toBe('Scene one.\n\nScene two.\n  \n\nScene three.')
+  })
+  it('keeps the scene count, order and blank lines, and translates each sentence on its own', async () => {
+    const { loader } = loaderWith((t) => `<${t}>`)
+    const r = await new LocalTranslationEngine(loader).translate({ template: 'Hello there. Second one.\n\nNext scene here.', profile, from: 'en', to: 'es' })
+    expect(r.text).toBe('<Hello there.> <Second one.>\n\n<Next scene here.>')
+    expect(r.ok).toBe(true)
+  })
+  it('flags a changed number but accepts the same number grouped the local way', () => {
+    expect(lostAmounts('Pay $1,234.50 by 2027', 'Pague 1.234,50 $ antes de 2027')).toEqual([])
+    expect(lostAmounts('Pay $99 today', 'Pague $90 hoy')).toEqual(['the number 99 was changed'])
+    expect(lostAmounts('Orders over 2,500 dollars', 'Commandes de plus de 2 500 dollars')).toEqual([]) // a plain space as the thousands separator is the same number
+    expect(lostAmounts('Orders over 2,500 dollars', 'Commandes de plus de 2 400 dollars')).toEqual(['the number 2,500 was changed'])
+  })
+  it('marks a translation that changed a price as not ok so it is reviewed, never shipped silently', async () => {
+    const { loader } = loaderWith(() => 'Pague 90 hoy.')
+    const r = await new LocalTranslationEngine(loader).translate({ template: 'Pay 99 today.', profile, from: 'en', to: 'es' })
+    expect(r.ok).toBe(false)
+    expect(r.lost).toContain('the number 99 was changed')
   })
 })

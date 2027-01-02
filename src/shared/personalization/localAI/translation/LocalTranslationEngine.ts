@@ -109,6 +109,25 @@ export const splitSentences = (text: string): string[] => {
   return text.replace(/\s+/g, ' ').trim().replace(/(\d)\.(?=\d)/g, `$1${DOT}`).match(/[^.!?…]+[.!?…]*\s*/g)?.map((s) => s.trim().split(DOT).join('.')).filter(Boolean) ?? []
 }
 
+/** Scenes of a script: blocks separated by a blank line, with the exact separators between them. */
+export function splitScenes(text: string): { blocks: string[]; seps: string[] } {
+  const blocks: string[] = []
+  const seps: string[] = []
+  String(text ?? '').split(/(\n[ \t]*\n\s*)/).forEach((part, i) => { if (i % 2) seps.push(part); else blocks.push(part) })
+  return { blocks, seps }
+}
+
+const digitsOnly = (s: string): string => s.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
+const AMOUNT = /\d[\d.,\u00a0\u202f]*\d|\d/g
+/** True when the text holds the number as written, or the same number in another grouping ("1,234.50" as "1.234,50"): every digit is still there in order. */
+// French and others also group thousands with a plain space ("2 500"): read those as one number in the translation (the model wrote "2 500 dollars" for "2,500 dollars").
+const SPACE_GROUPED = /\d{1,3}(?: \d{3})+(?:[.,]\d+)?/g
+const hasAmount = (text: string, a: string): boolean =>
+  text.includes(a) || [...(text.match(AMOUNT) ?? []), ...(text.match(SPACE_GROUPED) ?? [])].some((t) => digitsOnly(t) === digitsOnly(a))
+/** A message for every number of the source that is not in the translation any more (a changed price or date must never ship unnoticed). */
+export const lostAmounts = (source: string, translated: string): string[] =>
+  [...new Set(source.match(AMOUNT) ?? [])].filter((a) => !hasAmount(translated, a)).map((a) => `the number ${a} was changed`)
+
 export type TranslateFn = (text: string) => Promise<string>
 export interface TranslationLoader { load(pair: TranslationPair, onProgress?: (message: string, fraction?: number) => void): Promise<TranslateFn> }
 
@@ -159,14 +178,24 @@ export class LocalTranslationEngine {
       run.catch(() => this.cache.delete(p.model)) // a failed load can be retried
     }
     const fn = await run
-    const pieces = splitSentences(normalizeQuotes(prot.text))
-    const out: string[] = []
-    for (const [i, piece] of pieces.entries()) {
-      if (req.signal?.aborted) throw new TranslationError('cancelled', 'Cancelled.')
-      req.onProgress?.(`Translating ${i + 1} of ${pieces.length}…`, i / pieces.length)
-      out.push((await fn(piece)).trim())
+    // Scene by scene: every blank-line separated block is translated on its own and joined with the same separators, so the scene count, the order and the blank lines stay as they were.
+    const { blocks, seps } = splitScenes(normalizeQuotes(prot.text))
+    const total = blocks.reduce((n, b) => n + splitSentences(b).length, 0)
+    let done = 0
+    const outBlocks: string[] = []
+    for (const block of blocks) {
+      const out: string[] = []
+      for (const piece of splitSentences(block)) {
+        if (req.signal?.aborted) throw new TranslationError('cancelled', 'Cancelled.')
+        req.onProgress?.(`Translating ${done + 1} of ${total}…`, done / total)
+        out.push((await fn(piece)).trim())
+        done++
+      }
+      outBlocks.push(out.join(' '))
     }
-    const restored = restoreVariables(out.join(' '), prot)
+    const restored = restoreVariables(outBlocks.map((b, i) => b + (seps[i] ?? '')).join(''), prot)
+    const amounts = lostAmounts(prot.text.replace(/\[\d+\]/g, " "), restored.text)
+    if (amounts.length) { restored.lost.push(...amounts); restored.ok = false }
     return { text: restored.text, ok: restored.ok, lost: restored.lost, pair: p, ...(p.license.attributionRequired ? { attribution: `Translation: Helsinki-NLP OPUS-MT ${p.from}-${p.to} (CC BY 4.0)` } : {}) }
   }
 }
